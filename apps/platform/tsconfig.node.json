@@ -12,5 +12,6 @@
     "noEmit": true,
     "strict": true
   },
+  "exclude": [],
   "include": ["vite.config.ts", "playwright.config.ts", "playwright.llm-demo.config.ts", "eslint.config.js", "server", "scripts/jev-*.ts", "scripts/adaptive-*.ts"]
 }
