@@ -5,9 +5,16 @@ import './styles/index.css'
 import './styles/web-v1.css'
 import './styles/web-v1-platform.css'
 import './styles/immersive.css'
+import { recoverInterruptedImport } from './features/migration/storage'
 
-createRoot(document.getElementById('root')!).render(
+let recoveryError: string | undefined
+let persistentStorage: Storage | undefined
+try { persistentStorage = window.localStorage; persistentStorage.getItem('formpilot.offline-transfer-journal:v1') } catch { persistentStorage = undefined }
+try { if (persistentStorage) recoverInterruptedImport(persistentStorage) } catch (error) {
+  recoveryError = `训练数据保护：${error instanceof Error ? error.message : '无法检查恢复日志'}。请保留浏览器数据，恢复存储可用后刷新；不要清除数据。`
+}
+createRoot(document.getElementById('root')!).render(recoveryError ? <main role="alert" style={{ padding: 32 }}>{recoveryError}</main> : (
   <StrictMode>
     <App />
-  </StrictMode>,
-)
+  </StrictMode>
+))
