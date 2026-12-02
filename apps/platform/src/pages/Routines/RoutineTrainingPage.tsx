@@ -13,7 +13,7 @@ import { RoutineFooter } from '../../components/routines/RoutineFooter'
 import { useMatchedMediaHeight } from '../../components/routines/useMatchedMediaHeight'
 import { TrainingExitControl } from '../../components/training/TrainingExitControl'
 import { routineGuide } from '../../features/coachContext/liveCoachContexts'
-import { configuredPresenter, resolveRoutineDemo } from '../../features/demo/demoPresenter'
+import { useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { routineAnalyzerTitle } from '../../features/routines/analyzers/registry'
 import type { RoutineFeedback, RoutineFeedbackTone } from '../../features/routines/followAlong/feedbackPolicy'
@@ -100,8 +100,9 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
   const demoMedia = useMatchedMediaHeight<HTMLDivElement>()
   const arrangement = useMediaArrangement()
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const demo = useMemo(() => resolveRoutineDemo(program, configuredPresenter()), [program])
   const { chapter, courseSnapshot } = runtime
+  const presenter = useRoutinePresenter(program, chapter.id)
+  const { demo } = presenter
   const coach = coachLine(runtime)
   const heading = scope.kind === 'full' ? `${program.title} · 整套跟练` : `${program.title} · ${chapterDisplayName(scopeChapters(program, scope)[0])}`
   const capturing = runtime.cameraMode === 'live' || runtime.cameraMode === 'demo'
@@ -148,7 +149,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
     >
       <div
         className="imm-media"
-        style={routineColumns(demo.contentAspect)}
+        style={routineColumns(program.video.contentAspect)}
         data-testid="routine-training-layout"
         data-layout="immersive"
         data-arrangement={arrangement}
@@ -172,6 +173,9 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
             onMetadata={runtime.onStageMetadata}
             onError={runtime.onStageError}
             onReload={runtime.reloadStage}
+            onPresenterChange={presenter.selectPresenter}
+            onPresenterFailure={presenter.onMediaFailure}
+            catalogStatus={presenter.catalogStatus}
           />
         </div>
         <div className="min-w-0" data-layout-region="camera">

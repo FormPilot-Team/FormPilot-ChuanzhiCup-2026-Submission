@@ -139,6 +139,14 @@
     border-radius: 18px;
     background: #0b111b;
   }
+  .imm-presenter-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 0 3px 8px; }
+  .imm-presenter-options { display: flex; flex-shrink: 0; gap: 6px; }
+  .imm-presenter-options [aria-pressed="true"] { color: #e4fff6; background: rgb(145 230 210 / 0.18); border-color: rgb(145 230 210 / 0.5); }
+  .imm-presenter-note { flex: 1; min-width: 180px; color: #b9c8d9; font-size: 12px; line-height: 1.6; }
+  .imm-demo-transparent { background: radial-gradient(ellipse at 50% 75%, rgb(145 230 210 / 0.09), transparent 64%); }
+  .imm-digital-human-layer { position: absolute; inset: 0; pointer-events: none; }
+  .imm-digital-picture { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .imm-digital-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .imm-blocking {
     position: absolute;
     inset: 0;

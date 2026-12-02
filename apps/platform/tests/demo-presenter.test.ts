@@ -15,6 +15,7 @@ function aligned(overrides: Partial<PresenterAsset> = {}): PresenterAsset {
     durationSeconds: program.video.durationSeconds,
     alignedTo: program.video.src,
     chapterStartSeconds: program.chapters.map((chapter) => chapter.startSeconds),
+    transparency: { mode: 'webm-alpha' },
     ...overrides,
   }
 }
@@ -47,9 +48,39 @@ describe('DemoStage presenter (Web V1.1 C5)', () => {
   })
 
   it('reads the presenter from the build setting; the URL override exists in DEV only', () => {
-    expect(configuredPresenter({ DEV: false }, '?presenter=cartoon')).toBe('real')
+    expect(configuredPresenter({ DEV: false }, '?presenter=cartoon')).toBe('digital-human')
     expect(configuredPresenter({ DEV: false, VITE_DEMO_PRESENTER: 'digital-human' }, '')).toBe('digital-human')
     expect(configuredPresenter({ DEV: true }, '?presenter=cartoon')).toBe('cartoon')
-    expect(configuredPresenter({ DEV: true }, '?presenter=nonsense')).toBe('real')
+    expect(configuredPresenter({ DEV: true }, '?presenter=nonsense')).toBe('digital-human')
+  })
+
+  it('rejects non-finite times and metadata rather than accepting NaN alignment', () => {
+    for (const asset of [aligned({ durationSeconds: NaN }), aligned({ width: 0 }), aligned({ contentAspect: Infinity }), aligned({ chapterStartSeconds: program.chapters.map(() => NaN) })]) {
+      expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }).fallback).toBe('not_aligned')
+    }
+  })
+
+  it('requires explicitly declared transparency before using a digital-human video', () => {
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [aligned({ transparency: undefined })] }).fallback).toBe('transparency_missing')
+  })
+
+  it('uses the anomaly configuration per chapter, preserving minor defects', () => {
+    const asset = aligned({ chapterIssues: [
+      { chapterId: 'bdj-1', severity: 'severe', reason: '交付清单标注动作方向错误' },
+      { chapterId: 'bdj-2', severity: 'minor', reason: '轻微拼接' },
+      { chapterId: 'bdj-close', severity: 'missing', reason: '未交付收势' },
+    ] })
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }, 'bdj-1')).toMatchObject({ presenter: 'real', fallback: 'chapter_unavailable', fallbackDetail: '交付清单标注动作方向错误' })
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }, 'bdj-2').presenter).toBe('digital-human')
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }, 'bdj-close').fallback).toBe('chapter_unavailable')
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }, 'bdj-open').presenter).toBe('digital-human')
+  })
+
+  it('falls back after media failure but never overrides an explicit real-person selection', () => {
+    const asset = aligned(), failed = new Set([asset.src])
+    expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [asset] }, 'bdj-open', failed).fallback).toBe('media_error')
+    const real = resolveRoutineDemo(program, 'real', { baduanjin: [asset] }, 'bdj-open', failed)
+    expect(real.presenter).toBe('real')
+    expect(real.fallback).toBeUndefined()
   })
 })
