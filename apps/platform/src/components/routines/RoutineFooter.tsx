@@ -1,5 +1,6 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
-import { Check, Pause, Play, SkipForward, Square, Volume2, VolumeX } from 'lucide-react'
+import { Check, LoaderCircle, Pause, Play, SkipForward, Square, Volume2, VolumeX } from 'lucide-react'
+import type { RoutinePrimaryControl } from '../../features/routines/primaryControl'
 import { chapterDisplayName, formatClock } from '../../features/routines/scope'
 import type { RoutineChapter, RoutineProgram } from '../../features/routines/types'
 import { cn } from '../../lib/cn'
@@ -11,7 +12,7 @@ interface RoutineFooterProps {
   chapter: RoutineChapter
   elapsedSeconds: number
   totalSeconds: number
-  paused: boolean
+  primaryControl: RoutinePrimaryControl
   canControl: boolean
   canJump: boolean
   /** The routine played to its end: every chapter counts as done. */
@@ -19,7 +20,7 @@ interface RoutineFooterProps {
   voiceEnabled: boolean
   voiceAvailable: boolean
   onSelectChapter: (chapterId: string) => void
-  onPause: () => void
+  onPrimaryAction: () => void
   onToggleVoice: () => void
   onEnd: () => void
 }
@@ -36,8 +37,8 @@ function stepMark(chapter: RoutineChapter): string {
  * end controls. Same props, behaviour and test hooks as before; only the presentation changed.
  */
 export function RoutineFooter({
-  program, chapters, chapter, elapsedSeconds, totalSeconds, paused, canControl, canJump, finished = false, voiceEnabled, voiceAvailable,
-  onSelectChapter, onPause, onToggleVoice, onEnd,
+  program, chapters, chapter, elapsedSeconds, totalSeconds, primaryControl, canControl, canJump, finished = false, voiceEnabled, voiceAvailable,
+  onSelectChapter, onPrimaryAction, onToggleVoice, onEnd,
 }: RoutineFooterProps) {
   const accent = ROUTINE_ACCENT[program.accent]
   const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, elapsedSeconds / totalSeconds)) : 0
@@ -100,8 +101,9 @@ export function RoutineFooter({
         <button type="button" onClick={onToggleVoice} disabled={!voiceAvailable} aria-pressed={!voiceEnabled} aria-label={voiceAvailable ? voiceEnabled ? '静音' : '开启语音' : '语音不可用'} title={voiceAvailable ? voiceEnabled ? '语音提示已开启' : '语音提示已关闭' : '语音不可用'} className="imm-round">
           {voiceEnabled && voiceAvailable ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
         </button>
-        <button type="button" onClick={onPause} disabled={!canControl} aria-label={paused ? '继续训练' : '暂停训练'} className="imm-round imm-round-main">
-          {paused ? <Play size={22} fill="currentColor" aria-hidden="true" /> : <Pause size={22} fill="currentColor" aria-hidden="true" />}
+        <button type="button" onClick={onPrimaryAction} disabled={primaryControl.disabled} aria-label={primaryControl.label} title={primaryControl.hint} className="imm-round imm-round-main content-center gap-0.5" data-testid="routine-primary-control" data-action={primaryControl.action}>
+          {primaryControl.pending ? <LoaderCircle size={21} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : primaryControl.action === 'pause' ? <Pause size={21} fill="currentColor" aria-hidden="true" /> : <Play size={21} fill="currentColor" aria-hidden="true" />}
+          <span className="text-[10px] font-bold leading-none">{primaryControl.shortLabel}</span>
         </button>
         <AlertDialog.Root>
           <AlertDialog.Trigger asChild><button type="button" disabled={!canControl} aria-label="结束训练" className="imm-round"><Square size={17} fill="currentColor" aria-hidden="true" /></button></AlertDialog.Trigger>

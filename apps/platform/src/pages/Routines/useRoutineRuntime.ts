@@ -124,6 +124,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const gestureViewRef = useRef<{ action?: GestureAction; progress: number }>({ progress: 0 })
   const rafRef = useRef(0)
   const generationRef = useRef(0)
+  const cameraStartingRef = useRef(false)
   const completedRef = useRef(false)
   const sessionStatusRef = useRef<RoutineSessionStatus>('ready')
   const stageStatusRef = useRef<StageStatus>('loading')
@@ -465,6 +466,15 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const togglePauseRef = useRef(togglePause)
   togglePauseRef.current = togglePause
 
+  const confirmStart = useCallback(() => {
+    if (completedRef.current || sessionStatusRef.current !== 'active'
+      || courseRef.current.getSnapshot().state !== 'PREPARING'
+      || cameraMode !== 'live' && cameraMode !== 'demo'
+      || stageStatusRef.current !== 'ready' || !framingRef.current.valid || poseUnavailableRef.current) return
+    // Confirmation still needs the next valid pose frame and the existing countdown.
+    startGestureConfirmedRef.current = true
+  }, [cameraMode])
+
   const toggleVoice = useCallback(() => {
     const next = !voiceEnabledRef.current
     if (!next) dispatchVoiceEvent({ kind: 'mute', at: performance.now() })
@@ -664,7 +674,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
 
   const startCamera = useCallback(async () => {
     const video = cameraVideoRef.current
-    if (!video || completedRef.current) return
+    if (!video || completedRef.current || cameraStartingRef.current || cameraMode === 'live' || cameraMode === 'demo') return
+    cameraStartingRef.current = true
     generationRef.current += 1
     const generation = generationRef.current
     cancelAnimationFrame(rafRef.current)
@@ -695,8 +706,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       reportCameraFailure(error, cameraReady ? 'model' : 'camera')
       if (cameraReady && debug) console.error('Pose model initialization failed', error)
       cameraRef.current.stop(video)
+    } finally {
+      cameraStartingRef.current = false
     }
-  }, [beginLoop, clearCameraFailure, debug, reportCameraFailure])
+  }, [beginLoop, cameraMode, clearCameraFailure, debug, reportCameraFailure])
 
   // synthetic 测试模式：自动开始并输入标准姿态（仅开发环境）
   useEffect(() => {
@@ -746,7 +759,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const gesturePrompt = sessionStatus === 'paused'
     ? '双手在胸前合拢并保持，继续跟练'
     : courseSnapshot.state === 'PREPARING' && framing.valid && stageStatus === 'ready'
-      ? '双手在胸前合拢并保持，开始跟练'
+      ? '点击下方开始，或双手在胸前合拢并保持'
       : undefined
   const preparationMessage = courseSnapshot.state === 'PAUSED' && sessionStatus !== 'paused'
     ? '已自动暂停：请回到画面中，识别到后继续播放'
@@ -797,6 +810,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     completion,
     coachContext,
     startCamera,
+    confirmStart,
     togglePause,
     toggleVoice,
     toggleVideoSound,

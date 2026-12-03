@@ -16,6 +16,7 @@ import { routineGuide } from '../../features/coachContext/liveCoachContexts'
 import { useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { routineAnalyzerTitle } from '../../features/routines/analyzers/registry'
+import { routinePrimaryControl } from '../../features/routines/primaryControl'
 import type { RoutineFeedback, RoutineFeedbackTone } from '../../features/routines/followAlong/feedbackPolicy'
 import { liveChecks } from '../../features/routines/followAlong/liveChecks'
 import type { FollowAlongMatch } from '../../features/routines/followAlong/matcher'
@@ -108,6 +109,11 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
   const capturing = runtime.cameraMode === 'live' || runtime.cameraMode === 'demo'
   const outOfFrame = capturing && courseSnapshot.state === 'ACTIVE' && !runtime.framing.valid && !runtime.poseUnavailable
   const finished = runtime.sessionStatus === 'completed' || courseSnapshot.state === 'TRANSITION' || courseSnapshot.state === 'COURSE_COMPLETE'
+  const primaryControl = routinePrimaryControl({
+    cameraMode: runtime.cameraMode, courseState: courseSnapshot.state, sessionStatus: runtime.sessionStatus,
+    stageStatus: runtime.stageStatus, framingValid: runtime.framing.valid,
+    poseUnavailable: runtime.poseUnavailable, countdown: courseSnapshot.countdown,
+  })
   const following = capturing && courseSnapshot.state === 'ACTIVE' && runtime.sessionStatus === 'active'
   const analyzerTitle = useMemo(() => routineAnalyzerTitle(program), [program])
   const checks = liveChecks({
@@ -215,14 +221,18 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
           chapter={chapter}
           elapsedSeconds={Math.max(0, runtime.stageTime - runtime.step.startSeconds)}
           totalSeconds={runtime.totalSeconds}
-          paused={runtime.sessionStatus === 'paused'}
+          primaryControl={primaryControl}
           canControl={runtime.sessionStatus === 'active' || runtime.sessionStatus === 'paused'}
           canJump={scope.kind === 'full' && runtime.sessionStatus !== 'completed' && runtime.stageStatus === 'ready'}
           finished={finished}
           voiceEnabled={runtime.voiceEnabled}
           voiceAvailable={runtime.voiceAvailable}
           onSelectChapter={runtime.selectChapter}
-          onPause={runtime.togglePause}
+          onPrimaryAction={() => {
+            if (primaryControl.action === 'camera') void runtime.startCamera()
+            else if (primaryControl.action === 'start') runtime.confirmStart()
+            else if (primaryControl.action === 'pause' || primaryControl.action === 'resume') runtime.togglePause()
+          }}
           onToggleVoice={runtime.toggleVoice}
           onEnd={runtime.finish}
         />
