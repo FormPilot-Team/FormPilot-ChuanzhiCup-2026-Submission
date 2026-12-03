@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RoutineProgram } from '../routines/types'
 import { configuredPresenter, resolveRoutineDemo, type DemoPresenter } from './demoPresenter'
 import { loadDigitalHumanAssets } from './digitalHumanManifest'
+import { withLegacyModel } from './legacyPresenter'
 
 /** Presenter state is independent of the training/camera/session runtime. */
 export function useRoutinePresenter(program: RoutineProgram, chapterId: string) {
@@ -24,7 +25,9 @@ export function useRoutinePresenter(program: RoutineProgram, chapterId: string) 
     return () => { window.clearTimeout(timeout); controller.abort() }
   }, [catalog, requested])
 
-  const demo = useMemo(() => resolveRoutineDemo(program, requested, catalog?.assets ?? {}, chapterId, failedSources), [program, requested, catalog, chapterId, failedSources])
+  const demo = useMemo(() => withLegacyModel(program,
+    resolveRoutineDemo(program, requested, catalog?.assets ?? {}, chapterId, failedSources),
+    catalog?.status, failedSources), [program, requested, catalog, chapterId, failedSources])
   const onMediaFailure = useCallback((src: string) => {
     setFailedSources((current) => new Set([...current, src]))
   }, [])

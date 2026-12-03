@@ -1,4 +1,4 @@
-import { useCallback, useState, type Ref, type RefObject } from 'react'
+import { lazy, Suspense, useCallback, useState, type Ref, type RefObject } from 'react'
 import { CircleAlert, LoaderCircle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import type { CourseSnapshot } from '../../features/course/CourseController'
 import { DEMO_PRESENTER_LABEL, PRESENTER_FALLBACK_TEXT, type DemoPresenter, type ResolvedDemo } from '../../features/demo/demoPresenter'
@@ -9,6 +9,8 @@ import { cn } from '../../lib/cn'
 import { DiagnosticsDetails } from '../diagnostics/DiagnosticsDetails'
 import { ROUTINE_ACCENT } from '../routines/routineTheme'
 import { DigitalHumanMedia } from './DigitalHumanMedia'
+
+const LegacyModelDemo = lazy(() => import('./LegacyModelDemo'))
 
 interface DemoStageProps {
   program: RoutineProgram
@@ -81,9 +83,10 @@ export function DemoStage({
       data-presenter={visiblePresenter}
       data-presenter-requested={demo.requested}
       data-presenter-fallback={demo.fallback ?? ''}
+      data-renderer={demo.renderer ?? 'video'}
     >
       <div className="imm-panel-head">
-        <h2 id="routine-stage-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />标准示范 · {DEMO_PRESENTER_LABEL[visiblePresenter]}</h2>
+        <h2 id="routine-stage-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />{demo.renderer === 'legacy-model' && digitalVisible ? '旧版预览' : '标准示范'} · {DEMO_PRESENTER_LABEL[visiblePresenter]}</h2>
         {stageProblem ? null : <span className={cn('imm-chip max-w-[44%] truncate', accent.chip)} data-testid="routine-stage-chapter">{chapterDisplayName(chapter)}</span>}
         <span className="imm-chip ml-auto shrink-0 tabular-nums" data-testid="routine-stage-playback">
           {playing ? <Play size={13} fill="currentColor" aria-hidden="true" /> : <Pause size={13} fill="currentColor" aria-hidden="true" />}
@@ -120,7 +123,9 @@ export function DemoStage({
           onError={onError}
           data-testid="routine-stage-video"
         />
-        {selectedDigital ? <DigitalHumanMedia key={demo.src} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /> : null}
+        {selectedDigital ? demo.renderer === 'legacy-model' ? (
+          <Suspense fallback={null}><LegacyModelDemo key={`${demo.src}:${program.id}`} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} alignedTo={program.video.src} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /></Suspense>
+        ) : <DigitalHumanMedia key={demo.src} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /> : null}
 
         {stageStatus === 'loading' ? (
           <div className="absolute inset-0 overflow-y-auto bg-slate-950/70 p-4 text-center text-white" role="status" data-testid="routine-stage-loading" data-stage-slow={stageSlow ? 'true' : 'false'}>
@@ -188,7 +193,7 @@ export function DemoStage({
           ))}
         </div>
         <p role="status" className="imm-presenter-note" data-testid="routine-presenter-note">
-          {demo.requested === 'real' ? '真人示范' : catalogStatus === 'loading' ? '正在检查数字人示范，当前使用真人示范。' : catalogStatus === 'invalid' ? '数字人配置未通过校验，当前使用真人示范。' : catalogStatus === 'unavailable' ? '暂时无法读取数字人配置，当前使用真人示范。' : demo.fallback ? PRESENTER_FALLBACK_TEXT[demo.fallback] : selectedDigital && !digitalVisible ? '正在准备数字人示范，当前使用真人示范。' : '透明数字人示范'}
+          {demo.renderer === 'legacy-model' ? digitalVisible ? '旧版数字人 · 二维轨迹近似演示，转身与手法请参考真人。' : '旧版数字人准备中或当前轨迹不完整，暂用真人示范。' : demo.requested === 'real' ? '真人示范' : catalogStatus === 'loading' ? '正在检查数字人示范，当前使用真人示范。' : catalogStatus === 'invalid' ? '数字人配置未通过校验，当前使用真人示范。' : catalogStatus === 'unavailable' ? '暂时无法读取数字人配置，当前使用真人示范。' : demo.fallback ? PRESENTER_FALLBACK_TEXT[demo.fallback] : selectedDigital && !digitalVisible ? '正在准备数字人示范，当前使用真人示范。' : '透明数字人示范'}
           {demo.fallbackDetail ? <span>（{demo.fallbackDetail}）</span> : null}
         </p>
       </div>

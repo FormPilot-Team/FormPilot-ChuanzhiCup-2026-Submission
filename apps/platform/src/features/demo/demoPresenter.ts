@@ -67,6 +67,9 @@ export const PRESENTER_FALLBACK_TEXT: Readonly<Record<PresenterFallbackReason, s
 export interface ResolvedDemo {
   presenter: DemoPresenter
   requested: DemoPresenter
+  /** Old rigged-model preview is explicitly separate from delivered transparent videos. */
+  renderer?: 'legacy-model'
+  poseTrackSrc?: string
   fallback?: PresenterFallbackReason
   src: string
   posterSrc: string

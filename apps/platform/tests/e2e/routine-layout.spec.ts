@@ -29,7 +29,7 @@ function overlap(a: { x: number; y: number; width: number; height: number }, b: 
 }
 
 async function openTraining(page: Page, path: string) {
-  await page.goto(path)
+  await page.goto(path.includes('presenter=') ? path : `${path}${path.includes('?') ? '&' : '?'}presenter=real`)
   await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-stage-status', 'ready', { timeout: 20_000 })
   await expect(page.getByTestId('routine-training-layout')).toHaveAttribute('data-layout', 'immersive')
 }
@@ -119,13 +119,15 @@ test('C2: all four routines and a single-form route use the same immersive contr
   await page.screenshot({ path: 'test-results/routine-layout-baduanjin-single-form-1440x900.png', fullPage: true })
 })
 
-test('C5: a requested presenter without a delivered, aligned asset falls back to the real-person video', async ({ page }) => {
+test('C5: a requested presenter with unavailable video and legacy model falls back to the real-person video', async ({ page }) => {
+  await page.route('**/assets/digital-human/manifest.json', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/assets/digital-human/formpilot-instructor.glb', (route) => route.fulfill({ status: 404 }))
   await page.setViewportSize({ width: 1440, height: 900 })
   await openTraining(page, '/routines/baduanjin/train?fixture=synthetic&presenter=digital-human')
   const stage = page.getByTestId('routine-stage')
   await expect(stage).toHaveAttribute('data-presenter', 'real')
   await expect(stage).toHaveAttribute('data-presenter-requested', 'digital-human')
-  await expect(stage).toHaveAttribute('data-presenter-fallback', 'asset_missing')
+  await expect(stage).toHaveAttribute('data-presenter-fallback', 'media_error')
   await expect(page.getByTestId('routine-stage-video')).toHaveAttribute('src', /baduanjin/)
   await expect(page.getByRole('heading', { level: 2, name: /标准示范 · 真人/ })).toBeVisible()
 })

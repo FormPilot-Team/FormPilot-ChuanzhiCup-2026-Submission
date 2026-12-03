@@ -17,16 +17,17 @@ async function openReady(page: Page, query = '') {
   await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 25_000 })
 }
 
-test('72: all four routines default to digital intent and honestly fall back when manifest is absent', async ({ page }) => {
+test('72: all four routines retain real fallback when manifest and legacy model are unavailable', async ({ page }) => {
   test.setTimeout(90_000)
   await page.route('**/assets/digital-human/manifest.json', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/assets/digital-human/formpilot-instructor.glb', (route) => route.fulfill({ status: 404 }))
   for (const id of DIGITAL_FIXTURE_ROUTINES) {
     await page.goto(`/routines/${id}/train`)
     await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 25_000 })
     await expect(stage(page)).toHaveAttribute('data-presenter-requested', 'digital-human')
     await expect(stage(page)).toHaveAttribute('data-presenter', 'real')
-    await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'asset_missing')
-    await expect(page.getByTestId('routine-presenter-note')).toContainText('尚未提供')
+    await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'media_error', { timeout: 30_000 })
+    await expect(page.getByTestId('routine-presenter-note')).toContainText('真人示范')
     await expect(master(page)).toHaveAttribute('src', `/assets/routines/${id}-standard.mp4`)
     await expect(page.getByTestId('routine-digital-video')).toHaveCount(0)
     await page.screenshot({ path: `test-results/digital-human-72-${id}-real-fallback.png`, fullPage: true })
