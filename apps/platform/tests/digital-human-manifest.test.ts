@@ -1,181 +1,114 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DIGITAL_HUMAN_MANIFEST_PATH, loadDigitalHumanAssets } from '../src/features/demo/digitalHumanManifest'
-import { getRoutineProgram } from '../src/features/routines/programs'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { detectCoachMode, coachMediaSource, type CoachModeProbe } from '../src/features/demo/digitalHuman/coachMode'
+import {
+  chapterFallsBack, digitalHumanRoutine, inCoverageGap, inFallbackRange, issuesBetween, parseDigitalHumanManifest,
+  type DigitalHumanManifest,
+} from '../src/features/demo/digitalHuman/manifest'
+import { presenterAligned, resolveRoutineDemo, type PresenterAsset } from '../src/features/demo/demoPresenter'
+import { getRoutineProgram, ROUTINE_PROGRAMS } from '../src/features/routines/programs'
 import type { RoutineId } from '../src/features/routines/types'
 
-function delivered(id: RoutineId = 'baduanjin', overrides: Record<string, unknown> = {}) {
-  const program = getRoutineProgram(id)
-  return {
-    presenter: 'digital-human',
-    src: `/assets/digital-human/${id}-split.mp4`,
-    posterSrc: `/assets/digital-human/${id}-poster.png`,
-    width: 1280,
-    height: 360,
-    contentAspect: 16 / 9,
-    durationSeconds: program.video.durationSeconds,
-    alignedTo: program.video.src,
-    chapterStartSeconds: program.chapters.map((chapter) => chapter.startSeconds),
-    transparency: { mode: 'split-alpha', alphaSide: 'right', invertAlpha: false },
-    ...overrides,
-  }
-}
+const manifest = parseDigitalHumanManifest(JSON.parse(readFileSync('public/assets/routines/digital-human/digital-human-manifest.json', 'utf8'))) as DigitalHumanManifest
+const external = JSON.parse(readFileSync('../../assets-manifest/platform.json', 'utf8')) as { files: Array<{ path: string; size: number; sha256: string; runtime: boolean; class: string }> }
+const externalByPath = new Map(external.files.map((entry) => [entry.path, entry]))
 
-function fetchJson(value: unknown, status = 200) {
-  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(value), { status }))
-  vi.stubGlobal('fetch', fetcher)
-  return fetcher
-}
-
-function manifest(asset = delivered()) {
-  return { schemaVersion: 1, routines: { baduanjin: { asset } } }
-}
-
-afterEach(() => vi.unstubAllGlobals())
-
-describe('proposed #72 local digital-human manifest adapter', () => {
-  it('loads all four routines using one local request and preserves chapter/fallback metadata', async () => {
-    const routines = Object.fromEntries((['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing'] as const).map((id) => [id, { asset: delivered(id) }]))
-    routines.baduanjin.asset = delivered('baduanjin', {
-      chapterIssues: [
-        { chapterId: 'bdj-1', severity: 'severe', reason: '  测试夹具：手臂方向错误  ' },
-        { chapterId: 'bdj-2', severity: 'missing', reason: '测试夹具：该章节素材缺失' },
-        { chapterId: 'bdj-3', severity: 'minor', reason: '测试夹具：轻微拼接痕迹' },
-      ],
-    })
-    const fetcher = fetchJson({ schemaVersion: 1, routines })
-    const result = await loadDigitalHumanAssets()
-    expect(result.status).toBe('ready')
-    expect(Object.keys(result.assets)).toEqual(['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing'])
-    expect(result.assets.baduanjin?.[0]).toMatchObject({
-      transparency: { mode: 'split-alpha', alphaSide: 'right', invertAlpha: false },
-      chapterIssues: [{ chapterId: 'bdj-1', severity: 'severe', reason: '测试夹具：手臂方向错误' }, { severity: 'missing' }, { severity: 'minor' }],
-    })
-    expect(fetcher).toHaveBeenCalledExactlyOnceWith(DIGITAL_HUMAN_MANIFEST_PATH, {
-      signal: undefined, cache: 'no-store', redirect: 'error', mode: 'same-origin', credentials: 'omit',
-    })
+describe('digital-human manifest (dh-1.0.0 development assets)', () => {
+  it('parses and covers all four routines on the shared stage canvas', () => {
+    expect(manifest).toBeDefined()
+    expect(manifest.status).toBe('development-integration')
+    expect(manifest.routines.map((r) => r.routineId).sort()).toEqual(ROUTINE_PROGRAMS.map((p) => p.id).sort())
+    expect(manifest.stage).toEqual({ canvasWidth: 1200, canvasHeight: 1080, bodyHeight: 720, floorY: 1000, rule: expect.any(String) })
   })
 
-  it('accepts empty and partial packages without inventing videos for absent routines', async () => {
-    fetchJson({ schemaVersion: 1, routines: {} })
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'ready' })
-    fetchJson(manifest())
-    const loaded = await loadDigitalHumanAssets()
-    expect(Object.keys(loaded.assets)).toEqual(['baduanjin'])
-  })
-
-  it('accepts explicit WebM alpha without split-channel settings', async () => {
-    fetchJson(manifest(delivered('baduanjin', { src: '/assets/digital-human/baduanjin-alpha.webm', width: 640, transparency: { mode: 'webm-alpha' } })))
-    expect((await loadDigitalHumanAssets()).status).toBe('ready')
-  })
-
-  it.each([
-    'https://example.org/a.mp4', '//example.org/a.mp4', 'javascript:alert(1)', 'data:video/mp4;base64,AA',
-    'blob:https://example.org/id', '/assets/routines/a.mp4', '/assets/digital-human/../a.mp4',
-    '/assets/digital-human/./a.mp4', '/assets/digital-human/a//b.mp4', '/assets/digital-human/%2e%2e/a.mp4',
-    '/assets/digital-human/a%2fb.mp4', '/assets/digital-human/a.mp4?remote=https://example.org',
-    '/assets/digital-human/a.mp4#x', '/assets/digital-human/a\\b.mp4', '/assets/digital-human/a.mp4\n',
-  ])('rejects external, ambiguous or traversing media path %s', async (src) => {
-    fetchJson(manifest(delivered('baduanjin', { src })))
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'invalid' })
-  })
-
-  it('validates poster paths as strictly as video paths', async () => {
-    fetchJson(manifest(delivered('baduanjin', { posterSrc: 'https://example.org/poster.png' })))
-    expect((await loadDigitalHumanAssets()).status).toBe('invalid')
-  })
-
-  it.each([
-    { width: 0 }, { height: -2 }, { width: 1281 }, { width: 1280.5 }, { contentAspect: 0 },
-    { durationSeconds: 0 }, { durationSeconds: '728.3' }, { contentAspect: 1280 / 360 },
-    { transparency: { mode: 'opaque' } }, { transparency: { mode: 'split-alpha', alphaSide: 'top' } },
-    { transparency: { mode: 'split-alpha', invertAlpha: 'false' } }, { transparency: undefined },
-    { src: '/assets/digital-human/not-alpha.mp4', transparency: { mode: 'webm-alpha' } },
-    { src: '/assets/digital-human/alpha.webm', transparency: { mode: 'webm-alpha', alphaSide: 'right' } },
-    { presenter: 'cartoon' }, { extraField: 'unsupported' },
-  ])('rejects invalid geometry/transparency or non-digital configuration %j', async (overrides) => {
-    fetchJson(manifest(delivered('baduanjin', overrides)))
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'invalid' })
-  })
-
-  it('rejects non-finite values even when a non-JSON transport mock returns them', async () => {
-    for (const overrides of [{ width: Infinity }, { height: NaN }, { contentAspect: NaN }, { durationSeconds: Infinity }, { chapterStartSeconds: [NaN, ...delivered().chapterStartSeconds.slice(1)] }]) {
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => manifest(delivered('baduanjin', overrides)) }))
-      expect((await loadDigitalHumanAssets()).status).toBe('invalid')
+  it.each(ROUTINE_PROGRAMS.map((p) => p.id))('%s keeps the original timeline: duration, chapters and alignment target', (id) => {
+    const program = getRoutineProgram(id)
+    const routine = digitalHumanRoutine(manifest, id)!
+    expect(routine.alignedTo).toBe(program.video.src)
+    expect(routine.duration).toBe(program.video.durationSeconds)
+    expect(routine.chapterTimeline.map((c) => [c.id, c.start, c.end])).toEqual(program.chapters.map((c) => [c.id, c.startSeconds, c.endSeconds]))
+    expect(routine.chapterStartSeconds).toEqual(program.chapters.map((c) => c.startSeconds))
+    // the encoded media are within 0.05 s of the program (Opus framing adds up to 44 ms on 太极拳)
+    for (const file of [routine.transparentVideo.web, routine.packedAlphaVideo, routine.fallbackVideo]) {
+      expect(Math.abs(file.durationSeconds - program.video.durationSeconds)).toBeLessThan(0.05)
     }
   })
 
-  it('requires the full original timeline and keeps the existing alignment gate', async () => {
-    const starts = delivered().chapterStartSeconds
-    for (const overrides of [
-      { alignedTo: '/assets/routines/taijiquan-standard.mp4' },
-      { durationSeconds: getRoutineProgram('baduanjin').video.durationSeconds + 0.1 },
-      { chapterStartSeconds: starts.slice(1) },
-      { chapterStartSeconds: starts.map((time, index) => index === 3 ? time + 0.1 : time) },
-      { chapterStartSeconds: starts.map((time, index) => index === 1 ? 0 : time) },
-      { chapterStartSeconds: starts.map((time, index) => index === 0 ? -0.01 : time) },
-    ]) {
-      fetchJson(manifest(delivered('baduanjin', overrides)))
-      expect((await loadDigitalHumanAssets()).status).toBe('invalid')
+  it.each(ROUTINE_PROGRAMS.map((p) => p.id))('%s presenter asset passes demoPresenter alignment unchanged', (id) => {
+    const program = getRoutineProgram(id)
+    const asset = manifest.demoPresenterAssets[id] as PresenterAsset
+    expect(presenterAligned(program, asset)).toBe(true)
+    const assets: Partial<Record<RoutineId, PresenterAsset[]>> = { [id]: [asset] }
+    const resolved = resolveRoutineDemo(program, 'digital-human', assets)
+    expect(resolved.presenter).toBe('digital-human')
+    expect(resolved.fallback).toBeUndefined()
+    // the real-person presenter is untouched
+    expect(resolveRoutineDemo(program, 'real', assets).src).toBe(program.video.src)
+  })
+
+  it('lists every media file in assets-manifest with the same hash, outside git and outside the runtime set', () => {
+    for (const routine of manifest.routines) {
+      const files = [routine.transparentVideo.web, routine.packedAlphaVideo, routine.fallbackVideo, routine.poster]
+      for (const file of files) {
+        expect(file.src.startsWith(`${manifest.mediaRoot}/${routine.routineId}/`)).toBe(true)
+        const entry = externalByPath.get(`public${file.src}`)
+        expect(entry, file.src).toBeDefined()
+        expect(entry!.sha256).toBe(file.sha256)
+        expect(entry!.runtime).toBe(false)
+        expect(entry!.class).toBe('licence-unconfirmed')
+        if ('bytes' in file) expect(entry!.size).toBe(file.bytes)
+      }
+      expect(JSON.stringify(routine)).not.toMatch(/_dh_alpha_hd\./)
     }
   })
 
-  it.each([
-    { issues: [{ chapterId: 'unknown', severity: 'severe', reason: 'invalid chapter' }] },
-    { issues: [{ chapterId: 'bdj-1', severity: 'severe', reason: '   ' }] },
-    { issues: [{ chapterId: 'bdj-1', severity: 'critical', reason: 'unsupported severity' }] },
-    { issues: [{ chapterId: 'bdj-1', severity: 'minor', reason: 'a' }, { chapterId: 'bdj-1', severity: 'severe', reason: 'b' }] },
-    { issues: [{ chapterId: 'bdj-1', severity: 'severe', reason: 'a', url: 'https://example.org' }] },
-  ])('rejects invalid or contradictory chapter issues %j', async ({ issues }) => {
-    fetchJson(manifest(delivered('baduanjin', { chapterIssues: issues })))
-    expect((await loadDigitalHumanAssets()).status).toBe('invalid')
+  it('falls back to the real-person video for every major issue and every coverage gap', () => {
+    for (const routine of manifest.routines) {
+      const ids = new Set(routine.chapterTimeline.map((c) => c.id))
+      expect(routine.fallbackPlan.chapterIds.every((id) => ids.has(id))).toBe(true)
+      for (const issue of routine.knownIssues.filter((i) => i.severity === 'major')) {
+        expect(inFallbackRange(routine, (issue.start + issue.end) / 2)).toBe(true)
+        const touched = routine.chapterTimeline.filter((c) => c.start < issue.end && c.end > issue.start)
+        expect(touched.every((c) => chapterFallsBack(routine, c.id))).toBe(true)
+      }
+      for (const [start, end] of routine.coverage.gaps) {
+        expect(inCoverageGap(routine, (start + end) / 2)).toBe(true)
+        expect(inFallbackRange(routine, (start + end) / 2)).toBe(true)
+      }
+    }
+    const wuqinxi = digitalHumanRoutine(manifest, 'wuqinxi')!
+    expect(wuqinxi.coverage.gaps).toEqual([[783.6, 822.5]])
+    expect(chapterFallsBack(wuqinxi, 'wqx-close')).toBe(true)
+    expect(chapterFallsBack(wuqinxi, 'wqx-1')).toBe(false)
+    expect(issuesBetween(wuqinxi, 280.5, 354)[0].severity).toBe('major')
+  })
+})
+
+describe('digital-human coach mode', () => {
+  const probe = (userAgent: string, webm: boolean, webgl: boolean): CoachModeProbe => ({
+    userAgent,
+    canPlayType: (type) => (type.startsWith('video/webm') ? (webm ? 'probably' : '') : 'probably'),
+    hasWebGL: () => webgl,
+  })
+  const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36'
+  const edge = `${chrome} Edg/158.0.4370.33`
+  const safari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_2) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15'
+
+  it('uses WebM alpha on Chromium browsers', () => {
+    expect(detectCoachMode(probe(chrome, true, true))).toBe('webm')
+    expect(detectCoachMode(probe(edge, true, false))).toBe('webm')
   })
 
-  it('rejects the whole package if a later routine is invalid rather than publishing partial assets', async () => {
-    fetchJson({ schemaVersion: 1, routines: { baduanjin: { asset: delivered() }, taijiquan: { asset: delivered('taijiquan', { src: 'https://example.org/taiji.mp4' }) } } })
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'invalid' })
+  it('uses the packed WebGL path on Safari even when it reports VP9, and the opaque MP4 without WebGL', () => {
+    expect(detectCoachMode(probe(safari, true, true))).toBe('packed')
+    expect(detectCoachMode(probe(safari, false, false))).toBe('mp4')
+    expect(detectCoachMode(undefined)).toBe('mp4')
   })
 
-  it.each([
-    null, [], { schemaVersion: 2, routines: {} }, { schemaVersion: '1', routines: {} },
-    { schemaVersion: 1, routines: [] }, { schemaVersion: 1, routines: { other: { asset: delivered() } } },
-    { schemaVersion: 1, routines: { baduanjin: {} } }, { schemaVersion: 1, routines: {}, remoteBase: 'https://example.org' },
-  ])('rejects unsupported manifest structure %j', async (value) => {
-    fetchJson(value)
-    expect((await loadDigitalHumanAssets()).status).toBe('invalid')
-  })
-
-  it('distinguishes missing media configuration, HTTP failure, network failure, and invalid JSON', async () => {
-    fetchJson({}, 404)
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'missing' })
-    fetchJson({}, 503)
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'unavailable' })
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network unavailable')))
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'unavailable' })
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>SPA fallback</html>', { status: 200 })))
-    expect(await loadDigitalHumanAssets()).toEqual({ assets: {}, status: 'invalid' })
-  })
-
-  it('does not start a request for an already-aborted load', async () => {
-    const controller = new AbortController()
-    controller.abort()
-    const fetcher = fetchJson(manifest())
-    await expect(loadDigitalHumanAssets(controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
-    expect(fetcher).not.toHaveBeenCalled()
-  })
-
-  it('never returns assets from a cancelled response even if the transport ignores cancellation', async () => {
-    const controller = new AbortController()
-    let finish!: (response: Response) => void
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise<Response>((resolve) => { finish = resolve })))
-    const loading = loadDigitalHumanAssets(controller.signal)
-    controller.abort()
-    finish(new Response(JSON.stringify(manifest())))
-    await expect(loading).rejects.toMatchObject({ name: 'AbortError' })
-  })
-
-  it('does not convert cancellation while JSON is loading into an invalid-package result', async () => {
-    const controller = new AbortController()
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => { controller.abort(); return manifest() } }))
-    await expect(loadDigitalHumanAssets(controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
+  it('maps each mode to its file', () => {
+    const routine = digitalHumanRoutine(manifest, 'baduanjin')!
+    expect(coachMediaSource(routine, 'webm')).toMatch(/_dh_alpha_web\.webm$/)
+    expect(coachMediaSource(routine, 'packed')).toMatch(/_dh_packed_alpha\.mp4$/)
+    expect(coachMediaSource(routine, 'mp4')).toMatch(/_dh_fallback\.mp4$/)
   })
 })
