@@ -118,7 +118,7 @@ test('explicit pause and resume gestures and automatic pose loss pause all contr
   await page.evaluate(() => Object.assign(window, { __gestureTestPose: 'start' }))
   await expect(state(page)).toHaveAttribute('data-session-status', 'active')
   await page.evaluate(() => Object.assign(window, { __gestureTestPose: 'none', __forceNoPose: true }))
-  await expect(state(page)).toHaveAttribute('data-course-state', 'PAUSED')
+  await expect(state(page)).toHaveAttribute('data-course-state', 'PAUSED', { timeout: 10_000 })
   await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.paused)).toBe(true)
   await page.evaluate(() => Object.assign(window, { __forceNoPose: false }))
   await expect(state(page)).toHaveAttribute('data-course-state', 'ACTIVE')

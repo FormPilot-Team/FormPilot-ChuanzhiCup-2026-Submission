@@ -542,6 +542,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (sessionStatusRef.current !== 'paused') {
       stageRef.current?.pause()
       lastComparisonRef.current = undefined
+      setStageTime(clock.seconds)
+      setCoveredSeconds(recorderRef.current.coveredSeconds())
       setStatus('paused')
       setCourseSnapshot(courseRef.current.pause(now))
       dispatchVoiceEvent({ kind: 'pause', text: '已暂停。', at: now })
@@ -553,7 +555,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (waitingForPose) autoPausedRef.current = true
     else setCourseSnapshot(courseRef.current.resume(now))
     dispatchVoiceEvent({ kind: 'resume', text: '继续跟练。', at: now })
-  }, [dispatchVoiceEvent, persist, setStatus, showGesture])
+  }, [clock, dispatchVoiceEvent, persist, setStatus, showGesture])
   const togglePauseRef = useRef(togglePause)
   togglePauseRef.current = togglePause
 

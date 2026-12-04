@@ -124,16 +124,17 @@ def package_digital_human(destination: Path, sources: list[tuple[Path, dict, flo
                 command += ['-metadata:s:v:0', 'alpha_mode=1']
             subprocess.run([*command, str(target)], check=True)
             inspection = json.loads(subprocess.check_output([
-                ffprobe, '-v', 'error', '-show_entries', 'stream=codec_type,width,height:stream_tags=alpha_mode:format=duration',
+                ffprobe, '-v', 'error', '-show_entries', 'stream=codec_type,width,height:stream_tags:format=duration',
                 '-of', 'json', str(target),
             ]))
             streams = inspection['streams']
+            tags = {key.lower(): value for key, value in streams[0].get('tags', {}).items()} if streams else {}
             duration = float(inspection['format']['duration'])
             effective_end = reference_end if trim_end is None else trim_end
             if (len(streams) != 1 or streams[0]['codec_type'] != 'video'
                     or (streams[0]['width'], streams[0]['height']) != (asset['width'], asset['height'])
                     or abs(duration - effective_end) > 0.08
-                    or source.suffix == '.webm' and streams[0].get('tags', {}).get('alpha_mode') != '1'):
+                    or source.suffix == '.webm' and tags.get('alpha_mode') != '1'):
                 raise ValueError(f'Exported video does not match the silent runtime specification: {target}')
             row.update({'durationSeconds': duration, 'playableEndSeconds': effective_end, 'audioStreams': 0})
         row['sha256'] = sha256(target)
