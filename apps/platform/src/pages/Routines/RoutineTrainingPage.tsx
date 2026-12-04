@@ -102,7 +102,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
   const arrangement = useMediaArrangement()
   const [detailsOpen, setDetailsOpen] = useState(false)
   const { chapter, courseSnapshot } = runtime
-  const presenter = useRoutinePresenter(program, chapter.id)
+  const presenter = useRoutinePresenter(program, chapter.id, runtime.stageTime, true)
   const { demo } = presenter
   const coach = coachLine(runtime)
   const heading = scope.kind === 'full' ? `${program.title} · 整套跟练` : `${program.title} · ${chapterDisplayName(scopeChapters(program, scope)[0])}`
@@ -155,7 +155,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
     >
       <div
         className="imm-media"
-        style={routineColumns(program.video.contentAspect)}
+        style={routineColumns(demo.contentAspect)}
         data-testid="routine-training-layout"
         data-layout="immersive"
         data-arrangement={arrangement}
@@ -179,7 +179,6 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
             onMetadata={runtime.onStageMetadata}
             onError={runtime.onStageError}
             onReload={runtime.reloadStage}
-            onPresenterChange={presenter.selectPresenter}
             onPresenterFailure={presenter.onMediaFailure}
             catalogStatus={presenter.catalogStatus}
           />

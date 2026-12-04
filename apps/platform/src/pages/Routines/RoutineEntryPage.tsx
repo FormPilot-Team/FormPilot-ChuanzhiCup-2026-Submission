@@ -98,7 +98,11 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
   const selected = program.chapters.find((chapter) => chapter.id === selectedId) ?? program.chapters[0]
   const selectedResult = view.chapterSimilarity.get(selected.id)
   const points = chapterPoints(program.id, selected)
-  const playChapter = (chapter: RoutineChapter) => setDemo({ token: Date.now(), startSeconds: chapter.startSeconds, label: chapterDisplayName(chapter) })
+  const playChapter = (chapter: RoutineChapter) => {
+    setSelectedId(chapter.id)
+    setDemo({ token: Date.now(), startSeconds: chapter.startSeconds, label: chapterDisplayName(chapter) })
+  }
+  const playFull = () => setDemo({ token: Date.now(), startSeconds: 0, label: '整套示范' })
   const totalSeconds = program.video.durationSeconds
   return (
     <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-slate-900" data-routine={program.id}>
@@ -111,7 +115,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
 
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
           <div className="min-w-0" data-testid="routine-entry">
-            <RoutineDemoVideo program={program} request={demo} />
+            <RoutineDemoVideo program={program} request={demo} onPlayFull={playFull} onActiveChapterChange={setSelectedId} />
 
             <div className="mt-4" data-testid="routine-chapter-bar" aria-label="章节时长与上次结果">
               <div className="flex h-2.5 gap-1">
@@ -187,7 +191,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
               {view.weakest ? (
                 <p className="mt-2 text-pretty text-sm text-slate-600" data-testid="routine-recommendation">上次相似度最低的是{chapterDisplayName(view.weakest.chapter)}（{view.weakest.similarity}%）。建议先单练这一{program.formUnit}，再完整跟练一遍。</p>
               ) : (
-                <p className="mt-2 text-pretty text-sm text-slate-600">{view.lastFull ? '上次的分段数据不足以判断最需要练的一段，可以直接整套跟练。' : '跟着标准视频整套练习，或从右侧列表单独练习某一' + program.formUnit + '。'}</p>
+                <p className="mt-2 text-pretty text-sm text-slate-600">{view.lastFull ? '上次的分段数据不足以判断最需要练的一段，可以直接整套跟练。' : '跟着数字人示范整套练习，或从右侧列表单独练习某一' + program.formUnit + '。'}</p>
               )}
               <div className="mt-4 flex flex-wrap gap-2">
                 {view.weakest ? (
@@ -200,7 +204,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
             <section className="panel min-w-0 p-3" aria-labelledby="routine-forms-title" data-testid="routine-forms">
               <div className="flex items-baseline justify-between gap-2 px-2 pb-1 pt-1">
                 <h2 id="routine-forms-title" className="font-bold text-slate-950">动作组成</h2>
-                <span className="text-xs text-slate-500">{view.lastFull ? '右侧为上次相似度' : '按标准视频顺序'}</span>
+                <span className="text-xs text-slate-500">{view.lastFull ? '右侧为上次相似度' : '按课程顺序'}</span>
               </div>
               <ol className="grid gap-0.5">
                 {program.chapters.map((chapter) => {

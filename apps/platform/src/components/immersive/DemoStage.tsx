@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState, type Ref, type RefObject } from 'react'
 import { CircleAlert, LoaderCircle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import type { CourseSnapshot } from '../../features/course/CourseController'
-import { DEMO_PRESENTER_LABEL, PRESENTER_FALLBACK_TEXT, type DemoPresenter, type ResolvedDemo } from '../../features/demo/demoPresenter'
+import { DEMO_PRESENTER_LABEL, type ResolvedDemo } from '../../features/demo/demoPresenter'
 import { VIDEO_FAILURE_TEXT, videoDiagnosticsRows, type VideoDiagnosticsReport } from '../../features/diagnostics/videoDiagnostics'
 import { chapterDisplayName, formatClock } from '../../features/routines/scope'
 import type { RoutineChapter, RoutineProgram } from '../../features/routines/types'
@@ -14,7 +14,7 @@ const LegacyModelDemo = lazy(() => import('./LegacyModelDemo'))
 
 interface DemoStageProps {
   program: RoutineProgram
-  /** The presenter the stage shows (DemoStage config, with its fallback to the real-person video). */
+  /** The digital-human presenter; the synchronized source video is never shown. */
   demo: ResolvedDemo
   chapter: RoutineChapter
   stageRef: RefObject<HTMLVideoElement | null>
@@ -31,7 +31,6 @@ interface DemoStageProps {
   onMetadata: () => void
   onError: () => void
   onReload?: () => void
-  onPresenterChange?: (presenter: DemoPresenter) => void
   onPresenterFailure?: (src: string) => void
   catalogStatus?: string
 }
@@ -48,26 +47,28 @@ function playbackLabel(course: CourseSnapshot, manuallyPaused: boolean): string 
 /**
  * DemoStage (Web V1.1, C5): the standard demonstration on the dark training shell.
  *
- * - The presenter (真人 / 数字人) comes from configuration and falls back to the real-person video when an asset is
- *   missing or not aligned to the original timeline; the scoring reference track, chapter times, pause and seek are
- *   the runtime's and do not change with the presenter.
+ * - Only the digital human is shown. The original routine video remains hidden and supplies the synchronized
+ *   timeline, scoring reference, chapter times, pause, and seek behavior.
  * - The picture keeps its own proportions and is never zoomed: a pillarboxed source (4:3 inside 16:9) is shown at its
  *   content aspect with only the black bars cut; the source watermark stays in view (licensing note in the docs).
  * - The chapter name and cue are rendered by the page under the picture (the video's own burned-in subtitles are not
  *   relied on), so nothing is laid over the performer.
  */
 export function DemoStage({
-  program, demo, chapter, stageRef, mediaRef, stageStatus, stageSlow = false, diagnostics, stageTime, course, manuallyPaused, videoMuted, onToggleSound, onMetadata, onError, onReload, onPresenterChange, onPresenterFailure, catalogStatus,
+  program, demo, chapter, stageRef, mediaRef, stageStatus, stageSlow = false, diagnostics, stageTime, course, manuallyPaused, videoMuted, onToggleSound, onMetadata, onError, onReload, onPresenterFailure, catalogStatus,
 }: DemoStageProps) {
   const [readySource, setReadySource] = useState<string | null>(null)
   const onDigitalReady = useCallback((src: string | null) => setReadySource(src), [])
   const onDigitalFailure = useCallback((src: string) => { setReadySource(null); onPresenterFailure?.(src) }, [onPresenterFailure])
+  const digitalRequested = demo.requested === 'digital-human'
   const selectedDigital = demo.presenter === 'digital-human'
   const digitalVisible = selectedDigital && readySource === demo.src && stageStatus === 'ready'
-  const visiblePresenter = selectedDigital && !digitalVisible ? 'real' : demo.presenter
+  const digitalUnavailable = digitalRequested && !digitalVisible
+  const visiblePresenter = digitalUnavailable ? 'unavailable' : demo.presenter
+  const visiblePresenterLabel = visiblePresenter === 'unavailable' ? '数字人暂不可用' : DEMO_PRESENTER_LABEL[visiblePresenter]
   const accent = ROUTINE_ACCENT[program.accent]
   const frameAspect = program.video.width / program.video.height
-  const cropsBars = Math.abs(frameAspect - program.video.contentAspect) > 0.01
+  const cropsBars = Math.abs(frameAspect - demo.contentAspect) > 0.01
   const chapterLength = chapter.endSeconds - chapter.startSeconds
   const chapterElapsed = Math.min(chapterLength, Math.max(0, stageTime - chapter.startSeconds))
   const playing = course.state === 'ACTIVE'
@@ -86,7 +87,7 @@ export function DemoStage({
       data-renderer={demo.renderer ?? 'video'}
     >
       <div className="imm-panel-head">
-        <h2 id="routine-stage-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />{demo.renderer === 'legacy-model' && digitalVisible ? '旧版预览' : '标准示范'} · {DEMO_PRESENTER_LABEL[visiblePresenter]}</h2>
+        <h2 id="routine-stage-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />标准示范 · {visiblePresenterLabel}</h2>
         {stageProblem ? null : <span className={cn('imm-chip max-w-[44%] truncate', accent.chip)} data-testid="routine-stage-chapter">{chapterDisplayName(chapter)}</span>}
         <span className="imm-chip ml-auto shrink-0 tabular-nums" data-testid="routine-stage-playback">
           {playing ? <Play size={13} fill="currentColor" aria-hidden="true" /> : <Pause size={13} fill="currentColor" aria-hidden="true" />}
@@ -106,26 +107,33 @@ export function DemoStage({
         )}
       </div>
 
-      <div ref={mediaRef} className={cn('imm-demo-media', digitalVisible && 'imm-demo-transparent')} style={{ aspectRatio: String(program.video.contentAspect) }} data-testid="routine-stage-media">
+      <div ref={mediaRef} className={cn('imm-demo-media', digitalVisible && 'imm-demo-transparent')} style={{ aspectRatio: String(demo.contentAspect) }} data-testid="routine-stage-media">
         <video
           ref={stageRef}
           src={program.video.src}
           poster={program.video.posterSrc}
-          className={cn('size-full', cropsBars ? 'object-cover' : 'object-contain')}
-          style={digitalVisible ? { opacity: 0, pointerEvents: 'none' } : undefined}
-          aria-hidden={digitalVisible}
+          className={cn('size-full', cropsBars && demo.presenter === 'real' ? 'object-cover' : 'object-contain')}
+          style={{ opacity: 0, pointerEvents: 'none' }}
+          aria-hidden="true"
           playsInline
           preload="metadata"
-          aria-label={`${program.title}标准示范视频`}
+          aria-label={`${program.title}训练同步视频`}
           onLoadedMetadata={onMetadata}
           onLoadedData={onMetadata}
           onCanPlay={onMetadata}
           onError={onError}
           data-testid="routine-stage-video"
         />
-        {selectedDigital ? demo.renderer === 'legacy-model' ? (
-          <Suspense fallback={null}><LegacyModelDemo key={`${demo.src}:${program.id}`} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} alignedTo={program.video.src} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /></Suspense>
-        ) : <DigitalHumanMedia key={demo.src} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /> : null}
+        {selectedDigital && demo.renderer === 'legacy-model' ? <Suspense fallback={null}><LegacyModelDemo key={demo.src} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} alignedTo={program.video.src} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /></Suspense> : null}
+        {selectedDigital && demo.renderer !== 'legacy-model' ? <DigitalHumanMedia key={demo.src} demo={demo} masterRef={stageRef} durationSeconds={program.video.durationSeconds} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /> : null}
+
+        {digitalUnavailable && stageStatus === 'ready' ? (
+          <div className="imm-digital-unavailable" role="status" data-testid="routine-digital-unavailable">
+            <strong>本段数字人示范暂不可用</strong>
+            <p>{demo.fallbackDetail ?? (catalogStatus === 'loading' ? '正在检查数字人素材。' : demo.fallback === 'asset_missing' ? '本套功法尚未配置数字人素材。' : demo.fallback === 'not_aligned' ? '数字人素材与课程时间轴未对齐。' : demo.fallback === 'media_error' ? '数字人素材暂时无法播放。' : '当前章节没有可用的数字人画面。')}</p>
+            <span>此页面仅显示数字人示范，不显示真人示范。</span>
+          </div>
+        ) : null}
 
         {stageStatus === 'loading' ? (
           <div className="absolute inset-0 overflow-y-auto bg-slate-950/70 p-4 text-center text-white" role="status" data-testid="routine-stage-loading" data-stage-slow={stageSlow ? 'true' : 'false'}>
@@ -147,7 +155,7 @@ export function DemoStage({
           <div className="absolute inset-0 overflow-y-auto bg-slate-100 p-4 text-center sm:p-6" role="alert" data-testid="routine-stage-error" data-video-failure={diagnostics?.category ?? 'pending'}>
             <div className="flex min-h-full flex-col items-center justify-center">
               <span className="grid size-12 place-items-center rounded-2xl bg-white text-coral-600 shadow-sm"><CircleAlert size={22} aria-hidden="true" /></span>
-              <p className="mt-3 font-semibold text-slate-800">标准示范视频暂时无法播放</p>
+          <p className="mt-3 font-semibold text-slate-800">训练同步视频暂时无法播放</p>
               <p className="mt-1 text-pretty text-sm text-slate-600">{diagnostics ? VIDEO_FAILURE_TEXT[diagnostics.category].reason : '视频没有加载成功。'}可以点“重新加载”再试一次；仍然不行时，点“查看诊断信息”并把内容发给我们。</p>
               {onReload ? <button type="button" onClick={onReload} className="primary-button mt-3 inline-flex items-center gap-1.5"><RotateCcw size={16} aria-hidden="true" />重新加载</button> : null}
               <DiagnosticsDetails className="mt-3 max-w-xl" title="FormPilot 视频诊断" rows={diagnostics ? videoDiagnosticsRows(diagnostics) : null} testId="routine-stage-diagnostics" />
@@ -187,13 +195,11 @@ export function DemoStage({
         </div>
       </div>
       <div className="imm-presenter-toolbar">
-        <div className="imm-presenter-options" role="group" aria-label="示范人物">
-          {(['digital-human', 'real'] as const).map((presenter) => (
-            <button key={presenter} type="button" className="imm-chip imm-chip-button" aria-pressed={demo.requested === presenter} onClick={() => onPresenterChange?.(presenter)} data-testid={`routine-presenter-${presenter}`}>{DEMO_PRESENTER_LABEL[presenter]}示范</button>
-          ))}
+        <div className="imm-presenter-options" aria-label="示范人物">
+          <span className="imm-chip" data-testid="routine-presenter-digital-human">数字人示范</span>
         </div>
         <p role="status" className="imm-presenter-note" data-testid="routine-presenter-note">
-          {demo.renderer === 'legacy-model' ? digitalVisible ? '旧版数字人 · 二维轨迹近似演示，转身与手法请参考真人。' : '旧版数字人准备中或当前轨迹不完整，暂用真人示范。' : demo.requested === 'real' ? '真人示范' : catalogStatus === 'loading' ? '正在检查数字人示范，当前使用真人示范。' : catalogStatus === 'invalid' ? '数字人配置未通过校验，当前使用真人示范。' : catalogStatus === 'unavailable' ? '暂时无法读取数字人配置，当前使用真人示范。' : demo.fallback ? PRESENTER_FALLBACK_TEXT[demo.fallback] : selectedDigital && !digitalVisible ? '正在准备数字人示范，当前使用真人示范。' : '透明数字人示范'}
+          {catalogStatus === 'loading' ? '正在检查数字人素材。' : catalogStatus === 'invalid' ? '数字人配置未通过校验。' : catalogStatus === 'unavailable' ? '暂时无法读取数字人配置。' : demo.fallback ? '本段数字人画面暂不可用。' : selectedDigital && !digitalVisible ? '正在准备数字人示范。' : '透明数字人示范'}
           {demo.fallbackDetail ? <span>（{demo.fallbackDetail}）</span> : null}
         </p>
       </div>

@@ -147,6 +147,10 @@
   .imm-digital-human-layer { position: absolute; inset: 0; pointer-events: none; }
   .imm-digital-picture { display: block; width: 100%; height: 100%; object-fit: contain; }
   .imm-digital-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .imm-digital-unavailable { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: #0b111b; color: #e2e8f0; }
+  .imm-digital-unavailable strong { font-size: 15px; color: #fff; }
+  .imm-digital-unavailable p { max-width: 38ch; margin: 0; color: #cbd5e1; font-size: 13px; }
+  .imm-digital-unavailable span { color: #94a3b8; font-size: 11px; }
   .imm-blocking {
     position: absolute;
     inset: 0;

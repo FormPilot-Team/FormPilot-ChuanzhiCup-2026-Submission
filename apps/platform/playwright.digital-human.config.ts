@@ -4,7 +4,7 @@ import base from './playwright.config'
 /** Browser integration only: generated geometry/synthetic pose never establish final media or human quality. */
 export default defineConfig({
   ...base,
-  testMatch: ['digital-human.spec.ts', 'legacy-digital-human.spec.ts'],
+  testMatch: ['digital-human.spec.ts', 'issue75-digital-human.spec.ts'],
   outputDir: './test-results/digital-human',
   use: {
     ...base.use,

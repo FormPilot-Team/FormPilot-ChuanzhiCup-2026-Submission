@@ -23,8 +23,17 @@ export interface PackedAlphaCompositor {
   dispose: () => void
 }
 
+export interface PackedAlphaCompositorOptions {
+  /** Keep the video-frame loop in this helper. Set false when the owner already tracks decoded frames. */
+  autoRender?: boolean
+}
+
 /** Returns undefined when WebGL is unavailable (callers then fall back to the opaque MP4). */
-export function createPackedAlphaCompositor(video: HTMLVideoElement, canvas: HTMLCanvasElement): PackedAlphaCompositor | undefined {
+export function createPackedAlphaCompositor(
+  video: HTMLVideoElement,
+  canvas: HTMLCanvasElement,
+  options: PackedAlphaCompositorOptions = {},
+): PackedAlphaCompositor | undefined {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false })
   if (!gl) return undefined
   const compile = (type: number, source: string) => {
@@ -32,28 +41,53 @@ export function createPackedAlphaCompositor(video: HTMLVideoElement, canvas: HTM
     if (!shader) throw new Error('WebGL shader allocation failed')
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const reason = gl.getShaderInfoLog(shader) ?? 'shader compilation failed'
+      gl.deleteShader(shader)
+      throw new Error(reason)
+    }
     return shader
   }
+  const vertex = compile(gl.VERTEX_SHADER, VERTEX)
+  const fragment = compile(gl.FRAGMENT_SHADER, FRAGMENT)
   const program = gl.createProgram()
-  if (!program) return undefined
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX))
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT))
+  if (!program) {
+    gl.deleteShader(vertex)
+    gl.deleteShader(fragment)
+    return undefined
+  }
+  gl.attachShader(program, vertex)
+  gl.attachShader(program, fragment)
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined
+  gl.deleteShader(vertex)
+  gl.deleteShader(fragment)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program)
+    return undefined
+  }
   gl.useProgram(program)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  const buffer = gl.createBuffer()
+  const texture = gl.createTexture()
+  if (!buffer || !texture) {
+    if (buffer) gl.deleteBuffer(buffer)
+    if (texture) gl.deleteTexture(texture)
+    gl.deleteProgram(program)
+    return undefined
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
   const position = gl.getAttribLocation(program, 'p')
   gl.enableVertexAttribArray(position)
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  gl.activeTexture(gl.TEXTURE0)
+  gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 
   const draw = () => {
-    if (video.readyState < 2) return
+    if (video.readyState < 2 || video.videoHeight % 2 !== 0 || canvas.height * 2 !== video.videoHeight || canvas.width !== video.videoWidth) return
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
@@ -61,28 +95,40 @@ export function createPackedAlphaCompositor(video: HTMLVideoElement, canvas: HTM
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
-  // requestVideoFrameCallback: Chromium 83+, Safari 15.4+, Firefox 132+; older browsers fall back to rAF
+  const autoRender = options.autoRender ?? true
   const hasFrameCallback = 'requestVideoFrameCallback' in video
-  let handle = 0
+  let frameCallbackId: number | undefined
+  let animationFrameId: number | undefined
   let stopped = false
   const loop = () => {
     if (stopped) return
     draw()
-    handle = hasFrameCallback ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop)
+    if (hasFrameCallback) frameCallbackId = video.requestVideoFrameCallback(loop)
+    else animationFrameId = requestAnimationFrame(loop)
   }
-  loop()
-  const redraw = () => requestAnimationFrame(draw)
-  video.addEventListener('seeked', redraw)
-  video.addEventListener('loadeddata', redraw)
+  const redraw = () => { animationFrameId = requestAnimationFrame(draw) }
+  if (autoRender) {
+    loop()
+    video.addEventListener('seeked', redraw)
+    video.addEventListener('loadeddata', redraw)
+  }
+  const contextLost = (event: Event) => event.preventDefault()
+  canvas.addEventListener('webglcontextlost', contextLost)
 
   return {
     draw,
     dispose: () => {
       stopped = true
-      if (hasFrameCallback) video.cancelVideoFrameCallback(handle)
-      else cancelAnimationFrame(handle)
-      video.removeEventListener('seeked', redraw)
-      video.removeEventListener('loadeddata', redraw)
+      if (frameCallbackId !== undefined) video.cancelVideoFrameCallback(frameCallbackId)
+      if (animationFrameId !== undefined) cancelAnimationFrame(animationFrameId)
+      if (autoRender) {
+        video.removeEventListener('seeked', redraw)
+        video.removeEventListener('loadeddata', redraw)
+      }
+      canvas.removeEventListener('webglcontextlost', contextLost)
+      gl.deleteTexture(texture)
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
     },
   }
 }

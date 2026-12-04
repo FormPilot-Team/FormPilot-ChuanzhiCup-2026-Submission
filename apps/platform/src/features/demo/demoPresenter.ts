@@ -1,13 +1,8 @@
 import type { RoutineId, RoutineProgram } from '../routines/types'
 
 /**
- * DemoStage presenter configuration (Web V1.1, C5).
- *
- * The standard demonstration can be shown by the real-person video (current), a future AI digital human, or the
- * project's cartoon coach. Only the picture changes: the scoring reference (`program.video.poseTrackSrc`, extracted
- * from the real-person video), the chapter times, playback, pause and seek stay exactly as they are. An alternative
- * presenter is used only when its asset is delivered AND aligned to the original timeline; otherwise the stage falls
- * back to the real-person video and says why (in data attributes, never as fake content).
+ * The routine stage is digital-human only. The original instructor video remains a hidden synchronized clock for
+ * scoring and timing; it is not exposed as a visual fallback when the avatar is unavailable.
  */
 
 export type DemoPresenter = 'real' | 'digital-human' | 'cartoon'
@@ -33,10 +28,14 @@ export interface PresenterAsset {
   chapterStartSeconds: ReadonlyArray<number>
   /** A transparent delivered picture; never infer transparency from a filename. */
   transparency?: {
-    mode: 'webm-alpha' | 'split-alpha'
+    mode: 'webm-alpha' | 'split-alpha' | 'stacked-alpha' | 'opaque'
     alphaSide?: 'left' | 'right'
     invertAlpha?: boolean
   }
+  /** Small container/audio framing differences are allowed only when the delivery explicitly records them. */
+  mediaDurationToleranceSeconds?: number
+  /** Exact reference-timeline intervals that must use the real instructor video. */
+  fallbackRanges?: ReadonlyArray<{ startSeconds: number; endSeconds: number; reason: string }>
   /** Supplied by the approved delivery's anomaly list; minor issues remain playable. */
   chapterIssues?: ReadonlyArray<{
     chapterId: string
@@ -45,10 +44,7 @@ export interface PresenterAsset {
   }>
 }
 
-/**
- * Legacy static registry, kept empty until authorized assets are delivered. The Web now loads the local
- * /assets/digital-human/manifest.json lazily; no placeholders are bundled in place of the delivery.
- */
+/** Legacy static registry retained for resolver compatibility; #75 supplies assets through its local manifest. */
 export const ROUTINE_PRESENTER_ASSETS: Readonly<Partial<Record<RoutineId, ReadonlyArray<PresenterAsset>>>> = Object.freeze({})
 
 /** One frame at 25 fps: the alignment tolerance from the C5 asset spec (≤ 1 frame). */
@@ -57,19 +53,20 @@ export const ALIGNMENT_TOLERANCE_SECONDS = 0.04
 export type PresenterFallbackReason = 'asset_missing' | 'not_aligned' | 'transparency_missing' | 'chapter_unavailable' | 'media_error'
 
 export const PRESENTER_FALLBACK_TEXT: Readonly<Record<PresenterFallbackReason, string>> = Object.freeze({
-  asset_missing: '本套功法的数字人素材尚未提供，当前使用真人示范。',
-  not_aligned: '数字人示范与课程时间不一致，已使用真人示范。',
-  transparency_missing: '数字人素材未配置透明展示方式，已使用真人示范。',
-  chapter_unavailable: '本章数字人示范暂不可用，已使用真人示范。',
-  media_error: '数字人示范暂时无法播放，已使用真人示范。',
+  asset_missing: '本套功法的数字人素材尚未提供。',
+  not_aligned: '数字人示范与课程时间不一致。',
+  transparency_missing: '数字人素材未配置透明展示方式。',
+  chapter_unavailable: '本章数字人示范暂不可用。',
+  media_error: '数字人示范暂时无法播放。',
 })
 
 export interface ResolvedDemo {
   presenter: DemoPresenter
   requested: DemoPresenter
-  /** Old rigged-model preview is explicitly separate from delivered transparent videos. */
+  /** Old rigged-model preview retained for historical tests; no longer selected by the routine UI. */
   renderer?: 'legacy-model'
   poseTrackSrc?: string
+  worldTrackSrc?: string
   fallback?: PresenterFallbackReason
   src: string
   posterSrc: string
@@ -77,11 +74,14 @@ export interface ResolvedDemo {
   height: number
   contentAspect: number
   transparency?: PresenterAsset['transparency']
+  mediaDurationToleranceSeconds?: number
   fallbackDetail?: string
 }
 
 export function presenterAligned(program: RoutineProgram, asset: PresenterAsset): boolean {
   if (![asset.durationSeconds, asset.width, asset.height, asset.contentAspect].every((value) => Number.isFinite(value) && value > 0)) return false
+  if (asset.mediaDurationToleranceSeconds !== undefined
+    && (!Number.isFinite(asset.mediaDurationToleranceSeconds) || asset.mediaDurationToleranceSeconds < 0 || asset.mediaDurationToleranceSeconds > 0.1)) return false
   if (asset.alignedTo !== program.video.src) return false
   if (Math.abs(asset.durationSeconds - program.video.durationSeconds) > ALIGNMENT_TOLERANCE_SECONDS) return false
   if (asset.chapterStartSeconds.length !== program.chapters.length) return false
@@ -94,6 +94,8 @@ export function resolveRoutineDemo(
   assets: Readonly<Partial<Record<RoutineId, ReadonlyArray<PresenterAsset>>>> = ROUTINE_PRESENTER_ASSETS,
   chapterId?: string,
   failedSources: ReadonlySet<string> = new Set(),
+  stageTimeSeconds?: number,
+  allowFlaggedPreview = false,
 ): ResolvedDemo {
   const real: ResolvedDemo = {
     presenter: 'real',
@@ -110,7 +112,13 @@ export function resolveRoutineDemo(
   if (!presenterAligned(program, asset)) return { ...real, fallback: 'not_aligned' }
   if (requested === 'digital-human' && !asset.transparency) return { ...real, fallback: 'transparency_missing' }
   const issue = asset.chapterIssues?.find((item) => item.chapterId === chapterId && item.severity !== 'minor')
-  if (issue) return { ...real, fallback: 'chapter_unavailable', fallbackDetail: issue.reason }
+  const range = Number.isFinite(stageTimeSeconds)
+    ? asset.fallbackRanges?.find((item) => stageTimeSeconds! >= item.startSeconds && stageTimeSeconds! < item.endSeconds)
+    : undefined
+  const missingPictureReason = [issue?.reason, range?.reason].find((reason) => reason && /无数字人|没有数字人画面|素材缺失/.test(reason))
+  if (missingPictureReason) return { ...real, fallback: 'chapter_unavailable', fallbackDetail: missingPictureReason }
+  const previewWarning = issue?.reason ?? range?.reason
+  if (previewWarning && !allowFlaggedPreview) return { ...real, fallback: 'chapter_unavailable', fallbackDetail: previewWarning }
   if (failedSources.has(asset.src)) return { ...real, fallback: 'media_error' }
   return {
     presenter: asset.presenter,
@@ -121,23 +129,16 @@ export function resolveRoutineDemo(
     height: asset.height,
     contentAspect: asset.contentAspect,
     transparency: asset.transparency,
+    mediaDurationToleranceSeconds: asset.mediaDurationToleranceSeconds,
   }
 }
 
-function isPresenter(value: unknown): value is DemoPresenter {
-  return value === 'real' || value === 'digital-human' || value === 'cartoon'
-}
-
-/**
- * The configured presenter: `VITE_DEMO_PRESENTER` at build time; in DEV only, `?presenter=` for checking the fallback.
- */
+/** The routine product UI always requests the #75 digital-human assets. */
 export function configuredPresenter(
-  env: { DEV?: boolean; VITE_DEMO_PRESENTER?: string } = import.meta.env as { DEV?: boolean; VITE_DEMO_PRESENTER?: string },
-  search = typeof window === 'undefined' ? '' : window.location.search,
+  _env: { DEV?: boolean; VITE_DEMO_PRESENTER?: string } = import.meta.env as { DEV?: boolean; VITE_DEMO_PRESENTER?: string },
+  _search = typeof window === 'undefined' ? '' : window.location.search,
 ): DemoPresenter {
-  if (env.DEV) {
-    const fromQuery = new URLSearchParams(search).get('presenter')
-    if (isPresenter(fromQuery)) return fromQuery
-  }
-  return isPresenter(env.VITE_DEMO_PRESENTER) ? env.VITE_DEMO_PRESENTER : 'digital-human'
+  void _env
+  void _search
+  return 'digital-human'
 }

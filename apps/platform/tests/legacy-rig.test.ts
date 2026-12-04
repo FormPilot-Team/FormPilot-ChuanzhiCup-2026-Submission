@@ -50,6 +50,23 @@ function expectQuaternion(actual: Quaternion, expected: Quaternion) {
   expect(actual.clone().normalize().angleTo(expected.clone().normalize())).toBeLessThan(1e-6)
 }
 
+function turnPose(bodyYaw: number, spineYaw = 0): LegacyPoseTargets {
+  const rotation = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), bodyYaw)
+  const directions: LegacyPoseTargets['directions'] = {
+    spine: { x: 0, y: 1, z: 0 },
+    upperArmL: { x: 0.7, y: -0.2, z: 0.3 }, forearmL: { x: 0.1, y: 0.2, z: 1 },
+    upperArmR: { x: -0.6, y: -0.3, z: 0.5 }, forearmR: { x: -0.2, y: 0.3, z: 1 },
+    thighL: { x: 0.2, y: -1, z: 0.4 }, shinL: { x: -0.1, y: -1, z: -0.3 },
+    thighR: { x: -0.2, y: -0.7, z: -0.5 }, shinR: { x: 0.1, y: -1, z: 0.2 },
+  }
+  for (const key of Object.keys(directions) as LegacyBone[]) {
+    const direction = directions[key]!
+    const world = new Vector3(direction.x, direction.y, direction.z).applyQuaternion(rotation)
+    directions[key] = { x: world.x, y: world.y, z: world.z }
+  }
+  return { bodyYaw, spineYaw, directions }
+}
+
 const childNames: Record<LegacyBone, string> = {
   spine: 'spine_02', head: 'head',
   upperArmL: 'lowerarm_l', forearmL: 'hand_l', upperArmR: 'lowerarm_r', forearmR: 'hand_r',
@@ -85,13 +102,15 @@ describe('legacy GLB bind-axis retargeting', () => {
     const originalRoot = model.getObjectByName('Root')!.quaternion.clone()
     const rig = createLegacyRig(model)
 
-    rig.apply(pose)
+    for (const targets of [pose, turnPose(0), turnPose(Math.PI), turnPose(Math.PI / 2), turnPose(-Math.PI / 2)]) {
+      rig.apply(targets)
 
-    expectQuaternion(model.getObjectByName('Root')!.quaternion, originalRoot)
-    for (const key of Object.keys(pose.directions) as LegacyBone[]) {
-      const target = pose.directions[key]!
-      const actual = segmentDirection(model, rig.bones[key].name, childNames[key])
-      expect(actual.dot(new Vector3(target.x, target.y, 0).normalize()), key).toBeGreaterThan(0.999999)
+      expect(model.getObjectByName('Root')!.quaternion.toArray()).toEqual(originalRoot.toArray())
+      for (const key of Object.keys(targets.directions) as LegacyBone[]) {
+        const target = targets.directions[key]!
+        const actual = segmentDirection(model, rig.bones[key].name, childNames[key])
+        expect(actual.dot(new Vector3(target.x, target.y, target.z).normalize()), key).toBeGreaterThan(0.999999)
+      }
     }
   })
 
@@ -168,8 +187,9 @@ describe('legacy GLB bind-axis retargeting', () => {
     { x: NaN, y: 1, z: 0 },
     { x: 1, y: Infinity, z: 0 },
     { x: 0, y: 0, z: 0 },
-    { x: 1, y: 0, z: 1 },
-  ])('does not animate an invalid or unmeasured direction %j', (direction) => {
+    { x: 1, y: 0, z: Infinity },
+    { x: Number.MAX_VALUE, y: 1, z: 0 },
+  ])('does not animate an invalid direction %j', (direction) => {
     const model = makeModel()
     const rig = createLegacyRig(model)
     const original = rig.bones.upperArmL.quaternion.clone()
@@ -197,14 +217,85 @@ describe('legacy GLB bind-axis retargeting', () => {
 
   it('compensates for a newly rotated parent without rewriting the parent itself', () => {
     const model = makeModel()
+    const parent = new Object3D()
+    parent.add(model)
     const rig = createLegacyRig(model)
-    model.rotation.set(0.1, 0.8, -0.2)
-    const externalRotation = model.quaternion.clone()
+    parent.rotation.set(0.1, 0.8, -0.2)
+    const externalRotation = parent.quaternion.clone()
 
     rig.apply(pose)
 
-    expectQuaternion(model.quaternion, externalRotation)
+    expectQuaternion(parent.quaternion, externalRotation)
     expect(segmentDirection(model, 'lowerarm_l', 'hand_l').dot(new Vector3(0.1, 1, 0).normalize())).toBeGreaterThan(0.999999)
+  })
+
+  it.each([0, Math.PI, Math.PI / 2, -Math.PI / 2])('preserves measured body yaw %s and real depth while aligning all limb directions', (yaw) => {
+    const model = makeModel()
+    const rootBone = model.getObjectByName('Root')!
+    const exportRotation = rootBone.quaternion.toArray()
+    const rig = createLegacyRig(model)
+    const targets = turnPose(yaw)
+
+    rig.apply(targets)
+
+    expectQuaternion(model.quaternion, new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw))
+    expect(rootBone.quaternion.toArray()).toEqual(exportRotation)
+    for (const key of Object.keys(targets.directions) as LegacyBone[]) {
+      const direction = targets.directions[key]!
+      const actual = segmentDirection(model, rig.bones[key].name, childNames[key])
+      expect(actual.dot(new Vector3(direction.x, direction.y, direction.z).normalize()), key).toBeGreaterThan(0.999999)
+    }
+    const across = segmentDirection(model, 'upperarm_r', 'upperarm_l')
+    const forward = across.cross(new Vector3(0, 1, 0)).normalize()
+    const expectedForward = new Vector3(0, 0, 1).applyAxisAngle(new Vector3(0, 1, 0), yaw)
+    expect(forward.dot(expectedForward)).toBeGreaterThan(0.999999)
+  })
+
+  it('keeps shoulder yaw relative to the pelvis while the spine direction stays upright', () => {
+    const model = makeModel()
+    const rig = createLegacyRig(model)
+    const bodyYaw = Math.PI / 2
+    const spineYaw = -Math.PI / 3
+
+    rig.apply(turnPose(bodyYaw, spineYaw))
+
+    expect(segmentDirection(model, 'spine_01', 'spine_02').dot(new Vector3(0, 1, 0))).toBeGreaterThan(0.999999)
+    const across = segmentDirection(model, 'upperarm_r', 'upperarm_l')
+    const forward = across.cross(new Vector3(0, 1, 0)).normalize()
+    const expectedForward = new Vector3(0, 0, 1).applyAxisAngle(new Vector3(0, 1, 0), bodyYaw + spineYaw)
+    expect(forward.dot(expectedForward)).toBeGreaterThan(0.999999)
+    expectQuaternion(model.quaternion, new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), bodyYaw))
+  })
+
+  it('does not accumulate model or shoulder turns across repeated frames and backward seeks', () => {
+    const model = makeModel()
+    model.rotation.set(0.1, -0.05, 0.03)
+    const authoredModel = model.quaternion.clone()
+    const rig = createLegacyRig(model)
+    const target = turnPose(-Math.PI / 2, 0.35)
+    rig.apply(target)
+    const firstModel = model.quaternion.clone()
+    const firstBones = Object.fromEntries(Object.entries(rig.bones).map(([key, bone]) => [key, bone.quaternion.clone()]))
+
+    for (let count = 0; count < 10; count += 1) rig.apply(target)
+    rig.apply(turnPose(Math.PI, -0.2))
+    rig.apply(target)
+
+    expectQuaternion(model.quaternion, firstModel)
+    for (const key of Object.keys(rig.bones) as LegacyBone[]) expectQuaternion(rig.bones[key].quaternion, firstBones[key])
+    rig.apply({ directions: {} })
+    expectQuaternion(model.quaternion, authoredModel)
+    expectQuaternion(rig.bind.modelLocalQuaternion, authoredModel)
+  })
+
+  it('ignores non-finite yaw and accepts a segment pointing directly toward the camera', () => {
+    const model = makeModel()
+    const rig = createLegacyRig(model)
+
+    rig.apply({ bodyYaw: NaN, spineYaw: Infinity, directions: { forearmL: { x: 0, y: 0, z: 1 } } })
+
+    expectQuaternion(model.quaternion, rig.bind.modelLocalQuaternion)
+    expect(segmentDirection(model, 'lowerarm_l', 'hand_l').dot(new Vector3(0, 0, 1))).toBeGreaterThan(0.999999)
   })
 
   it('rejects an incompatible skeleton before it can show an incorrect pose', () => {

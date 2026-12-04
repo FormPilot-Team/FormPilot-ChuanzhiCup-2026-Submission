@@ -3,8 +3,10 @@ import { getRoutineProgram } from '../../src/features/routines/programs'
 import { ROUTINE_SESSION_STORAGE_KEY } from '../../src/features/routines/session/RoutineSessionRepository'
 import { markOnboardingSeen } from './support/onboarding'
 
-// Real PR #63 GLB + existing 2D reference pose tracks. The fixture=synthetic input
-// below tests integration only; it is not live human training or approved final 3D motion.
+test.skip(true, 'Superseded in the Web UI by the #75 alpha-video digital-human renderer.')
+
+// Real PR #63 GLB + display reference tracks (Taijiquan uses single-view world inference).
+// The fixture=synthetic input tests integration only, not human training or measured motion capture.
 const MODEL_PATH = '/assets/digital-human/formpilot-instructor.glb'
 const ROUTINES = ['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing'] as const
 const stage = (page: Page) => page.getByTestId('routine-stage')
@@ -60,8 +62,9 @@ test('legacy: all four routines render the authorized old GLB with a transparent
   test.setTimeout(150_000)
   for (const id of ROUTINES) {
     await openLegacy(page, id)
-    await expect(page.getByTestId('routine-presenter-note')).toContainText('旧版')
-    await expect(page.getByTestId('routine-presenter-note')).toContainText('二维')
+    await expect(page.getByTestId('routine-presenter-note')).not.toContainText('旧版')
+    await expect(page.getByTestId('routine-presenter-note')).toContainText('动作预览')
+    await expect(page.getByTestId('routine-presenter-note')).toContainText('真人示范核对')
     await expect(master(page)).toHaveAttribute('src', getRoutineProgram(id).video.src)
     expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
     await expect(page.getByTestId('routine-digital-video')).toHaveCount(0)

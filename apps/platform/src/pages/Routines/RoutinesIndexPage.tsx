@@ -20,7 +20,7 @@ export function RoutinesIndexPage({ unknownRoutine = false }: { unknownRoutine?:
         <a href={HOME_PATH} className="mb-4 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><ArrowLeft size={17} aria-hidden="true" />返回首页</a>
         <header>
           <h1 className="text-balance text-3xl font-bold text-slate-950 sm:text-4xl">跟练课程</h1>
-          <p className="mt-2 max-w-2xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">跟随标准示范视频练习八段锦、太极拳、五禽戏与易筋经，FormPilot 实时比对你的动作与节奏。</p>
+          <p className="mt-2 max-w-2xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">跟随数字人示范练习八段锦、太极拳、五禽戏与易筋经，FormPilot 实时比对你的动作与节奏。</p>
         </header>
         {unknownRoutine ? (
           <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900" role="status" data-testid="routine-not-found">没有找到这个课程，请从下面选择一套开始。</p>

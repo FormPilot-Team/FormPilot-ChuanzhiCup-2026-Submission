@@ -106,10 +106,12 @@ test('C2: Taijiquan keeps its 4:3 content viewport and black-bar crop treatment'
 
 test('C2: all four routines and a single-form route use the same immersive contract', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route('**/assets/routines/digital-human/digital-human-manifest.json', (route) => route.fulfill({ status: 404 }))
   for (const id of ['baduanjin', 'wuqinxi', 'yijinjing']) {
     await openTraining(page, `/routines/${id}/train?fixture=synthetic`)
     expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit), id).toBe('contain')
-    await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-presenter', 'real')
+    await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-presenter', 'unavailable')
+    await expect(page.getByTestId('routine-digital-unavailable')).toBeVisible()
   }
   await openTraining(page, '/routines/baduanjin/train?fixture=synthetic&form=bdj-1')
   await expect(page.getByRole('heading', { level: 1, name: /八段锦 · 第一式/ })).toBeVisible()
@@ -119,15 +121,17 @@ test('C2: all four routines and a single-form route use the same immersive contr
   await page.screenshot({ path: 'test-results/routine-layout-baduanjin-single-form-1440x900.png', fullPage: true })
 })
 
-test('C5: a requested presenter with unavailable video and legacy model falls back to the real-person video', async ({ page }) => {
-  await page.route('**/assets/digital-human/manifest.json', (route) => route.fulfill({ status: 404 }))
+test('C5: missing digital assets show a digital-only placeholder, not the real-person video', async ({ page }) => {
+  await page.route('**/assets/routines/digital-human/digital-human-manifest.json', (route) => route.fulfill({ status: 404 }))
   await page.route('**/assets/digital-human/formpilot-instructor.glb', (route) => route.fulfill({ status: 404 }))
   await page.setViewportSize({ width: 1440, height: 900 })
   await openTraining(page, '/routines/baduanjin/train?fixture=synthetic&presenter=digital-human')
   const stage = page.getByTestId('routine-stage')
-  await expect(stage).toHaveAttribute('data-presenter', 'real')
+  await expect(stage).toHaveAttribute('data-presenter', 'unavailable')
   await expect(stage).toHaveAttribute('data-presenter-requested', 'digital-human')
-  await expect(stage).toHaveAttribute('data-presenter-fallback', 'media_error')
+  await expect(stage).toHaveAttribute('data-presenter-fallback', 'asset_missing')
   await expect(page.getByTestId('routine-stage-video')).toHaveAttribute('src', /baduanjin/)
-  await expect(page.getByRole('heading', { level: 2, name: /标准示范 · 真人/ })).toBeVisible()
+  await expect(page.getByTestId('routine-digital-unavailable')).toContainText('不显示真人示范')
+  expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
+  await expect(page.getByRole('heading', { level: 2, name: /数字人暂不可用/ })).toBeVisible()
 })

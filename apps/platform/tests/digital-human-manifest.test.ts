@@ -40,8 +40,8 @@ describe('digital-human manifest (dh-1.0.0 development assets)', () => {
     expect(presenterAligned(program, asset)).toBe(true)
     const assets: Partial<Record<RoutineId, PresenterAsset[]>> = { [id]: [asset] }
     const resolved = resolveRoutineDemo(program, 'digital-human', assets)
-    expect(resolved.presenter).toBe('digital-human')
-    expect(resolved.fallback).toBeUndefined()
+    expect(resolved.presenter).toBe('real')
+    expect(resolved.fallback).toBe('transparency_missing')
     // the real-person presenter is untouched
     expect(resolveRoutineDemo(program, 'real', assets).src).toBe(program.video.src)
   })

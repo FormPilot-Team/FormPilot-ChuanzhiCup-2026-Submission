@@ -7,27 +7,39 @@ import type { PresenterAsset } from '../../../src/features/demo/demoPresenter'
 import { getRoutineProgram } from '../../../src/features/routines/programs'
 import type { RoutineId } from '../../../src/features/routines/types'
 
-export const DIGITAL_FIXTURE_ROOT = '/assets/digital-human/'
+export const DIGITAL_FIXTURE_ROOT = '/assets/routines/digital-human/'
 export const DIGITAL_FIXTURE_ROUTINES: readonly RoutineId[] = ['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing']
+
+interface FixtureChapter { id: string; start: number; end: number }
+interface FixtureRoutine {
+  routineId: string
+  packedAlphaVideo: { src: string; width: number; height: number; durationSeconds: number }
+  chapterTimeline: FixtureChapter[]
+  knownIssues: Array<{ start: number; end: number; severity: string; title: string; description: string; evidence: string[] }>
+  fallbackPlan: { chapterIds: string[]; ranges: Array<{ start: number; end: number; reason: string; kind: string }> }
+}
 
 /** Generated geometric media is a browser integration fixture, never a delivered digital human or live pose. */
 export function syntheticManifest(issues: PresenterAsset['chapterIssues'] = []) {
-  return {
-    schemaVersion: 1,
-    routines: Object.fromEntries(DIGITAL_FIXTURE_ROUTINES.map((id) => {
-      const program = getRoutineProgram(id)
-      return [id, { asset: {
-        presenter: 'digital-human', src: `${DIGITAL_FIXTURE_ROOT}${id}-synthetic.mp4`,
-        posterSrc: `${DIGITAL_FIXTURE_ROOT}synthetic.png`,
-        width: 320, height: 180, contentAspect: 160 / 180,
-        durationSeconds: program.video.durationSeconds,
-        alignedTo: program.video.src,
-        chapterStartSeconds: program.chapters.map((chapter) => chapter.startSeconds),
-        transparency: { mode: 'split-alpha', alphaSide: 'right' },
-        chapterIssues: id === 'baduanjin' ? issues : [],
-      } }]
-    })),
+  const value = JSON.parse(readFileSync('public/assets/routines/digital-human/digital-human-manifest.json', 'utf8')) as {
+    routines: FixtureRoutine[]
   }
+  const routine = value.routines.find((entry) => entry.routineId === 'baduanjin')!
+  routine.packedAlphaVideo.src = `${DIGITAL_FIXTURE_ROOT}baduanjin/baduanjin_dh_packed_alpha.mp4`
+  routine.packedAlphaVideo.width = 160
+  routine.packedAlphaVideo.height = 288
+  routine.packedAlphaVideo.durationSeconds = getRoutineProgram('baduanjin').video.durationSeconds
+  routine.fallbackPlan.chapterIds = issues.filter((issue) => issue.severity !== 'minor').map((issue) => issue.chapterId)
+  routine.fallbackPlan.ranges = []
+  routine.knownIssues = [
+    ...routine.knownIssues.filter((issue: { severity: string }) => issue.severity !== 'major'),
+    ...issues.filter((issue) => issue.severity !== 'minor').map((issue) => {
+      const chapter = routine.chapterTimeline.find((entry: { id: string }) => entry.id === issue.chapterId)
+      if (!chapter) throw new Error(`Synthetic issue refers to unknown chapter ${issue.chapterId}`)
+      return { start: chapter.start, end: chapter.end, severity: 'major', title: issue.reason, description: issue.reason, evidence: [] }
+    }),
+  ]
+  return value
 }
 
 export interface SyntheticDigitalMedia {
@@ -40,11 +52,11 @@ export function makeSyntheticDigitalMedia(ffmpeg: string): SyntheticDigitalMedia
   const directory = mkdtempSync(join(tmpdir(), 'formpilot-digital-human-test-'))
   const encode = (name: string, duration: number) => {
     const file = join(directory, name)
-    // Left = red RGB panel; right = black alpha with a white central rectangle.
+    // Top = premultiplied red RGB; bottom = greyscale alpha with a white central rectangle.
     const result = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'lavfi', '-i', 'color=c=red:s=160x180:r=10',
-      '-f', 'lavfi', '-i', 'color=c=black:s=160x180:r=10',
-      '-filter_complex', '[1:v]drawbox=x=48:y=36:w=64:h=108:color=white:t=fill[mask];[0:v][mask]hstack=inputs=2[out]',
+      '-f', 'lavfi', '-i', 'color=c=red:s=160x144:r=10',
+      '-f', 'lavfi', '-i', 'color=c=black:s=160x144:r=10',
+      '-filter_complex', '[1:v]drawbox=x=48:y=30:w=64:h=84:color=white:t=fill[mask];[0:v][mask]vstack=inputs=2[out]',
       '-map', '[out]', '-t', String(duration), '-c:v', 'libx264', '-preset', 'ultrafast',
       '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file],
     { encoding: 'utf8', windowsHide: true, timeout: 60_000 })
@@ -69,12 +81,20 @@ async function fulfillMedia(route: Route, body: Buffer): Promise<void> {
 
 export async function installSyntheticDigitalMedia(page: Page, media: SyntheticDigitalMedia, options: { issues?: PresenterAsset['chapterIssues']; failure?: 'missing-media' | 'wrong-duration' } = {}): Promise<string[]> {
   const requests: string[] = []
-  await page.route('**/assets/digital-human/**', async (route) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' })
+    const nativeCanPlayType = HTMLMediaElement.prototype.canPlayType
+    HTMLMediaElement.prototype.canPlayType = function canPlayType(type: string) {
+      if (type.includes('avc1.640020')) return 'probably'
+      return nativeCanPlayType.call(this, type)
+    }
+  })
+  await page.route('**/assets/routines/digital-human/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     requests.push(path)
-    if (path.endsWith('/manifest.json')) {
+    if (path.endsWith('/digital-human-manifest.json')) {
       await route.fulfill({ json: syntheticManifest(options.issues) })
-    } else if (path.endsWith('/baduanjin-synthetic.mp4')) {
+    } else if (path.endsWith('/baduanjin_dh_packed_alpha.mp4')) {
       if (options.failure === 'missing-media') await route.fulfill({ status: 404 })
       else await fulfillMedia(route, options.failure === 'wrong-duration' ? media.short : media.full)
     } else {

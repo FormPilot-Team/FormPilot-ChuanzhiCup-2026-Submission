@@ -64,7 +64,7 @@ export function TrainingCenterPage({ repositories, now }: { repositories?: WebHi
       )}
 
       <div className="section-head"><div><h2>训练前的小提示</h2></div><div className="filter-row"><button type="button" className="btn btn-ghost" onClick={openWebGuide} data-testid="training-guide">使用说明</button><button type="button" className="btn btn-ghost" onClick={() => setScoringOpen(true)} data-testid="training-scoring-basis">评分依据</button></div></div>
-      <div className="notice">摄像头训练会在浏览器本地完成识别，画面不会上传。摄像头只在训练准备页开启；也可以先在功法详情页观看标准示范视频，不授权摄像头。</div>
+      <div className="notice">摄像头训练会在浏览器本地完成识别，画面不会上传。摄像头只在训练准备页开启；也可以先在功法详情页观看数字人示范，不授权摄像头。</div>
       <ScoringBasisDialog open={scoringOpen} onClose={() => setScoringOpen(false)} />
     </WebShell>
   )

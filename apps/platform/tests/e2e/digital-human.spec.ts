@@ -17,30 +17,32 @@ async function openReady(page: Page, query = '') {
   await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 25_000 })
 }
 
-test('72: all four routines retain real fallback when manifest and legacy model are unavailable', async ({ page }) => {
+test('72: all four routines show an honest digital-only empty state when media and legacy model are unavailable', async ({ page }) => {
   test.setTimeout(90_000)
-  await page.route('**/assets/digital-human/manifest.json', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/assets/routines/digital-human/digital-human-manifest.json', (route) => route.fulfill({ status: 404 }))
   await page.route('**/assets/digital-human/formpilot-instructor.glb', (route) => route.fulfill({ status: 404 }))
   for (const id of DIGITAL_FIXTURE_ROUTINES) {
     await page.goto(`/routines/${id}/train`)
     await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 25_000 })
     await expect(stage(page)).toHaveAttribute('data-presenter-requested', 'digital-human')
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'real')
-    await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'media_error', { timeout: 30_000 })
-    await expect(page.getByTestId('routine-presenter-note')).toContainText('真人示范')
+    await expect(stage(page)).toHaveAttribute('data-presenter', 'unavailable')
+    await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'asset_missing')
+    await expect(page.getByTestId('routine-digital-unavailable')).toContainText('不显示真人示范')
     await expect(master(page)).toHaveAttribute('src', `/assets/routines/${id}-standard.mp4`)
+    expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
     await expect(page.getByTestId('routine-digital-video')).toHaveCount(0)
-    await page.screenshot({ path: `test-results/digital-human-72-${id}-real-fallback.png`, fullPage: true })
+    await page.screenshot({ path: `test-results/digital-human-72-${id}-digital-unavailable.png`, fullPage: true })
   }
 })
 
-test('72: explicit real presenter does not fetch the digital catalog', async ({ page }) => {
+test('72: a legacy real-presenter URL cannot enable a real demonstration', async ({ page }) => {
   const requests: string[] = []
-  page.on('request', (request) => { if (request.url().includes('/assets/digital-human/')) requests.push(request.url()) })
+  page.on('request', (request) => { if (request.url().includes('/assets/routines/digital-human/')) requests.push(request.url()) })
   await openReady(page, '?presenter=real')
-  await expect(stage(page)).toHaveAttribute('data-presenter-requested', 'real')
-  await expect(page.getByTestId('routine-presenter-real')).toHaveAttribute('aria-pressed', 'true')
-  expect(requests).toEqual([])
+  await expect(stage(page)).toHaveAttribute('data-presenter-requested', 'digital-human')
+  await expect(page.getByTestId('routine-presenter-real')).toHaveCount(0)
+  await expect(page.getByTestId('routine-presenter-digital-human')).toHaveText('数字人示范')
+  expect(requests.some((path) => path.endsWith('/digital-human-manifest.json'))).toBe(true)
 })
 
 test.describe('72: generated transparent media with synthetic pose integration', () => {
@@ -50,7 +52,7 @@ test.describe('72: generated transparent media with synthetic pose integration',
   test.beforeAll(() => { if (ffmpeg) media = makeSyntheticDigitalMedia(ffmpeg) })
   test.afterAll(() => { media?.dispose() })
 
-  test('switches preserve the master, active/paused progress, session and scoring while alpha is actually rendered', async ({ page }) => {
+  test('digital-only playback preserves the master, active/paused progress, session and scoring while alpha is rendered', async ({ page }) => {
     test.setTimeout(90_000)
     const requests = await installSyntheticDigitalMedia(page, media)
     const errors: string[] = []
@@ -63,27 +65,27 @@ test.describe('72: generated transparent media with synthetic pose integration',
     expect(record).toMatchObject({ programId: 'baduanjin', source: 'synthetic' })
     await expect(page.getByTestId('routine-similarity')).toHaveAttribute('data-match-status', 'in_sync', { timeout: 15_000 })
     const pixels = await page.getByTestId('routine-digital-canvas').evaluate((canvas: HTMLCanvasElement) => {
-      const context = canvas.getContext('2d')!
-      return { width: canvas.width, height: canvas.height, corner: [...context.getImageData(10, 10, 1, 1).data], center: [...context.getImageData(80, 90, 1, 1).data] }
+      const gl = canvas.getContext('webgl')!
+      const sample = (x: number, y: number) => {
+        const pixel = new Uint8Array(4)
+        gl.readPixels(x, canvas.height - y - 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel)
+        return [...pixel]
+      }
+      return { width: canvas.width, height: canvas.height, corner: sample(10, 10), center: sample(80, 72) }
     })
     expect(pixels.width).toBe(160)
-    expect(pixels.height).toBe(180)
+    expect(pixels.height).toBe(144)
     expect(pixels.corner[3]).toBeLessThan(10)
     expect(pixels.center[0]).toBeGreaterThan(200)
     expect(pixels.center[3]).toBeGreaterThan(245)
     const beforeSwitch = await readTime(page)
-    await page.getByTestId('routine-presenter-real').click()
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'real')
-    await expect(page.getByTestId('routine-digital-video')).toHaveCount(0)
+    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human')
     expect(await master(page).evaluate((video, prior) => video === prior, videoHandle)).toBe(true)
     expect(await readTime(page)).toBeGreaterThanOrEqual(beforeSwitch)
-    await page.getByTestId('routine-presenter-digital-human').click()
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 15_000 })
     expect(await master(page).evaluate((video, prior) => video === prior, videoHandle)).toBe(true)
     await page.getByRole('button', { name: '暂停训练', exact: true }).click()
     await expect(page.getByTestId('routine-state')).toHaveAttribute('data-course-state', 'PAUSED')
     const pausedAt = await readTime(page)
-    for (const presenter of ['real', 'digital-human']) await page.getByTestId(`routine-presenter-${presenter}`).click()
     await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 15_000 })
     expect(await readTime(page)).toBeCloseTo(pausedAt, 1)
     expect(await master(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(true)
@@ -118,7 +120,7 @@ test.describe('72: generated transparent media with synthetic pose integration',
     expect((await records(page)).map((item) => item.id)).toEqual([record.id])
   })
 
-  test('local playback works with external network blocked and rapid presenter toggles retain the canonical video', async ({ page }) => {
+  test('local playback works with external network blocked and no presenter switch is exposed', async ({ page }) => {
     test.setTimeout(60_000)
     const external: string[] = []
     await page.route('**/*', async (route) => {
@@ -131,17 +133,15 @@ test.describe('72: generated transparent media with synthetic pose integration',
     await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 15_000 })
     const videoHandle = await master(page).elementHandle()
     const pausedAt = await readTime(page)
-    for (let iteration = 0; iteration < 3; iteration += 1) {
-      await page.getByTestId('routine-presenter-real').click()
-      await page.getByTestId('routine-presenter-digital-human').click()
-    }
+    await expect(page.getByTestId('routine-presenter-digital-human')).toHaveText('数字人示范')
+    await expect(page.getByRole('button', { name: '真人示范' })).toHaveCount(0)
     await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 15_000 })
     expect(await master(page).evaluate((video, prior) => video === prior, videoHandle)).toBe(true)
     expect(await readTime(page)).toBeCloseTo(pausedAt, 1)
     expect(external).toEqual([])
   })
 
-  test('a stalled display decoder reveals real video then falls back while the master keeps advancing', async ({ page }) => {
+  test('a stalled display decoder remains hidden while the master clock keeps advancing', async ({ page }) => {
     test.setTimeout(60_000)
     await installSyntheticDigitalMedia(page, media)
     await openReady(page, '?fixture=synthetic')
@@ -154,14 +154,15 @@ test.describe('72: generated transparent media with synthetic pose integration',
       Object.defineProperty(display, 'currentTime', { configurable: true, get: () => frozenTime, set: () => undefined })
       Object.defineProperty(display, 'play', { configurable: true, value: () => Promise.resolve() })
     })
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'real', { timeout: 3000 })
+    await expect(stage(page)).toHaveAttribute('data-presenter', 'unavailable', { timeout: 3000 })
     await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'media_error', { timeout: 7000 })
+    expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
     await expect(page.getByTestId('routine-state')).toHaveAttribute('data-course-state', 'ACTIVE')
     expect(await readTime(page)).toBeGreaterThan(before + 3)
     expect(await master(page).evaluate((video: HTMLVideoElement) => video.paused)).toBe(false)
   })
 
-  test('severe and missing chapters use real while minor chapters retain transparent media and current session', async ({ page }) => {
+  test('flagged motion chapters play without warning overlays while missing chapters stay marked for preview', async ({ page }) => {
     test.setTimeout(90_000)
     await installSyntheticDigitalMedia(page, media, { issues: [
       { chapterId: 'bdj-1', severity: 'minor', reason: '合成测试：轻微抖动' },
@@ -171,12 +172,12 @@ test.describe('72: generated transparent media with synthetic pose integration',
     await openReady(page, '?fixture=synthetic')
     await expect(page.getByTestId('routine-state')).toHaveAttribute('data-course-state', 'ACTIVE', { timeout: 30_000 })
     const [record] = await records(page)
-    for (const [chapter, presenter] of [['bdj-1', 'digital-human'], ['bdj-2', 'real'], ['bdj-3', 'real'], ['bdj-4', 'digital-human']]) {
+    for (const chapter of ['bdj-1', 'bdj-2', 'bdj-3', 'bdj-4']) {
       await page.getByTestId(`routine-step-${chapter}`).click()
       await expect(stage(page)).toHaveAttribute('data-stage-chapter', chapter)
-      await expect(stage(page)).toHaveAttribute('data-presenter', presenter, { timeout: 15_000 })
-      await expect(stage(page)).toHaveAttribute('data-presenter-fallback', presenter === 'real' ? 'chapter_unavailable' : '')
-      if (presenter === 'real') await expect(page.getByTestId('routine-presenter-note')).toContainText('合成测试')
+      await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 15_000 })
+      await expect(page.getByTestId('routine-stage-quality-warning')).toHaveCount(0)
+      await expect(page.getByTestId('routine-stage-coverage-note')).toHaveCount(0)
     }
     expect((await records(page)).map((item) => item.id)).toEqual([record.id])
   })
@@ -187,12 +188,12 @@ test.describe('72: generated transparent media with synthetic pose integration',
       await installSyntheticDigitalMedia(page, media, { failure })
       await openReady(page, '?fixture=synthetic')
       await expect(stage(page)).toHaveAttribute('data-presenter-fallback', 'media_error', { timeout: 15_000 })
-      await expect(stage(page)).toHaveAttribute('data-presenter', 'real')
+      await expect(stage(page)).toHaveAttribute('data-presenter', 'unavailable')
       await expect(page.getByTestId('routine-state')).toHaveAttribute('data-course-state', 'ACTIVE', { timeout: 30_000 })
       const before = await readTime(page)
       await expect.poll(() => readTime(page)).toBeGreaterThan(before + 0.5)
       await expect(master(page)).toHaveAttribute('src', '/assets/routines/baduanjin-standard.mp4')
-      expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('1')
+      expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
     })
   }
 })

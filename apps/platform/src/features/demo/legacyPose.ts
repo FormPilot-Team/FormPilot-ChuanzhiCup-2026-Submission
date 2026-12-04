@@ -21,8 +21,8 @@ export interface LegacyPoseSample extends ReferenceFrame {
 export interface LegacyDirection {
   x: number
   y: number
-  /** The source is a 2D projection. It contains no measured depth or axial rotation. */
-  z: 0
+  /** Legacy 2D sampling sets 0; the separate display-only world track supplies inferred depth. */
+  z: number
 }
 
 export type LegacyBone =
@@ -31,6 +31,8 @@ export type LegacyBone =
   | 'thighL' | 'shinL' | 'thighR' | 'shinR'
 
 export interface LegacyPoseTargets {
+  bodyYaw?: number
+  spineYaw?: number
   /** Omitted segments must not be inferred from other times or mirrored to the other side. */
   directions: Partial<Record<LegacyBone, LegacyDirection>>
 }

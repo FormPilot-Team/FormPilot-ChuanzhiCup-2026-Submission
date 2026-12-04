@@ -21,7 +21,7 @@ function aligned(overrides: Partial<PresenterAsset> = {}): PresenterAsset {
 }
 
 describe('DemoStage presenter (Web V1.1 C5)', () => {
-  it('ships no alternative presenter asset yet (no placeholder video)', () => {
+  it('keeps unapproved legacy assets out of the static registry', () => {
     expect(Object.keys(ROUTINE_PRESENTER_ASSETS)).toEqual([])
   })
 
@@ -47,10 +47,10 @@ describe('DemoStage presenter (Web V1.1 C5)', () => {
     expect(resolveRoutineDemo(program, 'digital-human', { baduanjin: [otherSource] })).toMatchObject({ presenter: 'real', fallback: 'not_aligned' })
   })
 
-  it('reads the presenter from the build setting; the URL override exists in DEV only', () => {
+  it('always selects digital-human mode, regardless of build or URL overrides', () => {
     expect(configuredPresenter({ DEV: false }, '?presenter=cartoon')).toBe('digital-human')
     expect(configuredPresenter({ DEV: false, VITE_DEMO_PRESENTER: 'digital-human' }, '')).toBe('digital-human')
-    expect(configuredPresenter({ DEV: true }, '?presenter=cartoon')).toBe('cartoon')
+    expect(configuredPresenter({ DEV: true }, '?presenter=cartoon')).toBe('digital-human')
     expect(configuredPresenter({ DEV: true }, '?presenter=nonsense')).toBe('digital-human')
   })
 
