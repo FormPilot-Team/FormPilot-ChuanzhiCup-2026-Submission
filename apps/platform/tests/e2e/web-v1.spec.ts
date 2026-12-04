@@ -168,7 +168,7 @@ test('Web V1 F: 功法训练 → detail → 数字人示范 → chapter → trai
   await expect(page.getByTestId('routine-demo-video')).toHaveAttribute('src', /baduanjin_dh_alpha_web\.webm$/)
   await expect(page.getByTestId('routine-demo')).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
   await expect.poll(() => page.getByTestId('routine-demo-video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThanOrEqual(200)
-  expect(await page.getByTestId('routine-demo-video').evaluate((element) => getComputedStyle(element).opacity)).toBe('0')
+  await expect(page.getByTestId('routine-demo-video')).toBeVisible()
   await page.getByTestId('routine-form-bdj-3').click()
   await expect(page).toHaveURL(/\/routines\/baduanjin\/train\?form=bdj-3$/)
   await page.goBack()

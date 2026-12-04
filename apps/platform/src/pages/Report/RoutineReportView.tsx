@@ -330,6 +330,10 @@ function NotesSection({ report }: { report: RoutineReport }) {
   )
 }
 
+function formatActivityDuration(ms: number): string {
+  return ms > 0 && ms < 1000 ? '不足 1 秒' : formatDuration(ms)
+}
+
 export function RoutineReportView({ report }: { report: RoutineReport }) {
   const { scope, activity } = report.record
   return (
@@ -339,10 +343,10 @@ export function RoutineReportView({ report }: { report: RoutineReport }) {
         <section className="panel p-5" aria-labelledby="routine-activity-title" data-testid="routine-report-activity">
           <h2 id="routine-activity-title" className="font-bold text-slate-950">实际练习时长</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-            <div><dt className="text-slate-500">数字人跟练</dt><dd className="mt-1 font-semibold tabular-nums">{formatDuration(activity.demonstrationMs)}</dd></div>
-            <div><dt className="text-slate-500">有效动作评估</dt><dd className="mt-1 font-semibold tabular-nums">{activity.assessmentMs > 0 ? formatDuration(activity.assessmentMs) : '未评估'}</dd></div>
+            <div><dt className="text-slate-500">数字人跟练</dt><dd className="mt-1 font-semibold tabular-nums">{formatActivityDuration(activity.demonstrationMs)}</dd></div>
+            <div><dt className="text-slate-500">有效动作评估</dt><dd className="mt-1 font-semibold tabular-nums">{activity.assessmentMs > 0 ? formatActivityDuration(activity.assessmentMs) : '未评估'}</dd></div>
             {report.program.id === 'wuqinxi' && report.chapters.some((item) => item.chapter.id === 'wqx-close') ? (
-              <div><dt className="text-slate-500">自主收势放松</dt><dd className="mt-1 font-semibold tabular-nums">{formatDuration(activity.relaxationMs)}</dd></div>
+              <div><dt className="text-slate-500">自主收势放松</dt><dd className="mt-1 font-semibold tabular-nums">{formatActivityDuration(activity.relaxationMs)}</dd></div>
             ) : null}
           </dl>
         </section>
