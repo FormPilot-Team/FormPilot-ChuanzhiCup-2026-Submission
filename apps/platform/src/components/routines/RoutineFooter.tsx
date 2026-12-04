@@ -15,7 +15,7 @@ interface RoutineFooterProps {
   primaryControl: RoutinePrimaryControl
   canControl: boolean
   canJump: boolean
-  /** The routine played to its end: every chapter counts as done. */
+  /** The course playback reached its end. The report keeps measured coverage. */
   finished?: boolean
   voiceEnabled: boolean
   voiceAvailable: boolean
@@ -45,7 +45,6 @@ export function RoutineFooter({
   const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, elapsedSeconds / totalSeconds)) : 0
   const currentIndex = chapters.indexOf(chapter)
   const next = currentIndex >= 0 && !finished ? chapters[currentIndex + 1] : undefined
-  const done = finished ? chapters.length : Math.max(0, currentIndex)
   const chapterLength = Math.max(0, chapter.endSeconds - chapter.startSeconds)
   const scopeStart = chapters[0]?.startSeconds ?? 0
   const chapterElapsed = Math.min(chapterLength, Math.max(0, scopeStart + elapsedSeconds - chapter.startSeconds))
@@ -54,13 +53,13 @@ export function RoutineFooter({
       <div className="min-w-0" data-testid="routine-next-chapter">
         <p className="text-xs text-slate-400">
           <span data-testid="routine-current-chapter" className="font-semibold text-slate-200">{chapterDisplayName(chapter)}</span>
-          {!finished ? <> · 本段剩余 <b className="tabular-nums text-white">{formatClock(Math.max(0, chapterLength - chapterElapsed))}</b></> : null}
+          {!finished ? <> · 本段剩余 <b className="tabular-nums text-white">{formatClock(Math.ceil(Math.max(0, chapterLength - chapterElapsed)))}</b></> : null}
         </p>
         <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm font-bold text-white" title={next ? chapterDisplayName(next) : undefined}>
           <SkipForward size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
-          <span className="truncate">{next ? `下一段 · ${chapterDisplayName(next)}` : finished ? '全部段落已完成' : chapters.length === 1 ? '单独练习本段' : '这是最后一段'}</span>
+          <span className="truncate">{next ? `下一段 · ${chapterDisplayName(next)}` : finished ? '课程进度已到终点' : chapters.length === 1 ? '单独练习本段' : '这是最后一段'}</span>
         </p>
-        <p className="mt-0.5 text-xs tabular-nums text-slate-400"><span data-testid="routine-chapters-done">已完成 {done} / {chapters.length} 段</span> · <span data-testid="routine-elapsed">{formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}</span></p>
+        <p className="mt-0.5 text-xs tabular-nums text-slate-400"><span data-testid="routine-chapters-done">第 {Math.max(1, currentIndex + 1)} / {chapters.length} 段</span> · <span data-testid="routine-elapsed">{formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}</span></p>
       </div>
 
       <div className="min-w-0">
