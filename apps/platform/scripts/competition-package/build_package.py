@@ -120,6 +120,8 @@ def package_digital_human(destination: Path, sources: list[tuple[Path, dict, flo
                 command += ['-t', str(trim_end)]
             if source.suffix == '.mp4':
                 command += ['-movflags', '+faststart']
+            if source.suffix == '.webm':
+                command += ['-metadata:s:v:0', 'alpha_mode=1']
             subprocess.run([*command, str(target)], check=True)
             inspection = json.loads(subprocess.check_output([
                 ffprobe, '-v', 'error', '-show_entries', 'stream=codec_type,width,height:stream_tags=alpha_mode:format=duration',
