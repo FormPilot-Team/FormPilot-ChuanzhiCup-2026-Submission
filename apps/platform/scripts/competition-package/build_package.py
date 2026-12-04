@@ -204,7 +204,7 @@ def main() -> int:
         f'built: {built}',
         'platform: vite build --mode competition (AI Coach decision model ACTIVE; free-text questions need a local model, see 01)',
         'games: Motion Games Lab (apps/motion-games-lab/app) production build',
-        'not included: model weights, Ollama, API keys, personal training records',
+        'package exclusions: large language model weights, Ollama, API keys, personal training records',
         'file list and SHA-256: SHA256SUMS.txt',
         '',
     ]), encoding='utf-8')

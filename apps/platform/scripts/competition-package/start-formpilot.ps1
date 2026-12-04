@@ -81,7 +81,9 @@ $handler = {
 $pool = [RunspaceFactory]::CreateRunspacePool(1, 16)
 $pool.Open()
 Write-Host ''
-Write-Host 'FormPilot Web V1.2 is running:' -ForegroundColor Green
+$versionPath = Join-Path $root 'VERSION.txt'
+$product = if (Test-Path -LiteralPath $versionPath) { Get-Content -LiteralPath $versionPath -Encoding UTF8 -TotalCount 1 } else { 'FormPilot' }
+Write-Host "$product is running" -ForegroundColor Green
 Write-Host "  FormPilot         http://localhost:$PlatformPort/"
 Write-Host "  Motion Games Lab  http://localhost:$GamesPort/"
 Write-Host 'Use Microsoft Edge or Chrome. Keep this window open; close it (or press Ctrl+C) to stop.'
