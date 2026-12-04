@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserCameraAdapter } from '../../adapters/camera/BrowserCameraAdapter'
 import { BrowserSpeechAdapter, type VoicePlaybackState } from '../../adapters/speech/BrowserSpeechAdapter'
 import type { PoseOverlayDrawOptions, PoseOverlayHandle } from '../../components/pose/PoseOverlay'
+import type { DigitalMediaStatus } from '../../components/immersive/DigitalHumanMedia'
 import { createGestureDemoPoseFrame } from '../../data/demoPose'
 import { useCameraFailure } from '../../features/camera/useCameraFailure'
 import { buildRecentReports } from '../../features/coachContext/recentReports'
@@ -11,7 +12,9 @@ import { CourseController, type CourseSnapshot } from '../../features/course/Cou
 import { logDiagnostics } from '../../features/diagnostics/desktopBridge'
 import { PerformanceTracker } from '../../features/diagnostics/PerformanceTracker'
 import { collectVideoDiagnostics, videoDiagnosticsLog, type VideoDiagnosticsReport } from '../../features/diagnostics/videoDiagnostics'
+import { useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
 import { GestureRuntimeController, type GestureAction } from '../../features/gesture/GestureRuntimeController'
+import { detectPauseGesture } from '../../features/gesture/gestureDetection'
 import { FramingAssistController, initialFramingAssistState } from '../../features/framing/FramingAssist'
 import { buildTrainingHistoryItems } from '../../features/history/TrainingHistory'
 import { buildRoutineHistoryItems } from '../../features/history/routineHistory'
@@ -28,7 +31,8 @@ import { FOLLOW_ALONG_CONFIG, FollowAlongMatcher, type FollowAlongMatch } from '
 import { loadReferenceTrack, type ReferenceTrack } from '../../features/routines/followAlong/referenceTrack'
 import { mirrorPoseFrame, referencePoseFrame } from '../../features/routines/followAlong/referencePoseFrame'
 import { createRoutineCourse, deriveRoutineVoiceEvents, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
-import { chapterAt, scopeChapters } from '../../features/routines/scope'
+import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock, WUQINXI_RELAXATION_CUE } from '../../features/routines/playback'
+import { chapterAt, playbackScopeChapters } from '../../features/routines/scope'
 import { RoutineProgressRecorder } from '../../features/routines/session/RoutineProgressRecorder'
 import { LocalStorageRoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
 import { createRoutineSessionId, type RoutineSessionRecord } from '../../features/routines/session/types'
@@ -60,8 +64,6 @@ const EVALUATION_INTERVAL_MS = 100
 const TECHNIQUE_VIEW_INTERVAL_MS = 500
 const UI_INTERVAL_MS = 100
 const PERSIST_INTERVAL_MS = 10_000
-/** 超过此时长仍无元数据则报告（附诊断），不无限等待 */
-const STAGE_SLOW_MS = 20_000
 
 type GestureTestWindow = typeof window & { __gestureTestPose?: 'start' | 'pause' | 'none'; __forceNoPose?: boolean }
 
@@ -79,10 +81,15 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const voiceFlowEnabled = !synthetic || (import.meta.env.DEV && params.get('voice') === '1')
   const playbackRate = fast ? 8 : 1
 
-  const chapters = useMemo(() => scopeChapters(program, scope), [program, scope])
+  const chapters = useMemo(() => playbackScopeChapters(program, scope), [program, scope])
   const courseRef = useRef(null as unknown as CourseController<RoutineCourseStep>)
   courseRef.current ??= new CourseController(createRoutineCourse(program, scope, fast))
   const step = courseRef.current.getStep()
+  const mediaEnd = demonstrationEnd(program)
+  const [clock] = useState(() => new RoutinePlaybackClock(step.startSeconds, step.endSeconds, mediaEnd))
+  const presenter = useRoutinePresenter(program)
+  const { lastFormat, onMediaFailure: failFormat, reload: reloadPresenter } = presenter
+  const getStagePosition = useCallback(() => clock.seconds, [clock])
 
   const stageRef = useRef<HTMLVideoElement>(null)
   const cameraVideoRef = useRef<HTMLVideoElement>(null)
@@ -106,7 +113,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const techniqueRef = useRef<RoutineTechniqueEvaluator | undefined>(undefined)
   const analysisRef = useRef<RoutineAnalysis | undefined>(undefined)
   const recorderRef = useRef(null as unknown as RoutineProgressRecorder)
-  recorderRef.current ??= new RoutineProgressRecorder(program, scope)
+  recorderRef.current ??= new RoutineProgressRecorder(program, scope, chapters)
   const feedbackPolicyRef = useRef(null as unknown as RoutineFeedbackPolicy)
   feedbackPolicyRef.current ??= new RoutineFeedbackPolicy()
   const repositoryRef = useRef(null as unknown as LocalStorageRoutineSessionRepository)
@@ -127,10 +134,11 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const cameraStartingRef = useRef(false)
   const completedRef = useRef(false)
   const sessionStatusRef = useRef<RoutineSessionStatus>('ready')
-  const stageStatusRef = useRef<StageStatus>('loading')
+  const mediaStatusRef = useRef<DigitalMediaStatus>('loading')
   const lastVideoTimeRef = useRef(-1)
-  const lastStageTimeRef = useRef(step.startSeconds)
-  const lastTickAtRef = useRef<number | undefined>(undefined)
+  const mediaAdvancedRef = useRef(false)
+  const lastComparisonRef = useRef<{ seconds: number; at: number } | undefined>(undefined)
+  const relaxationAnnouncedRef = useRef(false)
   const lastEvaluationAtRef = useRef(0)
   const lastTechniqueViewAtRef = useRef(0)
   const lastUiAtRef = useRef(0)
@@ -149,12 +157,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const { failure: cameraFailure, report: reportCameraFailure, clear: clearCameraFailure } = useCameraFailure()
   const [courseSnapshot, setCourseSnapshot] = useState<CourseSnapshot>(() => courseRef.current.getSnapshot())
   const [sessionStatus, setSessionStatus] = useState<RoutineSessionStatus>('ready')
-  const [stageStatus, setStageStatus] = useState<StageStatus>('loading')
-  const [stageSlow, setStageSlow] = useState(false)
+  const [mediaStatus, setMediaStatus] = useState<DigitalMediaStatus>('loading')
   const [stageDiagnostics, setStageDiagnostics] = useState<VideoDiagnosticsReport>()
-  const stageDiagnosticsTokenRef = useRef(0)
+  const diagnosticsRun = useRef(0)
   const [stageTime, setStageTime] = useState(step.startSeconds)
-  const [videoMuted, setVideoMuted] = useState(synthetic)
   const [trackStatus, setTrackStatus] = useState<ReferenceTrackStatus>('loading')
   const [chapterId, setChapterId] = useState(chapters[0].id)
   const [match, setMatch] = useState<FollowAlongMatch>()
@@ -170,6 +176,33 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const [voicePlayback, setVoicePlayback] = useState<VoicePlaybackState>({ isSpeaking: false })
   const [coveredSeconds, setCoveredSeconds] = useState(0)
   const [completion, setCompletion] = useState<RoutineCompletion>()
+  const relaxation = inRoutineRelaxation(program, stageTime)
+  const stageStatus: StageStatus = relaxation ? 'ready' : presenter.status === 'ready' ? mediaStatus : presenter.status
+  const stageReady = useCallback(() => inRoutineRelaxation(program, clock.seconds) || mediaStatusRef.current === 'ready', [clock, program])
+
+  const onMediaStatus = useCallback((status: DigitalMediaStatus) => {
+    mediaStatusRef.current = status
+    if (status === 'loading') {
+      mediaAdvancedRef.current = false
+      lastComparisonRef.current = undefined
+    }
+    setMediaStatus(status)
+  }, [])
+
+  const onMediaFailure = useCallback((src: string) => {
+    const last = lastFormat
+    if (last?.src === src) {
+      const run = ++diagnosticsRun.current
+      void collectVideoDiagnostics(stageRef.current, {
+        src, codecs: 'avc1.640020', width: last.width, height: last.height, durationSeconds: mediaEnd,
+      }, 'error').then((report) => {
+        if (run !== diagnosticsRun.current) return
+        setStageDiagnostics(report)
+        logDiagnostics('video-error', videoDiagnosticsLog(report))
+      })
+    }
+    failFormat(src)
+  }, [failFormat, lastFormat, mediaEnd])
   const [recentReports] = useState<RecentReportSummary[]>(() => {
     try {
       return buildRecentReports(
@@ -230,6 +263,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const record = recordRef.current
     if (!record) return false
     record.chapters = recorderRef.current.snapshot()
+    if (record.activity) {
+      record.activity.assessmentMs = Math.min(record.activity.assessmentMs, record.activity.demonstrationMs)
+      record.activeMs = Math.min(record.activity.demonstrationMs + record.activity.relaxationMs, Math.max(0, (endedAt ?? Date.now()) - record.startedAt))
+    }
     if (techniqueRef.current) record.technique = techniqueRef.current.snapshot()
     if (analysisRef.current) record.analysis = analysisRef.current.snapshot()
     record.matcher = { version: FOLLOW_ALONG_CONFIG.version, available: record.matcher.available || Boolean(matcherRef.current) }
@@ -254,6 +291,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       matcher: { version: FOLLOW_ALONG_CONFIG.version, available: Boolean(matcherRef.current) },
       startedAt: now,
       activeMs: 0,
+      activity: { demonstrationMs: 0, assessmentMs: 0, relaxationMs: 0 },
       outcome: 'in_progress',
       chapters: recorderRef.current.snapshot(),
       technique: techniqueRef.current?.snapshot(),
@@ -298,29 +336,54 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         beginRecord()
         matcherRef.current?.reset()
         feedbackPolicyRef.current.reset()
-        lastStageTimeRef.current = stageRef.current?.currentTime ?? step.startSeconds
       }
     }
     dispatchCourseVoice(before, after, now)
     if (after.state !== before.state || after.countdown !== before.countdown) setCourseSnapshot(after)
     if (after.state === 'COURSE_COMPLETE') finishCompleted()
-  }, [beginRecord, dispatchCourseVoice, finishCompleted, showGesture, step.startSeconds])
+  }, [beginRecord, dispatchCourseVoice, finishCompleted, showGesture])
 
   /** 采集期间每帧运行：覆盖进度、课程进度与节流后的界面状态 */
   const tick = useCallback((now: number) => {
     if (completedRef.current) return
     const stage = stageRef.current
     const before = courseRef.current.getSnapshot()
-    const stageTimeNow = stage?.currentTime ?? lastStageTimeRef.current
-    const following = before.state === 'ACTIVE' && sessionStatusRef.current === 'active'
-    if (following && stage && !stage.paused && !stage.seeking) {
-      recorderRef.current.markPlayback(lastStageTimeRef.current, stageTimeNow, 3 * playbackRate)
-      if (recordRef.current && lastTickAtRef.current !== undefined) recordRef.current.activeMs += Math.min(250, now - lastTickAtRef.current)
+    const following = before.state === 'ACTIVE' && sessionStatusRef.current === 'active' && !document.hidden
+    const usingMedia = mediaStatusRef.current === 'ready' && stage && !stage.seeking && (!stage.paused || stage.ended)
+    const { from, mediaMs, relaxationMs } = clock.advance({
+      now, playing: following, rate: playbackRate,
+      mediaSeconds: usingMedia ? stage.currentTime : undefined,
+      mediaEnded: stage?.ended,
+    })
+    const stageTimeNow = clock.seconds
+    const guiding = inRoutineRelaxation(program, stageTimeNow)
+    mediaAdvancedRef.current = mediaMs > 0 && !guiding && stageTimeNow < step.endSeconds
+    if (mediaMs > 0 || relaxationMs > 0) {
+      recorderRef.current.markPlayback(from, stageTimeNow, 3 * playbackRate)
+      const record = recordRef.current
+      if (record?.activity) {
+        record.activity.demonstrationMs += mediaMs
+        record.activity.relaxationMs += relaxationMs
+      }
     }
-    lastStageTimeRef.current = stageTimeNow
-    lastTickAtRef.current = now
-    if (before.state === 'ACTIVE' || before.state === 'TRANSITION') {
-      const { progress, target } = routineCourseProgress(step, stage?.ended ? step.endSeconds : stageTimeNow)
+    if (guiding && !inRoutineRelaxation(program, from)) {
+      stage?.pause()
+      setStageTime(stageTimeNow)
+      setMatch(undefined)
+      setFeedback(undefined)
+      lastComparisonRef.current = undefined
+    }
+    if (guiding && following && !relaxationAnnouncedRef.current) {
+      relaxationAnnouncedRef.current = true
+      dispatchVoiceEvent({ kind: 'transition', text: '进入收势放松。' + WUQINXI_RELAXATION_CUE, at: now })
+    }
+    if (following || before.state === 'TRANSITION') {
+      if (following && stageTimeNow >= step.endSeconds) {
+        stage?.pause()
+        setStageTime(stageTimeNow)
+        setCoveredSeconds(recorderRef.current.coveredSeconds())
+      }
+      const { progress, target } = routineCourseProgress(step, stageTimeNow)
       applyCourse(before, courseRef.current.update(now, { ready: true, progress, target }), now)
     }
     if (completedRef.current) return
@@ -337,7 +400,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       setStageTime(stageTimeNow)
       setCoveredSeconds(recorderRef.current.coveredSeconds())
     }
-  }, [applyCourse, chapters, persist, playbackRate, program, step])
+  }, [applyCourse, chapters, clock, dispatchVoiceEvent, persist, playbackRate, program, step])
   tickRef.current = tick
 
   const processFrame = useCallback((rawFrame: PoseFrame, options: PoseOverlayDrawOptions & { aspect: number }) => {
@@ -351,12 +414,11 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (autoPausedRef.current && sessionStatusRef.current === 'active') {
       autoPausedRef.current = false
       setCourseSnapshot(courseRef.current.resume(now))
-      lastStageTimeRef.current = stageRef.current?.currentTime ?? lastStageTimeRef.current
     }
     if (completedRef.current) return
 
     const forcedGesture = import.meta.env.DEV ? (window as GestureTestWindow).__gestureTestPose : undefined
-    const gestureSource = forcedGesture === 'start' ? createGestureDemoPoseFrame(now, 'start', rawFrame) : rawFrame
+    const gestureSource = forcedGesture === 'start' || forcedGesture === 'pause' ? createGestureDemoPoseFrame(now, forcedGesture, rawFrame) : rawFrame
     const gesturePose = normalizePoseFrame(gestureFilterRef.current.push(gestureSource))
     const filtered = filterRef.current.push(rawFrame)
     const normalized = normalizePoseFrame(filtered)
@@ -374,12 +436,30 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       if (gesture.triggered === 'resume') togglePauseRef.current()
     } else if (before.state === 'PREPARING' || before.state === 'COUNTDOWN') {
       if (!framingValid) startGestureConfirmedRef.current = false
-      // 合掌、十字手等动作与手势相似，手势只在非跟练状态下生效
       const gesture = gestureControllerRef.current.update({ courseState: before.state, framingValid, pose: gesturePose })
       showGesture({ action: gesture.action, progress: gesture.progress })
       if (gesture.triggered === 'start') startGestureConfirmedRef.current = true
-      const ready = framingValid && startGestureConfirmedRef.current && stageStatusRef.current === 'ready'
+      const ready = framingValid && startGestureConfirmedRef.current && stageReady()
       applyCourse(before, courseRef.current.update(now, { ready, progress: 0, target: 1 }), now)
+    } else if (before.state === 'ACTIVE' && stageReady() && detectPauseGesture(gesturePose)) {
+      // Crossed wrists occur in some forms. Ignore the pause gesture while that pose is part of the reference.
+      const track = trackRef.current
+      const referenceCrossed = track && !inRoutineRelaxation(program, clock.seconds) && [-0.8, 0, 0.8].some((offset) => {
+        const frame = referencePoseFrame(track, Math.max(0, clock.seconds + offset), now)
+        const reference = frame && normalizePoseFrame(frame)
+        return reference ? detectPauseGesture(reference) : false
+      })
+      if (!referenceCrossed) {
+        const gesture = gestureControllerRef.current.update({ courseState: 'ACTIVE', framingValid, pose: gesturePose })
+        showGesture({ action: gesture.action, progress: gesture.progress })
+        if (gesture.triggered === 'pause') togglePauseRef.current()
+        if (gesture.holding || gesture.triggered) return
+      }
+      gestureControllerRef.current.reset()
+      showGesture({ progress: 0 })
+    } else if (before.state === 'ACTIVE') {
+      gestureControllerRef.current.reset()
+      showGesture({ progress: 0 })
     }
 
     const state = courseRef.current.getSnapshot().state
@@ -388,22 +468,30 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     // Web V1.1: every processed frame also reaches the immersive stage (body-aware framing, correction highlight).
     overlayRef.current?.observe?.(filtered, options)
 
-    const stage = stageRef.current
     const matcher = matcherRef.current
-    if (state === 'ACTIVE' && sessionStatusRef.current === 'active' && stage && !stage.paused && now - lastEvaluationAtRef.current >= EVALUATION_INTERVAL_MS) {
+    if (state === 'ACTIVE' && sessionStatusRef.current === 'active' && mediaAdvancedRef.current
+      && mediaStatusRef.current === 'ready' && now - lastEvaluationAtRef.current >= EVALUATION_INTERVAL_MS) {
       lastEvaluationAtRef.current = now
       if (matcher) {
-        const result = matcher.evaluate({ landmarks: normalized.landmarks, confidence: normalized.confidence, aspect: options.aspect }, stage.currentTime, now)
+        const seconds = clock.seconds
+        const pose = { landmarks: normalized.landmarks, confidence: normalized.confidence, aspect: options.aspect }
+        const result = matcher.evaluate(pose, seconds, now)
         matchRef.current = result
-        recorderRef.current.recordComparison(stage.currentTime, result)
-        techniqueRef.current?.observe(stage.currentTime, { landmarks: normalized.landmarks, confidence: normalized.confidence, aspect: options.aspect })
-        analysisRef.current?.observe(stage.currentTime, now, { landmarks: normalized.landmarks, confidence: normalized.confidence, aspect: options.aspect }, result)
+        recorderRef.current.recordComparison(seconds, result)
+        techniqueRef.current?.observe(seconds, pose)
+        analysisRef.current?.observe(seconds, now, pose, result)
+        const previous = lastComparisonRef.current
+        const activity = recordRef.current?.activity
+        if (result.status !== 'insufficient' && previous && activity && now - previous.at <= 250) {
+          activity.assessmentMs += Math.max(0, (seconds - previous.seconds) * 1000 / playbackRate)
+        }
+        lastComparisonRef.current = result.status === 'insufficient' ? undefined : { seconds, at: now }
         if (techniqueRef.current && now - lastTechniqueViewAtRef.current >= TECHNIQUE_VIEW_INTERVAL_MS) {
           lastTechniqueViewAtRef.current = now
           setTechniqueRecord(techniqueRef.current.snapshot())
           if (analysisRef.current) setAnalysisLive(analysisRef.current.live())
         }
-        const chapter = chapterAt(program, stage.currentTime)
+        const chapter = chapterAt(program, seconds)
         const update = feedbackPolicyRef.current.update(result, now, chapter.cue)
         setMatch(result)
         setFeedback(update.feedback)
@@ -414,7 +502,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const shownValid = following ? inFrame : framingValid
     showFraming({ valid: shownValid && assist.isReady, hint: assist.primaryHint })
     setFramingAssist((current) => current.status === assist.status && current.primaryHint === assist.primaryHint ? current : assist)
-  }, [applyCourse, dispatchPoseAvailability, dispatchVoiceEvent, program, showFraming, showGesture])
+  }, [applyCourse, clock, dispatchPoseAvailability, dispatchVoiceEvent, playbackRate, program, showFraming, showGesture, stageReady])
   processFrameRef.current = processFrame
 
   const processNoPose = useCallback((now: number) => {
@@ -438,6 +526,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       applyCourse(before, courseRef.current.update(now, { ready: false, progress: 0, target: 1 }), now)
     } else if (before.state === 'ACTIVE' && lostFor >= POSE_LOSS_PAUSE_MS && !autoPausedRef.current) {
       autoPausedRef.current = true
+      stageRef.current?.pause()
+      lastComparisonRef.current = undefined
       setCourseSnapshot(courseRef.current.pause(now))
       if (recordRef.current) persist()
     }
@@ -450,6 +540,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     showGesture({ progress: 0 })
     const now = performance.now()
     if (sessionStatusRef.current !== 'paused') {
+      stageRef.current?.pause()
+      lastComparisonRef.current = undefined
       setStatus('paused')
       setCourseSnapshot(courseRef.current.pause(now))
       dispatchVoiceEvent({ kind: 'pause', text: '已暂停。', at: now })
@@ -460,7 +552,6 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const waitingForPose = poseUnavailableRef.current
     if (waitingForPose) autoPausedRef.current = true
     else setCourseSnapshot(courseRef.current.resume(now))
-    lastStageTimeRef.current = stageRef.current?.currentTime ?? lastStageTimeRef.current
     dispatchVoiceEvent({ kind: 'resume', text: '继续跟练。', at: now })
   }, [dispatchVoiceEvent, persist, setStatus, showGesture])
   const togglePauseRef = useRef(togglePause)
@@ -470,10 +561,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (completedRef.current || sessionStatusRef.current !== 'active'
       || courseRef.current.getSnapshot().state !== 'PREPARING'
       || cameraMode !== 'live' && cameraMode !== 'demo'
-      || stageStatusRef.current !== 'ready' || !framingRef.current.valid || poseUnavailableRef.current) return
+      || !stageReady() || !framingRef.current.valid || poseUnavailableRef.current) return
     // Confirmation still needs the next valid pose frame and the existing countdown.
     startGestureConfirmedRef.current = true
-  }, [cameraMode])
+  }, [cameraMode, stageReady])
 
   const toggleVoice = useCallback(() => {
     const next = !voiceEnabledRef.current
@@ -483,109 +574,47 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     setVoiceEnabled(next)
   }, [dispatchVoiceEvent])
 
-  const toggleVideoSound = useCallback(() => setVideoMuted((muted) => !muted), [])
-
-  const selectChapter = useCallback((targetId: string) => {
-    if (scope.kind !== 'full' || completedRef.current) return
-    const target = program.chapters.find((chapter) => chapter.id === targetId)
+  const seekStage = useCallback((seconds: number) => {
+    if (!Number.isFinite(seconds) || completedRef.current || courseRef.current.getSnapshot().state === 'TRANSITION') return
+    const wasGuiding = inRoutineRelaxation(program, clock.seconds)
+    clock.seek(Math.min(seconds, step.endSeconds - 0.04))
+    const target = clock.seconds
+    const guiding = inRoutineRelaxation(program, target)
     const stage = stageRef.current
-    if (!target || !stage) return
-    stage.currentTime = target.startSeconds
-    lastStageTimeRef.current = target.startSeconds
+    if (guiding || wasGuiding) {
+      stage?.pause()
+      onMediaStatus('loading')
+    }
+    if (!guiding && stage && stage.readyState >= HTMLMediaElement.HAVE_METADATA && Math.abs(stage.currentTime - target) > 0.001) {
+      onMediaStatus('loading')
+      stage.currentTime = target
+    }
+    if (!guiding) relaxationAnnouncedRef.current = false
     matcherRef.current?.reset()
     feedbackPolicyRef.current.reset()
-    chapterIdRef.current = target.id
-    setChapterId(target.id)
-    setStageTime(target.startSeconds)
-  }, [program, scope.kind])
+    lastComparisonRef.current = undefined
+    mediaAdvancedRef.current = false
+    setMatch(undefined)
+    setFeedback(undefined)
+    const nextChapter = chapterAt(program, target)
+    chapterIdRef.current = nextChapter.id
+    setChapterId(nextChapter.id)
+    setStageTime(target)
+  }, [clock, onMediaStatus, program, step.endSeconds])
 
-  /** 可重复调用：多个媒体事件和挂载后各调用一次（缓存视频可能在 React 提交前就已加载） */
-  const onStageMetadata = useCallback(() => {
-    const stage = stageRef.current
-    if (!stage || stage.readyState < HTMLMediaElement.HAVE_METADATA || stageStatusRef.current === 'ready') return
-    if (stage.currentTime < step.startSeconds - 0.5 || stage.currentTime > step.endSeconds) stage.currentTime = step.startSeconds
-    lastStageTimeRef.current = stage.currentTime
-    stageStatusRef.current = 'ready'
-    setStageStatus('ready')
-    setStageTime(stage.currentTime)
-  }, [step.endSeconds, step.startSeconds])
-
-  const expectedVideo = useMemo(() => ({
-    src: program.video.src,
-    codecs: program.video.codecs,
-    width: program.video.width,
-    height: program.video.height,
-    durationSeconds: program.video.durationSeconds,
-  }), [program.video])
-
-  /** 媒体错误、HTTP/Range 应答与编码支持情况，显示在“查看诊断信息”并写入诊断日志 */
-  const diagnoseStage = useCallback((reason: 'error' | 'slow') => {
-    const token = ++stageDiagnosticsTokenRef.current
-    setStageDiagnostics(undefined)
-    void collectVideoDiagnostics(stageRef.current, expectedVideo, reason).then((report) => {
-      if (token !== stageDiagnosticsTokenRef.current) return
-      setStageDiagnostics(report)
-      logDiagnostics(reason === 'error' ? 'video-error' : 'video-slow', videoDiagnosticsLog(report))
-    })
-  }, [expectedVideo])
-
-  const onStageError = useCallback(() => {
-    if (stageStatusRef.current === 'error') return
-    stageStatusRef.current = 'error'
-    setStageStatus('error')
-    diagnoseStage('error')
-  }, [diagnoseStage])
+  const selectChapter = useCallback((targetId: string) => {
+    if (scope.kind !== 'full') return
+    const target = chapters.find((chapter) => chapter.id === targetId)
+    if (target) seekStage(target.startSeconds)
+  }, [chapters, scope.kind, seekStage])
 
   const reloadStage = useCallback(() => {
-    const stage = stageRef.current
-    if (!stage || completedRef.current) return
-    stageDiagnosticsTokenRef.current += 1
-    stageStatusRef.current = 'loading'
-    setStageStatus('loading')
-    setStageSlow(false)
+    if (completedRef.current) return
+    diagnosticsRun.current += 1
     setStageDiagnostics(undefined)
-    stage.load()
-  }, [])
-
-  useEffect(() => {
-    if (stageStatus !== 'loading') {
-      setStageSlow(false)
-      return
-    }
-    const timer = window.setTimeout(() => {
-      if (stageStatusRef.current !== 'loading') return
-      setStageSlow(true)
-      diagnoseStage('slow')
-    }, STAGE_SLOW_MS)
-    return () => window.clearTimeout(timer)
-  }, [diagnoseStage, stageStatus])
-
-  useEffect(() => {
-    const stage = stageRef.current
-    if (stage?.error) onStageError()
-    else onStageMetadata()
-  }, [onStageError, onStageMetadata])
-
-  const shouldPlay = courseSnapshot.state === 'ACTIVE' && sessionStatus === 'active' && stageStatus === 'ready'
-
-  useEffect(() => {
-    const stage = stageRef.current
-    if (!stage || stageStatus !== 'ready') return
-    stage.playbackRate = playbackRate
-    stage.muted = videoMuted
-    if (!shouldPlay) {
-      stage.pause()
-      return
-    }
-    void stage.play().catch((error: unknown) => {
-      // 带声音的自动播放可能被拒绝，此时改为静音播放
-      if (error instanceof DOMException && error.name === 'NotAllowedError' && !stage.muted) {
-        stage.muted = true
-        setVideoMuted(true)
-        void stage.play().catch(() => undefined)
-      }
-    })
-  }, [playbackRate, shouldPlay, stageStatus, videoMuted])
+    onMediaStatus('loading')
+    reloadPresenter()
+  }, [onMediaStatus, reloadPresenter])
 
   useEffect(() => {
     let disposed = false
@@ -722,7 +751,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       lastFrameAt = now
       const track = trackRef.current
       const forceNoPose = Boolean((window as GestureTestWindow).__forceNoPose)
-      const stageSeconds = stageRef.current?.currentTime ?? step.startSeconds
+      const stageSeconds = clock.seconds
       const reference = track ? referencePoseFrame(track, Math.max(0, stageSeconds - fixtureLagSeconds), now) : null
       // 视频开头几帧脚部跟踪可能不准，从清晰可见的姿势开始
       const firstClear = track?.frames.find((item) => item.t >= step.startSeconds && item.confidence > 0
@@ -739,11 +768,11 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       return { frame, width: track?.width ?? 640, height: track?.height ?? 360, mirrored: false, fresh: true }
     })
     return () => { generationRef.current += 1 }
-  }, [beginLoop, fixtureLagSeconds, fixtureMirror, manualGesture, step.startSeconds, synthetic])
+  }, [beginLoop, clock, fixtureLagSeconds, fixtureMirror, manualGesture, step.startSeconds, synthetic])
 
   const chapter = chapters.find((item) => item.id === chapterId) ?? chapters[0]
   const chapterIndex = chapters.indexOf(chapter)
-  const totalSeconds = chapters.reduce((sum, item) => sum + (item.endSeconds - item.startSeconds), 0)
+  const totalSeconds = step.endSeconds - step.startSeconds
   const coachContext = buildRoutineCoachContext({
     program,
     chapter,
@@ -758,6 +787,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   })
   const gesturePrompt = sessionStatus === 'paused'
     ? '双手在胸前合拢并保持，继续跟练'
+    : gestureStatus.action === 'pause' && gestureStatus.progress > 0
+      ? '保持双臂交叉，暂停跟练'
     : courseSnapshot.state === 'PREPARING' && framing.valid && stageStatus === 'ready'
       ? '点击下方开始，或双手在胸前合拢并保持'
       : undefined
@@ -786,10 +817,13 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     courseSnapshot,
     sessionStatus,
     stageStatus,
-    stageSlow,
     stageDiagnostics,
     stageTime,
-    videoMuted,
+    mediaEnd,
+    stagePlaying: courseSnapshot.state === 'ACTIVE' && sessionStatus === 'active',
+    playbackRate,
+    relaxation,
+    presenter,
     trackStatus,
     match,
     techniqueRecord,
@@ -813,13 +847,13 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     confirmStart,
     togglePause,
     toggleVoice,
-    toggleVideoSound,
     selectChapter,
+    seekStage,
     finish,
-    onStageMetadata,
-    onStageError,
+    getStagePosition,
+    onMediaStatus,
+    onMediaFailure,
     reloadStage,
-    diagnoseStage,
     debugData: [
       { label: 'Course state', value: courseSnapshot.state },
       { label: 'Session', value: sessionStatus },

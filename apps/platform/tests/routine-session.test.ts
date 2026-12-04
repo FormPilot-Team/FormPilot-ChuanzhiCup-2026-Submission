@@ -143,7 +143,7 @@ describe('routine course and voice', () => {
   it('runs the scope as one course step whose progress is the video position', () => {
     const course = createRoutineCourse(program, { kind: 'form', chapterId: 'tjq-10' })
     expect(course.steps).toEqual([{ scope: { kind: 'form', chapterId: 'tjq-10' }, startSeconds: 178, endSeconds: 200.5 }])
-    expect(routineCourseProgress(course.steps[0], 190)).toEqual({ progress: 12, target: 22.2 })
+    expect(routineCourseProgress(course.steps[0], 190)).toEqual({ progress: 12, target: 22.5 })
     expect(routineCourseProgress(course.steps[0], 100).progress).toBe(0)
     const controller = new CourseController(course)
     expect(controller.getStep().startSeconds).toBe(178)

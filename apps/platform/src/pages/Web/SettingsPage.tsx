@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ME_PATH } from '../../app/routes'
 import { resolveCoachDecisionMode } from '../../app/coachDecisionConfig'
+import { productName, productVersion } from '../../app/product'
 import { StatusPill, WebShell } from '../../components/web/WebShell'
 import { motionGamesBaseUrl } from '../../features/web/games'
 
@@ -54,6 +55,7 @@ export function SettingsPage() {
         </div>
       </section>
       <div className="notice" style={{ marginTop: 20 }}>FormPilot 提供运动练习建议，不做诊断，不替代医生或康复治疗师。出现疼痛、眩晕等不适请立即停止训练。</div>
+      <p className="tiny" style={{ marginTop: 12 }} data-testid="product-version">{productName} {productVersion}</p>
     </WebShell>
   )
 }

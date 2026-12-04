@@ -3,7 +3,7 @@ import { buildRoutineAnalysisReport } from '../analyzers/registry'
 import type { AnalyzerReportMetrics } from '../analyzers/types'
 import type { FollowAlongRegion } from '../followAlong/matcher'
 import { findRoutineProgram } from '../programs'
-import { chapterDisplayName, scopeChapters } from '../scope'
+import { chapterDisplayName, playbackScopeChapters, scopeChapters } from '../scope'
 import type { RoutineChapterResult, RoutineSessionRecord } from '../session/types'
 import type { RoutineChapter, RoutineProgram, RoutineScope } from '../types'
 
@@ -301,7 +301,7 @@ function focusItems(report: Omit<RoutineReport, 'focus' | 'focusItems' | 'notes'
 export function buildRoutineReport(record: RoutineSessionRecord, history: readonly RoutineSessionRecord[] = []): RoutineReport | undefined {
   const program = findRoutineProgram(record.programId)
   if (!program) return undefined
-  const chapters = scopeChapters(program, record.scope)
+  const chapters = record.activity ? playbackScopeChapters(program, record.scope) : scopeChapters(program, record.scope)
   const results = new Map(record.chapters.map((item) => [item.chapterId, item]))
   const chapterReports = chapters.map((chapter) => chapterReport(chapter, results.get(chapter.id)))
   const totals = totalsOf(chapters.map((chapter) => results.get(chapter.id)).filter((item): item is RoutineChapterResult => Boolean(item)), chapterReports)

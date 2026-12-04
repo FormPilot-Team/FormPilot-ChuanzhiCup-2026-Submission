@@ -5,9 +5,8 @@ import {
   chapterFallsBack, digitalHumanRoutine, inCoverageGap, inFallbackRange, issuesBetween, parseDigitalHumanManifest,
   type DigitalHumanManifest,
 } from '../src/features/demo/digitalHuman/manifest'
-import { presenterAligned, resolveRoutineDemo, type PresenterAsset } from '../src/features/demo/demoPresenter'
+import { presenterAligned, type PresenterAsset } from '../src/features/demo/demoPresenter'
 import { getRoutineProgram, ROUTINE_PROGRAMS } from '../src/features/routines/programs'
-import type { RoutineId } from '../src/features/routines/types'
 
 const manifest = parseDigitalHumanManifest(JSON.parse(readFileSync('public/assets/routines/digital-human/digital-human-manifest.json', 'utf8'))) as DigitalHumanManifest
 const external = JSON.parse(readFileSync('../../assets-manifest/platform.json', 'utf8')) as { files: Array<{ path: string; size: number; sha256: string; runtime: boolean; class: string }> }
@@ -38,12 +37,6 @@ describe('digital-human manifest (dh-1.0.0 development assets)', () => {
     const program = getRoutineProgram(id)
     const asset = manifest.demoPresenterAssets[id] as PresenterAsset
     expect(presenterAligned(program, asset)).toBe(true)
-    const assets: Partial<Record<RoutineId, PresenterAsset[]>> = { [id]: [asset] }
-    const resolved = resolveRoutineDemo(program, 'digital-human', assets)
-    expect(resolved.presenter).toBe('real')
-    expect(resolved.fallback).toBe('transparency_missing')
-    // the real-person presenter is untouched
-    expect(resolveRoutineDemo(program, 'real', assets).src).toBe(program.video.src)
   })
 
   it('lists every media file in assets-manifest with the same hash, outside git and outside the runtime set', () => {
@@ -62,7 +55,7 @@ describe('digital-human manifest (dh-1.0.0 development assets)', () => {
     }
   })
 
-  it('falls back to the real-person video for every major issue and every coverage gap', () => {
+  it('retains the source manifest notes for each major issue and coverage gap', () => {
     for (const routine of manifest.routines) {
       const ids = new Set(routine.chapterTimeline.map((c) => c.id))
       expect(routine.fallbackPlan.chapterIds.every((id) => ids.has(id))).toBe(true)

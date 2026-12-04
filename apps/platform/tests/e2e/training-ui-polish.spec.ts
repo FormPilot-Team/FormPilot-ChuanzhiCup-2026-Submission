@@ -65,7 +65,7 @@ test('Polish D: every routine shows 本段要点, the camera status strip, 动�
     // Video contract unchanged: demonstration and camera side by side, the pictures never stretched.
     const [demo, camera] = await Promise.all(['demonstration', 'camera'].map((region) => page.locator(`[data-layout-region="${region}"]`).boundingBox()))
     expect(demo!.x + demo!.width).toBeLessThanOrEqual(camera!.x)
-    expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe(id === 'taijiquan' ? 'cover' : 'contain')
+    expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe('contain')
     await page.getByTestId('details-close').click()
   }
 })

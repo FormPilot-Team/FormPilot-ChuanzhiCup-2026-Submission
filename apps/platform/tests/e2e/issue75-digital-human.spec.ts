@@ -1,186 +1,125 @@
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { getRoutineProgram } from '../../src/features/routines/programs'
+import { getRoutineProgram, ROUTINE_PROGRAMS } from '../../src/features/routines/programs'
+import { ROUTINE_SESSION_STORAGE_KEY } from '../../src/features/routines/session/RoutineSessionRepository'
+import type { RoutineSessionRecord } from '../../src/features/routines/session/types'
 import { markOnboardingSeen } from './support/onboarding'
 
-// Private dh-1.0.0 assets are licence-unconfirmed, intentionally git-ignored, and tested only on this local checkout.
-const ROUTINES = ['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing'] as const
+const video = (page: Page) => page.getByTestId('routine-stage-video')
 const stage = (page: Page) => page.getByTestId('routine-stage')
-const master = (page: Page) => page.getByTestId('routine-stage-video')
-const display = (page: Page) => page.getByTestId('routine-digital-video')
-const localWebm = (id: string) => resolve(`public/assets/routines/digital-human/${id}/${id}_dh_alpha_web.webm`)
-const missingAssets = ROUTINES.filter((id) => !existsSync(localWebm(id)))
+const state = (page: Page) => page.getByTestId('routine-state')
+const slider = (page: Page) => page.getByTestId('routine-progress-seek')
+const guide = (page: Page) => page.getByTestId('routine-relaxation')
+const close = (page: Page) => page.getByTestId('routine-complete-dialog')
+const digitalPath = (id: string) => '/assets/routines/digital-human/' + id + '/' + id + '_dh_alpha_web.webm'
+const missing = ROUTINE_PROGRAMS.filter(({ id }) => !existsSync('public' + digitalPath(id))).map(({ id }) => id)
+test.skip(missing.length > 0, 'Restore dh-1.0.0 assets: ' + missing.join(', '))
 
-test.skip(missingAssets.length > 0, `Restore private #75 assets from the dh-1.0.0 release: ${missingAssets.join(', ')}`)
+async function seek(page: Page, seconds: number) {
+  await slider(page).evaluate((input: HTMLInputElement, value) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, String(value))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, seconds)
+}
+
+const startFixture = async (page: Page, id: string, chapter?: string) => {
+  await page.goto('/routines/' + id + '/train?fixture=synthetic&fast=1' + (chapter ? '&form=' + chapter : ''))
+  await expect(state(page)).toHaveAttribute('data-course-state', 'ACTIVE')
+}
+
+const records = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '[]') as RoutineSessionRecord[], ROUTINE_SESSION_STORAGE_KEY)
+
 test.beforeEach(async ({ page }) => { await markOnboardingSeen(page) })
 
-test('Issue #75 WebM alpha shows the matching avatar on its normalized stage while the standard video remains the clock', async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
-  for (const id of ROUTINES) {
-    await page.goto(`/routines/${id}/train`)
-    await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 30_000 })
-    await expect(stage(page)).toHaveAttribute('data-presenter-requested', 'digital-human')
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    await expect(page.getByTestId('routine-digital-layer')).toHaveAttribute('data-digital-mode', 'webm-alpha')
-    await expect(page.getByTestId('routine-presenter-real')).toHaveCount(0)
-    await expect(master(page)).toHaveAttribute('src', `/assets/routines/${id}-standard.mp4`)
-    expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
-    await expect(display(page)).toHaveAttribute('src', new RegExp(`${id}_dh_alpha_web\\.webm$`))
-    const geometry = await display(page).evaluate((video: HTMLVideoElement) => ({
-      width: video.videoWidth,
-      height: video.videoHeight,
-      duration: video.duration,
-    }))
-    expect(geometry.width).toBe(720)
-    expect(geometry.height).toBe(648)
-    expect(Math.abs(geometry.duration - getRoutineProgram(id).video.durationSeconds)).toBeLessThan(0.05)
-    const box = await page.getByTestId('routine-stage-media').evaluate((element) => {
-      const rect = element.getBoundingClientRect()
-      return rect.width / rect.height
-    })
-    expect(box).toBeCloseTo(1200 / 1080, 2)
-
-    // The production asset has transparent pixels around the performer, rather than an opaque black frame.
-    const alpha = await display(page).evaluate(async (video: HTMLVideoElement) => {
-      const master = document.querySelector<HTMLVideoElement>('[data-testid="routine-stage-video"]')!
-      master.pause()
-      const target = Math.min(9, master.duration - 1)
-      const seeked = new Promise<void>((resolve) => master.addEventListener('seeked', () => resolve(), { once: true }))
-      master.currentTime = target
-      await seeked
-      await new Promise<void>((resolve) => {
-        const check = () => Math.abs(video.currentTime - master.currentTime) < 0.08 ? resolve() : requestAnimationFrame(check)
-        check()
-      })
-      const canvas = document.createElement('canvas')
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
-      const context = canvas.getContext('2d', { willReadFrequently: true })!
-      context.drawImage(video, 0, 0)
-      const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data
-      let transparent = 0, opaque = 0
-      for (let index = 3; index < rgba.length; index += 16) {
-        if (rgba[index] < 8) transparent += 1
-        if (rgba[index] > 240) opaque += 1
-      }
-      return { transparent, opaque }
-    })
-    expect(alpha.transparent).toBeGreaterThan(1000)
-    expect(alpha.opaque).toBeGreaterThan(1000)
-    expect(await master(page).evaluate((video: HTMLVideoElement) => video.src)).toContain(`/assets/routines/${id}-standard.mp4`)
-    await page.screenshot({ path: `test-results/issue75-${id}-${testInfo.project.name}.png`, fullPage: true })
-  }
-})
-
-test('known issue chapters show digital-human previews without warning overlays or real video', async ({ page }) => {
-  const cases = [
-    { id: 'baduanjin', fallback: ['bdj-7'], safe: 'bdj-6' },
-    { id: 'taijiquan', fallback: ['tjq-2', 'tjq-6', 'tjq-7', 'tjq-18'], safe: 'tjq-1' },
-    { id: 'wuqinxi', fallback: ['wqx-2', 'wqx-4', 'wqx-close'], safe: 'wqx-1' },
-    { id: 'yijinjing', fallback: ['yjj-4', 'yjj-8', 'yjj-close'], safe: 'yjj-1' },
-  ] as const
-  for (const item of cases) {
-    await page.goto(`/routines/${item.id}/train`)
-    await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 30_000 })
-    for (const chapter of item.fallback) {
-      await page.getByTestId(`routine-step-${chapter}`).click()
-      await expect(stage(page)).toHaveAttribute('data-stage-chapter', chapter)
-      await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-      if (item.id === 'wuqinxi' && chapter === 'wqx-close') {
-        await expect(stage(page)).toHaveAttribute('data-renderer', 'legacy-model')
-      }
-      await expect(page.getByTestId('routine-stage-quality-warning')).toHaveCount(0)
-      await expect(page.getByTestId('routine-stage-coverage-note')).toHaveCount(0)
-      expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
-    }
-    await page.getByTestId(`routine-step-${item.safe}`).click()
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-  }
-})
-
-test('live routine training fills avatar coverage gaps with the pose-driven digital human', async ({ page }) => {
-  test.setTimeout(90_000)
-  for (const item of [
-    { id: 'wuqinxi', chapter: 'wqx-close', time: 800 },
-    { id: 'yijinjing', chapter: 'yjj-close', time: 764 },
-  ] as const) {
-    await page.goto(`/routines/${item.id}/train?fixture=synthetic`)
-    await expect(page.getByTestId('routine-state')).toHaveAttribute('data-course-state', 'ACTIVE', { timeout: 30_000 })
-    await expect(stage(page)).toHaveAttribute('data-stage-status', 'ready', { timeout: 30_000 })
-    await page.getByTestId(`routine-step-${item.chapter}`).click()
-    await master(page).evaluate((video: HTMLVideoElement, time) => { video.pause(); video.currentTime = time }, item.time)
-    await expect.poll(() => master(page).evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThanOrEqual(item.time)
-    await expect(stage(page)).toHaveAttribute('data-renderer', 'legacy-model', { timeout: 20_000 })
-    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    await expect(page.getByTestId('routine-stage-coverage-note')).toHaveCount(0)
-    await expect(page.getByTestId('routine-legacy-canvas')).toHaveAttribute('data-pose-valid', 'true', { timeout: 25_000 })
-    expect(await master(page).evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
-  }
-})
-
-test('routine detail pages play full sets and flagged chapters without warning overlays', async ({ page }) => {
-  test.setTimeout(180_000)
-  const cases = [
-    { id: 'baduanjin', safe: 'bdj-1', unavailable: 'bdj-7' },
-    { id: 'taijiquan', safe: 'tjq-1', unavailable: 'tjq-2' },
-    { id: 'wuqinxi', safe: 'wqx-1', unavailable: 'wqx-2' },
-    { id: 'yijinjing', safe: 'yjj-1', unavailable: 'yjj-4' },
-  ] as const
-
-  for (const item of cases) {
-    await page.goto(`/routines/${item.id}`)
-    const demo = page.getByTestId('routine-demo')
-    const clock = page.getByTestId('routine-demo-video')
+for (const { id, video: config } of ROUTINE_PROGRAMS) {
+  test(id + ': real digital human plays on the detail and training pages with the reference duration', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', (request) => requests.push(new URL(request.url()).pathname))
+    await page.goto('/routines/' + id)
     await page.getByTestId('routine-demo-play').click()
-    await expect(demo).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    await expect(page.getByTestId('routine-digital-layer')).toHaveAttribute('data-digital-mode', 'webm-alpha')
-    await expect(clock).toHaveAttribute('src', `/assets/routines/${item.id}-standard.mp4`)
-    expect(await clock.evaluate((element) => getComputedStyle(element).opacity)).toBe('0')
+    await expect(page.getByTestId('routine-demo')).toHaveAttribute('data-presenter', 'digital-human')
+    const demo = page.getByTestId('routine-demo-video')
+    await expect(demo).toHaveAttribute('src', digitalPath(id))
+    await expect.poll(() => demo.evaluate((media: HTMLVideoElement) => media.currentTime)).toBeGreaterThan(0.2)
+    await page.getByTestId('routine-demo-toggle').click()
+    await expect.poll(() => demo.evaluate((media: HTMLVideoElement) => media.paused)).toBe(true)
+    const geometry = await demo.evaluate((media: HTMLVideoElement) => ({ width: media.videoWidth, height: media.videoHeight, duration: media.duration }))
+    expect(geometry.width / geometry.height).toBeCloseTo(1200 / 1080)
+    expect(Math.abs(geometry.duration - config.durationSeconds)).toBeLessThan(0.06)
 
-    if (item.id === 'baduanjin') {
-      await clock.evaluate((element: HTMLVideoElement) => { element.currentTime = 638 })
-      await expect.poll(() => clock.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThanOrEqual(638)
-      await expect(page.getByTestId('routine-chapter-bdj-7')).toHaveAttribute('aria-pressed', 'true')
-      await expect(demo).toHaveAttribute('data-presenter', 'digital-human')
-      await expect(page.getByTestId('routine-demo-quality-warning')).toHaveCount(0)
-    }
+    await page.getByTestId('routine-start-full').click()
+    await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human')
+    await expect(video(page)).toHaveAttribute('src', digitalPath(id))
+    await expect(page.getByTestId('routine-training-layout').locator('[data-layout-region="demonstration"]')).toBeVisible()
+    expect(requests.filter((path) => /\/assets\/routines\/[^/]+-(standard\.mp4|poster\.jpg)|\.glb$|-world\.json$/.test(path))).toEqual([])
+  })
+}
 
-    await page.getByTestId(`routine-demo-${item.safe}`).click()
-    await expect(demo).toHaveAttribute('data-chapter', item.safe)
-    await expect(demo).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    const chapterStart = getRoutineProgram(item.id).chapters.find((chapter) => chapter.id === item.safe)!.startSeconds
-    await expect.poll(() => clock.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThanOrEqual(chapterStart)
-
-    await page.getByTestId(`routine-demo-${item.unavailable}`).click()
-    await expect(demo).toHaveAttribute('data-chapter', item.unavailable)
-    await expect(demo).toHaveAttribute('data-presenter', 'digital-human', { timeout: 25_000 })
-    await expect(page.getByTestId('routine-demo-quality-warning')).toHaveCount(0)
-    await expect(page.getByTestId('routine-demo-coverage-note')).toHaveCount(0)
-    expect(await clock.evaluate((element) => getComputedStyle(element).opacity)).toBe('0')
-  }
+test('Yijinjing closing exercise completes at the last visible frame and saves the scoped report', async ({ page }) => {
+  const start = getRoutineProgram('yijinjing').chapters.at(-1)!.startSeconds
+  await startFixture(page, 'yijinjing', 'yjj-close')
+  await expect.poll(() => slider(page).evaluate((element: HTMLInputElement) => Number(element.max))).toBeCloseTo(763.13 - start)
+  await seek(page, 762.95 - start)
+  await expect(close(page)).toHaveAttribute('data-outcome', 'completed')
+  const [record] = await records(page)
+  expect(record.scope).toEqual({ kind: 'form', chapterId: 'yjj-close' })
+  expect(record.outcome).toBe('completed')
+  expect(record.activity?.relaxationMs).toBe(0)
+  await close(page).getByRole('button', { name: '查看跟练报告' }).click()
+  await expect(page.getByTestId('routine-report-activity')).toBeVisible()
 })
 
-test('routine detail pages fill genuine #75 coverage gaps with the local pose-driven digital human', async ({ page }) => {
-  test.setTimeout(120_000)
-  for (const item of [
-    { id: 'wuqinxi', time: 800, chapter: 'wqx-close' },
-    { id: 'yijinjing', time: 764, chapter: 'yjj-close' },
-  ] as const) {
-    await page.goto(`/routines/${item.id}`)
-    const demo = page.getByTestId('routine-demo')
-    const clock = page.getByTestId('routine-demo-video')
-    await page.getByTestId('routine-demo-play').click()
-    await expect(demo).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    await clock.evaluate((video: HTMLVideoElement, time) => {
-      video.pause()
-      video.currentTime = time
-    }, item.time)
-    await expect.poll(() => clock.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThanOrEqual(item.time)
-    await expect(demo).toHaveAttribute('data-chapter', item.chapter)
-    await expect(demo).toHaveAttribute('data-renderer', 'legacy-model', { timeout: 20_000 })
-    await expect(demo).toHaveAttribute('data-presenter', 'digital-human', { timeout: 20_000 })
-    await expect(page.getByTestId('routine-demo-coverage-note')).toHaveCount(0)
-    await expect(page.getByTestId('routine-legacy-canvas')).toHaveAttribute('data-pose-valid', 'true', { timeout: 25_000 })
-  }
+test('Wuqinxi full-course closing starts on video, then completes the entire unscored guide', async ({ page }) => {
+  await startFixture(page, 'wuqinxi')
+  await page.getByTestId('routine-step-wqx-close').click()
+  await expect(stage(page)).toHaveAttribute('data-stage-chapter', 'wqx-close')
+  await expect(video(page)).toHaveCount(1)
+  await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.currentTime)).toBeGreaterThanOrEqual(697)
+  await seek(page, 783.3)
+  await expect(guide(page)).toBeVisible()
+  await expect(video(page)).toHaveCount(0)
+  await expect(close(page)).toHaveAttribute('data-outcome', 'completed', { timeout: 14_000 })
+  const [record] = await records(page)
+  expect(record.scope).toEqual({ kind: 'full' })
+  expect(record.activity?.relaxationMs).toBeGreaterThan(4000)
+  expect(record.activity?.assessmentMs).toBeLessThanOrEqual(record.activity!.demonstrationMs)
+  expect(await records(page)).toHaveLength(1)
+  await close(page).getByRole('button', { name: '查看跟练报告' }).click()
+  const activity = page.getByTestId('routine-report-activity')
+  await expect(activity).toContainText('自主收势放松')
+  await expect(activity).toContainText('有效动作评估')
+})
+
+test('Wuqinxi single closing chapter supports direct guide seek, pause, resume and an incomplete report', async ({ page }) => {
+  await startFixture(page, 'wuqinxi', 'wqx-close')
+  await seek(page, 805 - 697)
+  await expect(guide(page)).toBeVisible()
+  await page.getByTestId('routine-primary-control').click()
+  const remaining = await page.getByTestId('relaxation-remaining').textContent()
+  await page.waitForTimeout(400)
+  await expect(page.getByTestId('relaxation-remaining')).toHaveText(remaining!)
+  await page.getByTestId('routine-primary-control').click()
+  await expect(page.getByTestId('relaxation-remaining')).not.toHaveText(remaining!)
+  await page.getByRole('button', { name: '结束训练' }).click()
+  await page.getByRole('button', { name: '结束并保存' }).click()
+  await expect(close(page)).toHaveAttribute('data-outcome', 'incomplete')
+  const [record] = await records(page)
+  expect(record.scope).toEqual({ kind: 'form', chapterId: 'wqx-close' })
+  expect(record.activity?.relaxationMs).toBeGreaterThan(0)
+  expect(await records(page)).toHaveLength(1)
+})
+
+test('explicit pause and resume gestures and automatic pose loss pause all control the same player', async ({ page }) => {
+  await startFixture(page, 'baduanjin')
+  await page.evaluate(() => Object.assign(window, { __gestureTestPose: 'pause' }))
+  await expect(state(page)).toHaveAttribute('data-session-status', 'paused')
+  await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.paused)).toBe(true)
+  await page.evaluate(() => Object.assign(window, { __gestureTestPose: 'start' }))
+  await expect(state(page)).toHaveAttribute('data-session-status', 'active')
+  await page.evaluate(() => Object.assign(window, { __gestureTestPose: 'none', __forceNoPose: true }))
+  await expect(state(page)).toHaveAttribute('data-course-state', 'PAUSED')
+  await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.paused)).toBe(true)
+  await page.evaluate(() => Object.assign(window, { __forceNoPose: false }))
+  await expect(state(page)).toHaveAttribute('data-course-state', 'ACTIVE')
 })

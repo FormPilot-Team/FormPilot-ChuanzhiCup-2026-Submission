@@ -20,6 +20,7 @@ interface RoutineFooterProps {
   voiceEnabled: boolean
   voiceAvailable: boolean
   onSelectChapter: (chapterId: string) => void
+  onSeek: (elapsedSeconds: number) => void
   onPrimaryAction: () => void
   onToggleVoice: () => void
   onEnd: () => void
@@ -38,7 +39,7 @@ function stepMark(chapter: RoutineChapter): string {
  */
 export function RoutineFooter({
   program, chapters, chapter, elapsedSeconds, totalSeconds, primaryControl, canControl, canJump, finished = false, voiceEnabled, voiceAvailable,
-  onSelectChapter, onPrimaryAction, onToggleVoice, onEnd,
+  onSelectChapter, onSeek, onPrimaryAction, onToggleVoice, onEnd,
 }: RoutineFooterProps) {
   const accent = ROUTINE_ACCENT[program.accent]
   const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, elapsedSeconds / totalSeconds)) : 0
@@ -95,6 +96,19 @@ export function RoutineFooter({
             )
           })}
         </ol>
+        <input
+          type="range"
+          aria-label="跟练进度"
+          aria-valuetext={formatClock(elapsedSeconds) + ' / ' + formatClock(totalSeconds)}
+          min={0}
+          max={totalSeconds}
+          step="any"
+          value={Math.min(elapsedSeconds, totalSeconds)}
+          onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
+          disabled={finished}
+          className="mt-1 block h-2.5 w-full cursor-pointer accent-sky-300 focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-default"
+          data-testid="routine-progress-seek"
+        />
       </div>
 
       <div className="flex items-center justify-center gap-3 lg:justify-end">

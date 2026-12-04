@@ -41,6 +41,8 @@ export interface RoutineSessionRecord {
   endedAt?: number
   /** 实际跟练时长（不含暂停） */
   activeMs: number
+  /** Actual active time by activity. Assessment is the subset with usable consecutive comparisons. */
+  activity?: { demonstrationMs: number; assessmentMs: number; relaxationMs: number }
   outcome: RoutineSessionOutcome
   chapters: RoutineChapterResult[]
   /** 动作规范证据（可选，旧记录没有） */
@@ -93,6 +95,11 @@ export function isRoutineSessionRecord(value: unknown): value is RoutineSessionR
     && isFiniteNumber(value.startedAt)
     && (value.endedAt === undefined || isFiniteNumber(value.endedAt))
     && isFiniteNumber(value.activeMs)
+    && (value.activity === undefined || isRecord(value.activity)
+      && ['demonstrationMs', 'assessmentMs', 'relaxationMs'].every((key) => {
+        const ms = (value.activity as Record<string, unknown>)[key]
+        return isFiniteNumber(ms) && ms >= 0
+      }))
     && (value.outcome === 'in_progress' || value.outcome === 'completed' || value.outcome === 'incomplete')
     && Array.isArray(value.chapters) && value.chapters.every(isChapterResult)
     && (value.technique === undefined || isRoutineTechniqueRecord(value.technique))

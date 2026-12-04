@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { getRoutineProgram } from '../../src/features/routines/programs'
 import { markOnboardingSeen } from './support/onboarding'
 
 // Cross-machine compatibility (v3.1): what a reviewer sees when the standard video or the camera fails on their PC,
 // and the diagnostics behind it.
 
-const VIDEO = '**/assets/routines/baduanjin-standard.mp4'
+const VIDEO = '**/assets/routines/digital-human/baduanjin/*.{webm,mp4}'
 const stage = (page: Page) => page.getByTestId('routine-stage')
 
 /** Serves `body` with real byte-range semantics, like the reviewer's static server. */
@@ -37,7 +36,7 @@ test('Compat A: a missing standard video says so, keeps engineering detail folde
   await page.goto('/routines/baduanjin/train')
   const error = page.getByTestId('routine-stage-error')
   await expect(error).toBeVisible({ timeout: 20_000 })
-  await expect(error).toContainText('标准示范视频暂时无法播放')
+  await expect(error).toContainText('数字人示范暂时无法播放')
   await expect(error).toHaveAttribute('data-video-failure', 'resource', { timeout: 10_000 })
   await expect(error).toContainText('视频文件没有完整读取到')
   // The friendly screen holds no raw error names until the reviewer asks for them.
@@ -46,8 +45,8 @@ test('Compat A: a missing standard video says so, keeps engineering detail folde
   const details = page.getByTestId('routine-stage-diagnostics-body')
   await expect(details).toContainText('MEDIA_ERR_SRC_NOT_SUPPORTED（代码 4）')
   await expect(details).toContainText('HEAD → 404')
-  await expect(details).toContainText(getRoutineProgram('baduanjin').video.codecs)
-  await expect(details).toContainText('/assets/routines/baduanjin-standard.mp4')
+  await expect(details).toContainText('avc1.640020')
+  await expect(details).toContainText('/assets/routines/digital-human/baduanjin/baduanjin_dh_fallback.mp4')
   await expect(details).toContainText('浏览器版')
   await expect(details.getByRole('button', { name: '复制诊断信息' })).toBeVisible()
   expect(await page.evaluate(() => (window as typeof window & { __formpilotDiagnostics?: Array<{ kind: string; entry: Record<string, unknown> }> }).__formpilotDiagnostics
@@ -60,7 +59,7 @@ test('Compat A: a missing standard video says so, keeps engineering detail folde
 })
 
 test('Compat B: a file the player rejects while the server answers correctly is a format problem, not a resource one', async ({ page }) => {
-  const garbage = Buffer.concat([readFileSync('public/assets/routines/baduanjin-standard.mp4').subarray(0, 32), Buffer.alloc(200_000, 0x5a)])
+  const garbage = Buffer.concat([readFileSync('public/assets/routines/digital-human/baduanjin/baduanjin_dh_fallback.mp4').subarray(0, 32), Buffer.alloc(200_000, 0x5a)])
   await page.route(VIDEO, serveBytes(garbage))
   await page.goto('/routines/baduanjin/train')
   const error = page.getByTestId('routine-stage-error')
@@ -80,9 +79,10 @@ test('Compat C: a video that never finishes loading is reported after a while in
   await page.goto('/routines/baduanjin/train')
   const loading = page.getByTestId('routine-stage-loading')
   await expect(loading).toBeVisible()
-  await expect(loading).toHaveAttribute('data-stage-slow', 'true', { timeout: 30_000 })
-  await expect(loading).toContainText('标准示范视频加载时间较长')
-  await loading.getByRole('button', { name: '查看诊断信息' }).click()
+  await expect(loading).toContainText('正在准备数字人示范')
+  const error = page.getByTestId('routine-stage-error')
+  await expect(error).toHaveAttribute('data-video-failure', 'resource', { timeout: 54_000 })
+  await error.getByRole('button', { name: '查看诊断信息' }).click()
   // The server itself does not answer: a resource problem, with the failed requests listed.
   const details = page.getByTestId('routine-stage-diagnostics-body')
   await expect(details).toContainText('网络 / 资源读取问题', { timeout: 20_000 })

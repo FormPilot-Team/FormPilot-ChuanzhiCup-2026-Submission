@@ -62,21 +62,7 @@ function mediaFile(value: unknown, id: RoutineId, name: string, mimePrefix: stri
   }
 }
 
-function issueReason(routine: Record<string, unknown>, chapterId: string): string {
-  const chapters = Array.isArray(routine.chapterTimeline) ? routine.chapterTimeline.filter(object) : []
-  const chapter = chapters.find((item) => item.id === chapterId)
-  const knownIssues = Array.isArray(routine.knownIssues) ? routine.knownIssues.filter(object) : []
-  const severe = chapter && knownIssues.find((item) => item.severity === 'major'
-    && finite(item.start) && finite(item.end) && item.start < Number(chapter.end) && item.end > Number(chapter.start))
-  if (severe) return `#75 标注本章有严重动作问题：${severe.title}`
-  const gaps = object(routine.coverage) && Array.isArray(routine.coverage.gaps) ? routine.coverage.gaps : []
-  const gap = chapter && gaps.find((item: unknown) => Array.isArray(item) && finite(item[0]) && finite(item[1])
-    && item[0] < Number(chapter.end) && item[1] > Number(chapter.start)) as [number, number] | undefined
-  if (gap) return `#75 标注本章有缺少数字人画面的时段（${gap[0]}–${gap[1]} 秒）`
-  return '#75 标注本章数字人画面暂不可用'
-}
-
-function routineAsset(raw: unknown, id: RoutineId, stage: { canvasWidth: number; canvasHeight: number }, mode: CoachMode): PresenterAsset | null {
+function routineAssets(raw: unknown, id: RoutineId, stage: { canvasWidth: number; canvasHeight: number }, mode: CoachMode): PresenterAsset[] | null {
   if (!object(raw)) return null
   const program = getRoutineProgram(id)
   if (raw.routineId !== id || raw.timeline !== 'reference' || raw.alignedTo !== program.video.src
@@ -120,43 +106,26 @@ function routineAsset(raw: unknown, id: RoutineId, stage: { canvasWidth: number;
   if (raw.coverage.gaps.some((gap: unknown) => !Array.isArray(gap) || gap.length !== 2
     || !finite(gap[0]) || !finite(gap[1]) || gap[0] < 0 || gap[1] <= gap[0] || gap[1] > program.video.durationSeconds)) return null
 
-  const selected = mode === 'webm' ? web : mode === 'packed' ? packed : opaque
-  const transparency: NonNullable<PresenterAsset['transparency']> = mode === 'webm'
-    ? { mode: 'webm-alpha' }
-    : mode === 'packed' ? { mode: 'stacked-alpha' } : { mode: 'opaque' }
-  const chapterIssues = raw.fallbackPlan.chapterIds.map((chapterId: string) => ({
-    chapterId,
-    severity: 'severe' as const,
-    reason: issueReason(raw, chapterId),
-  }))
-  const fallbackRanges = [
-    ...raw.fallbackPlan.ranges.map((range: { start: number; end: number; reason: string }) => ({
-      startSeconds: range.start,
-      endSeconds: range.end,
-      reason: `#75 ${range.reason}`,
-    })),
-    ...raw.coverage.gaps.map(([start, end]: [number, number]) => ({
-      startSeconds: start,
-      endSeconds: end,
-      reason: `#75 该时段没有数字人画面：${start}–${end} 秒，暂不显示示范画面`,
-    })),
-  ]
-
-  return {
+  const variants = [
+    { file: web, mode: 'webm-alpha' },
+    { file: packed, mode: 'stacked-alpha' },
+    { file: opaque, mode: 'opaque' },
+  ] as const
+  const start = mode === 'webm' ? 0 : mode === 'packed' ? 1 : 2
+  const posterSrc = raw.poster.src
+  return variants.slice(start).map(({ file, mode: transparencyMode }) => ({
     presenter: 'digital-human',
-    src: selected.src,
-    posterSrc: raw.poster.src,
-    width: selected.width,
-    height: selected.height,
+    src: file.src,
+    posterSrc,
+    width: file.width,
+    height: file.height,
     contentAspect,
     durationSeconds: program.video.durationSeconds,
     alignedTo: program.video.src,
     chapterStartSeconds: program.chapters.map((chapter) => chapter.startSeconds),
-    transparency,
-    mediaDurationToleranceSeconds: 0.05,
-    chapterIssues,
-    fallbackRanges,
-  }
+    transparency: { mode: transparencyMode },
+    mediaDurationToleranceSeconds: 0.08,
+  }))
 }
 
 /** Parse the tracked #75 manifest as an all-or-nothing, same-origin local asset set. */
@@ -173,9 +142,9 @@ export function parseDigitalHumanAssets(raw: unknown, mode: CoachMode = detectCo
     if (!object(entry) || typeof entry.routineId !== 'string' || !expected.has(entry.routineId as RoutineId)
       || result[entry.routineId as RoutineId]) return null
     const id = entry.routineId as RoutineId
-    const asset = routineAsset(entry, id, raw.stage as { canvasWidth: number; canvasHeight: number }, mode)
-    if (!asset) return null
-    result[id] = [asset]
+    const variants = routineAssets(entry, id, raw.stage as { canvasWidth: number; canvasHeight: number }, mode)
+    if (!variants) return null
+    result[id] = variants
   }
   return expected.size === Object.keys(result).length ? result : null
 }
@@ -184,7 +153,7 @@ function abortIfNeeded(signal?: AbortSignal): void {
   if (signal?.aborted) throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError')
 }
 
-/** Fetch the local-only #75 manifest. Failure keeps the existing local fallback behavior. */
+/** Fetch the local-only #75 manifest. */
 export async function loadDigitalHumanAssets(signal?: AbortSignal): Promise<DigitalHumanAssetsResult> {
   abortIfNeeded(signal)
   let response: Response

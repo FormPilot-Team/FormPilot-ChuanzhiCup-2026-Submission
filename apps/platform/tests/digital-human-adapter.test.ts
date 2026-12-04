@@ -4,8 +4,7 @@ import { detectCoachMode, type CoachModeProbe } from '../src/features/demo/digit
 import {
   DIGITAL_HUMAN_MANIFEST_PATH, loadDigitalHumanAssets, parseDigitalHumanAssets,
 } from '../src/features/demo/digitalHumanManifest'
-import { resolveRoutineDemo } from '../src/features/demo/demoPresenter'
-import { getRoutineProgram, ROUTINE_PROGRAMS } from '../src/features/routines/programs'
+import { ROUTINE_PROGRAMS } from '../src/features/routines/programs'
 import type { RoutineId } from '../src/features/routines/types'
 
 const manifest = JSON.parse(readFileSync('public/assets/routines/digital-human/digital-human-manifest.json', 'utf8')) as Record<string, unknown>
@@ -74,43 +73,12 @@ describe('#75 dh-1.0.0 development digital-human manifest', () => {
     }
   })
 
-  it('keeps serious chapters and exact issue/gap ranges unavailable in training mode', () => {
+  it('lists only formats belonging to the same digital human in fallback order', () => {
     const assets = parseDigitalHumanAssets(manifest, 'webm')!
-    const cases: Array<[RoutineId, string, number]> = [
-      ['baduanjin', 'bdj-7', 620],
-      ['taijiquan', 'tjq-2', 36],
-      ['taijiquan', 'tjq-6', 114],
-      ['wuqinxi', 'wqx-4', 300],
-      ['wuqinxi', 'wqx-close', 800],
-      ['yijinjing', 'yjj-4', 105],
-      ['yijinjing', 'yjj-close', 764],
-    ]
-    for (const [id, chapterId, time] of cases) {
-      const program = getRoutineProgram(id)
-      const result = resolveRoutineDemo(program, 'digital-human', assets, chapterId, new Set(), time)
-      expect(result.presenter, `${id}/${chapterId} at ${time}s`).toBe('real')
-      expect(result.fallback).toBe('chapter_unavailable')
-      expect(result.fallbackDetail).toContain('#75')
+    for (const routine of ROUTINES) {
+      expect(assets[routine]?.map((asset) => asset.transparency?.mode)).toEqual(['webm-alpha', 'stacked-alpha', 'opaque'])
+      expect(assets[routine]?.every((asset) => asset.src.includes('/' + routine + '/'))).toBe(true)
     }
-    const safe = resolveRoutineDemo(getRoutineProgram('baduanjin'), 'digital-human', assets, 'bdj-6', new Set(), 500)
-    expect(safe.presenter).toBe('digital-human')
-    const withinExactRange = resolveRoutineDemo(getRoutineProgram('taijiquan'), 'digital-human', assets, 'tjq-1', new Set(), 36)
-    expect(withinExactRange.presenter).toBe('real')
-    expect(withinExactRange.fallbackDetail).toContain('硬切')
-    const outsideRange = resolveRoutineDemo(getRoutineProgram('taijiquan'), 'digital-human', assets, 'tjq-1', new Set(), 10)
-    expect(outsideRange.presenter).toBe('digital-human')
-  })
-
-  it('allows a warned detail preview for flagged motion footage but leaves missing-picture gaps for the local rig', () => {
-    const assets = parseDigitalHumanAssets(manifest, 'webm')!
-    const baduanjin = resolveRoutineDemo(getRoutineProgram('baduanjin'), 'digital-human', assets, 'bdj-7', new Set(), 638, true)
-    expect(baduanjin).toMatchObject({ presenter: 'digital-human' })
-    const wuqinxiGap = resolveRoutineDemo(getRoutineProgram('wuqinxi'), 'digital-human', assets, 'wqx-close', new Set(), 800, true)
-    expect(wuqinxiGap).toMatchObject({ presenter: 'real', fallback: 'chapter_unavailable', fallbackDetail: expect.stringContaining('无数字人') })
-    const wuqinxiClosingChapter = resolveRoutineDemo(getRoutineProgram('wuqinxi'), 'digital-human', assets, 'wqx-close', new Set(), 783.6, true)
-    expect(wuqinxiClosingChapter).toMatchObject({ presenter: 'real', fallback: 'chapter_unavailable', fallbackDetail: expect.stringContaining('无数字人') })
-    const wuqinxiClosingStart = resolveRoutineDemo(getRoutineProgram('wuqinxi'), 'digital-human', assets, 'wqx-close', new Set(), 0, true)
-    expect(wuqinxiClosingStart).toMatchObject({ presenter: 'real', fallback: 'chapter_unavailable', fallbackDetail: expect.stringContaining('无数字人') })
   })
 
   it('loads the local manifest for the fixed digital-human-only training mode', async () => {
@@ -118,7 +86,7 @@ describe('#75 dh-1.0.0 development digital-human manifest', () => {
     vi.stubGlobal('fetch', fetcher)
     const loaded = await loadDigitalHumanAssets()
     expect(loaded.status).toBe('ready')
-    expect(resolveRoutineDemo(getRoutineProgram('baduanjin'), 'digital-human', loaded.assets).presenter).toBe('digital-human')
+    expect(loaded.assets.baduanjin?.[0].presenter).toBe('digital-human')
     expect(fetcher).toHaveBeenCalledWith(DIGITAL_HUMAN_MANIFEST_PATH, {
       signal: undefined, cache: 'no-store', redirect: 'error', mode: 'same-origin', credentials: 'omit',
     })

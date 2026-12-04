@@ -29,7 +29,7 @@ function overlap(a: { x: number; y: number; width: number; height: number }, b: 
 }
 
 async function openTraining(page: Page, path: string) {
-  await page.goto(path.includes('presenter=') ? path : `${path}${path.includes('?') ? '&' : '?'}presenter=real`)
+  await page.goto(path)
   await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-stage-status', 'ready', { timeout: 20_000 })
   await expect(page.getByTestId('routine-training-layout')).toHaveAttribute('data-layout', 'immersive')
 }
@@ -58,7 +58,7 @@ test('C2: demonstration and camera never cover each other at the target viewport
     expect(overlap(rail, media), `${viewport.width}: rail × demo`).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe('contain')
-    expect(media.width / media.height).toBeCloseTo(16 / 9, 1)
+    expect(media.width / media.height).toBeCloseTo(1200 / 1080, 1)
     expect(await page.getByTestId('camera-stage').locator('[data-demo-source]').evaluate((element) => getComputedStyle(element).objectFit)).toBe('contain')
 
     if (landscape) {
@@ -85,14 +85,14 @@ test('C2: demonstration and camera never cover each other at the target viewport
   }
 })
 
-test('C2: Taijiquan keeps its 4:3 content viewport and black-bar crop treatment', async ({ page }) => {
+test('C2: Taijiquan preserves the digital-human proportions without a crop', async ({ page }) => {
   test.setTimeout(90_000)
   for (const viewport of [VIEWPORTS[0], VIEWPORTS[1], VIEWPORTS[3]]) {
     await page.setViewportSize(viewport)
     await openTraining(page, '/routines/taijiquan/train?fixture=synthetic')
     const media = await box(page.getByTestId('routine-stage-media'))
-    expect(media.width / media.height).toBeCloseTo(4 / 3, 1)
-    expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe('cover')
+    expect(media.width / media.height).toBeCloseTo(1200 / 1080, 1)
+    expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe('contain')
     const camera = await box(page.getByTestId('camera-stage'))
     expect(overlap(media, camera)).toBe(0)
     if (viewport.width > viewport.height) {
@@ -106,12 +106,10 @@ test('C2: Taijiquan keeps its 4:3 content viewport and black-bar crop treatment'
 
 test('C2: all four routines and a single-form route use the same immersive contract', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.route('**/assets/routines/digital-human/digital-human-manifest.json', (route) => route.fulfill({ status: 404 }))
-  for (const id of ['baduanjin', 'wuqinxi', 'yijinjing']) {
+  for (const id of ['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing']) {
     await openTraining(page, `/routines/${id}/train?fixture=synthetic`)
     expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit), id).toBe('contain')
-    await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-presenter', 'unavailable')
-    await expect(page.getByTestId('routine-digital-unavailable')).toBeVisible()
+    await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-presenter', 'digital-human')
   }
   await openTraining(page, '/routines/baduanjin/train?fixture=synthetic&form=bdj-1')
   await expect(page.getByRole('heading', { level: 1, name: /八段锦 · 第一式/ })).toBeVisible()
@@ -121,17 +119,12 @@ test('C2: all four routines and a single-form route use the same immersive contr
   await page.screenshot({ path: 'test-results/routine-layout-baduanjin-single-form-1440x900.png', fullPage: true })
 })
 
-test('C5: missing digital assets show a digital-only placeholder, not the real-person video', async ({ page }) => {
+test('C5: missing digital assets give a retry control without another video request', async ({ page }) => {
   await page.route('**/assets/routines/digital-human/digital-human-manifest.json', (route) => route.fulfill({ status: 404 }))
-  await page.route('**/assets/digital-human/formpilot-instructor.glb', (route) => route.fulfill({ status: 404 }))
   await page.setViewportSize({ width: 1440, height: 900 })
-  await openTraining(page, '/routines/baduanjin/train?fixture=synthetic&presenter=digital-human')
+  await page.goto('/routines/baduanjin/train?fixture=synthetic')
   const stage = page.getByTestId('routine-stage')
   await expect(stage).toHaveAttribute('data-presenter', 'unavailable')
-  await expect(stage).toHaveAttribute('data-presenter-requested', 'digital-human')
-  await expect(stage).toHaveAttribute('data-presenter-fallback', 'asset_missing')
-  await expect(page.getByTestId('routine-stage-video')).toHaveAttribute('src', /baduanjin/)
-  await expect(page.getByTestId('routine-digital-unavailable')).toContainText('不显示真人示范')
-  expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).opacity)).toBe('0')
-  await expect(page.getByRole('heading', { level: 2, name: /数字人暂不可用/ })).toBeVisible()
+  await expect(page.getByTestId('routine-stage-video')).toHaveCount(0)
+  await expect(page.getByTestId('routine-stage-error').getByRole('button', { name: '重新加载' })).toBeVisible()
 })

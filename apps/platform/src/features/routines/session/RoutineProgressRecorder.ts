@@ -37,8 +37,8 @@ export class RoutineProgressRecorder {
   private readonly covered = new Set<number>()
   private readonly results = new Map<string, RoutineChapterResult>()
 
-  constructor(private readonly program: RoutineProgram, scope: RoutineScope) {
-    this.chapters = scopeChapters(program, scope)
+  constructor(private readonly program: RoutineProgram, scope: RoutineScope, chapters = scopeChapters(program, scope)) {
+    this.chapters = chapters
     for (const chapter of this.chapters) {
       const buckets = chapterBuckets(chapter)
       this.buckets.set(chapter.id, new Set(buckets))

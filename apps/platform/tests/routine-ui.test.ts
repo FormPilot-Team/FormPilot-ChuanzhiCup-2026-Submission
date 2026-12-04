@@ -53,7 +53,7 @@ describe('routine pages', () => {
     expect(markup).toContain('<h1')
     expect(markup).toContain('href="/routines/baduanjin/train"')
     expect(markup).toContain('href="/routines/baduanjin/train?form=bdj-3"')
-    expect(markup).not.toContain('train?form=bdj-open')
+    expect(markup).toContain('train?form=bdj-open')
     expect(markup).toContain('两手托天理三焦')
     expect(markup).toContain('全套 12:08')
     expect(markup).toContain('8 式 · 含预备势与收势')

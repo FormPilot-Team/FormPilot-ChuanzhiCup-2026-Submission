@@ -3,7 +3,7 @@ import { createRoutineAnalyzer } from '../routines/analyzers/registry'
 import { FOLLOW_ALONG_CONFIG } from '../routines/followAlong/matcher'
 import { findRoutineProgram } from '../routines/programs'
 import { buildRoutineReport } from '../routines/report/routineReport'
-import { scopeChapters } from '../routines/scope'
+import { playbackScopeChapters, scopeChapters } from '../routines/scope'
 import type { RoutineChapterResult, RoutineSessionRecord } from '../routines/session/types'
 import type { RoutineProgram } from '../routines/types'
 import { criteriaFor, findCriterion } from '../scoring/criteria'
@@ -134,7 +134,8 @@ export function validateRoutineRecord(raw: unknown): RoutineSessionRecord {
   if (v.mode !== undefined && v.mode !== 'normal' && v.mode !== 'fast') corrupt('$.mode', 'Invalid routine mode.')
   const scope = object(v.scope, '$.scope')
   if (scope.kind !== 'full' && scope.kind !== 'form') corrupt('$.scope.kind', 'Invalid routine scope.')
-  if (scope.kind === 'form' && !program.chapters.some(chapter => chapter.kind === 'form' && chapter.id === scope.chapterId)) corrupt('$.scope.chapterId', 'Unknown form chapter.')
+  const timings = v.activity === undefined ? undefined : object(v.activity, '$.activity')
+  if (scope.kind === 'form' && !program.chapters.some(chapter => chapter.id === scope.chapterId && (chapter.kind === 'form' || timings))) corrupt('$.scope.chapterId', 'Unknown form chapter.')
   const domainScope = scope.kind === 'full' ? { kind: 'full' as const } : { kind: 'form' as const, chapterId: text(scope.chapterId, '$.scope.chapterId') }
   const matcher = object(v.matcher, '$.matcher')
   version(matcher.version, FOLLOW_ALONG_CONFIG.version, '$.matcher.version')
@@ -145,7 +146,13 @@ export function validateRoutineRecord(raw: unknown): RoutineSessionRecord {
   if ((v.outcome === 'in_progress') !== (endedAt === undefined) || (endedAt !== undefined && endedAt < startedAt)) corrupt('$.endedAt', 'Session outcome and epoch times are inconsistent.')
   const activeMs = numeric(v.activeMs, '$.activeMs')
   if (endedAt !== undefined && activeMs > endedAt - startedAt) corrupt('$.activeMs', 'Active time exceeds session wall time.')
-  const scopeItems = scopeChapters(program, domainScope)
+  const demonstrationMs = timings ? numeric(timings.demonstrationMs, '$.activity.demonstrationMs') : 0
+  const activity = timings ? {
+    demonstrationMs,
+    assessmentMs: numeric(timings.assessmentMs, '$.activity.assessmentMs', demonstrationMs),
+    relaxationMs: numeric(timings.relaxationMs, '$.activity.relaxationMs', program.id === 'wuqinxi' ? Infinity : 0),
+  } : undefined
+  const scopeItems = activity ? playbackScopeChapters(program, domainScope) : scopeChapters(program, domainScope)
   const records = array(v.chapters, '$.chapters')
   const chapterIds = new Set<string>()
   const chapters = records.map((entry, index) => {
@@ -189,6 +196,7 @@ export function validateRoutineRecord(raw: unknown): RoutineSessionRecord {
     scope: domainScope, source: v.source as RoutineSessionRecord['source'], mode: v.mode as RoutineSessionRecord['mode'],
     matcher: { version: FOLLOW_ALONG_CONFIG.version, available: matcher.available },
     startedAt, ...(endedAt === undefined ? {} : { endedAt }), activeMs,
+    ...(activity ? { activity } : {}),
     outcome: v.outcome as RoutineSessionRecord['outcome'], chapters,
     ...(technique === undefined ? {} : { technique }),
   }

@@ -1,11 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { LoaderCircle, Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react'
+import { DIGITAL_HUMAN_ASPECT, useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
+import { demonstrationEnd } from '../../features/routines/playback'
+import { chapterAt, formatClock } from '../../features/routines/scope'
 import type { RoutineProgram } from '../../features/routines/types'
-import { useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
-import { formatClock } from '../../features/routines/scope'
-import { DigitalHumanMedia } from '../immersive/DigitalHumanMedia'
-
-const LegacyModelDemo = lazy(() => import('../immersive/LegacyModelDemo'))
+import { DigitalHumanMedia, type DigitalMediaStatus } from '../immersive/DigitalHumanMedia'
 
 export interface DemoRequest {
   /** Changes each time a chapter is selected, so the same section can be replayed. */
@@ -14,8 +13,6 @@ export interface DemoRequest {
   label: string
 }
 
-type DemoState = 'poster' | 'loading' | 'playing' | 'paused' | 'error'
-
 interface Props {
   program: RoutineProgram
   request: DemoRequest | null
@@ -23,181 +20,146 @@ interface Props {
   onActiveChapterChange?: (chapterId: string) => void
 }
 
-/** The detail-page demonstration uses the routine video only as a hidden playback clock. */
+/** Watch the same digital-human formats as training, without opening the camera. */
 export function RoutineDemoVideo({ program, request, onPlayFull, onActiveChapterChange }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [state, setState] = useState<DemoState>('poster')
+  const positionRef = useRef(0)
   const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(program.video.durationSeconds)
-  const [readySource, setReadySource] = useState<string | null>(null)
-  const [muted, setMuted] = useState(false)
-  const activeChapter = program.chapters.find((chapter) => currentTime >= chapter.startSeconds && currentTime < chapter.endSeconds)
-    ?? program.chapters[program.chapters.length - 1]
-  const presenter = useRoutinePresenter(program, activeChapter.id, currentTime, true)
-  const reportMediaFailure = presenter.onMediaFailure
-  const onDigitalReady = useCallback((src: string | null) => setReadySource(src), [])
-  const onDigitalFailure = useCallback((src: string) => {
-    setReadySource(null)
-    reportMediaFailure(src)
-  }, [reportMediaFailure])
+  const [mediaStatus, setMediaStatus] = useState<DigitalMediaStatus>('loading')
+  const [playing, setPlaying] = useState(false)
+  const presenter = useRoutinePresenter(program)
+  const end = demonstrationEnd(program)
+  const activeChapter = chapterAt(program, currentTime)
+  const visible = request !== null && presenter.status === 'ready' && mediaStatus === 'ready'
+  const getPosition = useCallback(() => positionRef.current, [])
 
-  useEffect(() => {
-    if (state === 'playing' || state === 'paused') onActiveChapterChange?.(activeChapter.id)
-  }, [activeChapter.id, onActiveChapterChange, state])
+  const seek = useCallback((seconds: number) => {
+    const target = Math.min(end - 0.04, Math.max(0, seconds))
+    positionRef.current = target
+    setCurrentTime(target)
+    const video = videoRef.current
+    if (video && video.readyState >= HTMLMediaElement.HAVE_METADATA && Math.abs(video.currentTime - target) > 0.001) {
+      setMediaStatus('loading')
+      video.currentTime = target
+    }
+  }, [end])
 
   useEffect(() => {
     if (!request) return
-    const video = videoRef.current
-    if (!video) return
-    let cancelled = false
-    setState('loading')
-    const playFromRequest = () => {
-      if (cancelled) return
-      try { video.currentTime = request.startSeconds } catch { /* Metadata may not be ready yet. */ }
-      void video.play().catch(() => { if (!cancelled) setState('paused') })
+    seek(request.startSeconds)
+    setPlaying(true)
+  }, [request, seek])
+
+  useEffect(() => {
+    if (request) onActiveChapterChange?.(activeChapter.id)
+  }, [activeChapter.id, onActiveChapterChange, request])
+
+  useEffect(() => {
+    if (!playing || !visible) return
+    let animationId: number
+    let lastUpdateAt = 0
+    const tick = (now: number) => {
+      const video = videoRef.current
+      if (video && !video.seeking && !document.hidden) {
+        if (video.currentTime >= end || video.ended && Math.abs(video.currentTime - end) <= 0.12) {
+          video.pause()
+          positionRef.current = end
+          setCurrentTime(end)
+          setPlaying(false)
+          return
+        }
+        positionRef.current = Math.max(positionRef.current, video.currentTime)
+        if (now - lastUpdateAt > 100) {
+          lastUpdateAt = now
+          setCurrentTime(positionRef.current)
+        }
+      }
+      animationId = requestAnimationFrame(tick)
     }
-    if (video.readyState >= 1) playFromRequest()
-    else {
-      video.addEventListener('loadedmetadata', playFromRequest, { once: true })
-      video.load()
-    }
-    return () => {
-      cancelled = true
-      video.removeEventListener('loadedmetadata', playFromRequest)
-    }
-  }, [request])
+    animationId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(animationId)
+  }, [end, playing, visible])
 
-  const play = () => {
-    const video = videoRef.current
-    if (!video) return
-    setState('loading')
-    void video.play().catch(() => setState('paused'))
+  const toggle = () => {
+    if (!playing && positionRef.current >= end) seek(0)
+    if (playing) videoRef.current?.pause()
+    setPlaying(!playing)
   }
-
-  const togglePlayback = () => {
-    const video = videoRef.current
-    if (!video) return
-    if (video.paused) play()
-    else video.pause()
+  const retry = () => {
+    setMediaStatus('loading')
+    presenter.reload()
   }
-
-  const seek = (value: number) => {
-    const video = videoRef.current
-    if (!video) return
-    video.currentTime = value
-    setCurrentTime(value)
-  }
-
-  const canStart = presenter.catalogStatus === 'ready'
-  const loadingCatalog = presenter.catalogStatus === 'loading'
-  const avatarPlaying = state === 'playing' || state === 'paused'
-  const digitalVisible = avatarPlaying && presenter.demo.presenter === 'digital-human' && readySource === presenter.demo.src
-  const unavailable = state !== 'poster' && state !== 'error' && presenter.demo.presenter === 'real'
-  const preparingAvatar = avatarPlaying && presenter.demo.presenter === 'digital-human' && !digitalVisible
-  const caption = state === 'poster'
-    ? '点击播放数字人示范，不会开启摄像头'
-    : state === 'error'
-      ? '数字人示范暂时无法播放'
-      : `正在播放：${request?.label ?? activeChapter.name}`
 
   return (
-    <figure
-      className="min-w-0"
-      data-testid="routine-demo"
-      data-presenter={digitalVisible ? 'digital-human' : unavailable ? 'unavailable' : 'poster'}
-      data-renderer={presenter.demo.renderer ?? 'video'}
-      data-chapter={activeChapter.id}
-    >
-      <div className="imm-demo-media imm-demo-transparent" style={{ aspectRatio: String(presenter.demo.contentAspect || 1200 / 1080) }}>
-        <video
-          ref={videoRef}
-          src={program.video.src}
-          className="pointer-events-none absolute left-0 top-0 size-px opacity-0"
-          preload="none"
-          playsInline
-          muted={muted}
-          aria-hidden="true"
-          tabIndex={-1}
-          onLoadedMetadata={(event) => {
-            const nextDuration = event.currentTarget.duration
-            if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration)
-          }}
-          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-          onPlaying={() => setState('playing')}
-          onPause={() => setState((current) => current === 'poster' || current === 'error' ? current : 'paused')}
-          onEnded={() => setState('paused')}
-          onError={() => setState('error')}
-          data-testid="routine-demo-video"
-        />
-
-        {state === 'poster' && presenter.digitalPosterSrc ? (
+    <figure className="min-w-0" data-testid="routine-demo" data-presenter={visible ? 'digital-human' : request ? 'unavailable' : 'poster'} data-chapter={activeChapter.id}>
+      <div className="imm-demo-media imm-demo-transparent" style={{ aspectRatio: DIGITAL_HUMAN_ASPECT }}>
+        {presenter.digitalPosterSrc && !request ? (
           <img src={presenter.digitalPosterSrc} alt="" className="size-full object-contain" data-testid="routine-demo-poster" />
         ) : null}
-
-        {avatarPlaying && presenter.demo.presenter === 'digital-human' && presenter.demo.renderer === 'legacy-model' ? (
-          <Suspense fallback={null}><LegacyModelDemo demo={presenter.demo} masterRef={videoRef} durationSeconds={program.video.durationSeconds} alignedTo={program.video.src} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} /></Suspense>
+        {request && presenter.media ? (
+          <DigitalHumanMedia
+            key={presenter.attempt + ':' + presenter.media.src}
+            media={presenter.media}
+            videoRef={videoRef}
+            getPosition={getPosition}
+            onStatus={setMediaStatus}
+            onFailure={presenter.onMediaFailure}
+            playing={playing}
+            playableEnd={end}
+            visible={visible}
+            testId="routine-demo-video"
+          />
         ) : null}
-        {avatarPlaying && presenter.demo.presenter === 'digital-human' && presenter.demo.renderer !== 'legacy-model' ? (
-          <DigitalHumanMedia demo={presenter.demo} masterRef={videoRef} durationSeconds={program.video.durationSeconds} onReady={onDigitalReady} onFailure={onDigitalFailure} visible={digitalVisible} />
-        ) : null}
-
-        {state === 'poster' ? (
+        {!request && presenter.status === 'ready' ? (
           <button
             type="button"
             onClick={onPlayFull}
-            disabled={!canStart}
-            className="absolute inset-0 grid place-items-center bg-slate-950/15 text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:cursor-wait"
+            className="absolute inset-0 grid place-items-center bg-slate-950/15 text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
             data-testid="routine-demo-play"
           >
             <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-sm font-bold text-slate-900 shadow-lg">
-              {loadingCatalog ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
-              {loadingCatalog ? '正在准备数字人示范' : canStart ? '播放数字人示范' : '数字人示范暂不可用'}
+              <Play size={16} fill="currentColor" aria-hidden="true" /> 播放数字人示范
             </span>
           </button>
         ) : null}
-
-        {state !== 'poster' && (loadingCatalog || unavailable || preparingAvatar) ? (
-          <div className="imm-digital-unavailable" role="status" data-testid="routine-demo-unavailable">
-            <strong>{loadingCatalog || preparingAvatar ? '正在准备数字人示范' : '本段数字人示范暂不可用'}</strong>
-            <p>{loadingCatalog ? '正在检查本套功法的数字人素材。' : preparingAvatar ? '正在载入数字人画面。' : presenter.demo.fallbackDetail ?? (presenter.demo.fallback === 'media_error' ? '数字人素材暂时无法播放。' : presenter.catalogStatus === 'invalid' ? '数字人配置未通过校验。' : presenter.catalogStatus === 'unavailable' ? '暂时无法读取数字人配置。' : '当前章节没有可用的数字人画面。')}</p>
+        {presenter.status === 'loading' || (request && presenter.status === 'ready' && !visible) ? (
+          <div className="imm-digital-unavailable" role="status" data-testid="routine-demo-loading">
+            <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <p>正在准备数字人示范</p>
           </div>
         ) : null}
-
-        {state === 'error' ? (
+        {presenter.status === 'error' ? (
           <div className="imm-digital-unavailable" role="alert" data-testid="routine-demo-error">
             <strong>数字人示范暂时无法播放</strong>
-            <p>课程时间轴暂时无法读取，可以重新播放或稍后重试。</p>
+            <button type="button" onClick={retry} className="primary-button inline-flex items-center gap-1.5"><RotateCcw size={15} aria-hidden="true" />重新加载</button>
           </div>
         ) : null}
-
-        {state !== 'poster' ? (
+        {request && presenter.status !== 'error' ? (
           <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-3 pb-2 pt-8 text-white sm:px-4" data-testid="routine-demo-controls">
-            <label className="sr-only" htmlFor="routine-demo-progress">示范进度</label>
             <input
-              id="routine-demo-progress"
               type="range"
+              aria-label="示范进度"
               min={0}
-              max={duration || program.video.durationSeconds}
-              step={0.1}
-              value={Math.min(currentTime, duration || program.video.durationSeconds)}
-              onChange={(event) => seek(Number(event.currentTarget.value))}
+              max={end}
+              step="any"
+              value={currentTime}
+              onChange={(event) => seek(event.currentTarget.valueAsNumber)}
               className="h-1.5 w-full cursor-pointer accent-lime-300"
               data-testid="routine-demo-progress"
             />
             <div className="mt-1.5 flex items-center gap-3 text-xs">
-              <button type="button" onClick={togglePlayback} aria-label={state === 'playing' ? '暂停示范' : '继续示范'} className="rounded-full p-1.5 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="routine-demo-toggle">
-                {state === 'playing' ? <Pause size={16} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
+              <button type="button" onClick={toggle} aria-label={playing ? '暂停示范' : '继续示范'} className="rounded-full p-1.5 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="routine-demo-toggle">
+                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
               </button>
-              <span className="tabular-nums" data-testid="routine-demo-time">{formatClock(currentTime)} / {formatClock(duration)}</span>
+              <span className="tabular-nums" data-testid="routine-demo-time">{formatClock(currentTime)} / {formatClock(end)}</span>
               <span className="min-w-0 flex-1 truncate text-right" data-testid="routine-demo-current-chapter">{activeChapter.name}</span>
-              <button type="button" onClick={() => { const nextMuted = !muted; setMuted(nextMuted); if (videoRef.current) videoRef.current.muted = nextMuted }} aria-label={muted ? '开启示范原声' : '关闭示范原声'} className="rounded-full p-1.5 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="routine-demo-mute">
-                {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-              </button>
             </div>
           </div>
         ) : null}
       </div>
-      <figcaption className="mt-2 text-xs text-slate-500" data-testid="routine-demo-caption">数字人示范 · {caption}</figcaption>
+      <figcaption className="mt-2 text-xs text-slate-500" data-testid="routine-demo-caption">
+        {program.id === 'wuqinxi' ? '收势放松引导在跟练中提供，播放示范无需开启摄像头。' : '播放示范无需开启摄像头。'}
+      </figcaption>
     </figure>
   )
 }

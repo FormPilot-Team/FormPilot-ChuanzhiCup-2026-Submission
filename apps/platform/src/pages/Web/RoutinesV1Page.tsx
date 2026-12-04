@@ -1,7 +1,9 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { reportPath, routinePath, routineTrainingPath } from '../../app/routes'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
+import { routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
 import { loadRoutineHistory, type RoutineHistoryItem } from '../../features/history/routineHistory'
+import { routinePlaybackEnd } from '../../features/routines/playback'
 import { ROUTINE_PROGRAMS } from '../../features/routines/programs'
 import { chapterDisplayName, formatClock, formCount, scopeTitle } from '../../features/routines/scope'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
@@ -10,15 +12,11 @@ import { formatEntryDate } from '../../features/web/webHistory'
 
 type RoutineFilter = 'all' | 'stretch' | 'focus' | 'strength'
 
-/**
- * Card look from the #52 design, keyed by the platform's own routine ids (the prototype used `badanjin`, `taichi`
- * and `wuxinqi`; routes and data always use ROUTINE_PROGRAMS ids). Facts (forms, length) come from the programs.
- */
-const ROUTINE_LOOK: Readonly<Record<RoutineId, { image: string; desc: string; people: string; a: string; b: string; badge: string; filter: Exclude<RoutineFilter, 'all'> }>> = {
-  baduanjin: { image: '/web-v1/assets/badanjin.jpg', desc: '舒展全身，放松肩颈与脊柱。', people: '适合晨间唤醒', a: '#d3e9ff', b: '#e7dcff', badge: '课程', filter: 'stretch' },
-  taijiquan: { image: '/web-v1/assets/taichi.jpg', desc: '以呼吸和重心流动，练习稳定与协调。', people: '适合专注练习', a: '#d4f1e4', b: '#d6e9ff', badge: '课程', filter: 'focus' },
-  wuqinxi: { image: '/web-v1/assets/wuxinqi.jpg', desc: '模仿五禽动作，激活灵活度和节奏感。', people: '适合轻量运动', a: '#ffe5d8', b: '#ffeec9', badge: '轻量', filter: 'stretch' },
-  yijinjing: { image: '/web-v1/assets/yijinjing.jpg', desc: '循序渐进地建立力量、幅度与控制。', people: '适合晚间舒缓', a: '#e8dcff', b: '#d7e1ff', badge: '课程', filter: 'strength' },
+const ROUTINE_LOOK: Readonly<Record<RoutineId, { desc: string; people: string; a: string; b: string; badge: string; filter: Exclude<RoutineFilter, 'all'> }>> = {
+  baduanjin: { desc: '舒展全身，放松肩颈与脊柱。', people: '适合晨间唤醒', a: '#d3e9ff', b: '#e7dcff', badge: '课程', filter: 'stretch' },
+  taijiquan: { desc: '以呼吸和重心流动，练习稳定与协调。', people: '适合专注练习', a: '#d4f1e4', b: '#d6e9ff', badge: '课程', filter: 'focus' },
+  wuqinxi: { desc: '模仿五禽动作，激活灵活度和节奏感。', people: '适合轻量运动', a: '#ffe5d8', b: '#ffeec9', badge: '轻量', filter: 'stretch' },
+  yijinjing: { desc: '循序渐进地建立力量、幅度与控制。', people: '适合晚间舒缓', a: '#e8dcff', b: '#d7e1ff', badge: '课程', filter: 'strength' },
 }
 
 const FILTERS: ReadonlyArray<[RoutineFilter, string]> = [['all', '全部'], ['stretch', '舒展'], ['focus', '专注'], ['strength', '力量']]
@@ -65,7 +63,7 @@ export function RoutinesV1Page({ repository = localRepository, unknownRoutine = 
 
   return (
     <WebShell active="routines" testId="web-routines">
-      <div className="page-head"><div><div className="eyebrow">ROUTINE PRACTICE</div><h1 style={{ marginTop: 10 }}>功法选择</h1><p>跟随标准视频，练习幅度、稳定、协调和节奏。</p></div>
+      <div className="page-head"><div><div className="eyebrow">ROUTINE PRACTICE</div><h1 style={{ marginTop: 10 }}>功法选择</h1><p>跟随数字人示范，练习幅度、稳定、协调和节奏。</p></div>
         <div className="filter-row" role="group" aria-label="筛选功法">{FILTERS.map(([id, label]) => <button key={id} type="button" className={`filter${filter === id ? ' active' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div>
       </div>
       {unknownRoutine ? <div className="notice" role="status" data-testid="routine-not-found" style={{ marginBottom: 18 }}>没有找到这个课程，请从下面选择一套开始。</div> : null}
@@ -75,11 +73,11 @@ export function RoutinesV1Page({ repository = localRepository, unknownRoutine = 
           const done = progress.get(program.id)?.practicedForms.size ?? 0
           return (
             <article key={program.id} className="course-card glass card" data-testid={`routine-card-${program.id}`}>
-              <div className="course-poster" style={{ '--poster-a': look.a, '--poster-b': look.b } as CSSProperties}><img className="course-image" src={look.image} alt={`${program.title}训练封面`} loading="lazy" /><span className="image-badge">{program.subtitle}</span></div>
+              <div className="course-poster" style={{ '--poster-a': look.a, '--poster-b': look.b } as CSSProperties}><img className="course-image" style={{ objectFit: 'contain' }} src={routineDigitalPoster(program.id)} alt={`${program.title}训练封面`} loading="lazy" /><span className="image-badge">{program.subtitle}</span></div>
               <div className="course-body">
                 <h3>{program.title}<span className="course-badge">{look.badge}</span></h3>
                 <p>{look.desc}</p>
-                <div className="course-meta"><span>◷ {formCount(program)} {program.formUnit} · 全套 {formatClock(program.video.durationSeconds)}</span><span>⌁ {look.people}</span></div>
+                <div className="course-meta"><span>◷ {formCount(program)} {program.formUnit} · 全套 {formatClock(routinePlaybackEnd(program))}</span><span>⌁ {look.people}</span></div>
                 <div className="course-foot"><span className="tiny">{done ? `已练 ${done} / ${formCount(program)} ${program.formUnit}` : `从第 1 ${program.formUnit}开始`}</span><a className="btn btn-secondary" href={routinePath(program.id)} data-testid={`routine-open-${program.id}`}>智能跟练 →</a></div>
               </div>
             </article>

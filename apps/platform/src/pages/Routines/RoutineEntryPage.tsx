@@ -7,7 +7,8 @@ import { ROUTINE_ACCENT } from '../../components/routines/routineTheme'
 import { loadRoutineHistory, type RoutineHistoryItem } from '../../features/history/routineHistory'
 import { chapterPoints } from '../../features/routines/followAlong/liveChecks'
 import { isReliableRoutineSession, type RoutineChapterReport, type SimilarityBand } from '../../features/routines/report/routineReport'
-import { chapterDisplayName, formatClock, formCount, scopeTitle } from '../../features/routines/scope'
+import { routinePlaybackEnd } from '../../features/routines/playback'
+import { chapterDisplayName, formatClock, formCount, playbackScopeChapters, scopeTitle } from '../../features/routines/scope'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
 import type { RoutineChapter, RoutineProgram } from '../../features/routines/types'
 import { cn } from '../../lib/cn'
@@ -90,12 +91,13 @@ function RecentRuns({ program, items }: { program: RoutineProgram; items: Routin
  */
 export function RoutineEntryPage({ program, repository = localRepository }: { program: RoutineProgram; repository?: RoutineSessionRepository }) {
   const accent = ROUTINE_ACCENT[program.accent]
+  const chapters = playbackScopeChapters(program, { kind: 'full' })
   const forms = formCount(program)
   const extras = program.chapters.length - forms
   const [demo, setDemo] = useState<DemoRequest | null>(null)
   const view = useMemo(() => historyView(program, repository), [program, repository])
   const [selectedId, setSelectedId] = useState<string>(() => view.weakest?.chapter.id ?? program.chapters.find((chapter) => chapter.kind === 'form')?.id ?? program.chapters[0].id)
-  const selected = program.chapters.find((chapter) => chapter.id === selectedId) ?? program.chapters[0]
+  const selected = chapters.find((chapter) => chapter.id === selectedId) ?? chapters[0]
   const selectedResult = view.chapterSimilarity.get(selected.id)
   const points = chapterPoints(program.id, selected)
   const playChapter = (chapter: RoutineChapter) => {
@@ -103,7 +105,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
     setDemo({ token: Date.now(), startSeconds: chapter.startSeconds, label: chapterDisplayName(chapter) })
   }
   const playFull = () => setDemo({ token: Date.now(), startSeconds: 0, label: '整套示范' })
-  const totalSeconds = program.video.durationSeconds
+  const totalSeconds = routinePlaybackEnd(program)
   return (
     <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-slate-900" data-routine={program.id}>
       <AppHeader />
@@ -119,7 +121,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
 
             <div className="mt-4" data-testid="routine-chapter-bar" aria-label="章节时长与上次结果">
               <div className="flex h-2.5 gap-1">
-                {program.chapters.map((chapter) => {
+                {chapters.map((chapter) => {
                   const result = view.chapterSimilarity.get(chapter.id)
                   return (
                     <button
@@ -137,7 +139,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                 })}
               </div>
               <div className="mt-1.5 hidden gap-1 text-[11px] text-slate-500 sm:flex" aria-hidden="true">
-                {program.chapters.map((chapter) => (
+                {chapters.map((chapter) => (
                   <span key={chapter.id} className={cn('min-w-0 truncate', chapter.id === selected.id && 'font-bold text-slate-900')} style={{ flex: `${Math.max(1, chapter.endSeconds - chapter.startSeconds)} 1 0%` }}>{chapterShort(chapter)}</span>
                 ))}
               </div>
@@ -162,9 +164,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-2 sm:grid">
-                {selected.kind === 'form' ? (
-                  <a href={routineTrainingPath(program.id, selected.id)} className="fp-cta-dark" data-testid="routine-selected-train">单练这一{program.formUnit}<ArrowRight size={16} aria-hidden="true" /></a>
-                ) : null}
+                <a href={routineTrainingPath(program.id, selected.id)} className="fp-cta-dark" data-testid="routine-selected-train">单练本段<ArrowRight size={16} aria-hidden="true" /></a>
                 <button type="button" onClick={() => playChapter(selected)} className="secondary-button inline-flex items-center justify-center gap-1.5" data-testid="routine-selected-demo"><Eye size={15} aria-hidden="true" />看本段示范</button>
               </div>
             </section>
@@ -207,7 +207,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                 <span className="text-xs text-slate-500">{view.lastFull ? '右侧为上次相似度' : '按课程顺序'}</span>
               </div>
               <ol className="grid gap-0.5">
-                {program.chapters.map((chapter) => {
+                {chapters.map((chapter) => {
                   const result = view.chapterSimilarity.get(chapter.id)
                   const current = chapter.id === selected.id
                   return (
@@ -221,9 +221,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                         {result?.band ? <span className={cn('shrink-0 text-xs font-bold tabular-nums', BAND_TEXT[result.band])}>{result.similarity}%</span> : null}
                       </button>
                       <button type="button" onClick={() => playChapter(chapter)} aria-label={`观看示范 ${chapterDisplayName(chapter)}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid={`routine-demo-${chapter.id}`}><Eye size={12} aria-hidden="true" />示范</button>
-                      {chapter.kind === 'form' ? (
-                        <a href={routineTrainingPath(program.id, chapter.id)} aria-label={`单独练习 ${chapterDisplayName(chapter)}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid={`routine-form-${chapter.id}`}><Play size={12} fill="currentColor" aria-hidden="true" />单练</a>
-                      ) : <span className="w-[46px] shrink-0" aria-hidden="true" />}
+                      <a href={routineTrainingPath(program.id, chapter.id)} aria-label={`单独练习 ${chapterDisplayName(chapter)}`} className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid={`routine-form-${chapter.id}`}><Play size={12} fill="currentColor" aria-hidden="true" />单练</a>
                     </li>
                   )
                 })}

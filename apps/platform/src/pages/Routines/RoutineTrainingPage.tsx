@@ -13,7 +13,7 @@ import { RoutineFooter } from '../../components/routines/RoutineFooter'
 import { useMatchedMediaHeight } from '../../components/routines/useMatchedMediaHeight'
 import { TrainingExitControl } from '../../components/training/TrainingExitControl'
 import { routineGuide } from '../../features/coachContext/liveCoachContexts'
-import { useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
+import { DIGITAL_HUMAN_ASPECT, routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { routineAnalyzerTitle } from '../../features/routines/analyzers/registry'
 import { routinePrimaryControl } from '../../features/routines/primaryControl'
@@ -32,7 +32,7 @@ function stateText(runtime: RoutineRuntime): string {
   switch (runtime.courseSnapshot.state) {
     case 'PAUSED': return '等待回到画面'
     case 'COUNTDOWN': return `${runtime.courseSnapshot.countdown} · 准备开始`
-    case 'ACTIVE': return '跟练中'
+    case 'ACTIVE': return runtime.relaxation ? '收势放松' : runtime.stageStatus === 'ready' ? '跟练中' : '等待示范'
     case 'TRANSITION':
     case 'COURSE_COMPLETE': return '跟练完成 ✓'
     case 'COURSE_INCOMPLETE': return '跟练已结束'
@@ -47,6 +47,8 @@ function coachLine(runtime: RoutineRuntime): { message: string; tone: RoutineFee
   if (state === 'PAUSED') return { message: '请回到画面中，识别到你后会自动继续播放。', tone: 'warning' }
   if (state === 'COUNTDOWN') return { message: '准备开始，跟着示范一起动起来。', tone: 'info' }
   if (state === 'ACTIVE') {
+    if (runtime.relaxation) return { message: '跟随文字或语音完成收势，放松时可随时暂停。', tone: 'info' }
+    if (runtime.stageStatus !== 'ready') return { message: '示范准备期间，课程进度和动作评估暂停。', tone: 'neutral' }
     if (runtime.trackStatus === 'unavailable') return { message: '本次无法比对动作，请跟着视频完成练习。', tone: 'neutral' }
     if (!runtime.framing.valid && !runtime.poseUnavailable && runtime.framing.hint) return { message: runtime.framing.hint, tone: 'warning' }
     return runtime.feedback ? { message: runtime.feedback.message, tone: runtime.feedback.tone } : { message: runtime.chapter.cue, tone: 'info' }
@@ -102,8 +104,6 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
   const arrangement = useMediaArrangement()
   const [detailsOpen, setDetailsOpen] = useState(false)
   const { chapter, courseSnapshot } = runtime
-  const presenter = useRoutinePresenter(program, chapter.id, runtime.stageTime, true)
-  const { demo } = presenter
   const coach = coachLine(runtime)
   const heading = scope.kind === 'full' ? `${program.title} · 整套跟练` : `${program.title} · ${chapterDisplayName(scopeChapters(program, scope)[0])}`
   const capturing = runtime.cameraMode === 'live' || runtime.cameraMode === 'demo'
@@ -115,6 +115,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
     poseUnavailable: runtime.poseUnavailable, countdown: courseSnapshot.countdown,
   })
   const following = capturing && courseSnapshot.state === 'ACTIVE' && runtime.sessionStatus === 'active'
+    && runtime.stageStatus === 'ready' && !runtime.relaxation
   const analyzerTitle = useMemo(() => routineAnalyzerTitle(program), [program])
   const checks = liveChecks({
     routine: program.id,
@@ -155,33 +156,14 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
     >
       <div
         className="imm-media"
-        style={routineColumns(demo.contentAspect)}
+        style={routineColumns(DIGITAL_HUMAN_ASPECT)}
         data-testid="routine-training-layout"
         data-layout="immersive"
         data-arrangement={arrangement}
         data-routine={program.id}
       >
         <div className="min-w-0" data-layout-region="demonstration">
-          <DemoStage
-            program={program}
-            demo={demo}
-            chapter={chapter}
-            stageRef={runtime.stageRef}
-            mediaRef={demoMedia.ref}
-            stageStatus={runtime.stageStatus}
-            stageSlow={runtime.stageSlow}
-            diagnostics={runtime.stageDiagnostics}
-            stageTime={runtime.stageTime}
-            course={courseSnapshot}
-            manuallyPaused={runtime.sessionStatus === 'paused'}
-            videoMuted={runtime.videoMuted}
-            onToggleSound={runtime.toggleVideoSound}
-            onMetadata={runtime.onStageMetadata}
-            onError={runtime.onStageError}
-            onReload={runtime.reloadStage}
-            onPresenterFailure={presenter.onMediaFailure}
-            catalogStatus={presenter.catalogStatus}
-          />
+          <DemoStage runtime={runtime} mediaRef={demoMedia.ref} />
         </div>
         <div className="min-w-0" data-layout-region="camera">
           <ImmersiveCameraPanel
@@ -193,7 +175,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
             mode={runtime.cameraMode}
             failure={runtime.cameraFailure}
             errors={outOfFrame ? [{ code: 'BODY_OUT_OF_FRAME', severity: 1, message: runtime.framing.hint ?? '' }] : []}
-            demoAsset={{ portraitSrc: program.video.posterSrc, landscapeSrc: program.video.posterSrc, alt: `${program.title}测试画面`, fit: 'contain' }}
+            demoAsset={{ portraitSrc: routineDigitalPoster(program.id), landscapeSrc: routineDigitalPoster(program.id), alt: `${program.title}测试画面`, fit: 'contain' }}
             preparationMessage={runtime.preparationMessage}
             gesturePrompt={runtime.gesturePrompt}
             gestureProgress={runtime.gestureProgress}
@@ -222,11 +204,12 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
           totalSeconds={runtime.totalSeconds}
           primaryControl={primaryControl}
           canControl={runtime.sessionStatus === 'active' || runtime.sessionStatus === 'paused'}
-          canJump={scope.kind === 'full' && runtime.sessionStatus !== 'completed' && runtime.stageStatus === 'ready'}
+          canJump={scope.kind === 'full' && !finished}
           finished={finished}
           voiceEnabled={runtime.voiceEnabled}
           voiceAvailable={runtime.voiceAvailable}
           onSelectChapter={runtime.selectChapter}
+          onSeek={(elapsed) => runtime.seekStage(runtime.step.startSeconds + elapsed)}
           onPrimaryAction={() => {
             if (primaryControl.action === 'camera') void runtime.startCamera()
             else if (primaryControl.action === 'start') runtime.confirmStart()

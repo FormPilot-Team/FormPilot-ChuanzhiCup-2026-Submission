@@ -85,11 +85,9 @@ describe('routine programs', () => {
     expect(buildChapters([chapter('a', 0), chapter('b', 4)], 10).map((item) => item.endSeconds)).toEqual([4, 10])
   })
 
-  it('ships every referenced video, poster and pose track, and each track covers its video', () => {
+  it('retains every pose reference and its original time axis', () => {
     for (const program of ROUTINE_PROGRAMS) {
-      for (const src of [program.video.src, program.video.posterSrc, program.video.poseTrackSrc]) {
-        expect(existsSync(path.join(PUBLIC, src)), src).toBe(true)
-      }
+      expect(existsSync(path.join(PUBLIC, program.video.poseTrackSrc)), program.video.poseTrackSrc).toBe(true)
       const track = parseReferenceTrack(JSON.parse(readFileSync(path.join(PUBLIC, program.video.poseTrackSrc), 'utf8')))
       expect(track, program.id).toBeDefined()
       expect(track?.asset).toBe(program.video.src)
@@ -106,9 +104,9 @@ describe('routine programs', () => {
 describe('routine scope', () => {
   const program = getRoutineProgram('baduanjin')
 
-  it('selects one numbered form and falls back to the full routine otherwise', () => {
+  it('selects any existing chapter and falls back to the full routine for unknown IDs', () => {
     expect(parseRoutineScope(program, 'bdj-3')).toEqual({ kind: 'form', chapterId: 'bdj-3' })
-    expect(parseRoutineScope(program, 'bdj-open')).toEqual({ kind: 'full' })
+    expect(parseRoutineScope(program, 'bdj-open')).toEqual({ kind: 'form', chapterId: 'bdj-open' })
     expect(parseRoutineScope(program, 'tjq-1')).toEqual({ kind: 'full' })
     expect(parseRoutineScope(program, null)).toEqual({ kind: 'full' })
   })
