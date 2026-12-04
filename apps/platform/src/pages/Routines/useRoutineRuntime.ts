@@ -185,9 +185,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (status === 'loading') {
       mediaAdvancedRef.current = false
       lastComparisonRef.current = undefined
+      setStageTime(clock.seconds)
     }
     setMediaStatus(status)
-  }, [])
+  }, [clock])
 
   const onMediaFailure = useCallback((src: string) => {
     const last = lastFormat
