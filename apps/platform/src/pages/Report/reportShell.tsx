@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Sparkles, type LucideIcon } from 'lucide-react'
 import { AppHeader } from '../../components/layout/AppHeader'
 import { cn } from '../../lib/cn'
 
@@ -16,10 +16,10 @@ export function SectionHeading({ id, icon: Icon, title, description }: {
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700" aria-hidden="true"><Icon size={18} /></span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-100/90 to-indigo-100/70 text-[#2d66b8] ring-1 ring-white/80" aria-hidden="true"><Icon size={18} /></span>
       <div className="min-w-0">
-        <h2 id={id} className="text-balance text-lg font-bold text-slate-950 sm:text-xl">{title}</h2>
-        {description ? <p className="mt-0.5 max-w-3xl text-pretty text-sm leading-6 text-slate-500">{description}</p> : null}
+        <h2 id={id} className="text-balance text-lg font-bold tracking-tight text-[#162033] sm:text-xl">{title}</h2>
+        {description ? <p className="mt-0.5 max-w-3xl text-pretty text-sm leading-6 text-[#5d6b7d]">{description}</p> : null}
       </div>
     </div>
   )
@@ -27,11 +27,11 @@ export function SectionHeading({ id, icon: Icon, title, description }: {
 
 export function ReportLayout({ children, dataRoutine }: { children: ReactNode; dataRoutine?: string }) {
   return (
-    <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-slate-900" data-routine={dataRoutine}>
+    <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-[#162033]" data-routine={dataRoutine}>
       <AppHeader />
-      <main className="mx-auto min-w-0 max-w-[1240px] px-4 pb-24 pt-4 sm:px-6 lg:px-8">
-        <button type="button" onClick={() => window.location.assign('/')} className="mb-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><ArrowLeft size={17} aria-hidden="true" />返回首页</button>
-        <div className="space-y-4 sm:space-y-5">{children}</div>
+      <main className="mx-auto min-w-0 max-w-[1380px] px-4 pb-24 pt-6 sm:px-6 lg:px-10">
+        <button type="button" onClick={() => window.location.assign('/')} className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/70 px-3.5 py-2 text-sm font-semibold text-[#5d6b7d] backdrop-blur-sm transition hover:bg-white hover:text-[#162033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"><ArrowLeft size={16} aria-hidden="true" />返回首页</button>
+        <div className="space-y-5 sm:space-y-6">{children}</div>
       </main>
     </div>
   )
@@ -102,6 +102,8 @@ export interface ReportSummaryProps {
   takeaways?: ReadonlyArray<ReportTakeaway>
   /** A richer 主要问题 card built from the report's own fields (routine: the weakest chapter). */
   problem?: ReactNode
+  /** Highlighted bridge from the report directly back to AI Coach to adjust the next plan. */
+  coachAction?: { label: string; href: string; testId?: string }
   /** The actions of 下次怎么练: the primary one is the page's only lime button. */
   nextActions?: ReadonlyArray<ReportNextAction>
 }
@@ -126,26 +128,26 @@ function NextActionButton({ action }: { action: ReportNextAction }) {
  * the comparison with last time), 主要问题 (only the one biggest problem) and 下次怎么练 (the first focus item and how
  * to start it) — with the compact facts above. Every value is a field the report already had; nothing is added.
  */
-export function ReportSummary({ kind, modeLabel, complete, statusLabel, title, score, trend, summary, comparison, metrics, takeaways = [], problem, nextActions = [] }: ReportSummaryProps) {
+export function ReportSummary({ kind, modeLabel, complete, statusLabel, title, score, trend, summary, comparison, metrics, takeaways = [], problem, coachAction, nextActions = [] }: ReportSummaryProps) {
   const StatusIcon = complete ? Check : CircleDashed
   const problemItem = takeaways.find((item) => item.tone !== 'focus')
   const nextItem = takeaways.find((item) => item.tone === 'focus')
   return (
     <section className="min-w-0" aria-labelledby="report-title" data-testid="report-summary" data-report-kind={kind}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold', complete ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200' : 'bg-white text-slate-700 ring-1 ring-slate-200')}>
+        <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold', complete ? 'bg-emerald-50/90 text-emerald-800 ring-1 ring-emerald-200/80' : 'bg-white/85 text-slate-700 ring-1 ring-slate-200/80')}>
           <StatusIcon size={15} aria-hidden="true" />{statusLabel}
         </span>
-        <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-100">{modeLabel}</span>
+        <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-[#2d66b8] ring-1 ring-white/90">{modeLabel}</span>
       </div>
-      <h1 id="report-title" className="mt-3 text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
-      <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2" data-testid="report-facts">
+      <h1 id="report-title" className="mt-3 text-balance text-2xl font-extrabold tracking-tight text-[#162033] sm:text-4xl">{title}</h1>
+      <dl className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-2.5 rounded-2xl border border-white/85 bg-white/62 px-4 py-3 backdrop-blur-sm" data-testid="report-facts">
         {metrics.map(({ icon: Icon, label, value, progress }) => (
           <div key={label} className="flex min-w-0 items-center gap-2 text-sm">
-            <dt className="flex items-center gap-1.5 text-slate-500"><Icon size={14} className="shrink-0 text-blue-500" aria-hidden="true" />{label}</dt>
-            <dd className="font-bold tabular-nums text-slate-900">{value}</dd>
+            <dt className="flex items-center gap-1.5 text-[#5d6b7d]"><Icon size={14} className="shrink-0 text-[#4f8fdf]" aria-hidden="true" />{label}</dt>
+            <dd className="font-bold tabular-nums text-[#162033]">{value}</dd>
             {typeof progress === 'number' ? (
-              <span className="block h-1.5 w-14 overflow-hidden rounded-full bg-slate-200/70" aria-hidden="true">
+              <span className="block h-1.5 w-16 overflow-hidden rounded-full bg-slate-200/75" aria-hidden="true">
                 <span className="fp-energy-gradient block h-full rounded-full" style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }} />
               </span>
             ) : null}
@@ -153,38 +155,49 @@ export function ReportSummary({ kind, modeLabel, complete, statusLabel, title, s
         ))}
       </dl>
 
-      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,.9fr)]">
-        <article className="fp-card flex min-w-0 flex-col p-5 sm:p-6" aria-label="这次练得怎么样" data-testid="report-q-result">
-          <p className="text-xs font-bold tracking-[0.08em] text-slate-500">这次练得怎么样</p>
-          <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3" data-testid={score.testId}>
-            <span className="relative grid size-24 shrink-0 place-items-center sm:size-28">
+      <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1.06fr)_minmax(0,0.96fr)]">
+        <article className="fp-card flex min-w-0 flex-col p-6" aria-label="这次练得怎么样" data-testid="report-q-result">
+          <p className="text-xs font-bold tracking-[0.08em] text-[#5d6b7d]">这次练得怎么样</p>
+          <div className="mt-4 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3" data-testid={score.testId}>
+            <span className="relative grid size-24 shrink-0 place-items-center sm:size-[116px]">
               <span className="absolute inset-0"><ScoreRing value={score.value} tone={score.tone} /></span>
               {score.value === null
-                ? <span className="relative px-2 text-center text-xs font-semibold leading-4 text-slate-500">暂无</span>
-                : <span className="relative text-3xl font-bold tabular-nums text-slate-950 sm:text-4xl">{score.value}{score.suffix ? <span className="text-lg">{score.suffix}</span> : null}</span>}
+                ? <span className="relative px-2 text-center text-xs font-semibold leading-4 text-[#5d6b7d]">暂无</span>
+                : <span className="relative text-3xl font-extrabold tabular-nums tracking-tight text-[#162033] sm:text-4xl">{score.value}{score.suffix ? <span className="text-lg font-bold">{score.suffix}</span> : null}</span>}
             </span>
             <span className="min-w-0 flex-1">
               {score.value === null
-                ? <span className="block text-balance text-lg font-bold text-slate-900">{score.emptyText}</span>
-                : <span className="block text-base font-bold text-slate-800">{score.label}</span>}
-              {trend ? <span className={cn('mt-1 block text-sm font-semibold', trend.tone === 'down' ? 'text-amber-700' : trend.tone === 'up' ? 'text-emerald-700' : 'text-slate-600')}>{trend.text}</span> : null}
+                ? <span className="block text-balance text-lg font-bold text-[#162033]">{score.emptyText}</span>
+                : <span className="block text-base font-bold text-[#162033]">{score.label}</span>}
+              {trend ? <span className={cn('mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold', trend.tone === 'down' ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/70' : trend.tone === 'up' ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/70' : 'bg-slate-100/80 text-slate-600')}>{trend.text}</span> : null}
             </span>
           </div>
-          {summary ? <p className="mt-4 text-pretty text-[15px] font-medium leading-7 text-slate-800">{summary}</p> : null}
-          {comparison ? <p className="mt-2 text-pretty text-sm leading-6 text-slate-500">{comparison}</p> : null}
+          {summary ? <p className="mt-4 text-pretty text-[15px] font-medium leading-7 text-[#162033]">{summary}</p> : null}
+          {comparison ? <p className="mt-2 text-pretty text-sm leading-6 text-[#5d6b7d]">{comparison}</p> : null}
         </article>
         <ul className="contents" aria-label="本次要点" data-testid="report-takeaways">
-          <li className={cn('fp-card flex min-w-0 flex-col p-5 sm:p-6', problemItem?.tone === 'attention' || problem ? 'ring-1 ring-coral-500/30' : undefined)} data-testid="report-q-problem" data-problem-tone={problemItem?.tone ?? 'none'}>
+          <li className={cn('fp-card flex min-w-0 flex-col p-6', problemItem?.tone === 'attention' || problem ? 'ring-1 ring-coral-500/30' : undefined)} data-testid="report-q-problem" data-problem-tone={problemItem?.tone ?? 'none'}>
             <p className={cn('text-xs font-bold tracking-[0.08em]', problemItem?.tone === 'good' && !problem ? 'text-emerald-700' : 'text-coral-600')}>主要问题 · 只看这一处</p>
             {problem ?? (problemItem
-              ? <p className="mt-3 text-pretty text-lg font-bold leading-7 text-slate-900">{problemItem.text}</p>
-              : <p className="mt-3 text-pretty text-sm leading-6 text-slate-500">本次识别数据不足，暂时无法判断主要问题。</p>)}
+              ? <p className="mt-3 text-pretty text-lg font-bold leading-7 text-[#162033]">{problemItem.text}</p>
+              : <p className="mt-3 text-pretty text-sm leading-6 text-[#5d6b7d]">本次识别数据不足，暂时无法判断主要问题。</p>)}
           </li>
-          <li className="fp-card flex min-w-0 flex-col bg-gradient-to-br from-[#fff7d6]/80 to-white/70 p-5 sm:p-6" data-testid="report-q-next">
-            <p className="text-xs font-bold tracking-[0.08em] text-slate-500">下次怎么练</p>
-            <p className="mt-3 text-pretty text-lg font-bold leading-7 text-slate-900">{nextItem ? nextItem.text : '按原计划再练一次'}</p>
-            <p className="mt-1 text-pretty text-xs text-slate-500">下一次会生成新的独立报告，并与本次同范围比较。</p>
-            {nextActions.length ? <div className="mt-auto grid gap-2 pt-4">{nextActions.map((action) => <NextActionButton key={action.label} action={action} />)}</div> : null}
+          <li className="fp-card flex min-w-0 flex-col bg-gradient-to-br from-[#fff8dc]/90 via-white/85 to-[#f1fce4]/70 p-6" data-testid="report-q-next">
+            <p className="text-xs font-bold tracking-[0.08em] text-[#5d6b7d]">下次怎么练</p>
+            <p className="mt-3 text-pretty text-lg font-bold leading-7 text-[#162033]">{nextItem ? nextItem.text : '按原计划再练一次'}</p>
+            <p className="mt-1 text-pretty text-xs text-[#5d6b7d]">下一次会生成新的独立报告，并与本次同范围比较。</p>
+            {coachAction || nextActions.length ? (
+              <div className="mt-auto grid gap-2.5 pt-5">
+                {coachAction ? (
+                  <a href={coachAction.href} className="fp-cta-dark w-full py-3" data-testid={coachAction.testId}>
+                    <Sparkles size={15} className="text-[#d9f54a]" aria-hidden="true" />
+                    <span>{coachAction.label}</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </a>
+                ) : null}
+                {nextActions.map((action) => <NextActionButton key={action.label} action={action} />)}
+              </div>
+            ) : null}
           </li>
         </ul>
       </div>
@@ -218,12 +231,12 @@ export function FocusPanel({ id, title = '下次训练重点', description, test
   footer?: ReactNode
 }) {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50 via-white to-cyan-50/70 p-5 shadow-[0_14px_34px_-24px_rgb(37_99_235/0.6)] sm:p-6" aria-labelledby={id} data-testid={testId}>
+    <section className="relative overflow-hidden rounded-[24px] border border-white/85 bg-gradient-to-br from-[#edf5ff]/85 via-white/80 to-[#f0fbf7]/80 p-5 backdrop-blur-md shadow-[0_14px_34px_rgb(75_104_135/0.1)] sm:p-6" aria-labelledby={id} data-testid={testId}>
       <span className="fp-energy-gradient absolute inset-y-0 left-0 w-1.5" aria-hidden="true" />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id={id} className="text-balance text-lg font-bold text-slate-950 sm:text-xl">{title}</h2>
-          {description ? <p className="mt-0.5 text-pretty text-sm leading-6 text-slate-600">{description}</p> : null}
+          <h2 id={id} className="text-balance text-lg font-bold text-[#162033] sm:text-xl">{title}</h2>
+          {description ? <p className="mt-0.5 text-pretty text-sm leading-6 text-[#5d6b7d]">{description}</p> : null}
         </div>
       </div>
       <div className="mt-4">{children}</div>
@@ -250,9 +263,9 @@ export interface FocusCardProps {
 
 export function FocusCard({ rank, eyebrow, title, detail, value, reason, target, action, testId }: FocusCardProps) {
   return (
-    <li className="flex min-w-0 flex-col rounded-2xl bg-white/90 p-4 ring-1 ring-blue-100" data-testid={testId}>
+    <li className="flex min-w-0 flex-col rounded-2xl bg-white/85 p-5 ring-1 ring-slate-200/60 shadow-[0_6px_18px_rgb(75_104_135/0.06)]" data-testid={testId}>
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-600 text-sm font-bold tabular-nums text-white">{rank}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[#192233] text-sm font-bold tabular-nums text-white">{rank}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-semibold text-blue-700" title={eyebrow}>{eyebrow}</p>
           <h3 className="mt-0.5 text-pretty font-bold leading-6 text-slate-950">{title}</h3>
@@ -293,15 +306,21 @@ export function ReportActions({ title, description, historyHref, againLabel, onA
   coachHref?: string
 }) {
   return (
-    <section className="fp-card flex flex-col items-start justify-between gap-4 bg-gradient-to-r from-white to-blue-50/80 p-5 sm:flex-row sm:items-center sm:p-6" aria-label="报告操作">
+    <section className="fp-card flex flex-col items-start justify-between gap-4 bg-gradient-to-r from-white/85 via-[#f6faff]/85 to-[#edf4ff]/85 p-6 sm:flex-row sm:items-center" aria-label="报告操作">
       <div>
-        <h2 className="text-balance text-lg font-bold text-slate-950">{title}</h2>
-        <p className="mt-0.5 text-pretty text-sm text-slate-600">{description}</p>
+        <h2 className="text-balance text-lg font-bold text-[#162033]">{title}</h2>
+        <p className="mt-0.5 text-pretty text-sm text-[#5d6b7d]">{description}</p>
       </div>
-      <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
-        {coachHref ? <a href={coachHref} className="secondary-button inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="report-ask-coach">问 AI 教练（最近一次训练）</a> : null}
+      <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:flex-row sm:items-center">
         <a href={historyHref} className="secondary-button inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">查看训练记录</a>
-        <button type="button" onClick={onAgain} className="primary-button inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">{againLabel}</button>
+        <button type="button" onClick={onAgain} className="secondary-button inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{againLabel}</button>
+        {coachHref ? (
+          <a href={coachHref} className="fp-cta-dark inline-flex items-center justify-center gap-2 py-2.5" data-testid="report-ask-coach">
+            <Sparkles size={15} className="text-[#d9f54a]" aria-hidden="true" />
+            <span>带着这次结果问 AI 教练</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        ) : null}
       </div>
     </section>
   )

@@ -57,11 +57,9 @@
 }
 .fpw .brand { display:flex; align-items:center; gap: 11px; min-width: 196px; }
 .fpw .brand-mark {
-  width:38px; height:38px; border-radius:13px; display:grid; place-items:center;
-  color:#284265; font-weight:900; border:1px solid rgba(255,255,255,.86);
-  background:radial-gradient(ellipse at 25% 12%,rgba(255,255,255,.85),transparent 55%),linear-gradient(135deg,rgba(115,200,255,.72) 8%,rgba(187,218,249,.6) 48%,rgba(250,162,207,.72) 100%);
-  box-shadow:0 8px 20px rgba(104,159,210,.2),inset 0 1px 2px rgba(255,255,255,.95),inset 0 -2px 4px rgba(215,139,182,.18);
-  backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%);
+  width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
+  overflow:hidden; padding:0; border:0; background:transparent;
+  box-shadow:0 8px 20px rgba(37,99,235,.22);
 }
 .fpw .brand-name { font-weight: 800; letter-spacing: -.03em; font-size: 20px; }
 .fpw .brand-sub { display:block; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; margin-top:2px; }
@@ -619,7 +617,6 @@
 }
 .fpw .fh-home { --fh-blue: #111789; }
 .fpw * {box-sizing:border-box}
-.fpw {margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
 .fpw button {font:inherit;border:0;cursor:pointer}
 .fpw .fh-page {min-height:100vh;overflow:hidden;position:relative;background:#eef4ff}
 .fpw .fh-landing {isolation:isolate;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),url('/web-v1/formpilot-orb-bg.png') center/cover fixed no-repeat}

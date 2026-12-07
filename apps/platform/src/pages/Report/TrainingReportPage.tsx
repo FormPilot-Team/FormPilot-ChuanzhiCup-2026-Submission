@@ -108,6 +108,7 @@ export function ReportHero({ analysis, session }: { analysis: TrainingAnalysis; 
         { icon: Activity, label: '有效动作', value: `${validReps} 次` },
       ]}
       takeaways={smartTakeaways(analysis)}
+      coachAction={{ label: '带着这次结果问 AI 教练', href: `${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上一次热身训练练得怎么样？主要问题在哪里？')}`, testId: 'report-hero-ask-coach' }}
       nextActions={[
         { label: '再次训练', href: trainingEntryPath(scope), primary: true, testId: 'report-next-again' },
       ]}

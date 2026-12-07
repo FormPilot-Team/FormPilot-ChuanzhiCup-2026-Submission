@@ -65,6 +65,7 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
   const comparison = report.comparison
   const similarityChange = deltaText(comparison.similarityDelta, comparison.similarityTrend, ' 分')
   const chapterCount = report.chapters.length
+  const coachHref = `${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上次功法跟练得怎么样？哪一段最弱？')}`
   return (
     <ReportSummary
       kind="routine"
@@ -93,6 +94,7 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
       ]}
       takeaways={routineTakeaways(report)}
       problem={routineProblem(report)}
+      coachAction={{ label: '带着这次结果问 AI 教练', href: coachHref, testId: 'report-hero-ask-coach' }}
       nextActions={routineNextActions(report)}
     />
   )
@@ -153,11 +155,11 @@ function SegmentsSection({ report }: { report: RoutineReport }) {
           <span className="inline-flex items-center gap-1.5"><i className="size-2.5 rounded-full bg-slate-200" aria-hidden="true" />数据不足</span>
         </div>
       </div>
-      <div className="mt-4 flex h-11 gap-1" role="img" aria-label={report.chapters.map((item) => `${chapterDisplayName(item.chapter)} ${item.similarity === null ? '数据不足' : `${item.similarity}%`}`).join('，')}>
+      <div className="mt-4 flex h-12 gap-1.5" role="img" aria-label={report.chapters.map((item) => `${chapterDisplayName(item.chapter)} ${item.similarity === null ? '数据不足' : `${item.similarity}%`}`).join('，')}>
         {report.chapters.map((item) => (
           <div
             key={item.chapter.id}
-            className={cn('grid min-w-0 place-items-center overflow-hidden rounded-lg text-xs font-bold tabular-nums', item.band ? STRIP_FILL[item.band] : 'bg-slate-200/80 text-slate-500')}
+            className={cn('grid min-w-0 place-items-center overflow-hidden rounded-xl text-xs font-bold tabular-nums ring-1 ring-inset ring-white/40', item.band ? STRIP_FILL[item.band] : 'bg-slate-200/80 text-slate-500')}
             style={{ flex: flex(item) }}
             title={chapterDisplayName(item.chapter)}
             data-segment-id={item.chapter.id}
@@ -340,13 +342,13 @@ export function RoutineReportView({ report }: { report: RoutineReport }) {
     <ReportLayout dataRoutine={report.program.id}>
       <RoutineReportHero report={report} />
       {activity ? (
-        <section className="panel p-5" aria-labelledby="routine-activity-title" data-testid="routine-report-activity">
-          <h2 id="routine-activity-title" className="font-bold text-slate-950">实际练习时长</h2>
+        <section className="report-panel p-5 sm:p-6" aria-labelledby="routine-activity-title" data-testid="routine-report-activity">
+          <h2 id="routine-activity-title" className="text-base font-bold text-[#162033]">实际练习时长</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-            <div><dt className="text-slate-500">数字人跟练</dt><dd className="mt-1 font-semibold tabular-nums">{formatActivityDuration(activity.demonstrationMs)}</dd></div>
-            <div><dt className="text-slate-500">有效动作评估</dt><dd className="mt-1 font-semibold tabular-nums">{activity.assessmentMs > 0 ? formatActivityDuration(activity.assessmentMs) : '未评估'}</dd></div>
+            <div className="rounded-xl bg-white/75 px-4 py-3 ring-1 ring-slate-200/60"><dt className="text-xs text-[#5d6b7d]">数字人跟练</dt><dd className="mt-1 text-base font-bold tabular-nums text-[#162033]">{formatActivityDuration(activity.demonstrationMs)}</dd></div>
+            <div className="rounded-xl bg-white/75 px-4 py-3 ring-1 ring-slate-200/60"><dt className="text-xs text-[#5d6b7d]">有效动作评估</dt><dd className="mt-1 text-base font-bold tabular-nums text-[#162033]">{activity.assessmentMs > 0 ? formatActivityDuration(activity.assessmentMs) : '未评估'}</dd></div>
             {report.program.id === 'wuqinxi' && report.chapters.some((item) => item.chapter.id === 'wqx-close') ? (
-              <div><dt className="text-slate-500">自主收势放松</dt><dd className="mt-1 font-semibold tabular-nums">{formatActivityDuration(activity.relaxationMs)}</dd></div>
+              <div className="rounded-xl bg-white/75 px-4 py-3 ring-1 ring-slate-200/60"><dt className="text-xs text-[#5d6b7d]">自主收势放松</dt><dd className="mt-1 text-base font-bold tabular-nums text-[#162033]">{formatActivityDuration(activity.relaxationMs)}</dd></div>
             ) : null}
           </dl>
         </section>

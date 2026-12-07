@@ -68,11 +68,11 @@ export function TrainingFooter({ repCount, targetReps, targetType = 'reps', exer
         <AlertDialog.Root>
           <AlertDialog.Trigger asChild><button type="button" aria-label="结束训练" className="imm-round"><Square size={17} fill="currentColor" aria-hidden="true" /></button></AlertDialog.Trigger>
           <AlertDialog.Portal>
-            <AlertDialog.Overlay className="fixed inset-0 z-40 bg-slate-950/50" />
-            <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-6 shadow-xl">
-              <AlertDialog.Title className="text-balance text-lg font-bold text-slate-900">确认结束本次训练？</AlertDialog.Title>
-              <AlertDialog.Description className="mt-2 text-pretty text-sm leading-6 text-slate-500">当前正在进行 {currentName}，已完成 {repCount} {unit}。{freeTraining ? '结束后会保存当前结果，本次自由训练记为未完成。' : '结束后会将课程标记为未完成并保存当前结果。'}</AlertDialog.Description>
-              <div className="mt-6 flex justify-end gap-3"><AlertDialog.Cancel asChild><button type="button" className="secondary-button">继续训练</button></AlertDialog.Cancel><AlertDialog.Action asChild><button type="button" onClick={onEnd} className="danger-button">结束并保存</button></AlertDialog.Action></div>
+            <AlertDialog.Overlay className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm" />
+            <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/15 bg-[#162033]/95 p-6 text-[#eef3fb] shadow-2xl backdrop-blur-xl">
+              <AlertDialog.Title className="text-balance text-lg font-bold text-white">确认结束本次训练？</AlertDialog.Title>
+              <AlertDialog.Description className="mt-2 text-pretty text-sm leading-6 text-slate-300">当前正在进行 {currentName}，已完成 {repCount} {unit}。{freeTraining ? '结束后会保存当前结果，本次自由训练记为未完成。' : '结束后会将课程标记为未完成并保存当前结果。'}</AlertDialog.Description>
+              <div className="mt-6 flex justify-end gap-3"><AlertDialog.Cancel asChild><button type="button" className="imm-ghost px-4 py-2.5">继续训练</button></AlertDialog.Cancel><AlertDialog.Action asChild><button type="button" onClick={onEnd} className="danger-button">结束并保存</button></AlertDialog.Action></div>
             </AlertDialog.Content>
           </AlertDialog.Portal>
         </AlertDialog.Root>

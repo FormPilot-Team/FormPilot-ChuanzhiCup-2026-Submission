@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { COACH_PATH, GAMES_PATH, HOME_PATH, ME_PATH, ME_SETTINGS_PATH, ROUTINES_PATH, TRAINING_CENTER_PATH, webBoardOf, type WebBoard } from '../../app/routes'
 import { OnboardingDialog } from '../onboarding/OnboardingDialog'
+import { FormPilotMark } from '../layout/FormPilotMark'
 import { recordOnboarding, shouldAutoOpenOnboarding } from '../../features/onboarding/onboarding'
 
 /** Opens the page's one 使用说明 guide (owned by the topbar) from anywhere on the page. */
@@ -76,7 +77,7 @@ export function WebTopbar({ active = currentBoard(), onToast, autoOpenGuide = fa
   return (
     <header className="topbar" data-testid="web-topbar">
       <a className="brand" href={HOME_PATH} aria-label="FormPilot 首页">
-        <div className="brand-mark" aria-hidden="true">F</div>
+        <div className="brand-mark" aria-hidden="true"><FormPilotMark className="size-full" /></div>
         <div><div className="brand-name">FormPilot</div><span className="brand-sub">motion intelligence</span></div>
       </a>
       <nav className="nav" aria-label="主导航">

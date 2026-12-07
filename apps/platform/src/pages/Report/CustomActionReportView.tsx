@@ -1,5 +1,5 @@
 import { Activity, CalendarDays, ChevronDown, Clock3, History, Info, ListChecks, Target } from 'lucide-react'
-import { HISTORY_PATH, WORKSHOP_PATH, customTrainingPath, reportPath } from '../../app/routes'
+import { COACH_PATH, HISTORY_PATH, WORKSHOP_PATH, customTrainingPath, reportPath } from '../../app/routes'
 import { BODY_AREAS, REQUIREMENTS } from '../../features/workshop/catalog'
 import type { CustomActionReport } from '../../features/workshop/report'
 import type { RequirementId } from '../../features/workshop/types'
@@ -79,6 +79,7 @@ export function CustomActionReportView({ report, actionExists }: { report: Custo
           { icon: ListChecks, label: '识别重点全部达标', value: `${record.passedReps} ${unit}` },
         ]}
         takeaways={takeaways(report)}
+        coachAction={{ label: '带着这次结果问 AI 教练', href: `${COACH_PATH}?view=questions&ask=${encodeURIComponent(`我刚才练了「${record.actionName}」，下一步怎么调整？`)}`, testId: 'report-hero-ask-coach' }}
         nextActions={[
           { label: actionExists ? '再练一次' : '去动作工坊', href: againHref, primary: true, testId: 'custom-next-again' },
         ]}
@@ -160,6 +161,7 @@ export function CustomActionReportView({ report, actionExists }: { report: Custo
         historyHref={HISTORY_PATH}
         againLabel={actionExists ? '再练一次' : '去动作工坊'}
         onAgain={() => window.location.assign(againHref)}
+        coachHref={`${COACH_PATH}?view=questions&ask=${encodeURIComponent(`我刚才练了「${record.actionName}」，下一步怎么调整？`)}`}
       />
     </ReportLayout>
   )

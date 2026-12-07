@@ -64,10 +64,10 @@ export function GamesCenterPage({ probe = probeMotionGames }: { probe?: () => Pr
       <div className="fpw-gc">
         <div className="gc-page">
           <header className="gc-topbar">
-            <div className="gc-brand"><div className="gc-brand-copy"><h1>体感游戏</h1><p>跟着身体动起来的森林小游戏</p></div></div>
+            <div className="gc-brand"><div className="gc-brand-copy"><h1>体感游戏</h1><p>跟着身体动起来的轻量体感小游戏</p></div></div>
             <nav className="gc-tools" aria-label="页面工具">
               <button className="gc-tool-button" type="button" onClick={() => void fullscreen()} aria-label="切换全屏"><span className="gc-tool-icon" aria-hidden="true">⛶</span>全屏</button>
-              <button className="gc-tool-button" type="button" onClick={() => setSettingsOpen(true)}><span className="gc-tool-icon" aria-hidden="true">⚙</span>设置</button>
+              <button className="gc-tool-button" type="button" onClick={() => setSettingsOpen(true)}><span className="gc-tool-icon" aria-hidden="true">ℹ</span>玩法说明</button>
             </nav>
           </header>
 
@@ -78,12 +78,12 @@ export function GamesCenterPage({ probe = probeMotionGames }: { probe?: () => Pr
           <section className="gc-grid" aria-label="森林体感小游戏">
             {WEB_GAMES.map((game) => (
               <article key={game.id} className="gc-card" data-testid={`game-card-${game.id}`}>
-                <img className="gc-art" src={game.image} alt={game.alt} />
+                <div className="gc-art-frame"><img className="gc-art" src={game.image} alt={game.alt} /></div>
                 <div className="gc-content">
                   <h2>{game.title}</h2>
-                  <p className="gc-action-line"><span className="gc-dot" aria-hidden="true">●</span><span>主要动作：{game.action}</span></p>
+                  <p className="gc-action-line"><span className="gc-dot" aria-hidden="true" /><span>主要动作：{game.action}</span></p>
                   <p className="gc-description">{game.description}</p>
-                  <button className="gc-start-button" type="button" onClick={() => open(game)} data-testid={`game-start-${game.id}`}>开始</button>
+                  <button className="gc-start-button" type="button" onClick={() => open(game)} data-testid={`game-start-${game.id}`}>开始体验</button>
                 </div>
               </article>
             ))}
@@ -126,9 +126,9 @@ export function GamesCenterPage({ probe = probeMotionGames }: { probe?: () => Pr
 
         <dialog ref={settingsRef} className="gc-dialog" aria-labelledby="game-settings-title" onClose={() => setSettingsOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false) }}>
           <div className="gc-dialog-inner">
-            <div className="gc-dialog-head"><div><p className="gc-dialog-kicker">偏好设置</p><h2 className="gc-dialog-title" id="game-settings-title">设置</h2></div><button className="gc-dialog-close" type="button" aria-label="关闭" onClick={() => setSettingsOpen(false)}>×</button></div>
+            <div className="gc-dialog-head"><div><p className="gc-dialog-kicker">体验提示</p><h2 className="gc-dialog-title" id="game-settings-title">玩法与安全说明</h2></div><button className="gc-dialog-close" type="button" aria-label="关闭" onClick={() => setSettingsOpen(false)}>×</button></div>
             <p className="gc-dialog-copy">请在宽敞、安全的空间体验游戏，并根据自己的情况调整动作幅度。页面动效可通过系统的“减少动态效果”设置关闭。</p>
-            <button className="gc-start-button gc-dialog-action" type="button" onClick={() => setSettingsOpen(false)}>完成</button>
+            <button className="gc-start-button gc-dialog-action" type="button" onClick={() => setSettingsOpen(false)}>我知道了</button>
           </div>
         </dialog>
       </div>

@@ -334,9 +334,23 @@
   .imm-warmup[data-arrangement="side-by-side"] .imm-warmup-camera .imm-stage { flex: 1; }
   /* The side column scrolls as one: the coach line and the decision stay at the top, detailed metrics below. */
   .imm-warmup[data-arrangement="side-by-side"] .imm-warmup-side { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.2) transparent; padding-right: 2px; }
-  .imm-warmup-dock { border-radius: 18px; flex-shrink: 0; }
-  .imm-warmup-dock [data-testid="ai-coach-dock"] { border-radius: 18px; }
+  .imm-warmup-dock { border-radius: 22px; flex-shrink: 0; }
+  .imm-warmup-dock [data-testid="ai-coach-dock"] { border-radius: 22px; }
   .imm-warmup-dock [data-testid="detailed-metrics"] { overflow: visible; }
+  /* Dark-theme the embedded MetricsPanel inside the warm-up dock without modifying src/components/metrics/. */
+  .imm-warmup-dock [data-testid="detailed-metrics"] #metrics-title { color: #eef3fb; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] section[aria-labelledby="metrics-title"] > div:first-child > span:first-child { background: rgb(121 184 255 / 0.14); color: #79b8ff; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] section[aria-labelledby="metrics-title"] > div:first-child > span:last-child { background: rgb(255 255 255 / 0.08); color: #d7e2f2; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.1); color: #eef3fb; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article h3,
+  .imm-warmup-dock [data-testid="detailed-metrics"] article > div:first-child { color: #eef3fb; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article p { color: #cbd5e1; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article span.bg-emerald-50 { background: rgb(145 230 210 / 0.15); color: #91e6d2; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article span.bg-blue-50 { background: rgb(121 184 255 / 0.15); color: #79b8ff; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article strong.text-emerald-600 { color: #91e6d2; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article strong.text-blue-600 { color: #79b8ff; }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article .bg-slate-100 { background: rgb(255 255 255 / 0.1); }
+  .imm-warmup-dock [data-testid="detailed-metrics"] article .bg-blue-50 { background: rgb(121 184 255 / 0.16); color: #bfe0ff; }
 
   .imm-warmup[data-arrangement="stacked"] .imm-warmup-camera .imm-stage { height: max(300px, 52dvh); }
   /* Portrait: the large count comes right under the camera, before the demonstration window. */
