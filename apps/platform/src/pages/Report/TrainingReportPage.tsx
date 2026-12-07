@@ -2,7 +2,8 @@ import {
   Activity, AlertTriangle, ArrowLeft, CalendarDays, ChevronDown, Clock3, Dumbbell, Gauge, History, Info, ShieldCheck,
   Target, TrendingUp,
 } from 'lucide-react'
-import { COACH_PATH, HISTORY_PATH, START_TRAINING_PATH, freeTrainingPath, trainingEntryPath } from '../../app/routes'
+import { HISTORY_PATH, START_TRAINING_PATH, freeTrainingPath, trainingEntryPath } from '../../app/routes'
+import { coachReportPath } from '../../features/coachLlm/reportLink'
 import { AICoach } from '../../components/aiCoach/AICoach'
 import { AppHeader } from '../../components/layout/AppHeader'
 import { customDigest, routineDigest, warmUpDigest } from '../../features/aiCoach/digests'
@@ -108,7 +109,7 @@ export function ReportHero({ analysis, session }: { analysis: TrainingAnalysis; 
         { icon: Activity, label: '有效动作', value: `${validReps} 次` },
       ]}
       takeaways={smartTakeaways(analysis)}
-      coachAction={{ label: '带着这次结果问 AI 教练', href: `${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上一次热身训练练得怎么样？主要问题在哪里？')}`, testId: 'report-hero-ask-coach' }}
+      coachAction={{ label: '带着这次结果问 AI 教练', href: coachReportPath(session.id), testId: 'report-hero-ask-coach' }}
       nextActions={[
         { label: '再次训练', href: trainingEntryPath(scope), primary: true, testId: 'report-next-again' },
       ]}
@@ -502,7 +503,7 @@ export function TrainingReportView({ analysis: analyzed, session }: { analysis: 
         historyHref={HISTORY_PATH}
         againLabel="再次训练"
         onAgain={() => window.location.assign(trainingEntryPath(scope))}
-        coachHref={`${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上一次热身训练练得怎么样？主要问题在哪里？')}`}
+        coachHref={coachReportPath(session.id)}
       />
     </ReportLayout>
   )

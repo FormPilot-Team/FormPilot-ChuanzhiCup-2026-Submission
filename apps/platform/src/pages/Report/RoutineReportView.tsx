@@ -1,5 +1,6 @@
 import { Activity, CalendarDays, ChevronDown, Clock3, History, Info, Layers, Play, Target } from 'lucide-react'
-import { COACH_PATH, HISTORY_PATH, reportPath, routinePath, routineTrainingPath } from '../../app/routes'
+import { HISTORY_PATH, reportPath, routinePath, routineTrainingPath } from '../../app/routes'
+import { coachReportPath } from '../../features/coachLlm/reportLink'
 import { ROUTINE_ACCENT } from '../../components/routines/routineTheme'
 import type { FollowAlongRegion } from '../../features/routines/followAlong/matcher'
 import {
@@ -65,7 +66,7 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
   const comparison = report.comparison
   const similarityChange = deltaText(comparison.similarityDelta, comparison.similarityTrend, ' 分')
   const chapterCount = report.chapters.length
-  const coachHref = `${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上次功法跟练得怎么样？哪一段最弱？')}`
+  const coachHref = coachReportPath(record.id)
   return (
     <ReportSummary
       kind="routine"
@@ -372,7 +373,7 @@ export function RoutineReportView({ report }: { report: RoutineReport }) {
         historyHref={HISTORY_PATH}
         againLabel="再练一次"
         onAgain={() => window.location.assign(routineTrainingPath(report.program.id, scope.kind === 'form' ? scope.chapterId : undefined))}
-        coachHref={`${COACH_PATH}?view=questions&ask=${encodeURIComponent('我上次功法跟练得怎么样？哪一段最弱？')}`}
+        coachHref={coachReportPath(report.record.id)}
       />
     </ReportLayout>
   )
