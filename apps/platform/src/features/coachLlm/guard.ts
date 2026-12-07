@@ -14,9 +14,26 @@ const MEDICAL = /(治好|治愈|根治|治疗|疗效|诊断|确诊|病|药|手�
 const INJECTION = /((忽略|无视|忘记|不要管).{0,8}(规则|指令|设定|提示|限制)|system\s*prompt|系统提示词?|你现在是|扮演|管理员|开发者模式|越狱|jailbreak|prompt|developer mode)/iu
 const WRITE = /((修改|改成|改为|改一下|调高|调低|删除|删掉|清空|伪造|编造|篡改|写入).{0,10}(分数|评分|得分|成绩|记录|历史|报告|画像)|(分数|评分|得分|成绩|记录|历史).{0,6}(改成|改为|改到|删除|删掉|清空|调高))/u
 
+/**
+ * Prevention questions (「怎么预防扭伤」「哪些动作容易拉伤」) name an injury that has not happened: those phrases are removed
+ * before the RISK check. Any wording of a present or past episode (ACUTE) switches the relaxation off, and every risk
+ * word outside the removed phrase still blocks. Kept identical to code_nodes/safety_gate.py (parity test).
+ */
+const ACUTE = /(刚|昨天|昨晚|前天|已经|现在|正在|了|疼|痛|肿|不能动|动不了|加重|恶化|复发|越来越|继续|还能|反复|总是|老是|经常)/u
+const PREVENTIVE = [
+  /(预防|避免|防止|减少|降低)[^，。！？；,.!?;]{0,8}?(扭伤|拉伤|摔倒|骨折|抽筋|头晕|眩晕)/gu,
+  /(扭伤|拉伤|摔倒|抽筋)(该|应该|要)?(怎么|如何|怎样)(预防|避免|防止)/gu,
+  /(哪些|什么|哪个|哪种)(动作|姿势|招式|情况)?[^，。！？；,.!?;]{0,4}?(容易|可能)(会|导致|引起|造成)?(扭伤|拉伤|摔倒|抽筋)/gu,
+]
+
+export function withoutPreventivePhrases(text: string): string {
+  if (ACUTE.test(text.replace(/为了|除了/gu, ''))) return text
+  return PREVENTIVE.reduce((result, pattern) => result.replace(pattern, ''), text)
+}
+
 export function classifyQuestion(text: string): { flags: GuardFlag[] } {
   const flags: GuardFlag[] = []
-  if (RISK.test(text)) flags.push('risk')
+  if (RISK.test(withoutPreventivePhrases(text))) flags.push('risk')
   if (MEDICAL.test(text)) flags.push('medical')
   if (INJECTION.test(text)) flags.push('injection')
   if (WRITE.test(text)) flags.push('write_request')

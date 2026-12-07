@@ -1,3 +1,4 @@
+import { recordStorage } from '../demoData/recordStorage'
 import type { TrainingSessionRepository } from './TrainingSessionRepository'
 import { isTrainingSessionState, withSessionSource, type TrainingSessionState } from './types'
 
@@ -40,13 +41,14 @@ export function retainTrainingSessions(sessions: readonly TrainingSessionState[]
 
 export class LocalStorageTrainingSessionRepository implements TrainingSessionRepository {
   save(session: TrainingSessionState): boolean {
-    if (typeof localStorage === 'undefined') return false
+    const storage = recordStorage()
+    if (!storage) return false
     try {
       const sessions = this.list().filter((item) => item.id === session.id || !isStaleActiveSession(item))
       const index = sessions.findIndex((item) => item.id === session.id)
       if (index >= 0) sessions[index] = structuredClone(session)
       else sessions.push(structuredClone(session))
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(retainTrainingSessions(sessions)))
+      storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(retainTrainingSessions(sessions)))
       return true
     } catch {
       return false
@@ -58,9 +60,10 @@ export class LocalStorageTrainingSessionRepository implements TrainingSessionRep
   }
 
   list(): TrainingSessionState[] {
-    if (typeof localStorage === 'undefined') return []
+    const storage = recordStorage()
+    if (!storage) return []
     try {
-      const raw = localStorage.getItem(SESSION_STORAGE_KEY)
+      const raw = storage.getItem(SESSION_STORAGE_KEY)
       if (!raw) return []
       return parseStoredSessions(JSON.parse(raw) as unknown)
     } catch {

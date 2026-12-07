@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useSyncExternalStore } from 'react'
+import { isDemoDataEnabled, subscribeDemoData } from '../features/demoData/demoData'
+import { recordReader } from '../features/demoData/recordStorage'
 import { HomeV1Page } from '../pages/Web/HomeV1Page'
 import { TrainingCenterPage } from '../pages/Web/TrainingCenterPage'
 import { MePage } from '../pages/Web/MePage'
@@ -49,6 +51,21 @@ export default function App() {
   if (PublicDemoApp) {
     return <Suspense fallback={<WebLoading text="正在打开 AI 教练在线演示…" />}><PublicDemoApp /></Suspense>
   }
+  return <ProductApp />
+}
+
+/** Turning demo data on or off remounts the page, so it reads the other set of records. */
+function ProductApp() {
+  const demo = useSyncExternalStore(subscribeDemoData, isDemoDataEnabled, () => false)
+  return (
+    <>
+      <RoutedPage key={demo ? 'demo' : 'real'} />
+      {demo ? <div role="note" data-testid="demo-data-note" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 9999, pointerEvents: 'none', padding: '6px 12px', borderRadius: 999, background: '#7c2d12', color: '#fff', fontSize: 12, fontWeight: 600 }}>演示模式 · 历史记录为合成示例，非真人数据</div> : null}
+    </>
+  )
+}
+
+function RoutedPage() {
   const { search } = window.location
   // Trailing slashes (e.g. /games/) open the same board.
   const pathname = window.location.pathname.length > 1 ? window.location.pathname.replace(/\/+$/, '') : window.location.pathname
@@ -62,7 +79,7 @@ export default function App() {
   }
   if (pathname === COACH_PATH) {
     document.title = 'FormPilot · AI Coach'
-    return <Suspense fallback={<WebLoading text="正在打开 AI Coach…" />}><CoachPage /></Suspense>
+    return <Suspense fallback={<WebLoading text="正在打开 AI Coach…" />}><CoachPage storage={recordReader} /></Suspense>
   }
   if (pathname === ME_PATH) {
     document.title = 'FormPilot · 我的'

@@ -1,3 +1,4 @@
+import { recordStorage } from '../demoData/recordStorage'
 import type { RecognizerMode, RepEvent } from './recognition/recognizer'
 import type { CustomActionBodyArea, CustomActionDefinition, CustomActionGoal, CustomActionSourceKind, RequirementId } from './types'
 
@@ -136,13 +137,14 @@ export function retainCustomSessions(records: readonly CustomActionSessionRecord
 
 export class LocalStorageCustomSessionRepository implements CustomSessionRepository {
   save(record: CustomActionSessionRecord): boolean {
-    if (typeof localStorage === 'undefined') return false
+    const storage = recordStorage()
+    if (!storage) return false
     try {
       const records = this.list()
       const index = records.findIndex((item) => item.id === record.id)
       if (index >= 0) records[index] = structuredClone(record)
       else records.push(structuredClone(record))
-      localStorage.setItem(CUSTOM_SESSION_STORAGE_KEY, JSON.stringify(retainCustomSessions(records)))
+      storage.setItem(CUSTOM_SESSION_STORAGE_KEY, JSON.stringify(retainCustomSessions(records)))
       return true
     } catch {
       return false
@@ -154,9 +156,10 @@ export class LocalStorageCustomSessionRepository implements CustomSessionReposit
   }
 
   list(): CustomActionSessionRecord[] {
-    if (typeof localStorage === 'undefined') return []
+    const storage = recordStorage()
+    if (!storage) return []
     try {
-      const raw = localStorage.getItem(CUSTOM_SESSION_STORAGE_KEY)
+      const raw = storage.getItem(CUSTOM_SESSION_STORAGE_KEY)
       return raw ? parseStoredCustomSessions(JSON.parse(raw) as unknown) : []
     } catch {
       return []
