@@ -1,3 +1,4 @@
+import { recordStorage } from '../../demoData/recordStorage'
 import { isRoutineSessionRecord, type RoutineSessionRecord } from './types'
 
 export const ROUTINE_SESSION_STORAGE_KEY = 'formpilot.routine-sessions:v1'
@@ -29,13 +30,14 @@ export function retainRoutineSessions(records: readonly RoutineSessionRecord[], 
 
 export class LocalStorageRoutineSessionRepository implements RoutineSessionRepository {
   save(record: RoutineSessionRecord): boolean {
-    if (typeof localStorage === 'undefined') return false
+    const storage = recordStorage()
+    if (!storage) return false
     try {
       const records = this.list()
       const index = records.findIndex((item) => item.id === record.id)
       if (index >= 0) records[index] = structuredClone(record)
       else records.push(structuredClone(record))
-      localStorage.setItem(ROUTINE_SESSION_STORAGE_KEY, JSON.stringify(retainRoutineSessions(records)))
+      storage.setItem(ROUTINE_SESSION_STORAGE_KEY, JSON.stringify(retainRoutineSessions(records)))
       return true
     } catch {
       return false
@@ -47,9 +49,10 @@ export class LocalStorageRoutineSessionRepository implements RoutineSessionRepos
   }
 
   list(): RoutineSessionRecord[] {
-    if (typeof localStorage === 'undefined') return []
+    const storage = recordStorage()
+    if (!storage) return []
     try {
-      const raw = localStorage.getItem(ROUTINE_SESSION_STORAGE_KEY)
+      const raw = storage.getItem(ROUTINE_SESSION_STORAGE_KEY)
       return raw ? parseStoredRoutineSessions(JSON.parse(raw) as unknown) : []
     } catch {
       return []

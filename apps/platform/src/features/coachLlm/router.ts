@@ -14,6 +14,9 @@ const PROGRESS = /(进步|退步|提升|提高|变化|比较|对比|趋势|比�
 const RECOMMEND = /(练什么|推荐|适合.{0,6}(练|功法|游戏|动作)|该练|先练|下一步|计划|安排)/u
 const CATALOG = /(有哪些|有什么|几个|多少).{0,6}(功法|章节|游戏|动作|内容|课程)|一共有几/u
 const KNOWLEDGE = /(要领|要求|要点|注意|错误|纠正|怎么做|如何做|做法|动作|标准|依据|来源|呼吸|意思|是什么|检查|识别|姿势|手型|步型|马步|膝|肘|肩|腰|呼吸)/u
+/** With a record handed over from a report page, these words mean that record. */
+const THIS_REPORT = /(这次|本次|这一次|刚才|报告)/u
+const WARMUP_WORDS = /热身/u
 const ROUTINE_WORDS = /(功法|跟练|八段锦|太极|五禽|易筋|式|势)/u
 
 export interface RoutedIntent {
@@ -21,15 +24,15 @@ export interface RoutedIntent {
   calls: AgentToolCall[]
 }
 
-export function routeQuestion(question: string): RoutedIntent {
+export function routeQuestion(question: string, focusKind: 'warmup' | 'routine' | null = null): RoutedIntent {
   const intents: RoutedIntent['intents'] = []
   const calls: AgentToolCall[] = []
-  const kind = ROUTINE_WORDS.test(question) ? 'routine' : 'warmup'
+  const kind = ROUTINE_WORDS.test(question) ? 'routine' : WARMUP_WORDS.test(question) ? 'warmup' : focusKind ?? 'warmup'
   const linked = linkEntities(question)
   if (PROGRESS.test(question) && /(我|最近|近期)/u.test(question)) {
     intents.push('progress')
     calls.push({ name: 'compare_recent_training', arguments: { kind } })
-  } else if (RECORD_LAST.test(question) && /(我|上次|上一次)/u.test(question)) {
+  } else if ((RECORD_LAST.test(question) && /(我|上次|上一次)/u.test(question)) || (focusKind && THIS_REPORT.test(question))) {
     intents.push('record_last')
     calls.push({ name: 'read_last_training', arguments: { kind } })
   }
