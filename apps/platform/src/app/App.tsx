@@ -35,6 +35,11 @@ const RoutineRoutePage = lazy(async () => {
   return { default: module.RoutineRoutePage }
 })
 
+const FpIdLabPage = lazy(async () => {
+  const module = await import('../pages/FpId/FpIdLabPage')
+  return { default: module.FpIdLabPage }
+})
+
 /**
  * Public AI Coach demo (`pnpm demo:build` only). The import sits inside the build-time constant check so every other
  * build drops the chunk entirely (a top-level lazy() would still emit it).
@@ -52,6 +57,10 @@ export default function App() {
   const { search } = window.location
   // Trailing slashes (e.g. /games/) open the same board.
   const pathname = window.location.pathname.length > 1 ? window.location.pathname.replace(/\/+$/, '') : window.location.pathname
+  if (pathname === '/lab/fp-id') {
+    document.title = 'FormPilot · FP-ID 身份锁定实验'
+    return <Suspense fallback={<WebLoading text="正在打开身份锁定实验…" />}><FpIdLabPage /></Suspense>
+  }
   if (pathname === TRAINING_CENTER_PATH) {
     document.title = 'FormPilot · 训练中心'
     return <TrainingCenterPage />
