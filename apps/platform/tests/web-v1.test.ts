@@ -158,7 +158,7 @@ describe('Web V1 pages render real data and honest empty states', () => {
     const html = renderToStaticMarkup(createElement(CoachPage, { mode: 'off', storage: null, startInside: true }))
     expect(html).toContain('data-testid="coach-profile"')
     expect(html).not.toContain('coach-shadow-panel')
-    expect(COACH_FIXED_QUESTIONS.map(([id]) => id)).toEqual(['suitable', 'first_game', 'recent_issues', 'why', 'next_focus'])
+    expect(COACH_FIXED_QUESTIONS.map(([id]) => id)).toEqual(['suitable', 'recent_issues', 'next_focus', 'first_game', 'why'])
   })
 })
 

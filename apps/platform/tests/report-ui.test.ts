@@ -266,11 +266,19 @@ describe('Training Report V2 progress, focus, data quality, and state gates', ()
     expect(html).not.toContain('下次目标：')
   })
 
-  it('renders the frozen no-focus copy', () => {
+  it('hides the focus section when there is nothing to focus on and says so once in the priority section', () => {
     const analysis = analysisOf(POSE_QUALITY_ONLY)
     analysis.nextFocus = []
-    const html = markup(createElement(NextFocusSection, { analysis }))
-    expect(html).toContain('本次没有需要优先纠正的问题')
+    expect(analysis.priorityIssues).toHaveLength(0)
+    expect(markup(createElement(NextFocusSection, { analysis }))).toBe('')
+    expect(markup(createElement(PriorityIssuesSection, { analysis }))).toContain('本次没有需要优先纠正的问题')
+  })
+
+  it('keeps the frozen no-focus copy when issues exist but no focus item was derived', () => {
+    const analysis = analysisOf(FIRST_SESSION)
+    expect(analysis.priorityIssues.length).toBeGreaterThan(0)
+    analysis.nextFocus = []
+    expect(markup(createElement(NextFocusSection, { analysis }))).toContain('本次没有需要优先纠正的问题')
   })
 
   it('explains three-rep FORM evidence without engineering terms', () => {
