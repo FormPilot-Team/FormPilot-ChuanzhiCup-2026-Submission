@@ -1,6 +1,7 @@
+import { useId } from 'react'
 import {
-  Activity, AlertTriangle, ArrowLeft, CalendarDays, ChevronDown, Clock3, Dumbbell, Gauge, History, Info, ShieldCheck,
-  Target, TrendingUp,
+  Activity, AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Dumbbell, Gauge, History, Info,
+  ShieldCheck, Sparkles, TrendingUp,
 } from 'lucide-react'
 import { HISTORY_PATH, START_TRAINING_PATH, freeTrainingPath, trainingEntryPath } from '../../app/routes'
 import { coachReportPath } from '../../features/coachLlm/reportLink'
@@ -19,7 +20,7 @@ import {
   formatDuration, formatShortDate, freeTrainingProgressText, freeTrainingSummary, freeTrainingUnscoredText, issueTrendText, ratioText,
   scoreTone, scoreTrendText,
 } from './reportPresentation'
-import { FocusCard, FocusPanel, MiniBar, ReportActions, ReportLayout, ReportSummary, SectionHeading, type ReportTakeaway } from './reportShell'
+import { FocusCard, FocusPanel, MiniBar, ReportLayout, SectionHeading, type ReportTakeaway, type ScoreTone } from './reportShell'
 import { CustomActionReportView } from './CustomActionReportView'
 import { RoutineReportView } from './RoutineReportView'
 import { WarmUpScoreExplanationSection } from './scoreExplanation'
@@ -70,48 +71,223 @@ function smartTakeaways(analysis: TrainingAnalysis): ReportTakeaway[] {
   return items
 }
 
+const WARMUP_RING_GRADIENTS: Readonly<Record<ScoreTone, [string, string, string]>> = {
+  good: ['#10b981', '#14b8a6', '#38bdf8'],
+  fair: ['#3b82f6', '#6366f1', '#38bdf8'],
+  low: ['#ff735c', '#f97316', '#fbbf24'],
+  none: ['#cbd5e1', '#cbd5e1', '#cbd5e1'],
+}
+
+function WarmUpScoreRing({ value, tone }: { value: number | null; tone: ScoreTone }) {
+  const gradId = useId()
+  const [c1, c2, c3] = WARMUP_RING_GRADIENTS[tone]
+  const radius = 62
+  const circumference = 2 * Math.PI * radius
+  const share = value === null ? 0 : Math.min(100, Math.max(0, value)) / 100
+  return (
+    <svg viewBox="0 0 152 152" className="size-full -rotate-90 drop-shadow-[0_6px_14px_rgba(75,104,135,0.16)]" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={c1} />
+          <stop offset="55%" stopColor={c2} />
+          <stop offset="100%" stopColor={c3} />
+        </linearGradient>
+      </defs>
+      <circle cx="76" cy="76" r={radius} fill="none" stroke="rgba(148,163,184,0.22)" strokeWidth="12" />
+      {value === null ? null : (
+        <circle
+          cx="76"
+          cy="76"
+          r={radius}
+          fill="none"
+          stroke={`url(#${gradId})`}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={`${circumference * share} ${circumference}`}
+        />
+      )}
+    </svg>
+  )
+}
+
 export function ReportHero({ analysis, session }: { analysis: TrainingAnalysis; session: TrainingSessionState }) {
   const scope = resolveTrainingScope(session)
   const freeExerciseId = scope.kind === 'free_training' ? scope.exerciseId : null
   const scored = analysis.overall.scope === 'FULL_COURSE' || analysis.overall.scope === 'COMPLETED_EXERCISES'
   const overallTrend = analysis.comparison.level === 'FULL' ? scoreTrendText(analysis.overall.trend, analysis.overall.delta) : null
   const complete = !isTrainingIncomplete(session, analysis, scope)
+  const StatusIcon = complete ? Check : CircleDashed
   const statusLabel = freeExerciseId
     ? `${freeTrainingLabel(freeExerciseId)} · ${complete ? '已完成' : '未完成'}`
     : analysis.courseComplete ? '训练完成' : '本次训练未完整完成'
   const overall = analysis.summary.find((item) => item.slot === 'OVERALL')
   const validReps = analysis.dataQuality.reps.valid + analysis.dataQuality.reps.partial
+  const takeaways = smartTakeaways(analysis)
+  const problemItem = takeaways.find((item) => item.label === '最大问题')
+  const nextItem = takeaways.find((item) => item.label === '下次重点')
+  const topPriority = analysis.priorityIssues[0]
+  const scoreValue = scored ? analysis.overall.score : null
+  const tone: ScoreTone = scored ? scoreTone(analysis.overall.score) : 'none'
+  const scoreScopeLabel = analysis.overall.scope === 'FULL_COURSE' ? '综合评分' : '已完成动作平均分'
+  const emptyText = freeExerciseId ? freeTrainingUnscoredText(freeExerciseId) : '暂不给出综合评分'
+  const comparison = freeExerciseId ? FREE_TRAINING_COMPARISON_TEXT : comparisonText(analysis)
+  const hasProblem = Boolean(topPriority || problemItem?.tone === 'attention')
+
   return (
-    <ReportSummary
-      kind="smart"
-      modeLabel={freeExerciseId ? '热身训练 · 自由训练' : '热身训练 · 完整训练'}
-      complete={complete}
-      statusLabel={statusLabel}
-      title="热身训练报告"
-      score={{
-        value: scored ? analysis.overall.score : null,
-        label: analysis.overall.scope === 'FULL_COURSE' ? '综合评分' : '已完成动作平均分',
-        emptyText: freeExerciseId ? freeTrainingUnscoredText(freeExerciseId) : '暂不给出综合评分',
-        tone: scored ? scoreTone(analysis.overall.score) : 'none',
-        testId: 'overall-score-scope',
-      }}
-      trend={overallTrend ? { text: overallTrend, tone: analysis.overall.trend === 'DECLINED' ? 'down' : analysis.overall.trend === 'IMPROVED' ? 'up' : 'flat' } : null}
-      summary={overall?.text}
-      comparison={freeExerciseId ? FREE_TRAINING_COMPARISON_TEXT : comparisonText(analysis)}
-      metrics={[
-        freeExerciseId
-          ? { icon: Target, label: '训练动作', value: `${REPORT_EXERCISE_PRESENTATION[freeExerciseId].name} · ${freeTrainingProgressText(analysis, freeExerciseId)}` }
-          : { icon: Target, label: '完成动作', value: `${analysis.overall.completedExercises} / ${analysis.overall.totalExercises}`, progress: analysis.overall.totalExercises ? analysis.overall.completedExercises / analysis.overall.totalExercises : 0 },
-        { icon: Clock3, label: '训练时间', value: formatDuration(sessionDuration(session)) },
-        { icon: CalendarDays, label: '训练日期', value: formatDate(analysis.sessionStartedAt) },
-        { icon: Activity, label: '有效动作', value: `${validReps} 次` },
-      ]}
-      takeaways={smartTakeaways(analysis)}
-      coachAction={{ label: '带着这次结果问 AI 教练', href: coachReportPath(session.id), testId: 'report-hero-ask-coach' }}
-      nextActions={[
-        { label: '再次训练', href: trainingEntryPath(scope), primary: true, testId: 'report-next-again' },
-      ]}
-    />
+    <section className="min-w-0" aria-labelledby="report-title" data-testid="report-summary" data-report-kind="smart">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold', complete ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'bg-white/80 text-[#5d6b7d] ring-1 ring-slate-200/80')}>
+              <StatusIcon size={14} aria-hidden="true" />
+              {statusLabel}
+            </span>
+            <span className="rounded-full bg-white/75 px-3 py-1 text-xs font-semibold text-[#5d6b7d] ring-1 ring-white/90">
+              {freeExerciseId ? '热身训练 · 自由训练' : '热身训练 · 完整训练'}
+            </span>
+            <span className="text-xs font-medium text-[#5d6b7d]">{formatDate(analysis.sessionStartedAt)}</span>
+          </div>
+          <h1 id="report-title" className="mt-2.5 text-balance text-3xl font-extrabold tracking-tight text-[#162033] sm:text-4xl">
+            热身训练报告
+          </h1>
+        </div>
+      </div>
+
+      {/* Three-Card Hero Bento matching RoutineReportView */}
+      <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-12">
+        {/* Card 1: 成绩 (~152px gradient ring + key metrics) */}
+        <article className="fp-card flex min-w-0 flex-col p-6 lg:col-span-4" aria-label="这次练得怎么样" data-testid="report-q-result">
+          <p className="text-xs font-bold tracking-[0.08em] text-[#5d6b7d]">练得怎么样</p>
+          <div className="mt-4 flex items-center gap-5" data-testid="overall-score-scope">
+            <span className="relative grid size-[152px] shrink-0 place-items-center">
+              <span className="absolute inset-0"><WarmUpScoreRing value={scoreValue} tone={tone} /></span>
+              {scoreValue === null ? (
+                <span className="relative px-2 text-center text-sm font-semibold text-[#5d6b7d]">暂无</span>
+              ) : (
+                <span className="relative flex flex-col items-center">
+                  <span className="text-4xl font-extrabold tabular-nums tracking-tight text-[#162033]">{scoreValue}</span>
+                  <span className="mt-0.5 text-xs font-semibold text-[#5d6b7d]">分</span>
+                </span>
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-bold leading-snug text-[#162033]">
+                {scoreValue === null ? emptyText : scoreScopeLabel}
+              </p>
+              {overallTrend ? (
+                <span className={cn('mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold', analysis.overall.trend === 'DECLINED' ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80' : analysis.overall.trend === 'IMPROVED' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'bg-slate-100 text-slate-600')}>
+                  {overallTrend}
+                </span>
+              ) : null}
+              <p className="mt-1.5 text-xs leading-5 text-[#5d6b7d]">{comparison}</p>
+            </div>
+          </div>
+
+          {overall?.text ? <p className="mt-4 text-pretty text-sm font-medium leading-6 text-[#162033]">{overall.text}</p> : null}
+
+          <dl className="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-200/60 pt-4 text-sm" data-testid="report-facts">
+            <div>
+              <dt className="text-xs text-[#5d6b7d]">{freeExerciseId ? '训练动作' : '完成动作'}</dt>
+              <dd className="mt-0.5 font-bold tabular-nums text-[#162033]">
+                {freeExerciseId
+                  ? `${REPORT_EXERCISE_PRESENTATION[freeExerciseId].name} · ${freeTrainingProgressText(analysis, freeExerciseId)}`
+                  : `${analysis.overall.completedExercises} / ${analysis.overall.totalExercises}`}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5d6b7d]">训练时间</dt>
+              <dd className="mt-0.5 font-bold tabular-nums text-[#162033]">{formatDuration(sessionDuration(session))}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5d6b7d]">有效动作</dt>
+              <dd className="mt-0.5 font-bold tabular-nums text-[#162033]">{validReps} 次</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5d6b7d]">未纳入分析</dt>
+              <dd className="mt-0.5 font-bold tabular-nums text-[#162033]">{analysis.dataQuality.reps.invalid} 次</dd>
+            </div>
+          </dl>
+        </article>
+
+        {/* Card 2: 最主要的问题 (soft coral card) */}
+        <article
+          className={cn('fpr-problem-card flex min-w-0 flex-col justify-between p-6 lg:col-span-4', !hasProblem && 'is-good')}
+          aria-label="最主要的问题"
+          data-testid="report-takeaways"
+        >
+          <div className="min-w-0" data-testid="report-q-problem" data-problem-tone={problemItem?.tone ?? 'none'}>
+            <p className={cn('text-xs font-bold tracking-[0.08em]', hasProblem ? 'text-coral-600' : 'text-emerald-700')}>
+              最主要的问题
+            </p>
+            {topPriority ? (
+              <div className="mt-3">
+                <h2 className="text-balance text-xl font-extrabold leading-snug text-[#162033]">
+                  {topPriority.kind === 'THEME' ? topPriority.reportLabel : `${exerciseList(topPriority.exerciseIds)} · ${topPriority.reportLabel}`}
+                </h2>
+                <p className="mt-2.5">
+                  <span className="inline-flex rounded-full bg-coral-50 px-3 py-1 text-xs font-bold text-coral-600 ring-1 ring-coral-500/30">
+                    优先关注 · 第 {topPriority.rank} 项
+                  </span>
+                </p>
+                <p className="mt-3.5 text-pretty text-sm font-medium leading-6 text-[#162033]">要领：{topPriority.cue}。</p>
+                <dl className="mt-3 space-y-1.5 rounded-2xl bg-white/65 p-3 text-xs ring-1 ring-white/85">
+                  {priorityEvidence(topPriority).map((ev) => (
+                    <div key={ev.key} className="flex items-center justify-between gap-2">
+                      <dt className="text-[#5d6b7d]">{ev.label}</dt>
+                      <dd className="font-bold tabular-nums text-[#162033]">{ev.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ) : problemItem ? (
+              <div className="mt-3">
+                <h2 className="text-balance text-xl font-extrabold leading-snug text-[#162033]">{problemItem.text}</h2>
+              </div>
+            ) : (
+              <div className="mt-3">
+                <h2 className="text-balance text-xl font-extrabold text-[#162033]">本次识别数据不足，暂时无法判断主要问题</h2>
+              </div>
+            )}
+          </div>
+          <p className="mt-4 text-xs font-medium text-[#5d6b7d]">
+            依据本次有效动作与可比较历史排在首位的问题。
+          </p>
+        </article>
+
+        {/* Card 3: 下一步 (warm gradient + dark primary AI Coach CTA + lime re-train CTA + 更多) */}
+        <article className="fpr-next-card flex min-w-0 flex-col p-6 lg:col-span-4" aria-label="下一步做什么" data-testid="report-q-next">
+          <p className="text-xs font-bold tracking-[0.08em] text-[#5d6b7d]">下一步做什么</p>
+          <h2 className="mt-3 text-balance text-xl font-extrabold leading-snug text-[#162033]">
+            {nextItem ? nextItem.text : '结合本次训练结果调整计划'}
+          </h2>
+          <p className="mt-2 text-pretty text-sm leading-6 text-[#5d6b7d]">
+            下一次会生成新的独立报告，并与本次对比。
+          </p>
+
+          <div className="mt-auto flex flex-col gap-2.5 pt-6">
+            <a href={coachReportPath(session.id)} className="fp-cta-dark w-full py-3.5 text-[15px]" data-testid="report-hero-ask-coach">
+              <Sparkles size={16} className="text-[#d9f54a]" aria-hidden="true" />
+              <span>让 AI 教练调整计划</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <a href={trainingEntryPath(scope)} className="fp-cta w-full py-3 text-[15px]" data-testid="report-next-again">
+              <span>再次训练</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </a>
+            <details className="fpc-more w-full">
+              <summary className="secondary-button flex w-full cursor-pointer items-center justify-center gap-1.5 py-2.5">
+                <span>更多操作</span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </summary>
+              <div className="fpc-more-menu" style={{ left: 0, right: 0 }}>
+                <a className="fpc-more-item" href={HISTORY_PATH}>查看训练记录</a>
+                <a className="fpc-more-item" href={START_TRAINING_PATH}>返回训练中心</a>
+              </div>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
   )
 }
 
@@ -493,16 +669,10 @@ export function TrainingReportView({ analysis: analyzed, session }: { analysis: 
       {/* The five-dimension view needs several exercises; a one-exercise session can never fill it. */}
       {scope.kind === 'free_training' ? null : <CapabilitySection analysis={analysis} />}
       <ProgressSection analysis={analysis} />
-      <WarmUpScoreExplanationSection session={session} scope={scope} scores={Object.fromEntries(analysis.exercises.map((exercise) => [exercise.exerciseId, exercise.score]))} />
-      <DataNotesSection analysis={analysis} scope={scope} />
-      <ReportActions
-        title="带着重点，再练一次"
-        description="下一次训练会生成新的独立报告。"
-        historyHref={HISTORY_PATH}
-        againLabel="再次训练"
-        onAgain={() => window.location.assign(trainingEntryPath(scope))}
-        coachHref={coachReportPath(session.id)}
-      />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <WarmUpScoreExplanationSection session={session} scope={scope} scores={Object.fromEntries(analysis.exercises.map((exercise) => [exercise.exerciseId, exercise.score]))} />
+        <DataNotesSection analysis={analysis} scope={scope} />
+      </div>
     </ReportLayout>
   )
 }
