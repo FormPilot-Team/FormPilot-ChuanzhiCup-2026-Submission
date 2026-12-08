@@ -4,9 +4,7 @@ import {
 } from 'lucide-react'
 import { HISTORY_PATH, START_TRAINING_PATH, freeTrainingPath, trainingEntryPath } from '../../app/routes'
 import { coachReportPath } from '../../features/coachLlm/reportLink'
-import { AICoach } from '../../components/aiCoach/AICoach'
 import { AppHeader } from '../../components/layout/AppHeader'
-import { customDigest, routineDigest, warmUpDigest } from '../../features/aiCoach/digests'
 import { CapabilityRadar } from '../../components/report/CapabilityRadar'
 import type {
   CapabilityDimensionAnalysis, ExerciseAnalysis, Finding, FocusItem, IssueAnalysis, PriorityIssue, TrainingAnalysis,
@@ -523,14 +521,14 @@ export function ReportReadError() {
   return <RecoveryLayout title="暂时无法读取训练报告" description="本地训练记录读取失败，请稍后重试。已有训练不会因此被重新计算。" testId="report-read-error" />
 }
 
-/** One report route for every mode: follow-along and custom-action records open their own report, anything else the warm-up's. */
+/** One report route for every mode: floating AICoach widget is hidden on reports so it never occludes content. */
 export function TrainingReportPage({ sessionId }: { sessionId: string }) {
   const routine = useRoutineReport(sessionId)
   const custom = useCustomActionReport(sessionId)
   const state = useTrainingReportAnalysis(sessionId)
-  if (routine.status === 'ready') return <><RoutineReportView report={routine.report} /><AICoach context={{ page: 'report', digest: routineDigest(routine.report) }} /></>
-  if (custom.status === 'ready') return <><CustomActionReportView report={custom.report} actionExists={custom.actionExists} /><AICoach context={{ page: 'report', digest: customDigest(custom.report) }} /></>
+  if (routine.status === 'ready') return <RoutineReportView report={routine.report} />
+  if (custom.status === 'ready') return <CustomActionReportView report={custom.report} actionExists={custom.actionExists} />
   if (state.status === 'not_found') return routine.status === 'error' || custom.status === 'error' ? <ReportReadError /> : <ReportNotFound />
   if (state.status === 'error') return <ReportReadError />
-  return <><TrainingReportView analysis={state.analysis} session={state.session} /><AICoach context={{ page: 'report', digest: warmUpDigest(state.analysis, state.session) }} /></>
+  return <TrainingReportView analysis={state.analysis} session={state.session} />
 }

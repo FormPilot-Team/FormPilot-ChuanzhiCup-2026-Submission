@@ -1,3 +1,4 @@
+@import "./stage1-layout.css";
 /*
  * Web V1 platform additions on top of the generated design stylesheet (web-v1.css).
  * - Links styled as the design's buttons (the prototype used <button>; the product navigates with real URLs).

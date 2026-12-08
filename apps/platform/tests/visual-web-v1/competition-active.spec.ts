@@ -31,6 +31,7 @@ test('Competition A: profile P gets the trained model recommendation with identi
   const result = page.getByTestId('coach-result')
   await expect(result.locator('.fpw-rec h3')).toHaveText(['易筋经 · 韦驮献杵第一势', '八段锦 · 左右开弓似射雕', '易筋经 · 出爪亮翅势', '易筋经', '八段锦', '林间射箭', '林间划船'])
   await expect(page.getByTestId('coach-suitability-yjj-1')).toContainText(/适配度 \d+%/)
+  await page.getByTestId('coach-basis-fold').locator('summary').first().click()
   await page.getByTestId('coach-explain-yjj-1').locator('summary').click()
   await expect(page.getByTestId('coach-explain-yjj-1')).toContainText('不是医学概率')
   const panel = page.getByTestId('coach-model-panel')
@@ -39,11 +40,10 @@ test('Competition A: profile P gets the trained model recommendation with identi
   await expect(panel).toContainText('权重、内容表与目录指纹校验通过')
   await expect(page.getByTestId('coach-model-state')).toHaveText('模型推荐')
   await expect(page.getByTestId('coach-shadow-panel')).toHaveCount(0)
-  // Browsers may defer this page's favicon request until after collection starts.
-  // Ignore only the two same-origin icon URLs; other business requests still fail.
-  const localFavicons = new Set(['/favicon.svg', '/favicon.ico'].map((path) => new URL(path, page.url()).href))
-  expect(requests.filter((url) => !localFavicons.has(url) && !/\.(js|css|png|jpg|webm|woff2?)(\?|$)/.test(url))).toEqual([])
+  // Recommendation runs in the browser: no network request while generating it.
+  expect(requests.filter((url) => !/\.(js|css|png|jpg|webm|woff2?)(\?|$)/.test(url))).toEqual([])
   await page.getByTestId('coach-link-questions').click()
+  await page.getByTestId('coach-prompts-more').locator('summary').click()
   await page.getByTestId('coach-ask-why').click()
   await expect(page.getByTestId('coach-answer-why')).toContainText('训练模型排序')
   await page.getByTestId('coach-link-result').click()
@@ -67,6 +67,7 @@ test('Matrix P1: M2 fixed answers provide a game route and a concrete next-stage
   await expect(page.getByTestId('coach-rec-racing')).toContainText('尚未接入游戏中心')
   await expect(page.getByTestId('coach-go-racing')).toHaveCount(0)
   await page.getByTestId('coach-link-questions').click()
+  await page.getByTestId('coach-prompts-more').locator('summary').click()
   await page.getByTestId('coach-ask-first_game').click()
   const gameAnswer = page.getByTestId('coach-answer-first_game')
   await expect(gameAnswer).toContainText('林间划船')
