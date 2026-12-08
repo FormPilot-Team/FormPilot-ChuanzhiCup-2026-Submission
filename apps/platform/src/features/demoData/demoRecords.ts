@@ -21,7 +21,12 @@ function shiftEpochs<T>(value: T, delta: number): T {
 
 export function buildDemoRecords(now: number): Record<string, unknown[]> {
   const ago = (days: number) => now - days * DAY
-  const bow = (id: string, days: number, similarity: number) => routineRecord({ id, startedAt: ago(days), scope: { kind: 'form', chapterId: 'bdj-2' }, chapters: { 'bdj-2': { similarity } } })
+  const bow = (id: string, days: number, similarity: number) => {
+    const record = routineRecord({ id, startedAt: ago(days), scope: { kind: 'form', chapterId: 'bdj-2' }, chapters: { 'bdj-2': { similarity } } })
+    // The shared fixture has the length of a whole routine; one form is as long as its own chapter.
+    const activeMs = record.chapters.reduce((sum, chapter) => sum + chapter.coveredSeconds, 0) * 1000
+    return { ...record, activeMs, endedAt: record.startedAt + activeMs + 15_000 }
+  }
   const warmups = [...FULL_IMPROVEMENT.history, FULL_IMPROVEMENT.current]
   return {
     [SESSION_STORAGE_KEY]: warmups.map((session, index) => ({
