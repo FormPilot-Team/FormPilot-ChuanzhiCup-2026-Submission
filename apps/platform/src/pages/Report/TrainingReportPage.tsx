@@ -209,15 +209,15 @@ export function ReportHero({ analysis, session }: { analysis: TrainingAnalysis; 
           </dl>
         </article>
 
-        {/* Card 2: 最主要的问题 (soft coral card) */}
+        {/* Card 2: 最主要的问题 / 本次表现 (soft coral card; green when no issues) */}
         <article
           className={cn('fpr-problem-card flex min-w-0 flex-col justify-between p-6 lg:col-span-4', !hasProblem && 'is-good')}
-          aria-label="最主要的问题"
+          aria-label={hasProblem ? '最主要的问题' : '本次表现'}
           data-testid="report-takeaways"
         >
           <div className="min-w-0" data-testid="report-q-problem" data-problem-tone={problemItem?.tone ?? 'none'}>
             <p className={cn('text-xs font-bold tracking-[0.08em]', hasProblem ? 'text-coral-600' : 'text-emerald-700')}>
-              最主要的问题
+              {hasProblem ? '最主要的问题' : '本次表现'}
             </p>
             {topPriority ? (
               <div className="mt-3">
@@ -249,9 +249,11 @@ export function ReportHero({ analysis, session }: { analysis: TrainingAnalysis; 
               </div>
             )}
           </div>
-          <p className="mt-4 text-xs font-medium text-[#5d6b7d]">
-            依据本次有效动作与可比较历史排在首位的问题。
-          </p>
+          {hasProblem ? (
+            <p className="mt-4 text-xs font-medium text-[#5d6b7d]">
+              依据本次有效动作与可比较历史排在首位的问题。
+            </p>
+          ) : null}
         </article>
 
         {/* Card 3: 下一步 (warm gradient + dark primary AI Coach CTA + lime re-train CTA + 更多) */}
@@ -579,6 +581,7 @@ function focusReason(focus: FocusItem, analysis: TrainingAnalysis): { value: str
 
 export function NextFocusSection({ analysis, scope }: { analysis: TrainingAnalysis; scope?: TrainingScope }) {
   if (analysis.dataQuality.rulesSupport === 'UNSUPPORTED') return null
+  if (analysis.priorityIssues.length === 0 && analysis.nextFocus.length === 0) return null
   const freeExerciseId = scope?.kind === 'free_training' ? scope.exerciseId : null
   return (
     <FocusPanel id="focus-title" testId="report-recommendations" description="把本次分析变成下一次可以直接执行的动作要求。">

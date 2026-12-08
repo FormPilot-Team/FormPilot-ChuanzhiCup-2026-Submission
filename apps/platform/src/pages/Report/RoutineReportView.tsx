@@ -245,11 +245,11 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
             )}
           </div>
 
-          {/* Enlarged ~220px uncropped full-body pose frame */}
-          <div className="mt-3 flex items-end justify-center">
-            <div className="relative h-[220px] w-[260px] shrink-0">
+          {/* Enlarged uncropped full-body pose frame with foot-aligned floor shadow */}
+          <div className="mt-1 flex items-end justify-center">
+            <div className="fpr-pose-stage relative h-[288px] w-full max-w-[356px] shrink-0 overflow-hidden">
               <span
-                className="pointer-events-none absolute bottom-1 left-1/2 h-4 w-28 -translate-x-1/2 rounded-full bg-[#162033]/12 blur-md"
+                className="pointer-events-none absolute bottom-0.5 left-1/2 z-0 h-3.5 w-40 -translate-x-1/2 rounded-full bg-[#162033]/18 blur-[6px]"
                 aria-hidden="true"
               />
               <DigitalHumanPoseFrame
