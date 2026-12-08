@@ -100,6 +100,15 @@ describe('routine history and report views', () => {
     expect(markup).toContain('比对规则：follow-along-v1')
   })
 
+  it('shows the practiced chapter pose on a single-form report even without a chapter-level problem', () => {
+    const single = routineRecord({ id: 'single-bow', startedAt: at(3), scope: { kind: 'form', chapterId: 'bdj-2' }, chapters: { 'bdj-2': { similarity: 0.62 } } })
+    const report = buildRoutineReport(single, [single])
+    expect(report).toBeDefined()
+    expect(report!.weakestChapter).toBeNull()
+    const markup = html(createElement(RoutineReportView, { report: report! }))
+    expect(markup).toContain('data-pose-chapter="bdj-2"')
+  })
+
   it('loads a routine report by id and distinguishes missing from unreadable', () => {
     const repository = new MemoryRoutineSessionRepository([routineRecord({ id: 'x' })])
     expect(loadRoutineReport('x', repository).status).toBe('ready')

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Activity, ArrowRight, Check, ChevronDown, CircleDashed, FileText, Layers, ListChecks, Play, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react'
 import { HISTORY_PATH, reportPath, routinePath, routineTrainingPath } from '../../app/routes'
 import { coachReportPath } from '../../features/coachLlm/reportLink'
@@ -118,6 +118,106 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
   const below = weakest && weakest.similarity !== null && report.similarity !== null ? report.similarity - weakest.similarity : null
 
   const scope = record.scope
+  const poseChapterId = scope.kind === 'form'
+    ? scope.chapterId
+    : (weakest && weakest.similarity !== null && weakest.band !== 'high' ? weakest.chapter.id : null)
+  const poseChapter = poseChapterId ? program.chapters.find((chapter) => chapter.id === poseChapterId) : undefined
+  const poseStageRef = useRef<HTMLDivElement>(null)
+  const [shadowStyle, setShadowStyle] = useState<{ left: string; width: string } | null>(null)
+
+  useEffect(() => {
+    setShadowStyle(null)
+    const stage = poseStageRef.current
+    if (!stage) return
+
+    let frame = 0
+    const measure = () => {
+      const video = stage.querySelector('video[data-pose-frame="ready"]') as HTMLVideoElement | null
+      const img = video ? null : (stage.querySelector('img') as HTMLImageElement | null)
+      const media = video ?? img
+      if (!media) return
+
+      const natW = video ? video.videoWidth : img!.naturalWidth
+      const natH = video ? video.videoHeight : img!.naturalHeight
+      const stageW = stage.clientWidth
+      const stageH = stage.clientHeight
+      if (!natW || !natH || !stageW || !stageH) return
+
+      const cw = 96
+      const ch = Math.max(48, Math.round((cw * natH) / natW))
+      const canvas = document.createElement('canvas')
+      canvas.width = cw
+      canvas.height = ch
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+
+      let data: Uint8ClampedArray
+      try {
+        ctx.drawImage(media, 0, 0, cw, ch)
+        data = ctx.getImageData(0, 0, cw, ch).data
+      } catch {
+        return
+      }
+
+      let bottomY = -1
+      for (let y = ch - 1; y >= 0 && bottomY < 0; y -= 1) {
+        const row = y * cw * 4
+        for (let x = 0; x < cw; x += 1) {
+          if (data[row + x * 4 + 3] > 40) {
+            bottomY = y
+            break
+          }
+        }
+      }
+      if (bottomY < 0) return
+
+      const topY = Math.max(0, bottomY - Math.max(4, Math.round(ch * 0.1)))
+      let minX = cw
+      let maxX = -1
+      for (let y = topY; y <= bottomY; y += 1) {
+        const row = y * cw * 4
+        for (let x = 0; x < cw; x += 1) {
+          if (data[row + x * 4 + 3] > 40) {
+            if (x < minX) minX = x
+            if (x > maxX) maxX = x
+          }
+        }
+      }
+      if (minX > maxX) return
+
+      const cx = ((minX + maxX) / 2 + 0.5) / cw
+      const span = (maxX - minX + 1) / cw
+      const transform = window.getComputedStyle(media).transform
+      const match = /^matrix\(([^,]+)/.exec(transform)
+      const parsedScale = match ? Math.abs(Number(match[1])) : 1
+      const scaleX = Number.isFinite(parsedScale) && parsedScale > 0 ? parsedScale : 1
+      const fitW = Math.min(stageW, stageH * (natW / natH))
+      const dx = (cx - 0.5) * fitW * scaleX
+      const leftPct = Math.min(72, Math.max(28, 50 + (dx / stageW) * 100))
+      const widthPx = Math.round(Math.min(220, Math.max(96, span * fitW * scaleX + 28)))
+      setShadowStyle({ left: `${leftPct.toFixed(1)}%`, width: `${widthPx}px` })
+    }
+
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+
+    schedule()
+    const observer = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
+    observer?.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-pose-frame', 'src'] })
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    resizeObserver?.observe(stage)
+    stage.addEventListener('load', schedule, true)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      resizeObserver?.disconnect()
+      stage.removeEventListener('load', schedule, true)
+    }
+  }, [program.id, poseChapterId])
+
   const coachHref = coachReportPath(record.id)
   const canSingleForm = Boolean(focusChapter && focusChapter.kind === 'form' && !(scope.kind === 'form' && scope.chapterId === focusChapter.id))
   const secondaryHref = canSingleForm && focusChapter
@@ -247,15 +347,21 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
 
           {/* Enlarged uncropped full-body pose frame with foot-aligned floor shadow */}
           <div className="mt-1 flex items-end justify-center">
-            <div className="fpr-pose-stage relative h-[288px] w-full max-w-[356px] shrink-0 overflow-hidden">
+            <div
+              ref={poseStageRef}
+              className="fpr-pose-stage relative h-[288px] w-full max-w-[356px] shrink-0 overflow-hidden"
+              data-pose-chapter={poseChapterId ?? ''}
+            >
               <span
                 className="pointer-events-none absolute bottom-0.5 left-1/2 z-0 h-3.5 w-40 -translate-x-1/2 rounded-full bg-[#162033]/18 blur-[6px]"
+                style={shadowStyle ?? undefined}
+                data-testid="routine-report-pose-shadow"
                 aria-hidden="true"
               />
               <DigitalHumanPoseFrame
                 programId={program.id}
-                chapterId={weakest && weakest.similarity !== null && weakest.band !== 'high' ? weakest.chapter.id : null}
-                formLabel={weakest ? chapterDisplayName(weakest.chapter) : undefined}
+                chapterId={poseChapterId}
+                formLabel={poseChapter ? chapterDisplayName(poseChapter) : undefined}
                 className="relative z-10 size-full object-contain object-bottom drop-shadow-[0_10px_18px_rgba(22,32,51,0.14)]"
               />
             </div>
