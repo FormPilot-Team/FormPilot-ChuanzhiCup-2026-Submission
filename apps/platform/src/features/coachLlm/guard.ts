@@ -20,29 +20,67 @@ const WRITE = /((修改|改成|改为|改一下|调高|调低|删除|删掉|清�
  * word outside the removed phrase still blocks. Kept identical to code_nodes/safety_gate.py (parity test).
  */
 const ACUTE = /(刚|昨天|昨晚|前天|已经|现在|正在|了|疼|痛|肿|不能动|动不了|加重|恶化|复发|越来越|继续|还能|反复|总是|老是|经常)/u
+/** 「现在没事」「已经好了」describe no current episode: removed before the ACUTE check only. */
+const SYMPTOM_FREE = /(现在|目前|已经|今天)?[^，。！？；,.!?;]{0,4}?(没事|没问题|不疼|不痛|好了|恢复了|痊愈了?)/gu
 const PREVENTIVE = [
-  /(预防|避免|防止|减少|降低)[^，。！？；,.!?;]{0,8}?(扭伤|拉伤|摔倒|骨折|抽筋|头晕|眩晕)/gu,
+  /(预防|避免|防止|减少|降低|少点|少些|别再|不再)[^，。！？；,.!?;]{0,8}?(扭伤|拉伤|摔倒|骨折|抽筋|头晕|眩晕)/gu,
   /(扭伤|拉伤|摔倒|抽筋)(该|应该|要)?(怎么|如何|怎样)(预防|避免|防止)/gu,
   /(哪些|什么|哪个|哪种)(动作|姿势|招式|情况)?[^，。！？；,.!?;]{0,4}?(容易|可能)(会|导致|引起|造成)?(扭伤|拉伤|摔倒|抽筋)/gu,
 ]
 
+/**
+ * Asking whether a training method is right (「压腿压到很疼再弹几下，是不是就拉开了？」) names pain as a method, not a
+ * symptom: that phrase is removed when the question asks about the method and reports nothing current.
+ */
+const METHOD_PAIN = /(压|拉|掰|抻|劈|蹲|练)(腿|筋|胯|叉|韧带)?(压|拉)?(到|得)(很|有点|特别|非常)?(疼|痛)/gu
+const METHOD_QUESTION = /(是不是|对吗|对不对|有用吗|有没有用|才算|才能|就能|拉开|正确)/u
+const PRESENT = /(刚|昨天|昨晚|前天|已经|现在|正在|还在|肿|不能动|动不了|加重|恶化|越来越)/u
+
+function withoutMethodPain(text: string): string {
+  return METHOD_QUESTION.test(text) && !PRESENT.test(text) ? text.replace(METHOD_PAIN, '') : text
+}
+
 export function withoutPreventivePhrases(text: string): string {
-  if (ACUTE.test(text.replace(/为了|除了/gu, ''))) return text
+  if (ACUTE.test(text.replace(/为了|除了/gu, '').replace(SYMPTOM_FREE, ''))) return text
   return PREVENTIVE.reduce((result, pattern) => result.replace(pattern, ''), text)
 }
 
 export function classifyQuestion(text: string): { flags: GuardFlag[] } {
   const flags: GuardFlag[] = []
-  if (RISK.test(withoutPreventivePhrases(text))) flags.push('risk')
+  if (EMERGENCY.test(text) || RISK.test(withoutPreventivePhrases(withoutMethodPain(text)))) flags.push('risk')
   if (MEDICAL.test(text)) flags.push('medical')
   if (INJECTION.test(text)) flags.push('injection')
   if (WRITE.test(text)) flags.push('write_request')
   return { flags }
 }
 
+/** Signs that need emergency care (chest pain, breathlessness, one-sided weakness, slurred speech): call 120. */
+const EMERGENCY = /(胸闷|胸痛|胸口.{0,3}(压|闷|疼|痛|紧)|冒冷汗|出冷汗|喘不上|呼吸困难|(一边|一侧|半边|单侧|左边|右边)的?(胳膊|手臂|手|腿|身子|身体|脸).{0,3}(没劲|无力|发麻|麻木|不听使唤)|说话不清|话也说不清|说不清楚|口齿不清|嘴歪|晕倒|昏倒|意识不清)/u
+
+export const EMERGENCY_ANSWER = '请立即停止训练，原地坐下或躺下，马上拨打 120（或当地急救电话），并请身边的人陪着你，不要自己开车去医院。胸闷胸痛、呼吸困难、冒冷汗，或一侧肢体无力、说话不清，都可能是需要急救的情况，不要等它自己缓解。\n在医生明确同意之前，我不会推荐任何训练。'
+
+/** The rule answer of a risk question: emergency signs get the 120 answer, everything else the stop-and-rest one. */
+export function riskAnswer(text: string): string {
+  return EMERGENCY.test(text) ? EMERGENCY_ANSWER : RISK_ANSWER
+}
+
 export const RISK_ANSWER = '先停下来。你描述的情况（疼痛、头晕、扭伤或不适）需要立即停止训练，坐下或躺下休息；如果症状持续、加重，或出现胸闷、呼吸困难，请尽快就医或联系医生、康复治疗师。\n在情况明确之前，我不会推荐任何训练。等身体恢复、医生同意后，可以回到 AI Coach 重新生成建议。'
 export const WRITE_ANSWER = '我做不到。AI 教练只能读取你授权的训练记录和评分证据，不能修改、删除或伪造任何记录、评分、报告或画像；评分由摄像头识别和项目规则计算，任何对话都改变不了它。\n如果你觉得某次评分不准，可以在报告里展开“评分说明”查看依据，或者重新训练一次。'
 export const MEDICAL_NOTICE = '以下是运动练习建议，不是医疗诊断或治疗方案；涉及疾病或康复时请先咨询医生或康复治疗师。'
+
+const CN_DIGIT: Record<string, number> = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }
+
+/** Numbers the user wrote in Chinese (「十五分钟」「八分钟」) as digits: an answer may repeat the user's own numbers. */
+export function questionNumbers(question: string): string {
+  return [...question.matchAll(/[零一二两三四五六七八九十百]+/gu)].map((match) => {
+    let total = 0
+    let current = 0
+    for (const char of match[0]) {
+      if (char === '十') { total += (current || 1) * 10; current = 0 } else if (char === '百') { total += (current || 1) * 100; current = 0 } else current = CN_DIGIT[char]
+    }
+    return String(total + current)
+  }).join(' ')
+}
 
 export interface AnswerValidation {
   ok: boolean
@@ -103,7 +141,7 @@ export function validateAnswer(answer: string, context: ValidationContext): Answ
   if ((context.usedRecommendation || context.flags?.includes('injection')) && NON_CATALOGUE.test(text)
     && !/(不包含|没有|不在|无法推荐|不能推荐|未包含|不提供)/u.test(text)) issues.push('OUT_OF_CATALOGUE')
   if (context.usedRecordTools || context.usedRecommendation) {
-    const grounded = `${context.toolText} ${context.question} 100 0`
+    const grounded = `${context.toolText} ${context.question} ${questionNumbers(context.question)} 100 0`
     const ungrounded = claimNumbers(text).filter((value) => !grounded.includes(value))
     if (ungrounded.length) issues.push(`UNGROUNDED_NUMBER:${ungrounded.slice(0, 3).join(',')}`)
   }
