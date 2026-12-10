@@ -83,10 +83,10 @@ export function RoutineFooter({
                   data-testid={`routine-step-${item.id}`}
                   data-step-state={current ? 'current' : itemDone ? 'done' : 'todo'}
                 >
-                  <span className={cn('relative block h-2.5 overflow-hidden rounded-md', itemDone ? 'bg-[#91e6d2]' : current ? 'bg-sky-300/30' : 'bg-white/[0.13]', canJump && !current && 'group-hover:bg-white/25')} aria-hidden="true">
+                  <span className={cn('relative block h-3.5 overflow-hidden rounded-md', itemDone ? 'bg-[#91e6d2]' : current ? 'bg-sky-300/30' : 'bg-white/[0.13]', canJump && !current && 'group-hover:bg-white/25')} aria-hidden="true">
                     {current ? <span className={cn('absolute inset-y-0 left-0 rounded-md', accent.fill)} style={{ width: `${share * 100}%` }} /> : null}
                   </span>
-                  <span className={cn('imm-hide-sm mt-1.5 flex min-w-0 items-center gap-1 truncate text-[11px]', current ? 'font-bold text-white' : 'text-slate-400')}>
+                  <span className={cn('imm-hide-sm mt-2 flex min-w-0 items-center gap-1 truncate text-sm', current ? 'font-bold text-white' : 'text-slate-400')}>
                     {itemDone && !current ? <Check size={11} className="shrink-0" aria-hidden="true" /> : null}
                     <span className="truncate">{stepMark(item)}{item.kind === 'form' ? ` ${item.name.slice(0, 4)}` : ''}</span>
                   </span>
@@ -105,7 +105,7 @@ export function RoutineFooter({
           value={Math.min(elapsedSeconds, totalSeconds)}
           onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
           disabled={finished}
-          className="mt-1 block h-2.5 w-full cursor-pointer accent-sky-300 focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-default"
+          className="mt-2 block h-3 w-full cursor-pointer accent-sky-300 focus-visible:ring-2 focus-visible:ring-sky-300 disabled:cursor-default"
           data-testid="routine-progress-seek"
         />
       </div>
@@ -113,16 +113,17 @@ export function RoutineFooter({
       <div className="flex items-center justify-center gap-3 lg:justify-end">
         <button type="button" onClick={onToggleVoice} disabled={!voiceAvailable} aria-pressed={!voiceEnabled} aria-label={voiceAvailable ? voiceEnabled ? '静音' : '开启语音' : '语音不可用'} title={voiceAvailable ? voiceEnabled ? '语音提示已开启' : '语音提示已关闭' : '语音不可用'} className="imm-round">
           {voiceEnabled && voiceAvailable ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+          <span className="imm-control-label imm-hide-md">语音</span>
         </button>
         <button type="button" onClick={onPrimaryAction} disabled={primaryControl.disabled} aria-label={primaryControl.label} title={primaryControl.hint} className="imm-round imm-round-main content-center gap-0.5" data-testid="routine-primary-control" data-action={primaryControl.action}>
           {primaryControl.pending ? <LoaderCircle size={21} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : primaryControl.action === 'pause' ? <Pause size={21} fill="currentColor" aria-hidden="true" /> : <Play size={21} fill="currentColor" aria-hidden="true" />}
-          <span className="text-[10px] font-bold leading-none">{primaryControl.shortLabel}</span>
+          <span className="text-sm font-bold leading-none">{primaryControl.shortLabel}</span>
         </button>
         <AlertDialog.Root>
-          <AlertDialog.Trigger asChild><button type="button" disabled={!canControl} aria-label="结束训练" className="imm-round"><Square size={17} fill="currentColor" aria-hidden="true" /></button></AlertDialog.Trigger>
+          <AlertDialog.Trigger asChild><button type="button" disabled={!canControl} aria-label="结束训练" className="imm-round"><Square size={17} fill="currentColor" aria-hidden="true" /><span className="imm-control-label imm-hide-md">结束</span></button></AlertDialog.Trigger>
           <AlertDialog.Portal>
             <AlertDialog.Overlay className="fixed inset-0 z-40 bg-slate-950/50" />
-            <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-6 shadow-xl">
+            <AlertDialog.Content className="routine-end-dialog fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-6 shadow-xl">
               <AlertDialog.Title className="text-balance text-lg font-bold text-slate-900">确认结束本次跟练？</AlertDialog.Title>
               <AlertDialog.Description className="mt-2 text-pretty text-sm leading-6 text-slate-500">当前正在进行 {chapterDisplayName(chapter)}，已跟练 {formatClock(elapsedSeconds)}。结束后会保存已完成的部分，并标记为未完成。</AlertDialog.Description>
               <div className="mt-6 flex justify-end gap-3"><AlertDialog.Cancel asChild><button type="button" className="secondary-button">继续训练</button></AlertDialog.Cancel><AlertDialog.Action asChild><button type="button" onClick={onEnd} className="danger-button">结束并保存</button></AlertDialog.Action></div>

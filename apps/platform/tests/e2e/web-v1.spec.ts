@@ -81,6 +81,25 @@ test('Web V1 A: the six boards are reachable from the top navigation, without to
   expect(errors).toEqual([])
 })
 
+test('Home training summary expands without placeholder zeros or trend captions', async ({ page }) => {
+  await page.goto('/')
+  const summary = page.getByTestId('home-metrics')
+  const toggle = summary.getByTestId('home-metric-toggle')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(toggle).toContainText('还没有训练记录')
+  await expect(summary.locator('.metric')).toHaveCount(1)
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(summary.locator('.metric')).toHaveCount(4)
+  await expect(summary.locator('.metric-value')).toHaveText(['—', '—', '—'])
+  await expect(summary.locator('.metric-trend')).toHaveCount(0)
+
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(summary.locator('.metric')).toHaveCount(1)
+})
+
 test('Web V1 B: phone width uses the bottom tabs and has no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [, path] of BOARDS) {

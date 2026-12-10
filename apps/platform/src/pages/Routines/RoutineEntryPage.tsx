@@ -13,6 +13,7 @@ import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } f
 import type { RoutineChapter, RoutineProgram } from '../../features/routines/types'
 import { cn } from '../../lib/cn'
 import { formatDate } from '../Report/reportPresentation'
+import '../../styles/routines-issue79.css'
 
 const localRepository = new LocalStorageRoutineSessionRepository()
 
@@ -107,7 +108,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
   const playFull = () => setDemo({ token: Date.now(), startSeconds: 0, label: '整套示范' })
   const totalSeconds = routinePlaybackEnd(program)
   return (
-    <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-slate-900" data-routine={program.id}>
+    <div className="fp-page fp-routine-dark min-h-dvh min-w-0 overflow-x-clip" data-routine={program.id}>
       <AppHeader />
       <main className="mx-auto min-w-0 max-w-[1320px] px-4 pb-12 pt-4 sm:px-6 lg:px-8 lg:pb-16">
         <nav className="mb-3 flex items-center gap-1.5 text-xs text-slate-500" aria-label="位置">
@@ -120,7 +121,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
             <RoutineDemoVideo program={program} request={demo} onPlayFull={playFull} onActiveChapterChange={setSelectedId} />
 
             <div className="mt-4" data-testid="routine-chapter-bar" aria-label="章节时长与上次结果">
-              <div className="flex h-2.5 gap-1">
+              <div className="flex h-4 gap-1">
                 {chapters.map((chapter) => {
                   const result = view.chapterSimilarity.get(chapter.id)
                   return (
@@ -138,7 +139,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                   )
                 })}
               </div>
-              <div className="mt-1.5 hidden gap-1 text-[11px] text-slate-500 sm:flex" aria-hidden="true">
+              <div className="mt-2 hidden gap-1 text-sm text-slate-500 sm:flex" aria-hidden="true">
                 {chapters.map((chapter) => (
                   <span key={chapter.id} className={cn('min-w-0 truncate', chapter.id === selected.id && 'font-bold text-slate-900')} style={{ flex: `${Math.max(1, chapter.endSeconds - chapter.startSeconds)} 1 0%` }}>{chapterShort(chapter)}</span>
                 ))}
@@ -164,7 +165,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-2 sm:grid">
-                <a href={routineTrainingPath(program.id, selected.id)} className="fp-cta-dark" data-testid="routine-selected-train">单练本段<ArrowRight size={16} aria-hidden="true" /></a>
+                <a href={routineTrainingPath(program.id, selected.id)} className="fp-cta" data-testid="routine-selected-train">单练本段<ArrowRight size={16} aria-hidden="true" /></a>
                 <button type="button" onClick={() => playChapter(selected)} className="secondary-button inline-flex items-center justify-center gap-1.5" data-testid="routine-selected-demo"><Eye size={15} aria-hidden="true" />看本段示范</button>
               </div>
             </section>
@@ -174,7 +175,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
             <div>
               <p className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold', accent.chip)}>跟练课程 · {program.subtitle}</p>
               <h1 className="mt-3 text-balance text-4xl font-bold tracking-tight text-slate-950">{program.title}</h1>
-              <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{program.description}</p>
+              <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{program.id === 'taijiquan' ? '跟随数字人完成二十四式太极拳，从起势到收势连贯演练。训练中实时比对跟练相似度与节奏。' : program.description}</p>
               <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                 <div className="flex items-center gap-2"><Clock3 size={15} className="text-slate-400" aria-hidden="true" /><dt className="sr-only">时长</dt><dd className="font-semibold tabular-nums text-slate-800">全套 {formatClock(totalSeconds)}</dd></div>
                 <div className="flex items-center gap-2"><ListOrdered size={15} className="text-slate-400" aria-hidden="true" /><dt className="sr-only">组成</dt><dd className="font-semibold text-slate-800">{forms} {program.formUnit}{extras ? ` · 含${program.chapters.filter((chapter) => chapter.kind !== 'form').map((chapter) => chapter.name).join('与')}` : ''}</dd></div>
@@ -190,9 +191,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
               </div>
               {view.weakest ? (
                 <p className="mt-2 text-pretty text-sm text-slate-600" data-testid="routine-recommendation">上次相似度最低的是{chapterDisplayName(view.weakest.chapter)}（{view.weakest.similarity}%）。建议先单练这一{program.formUnit}，再完整跟练一遍。</p>
-              ) : (
-                <p className="mt-2 text-pretty text-sm text-slate-600">{view.lastFull ? '上次的分段数据不足以判断最需要练的一段，可以直接整套跟练。' : '跟着数字人示范整套练习，或从右侧列表单独练习某一' + program.formUnit + '。'}</p>
-              )}
+              ) : null}
               <div className="mt-4 flex flex-wrap gap-2">
                 {view.weakest ? (
                   <a href={routineTrainingPath(program.id, view.weakest.chapter.id)} className="fp-cta flex-1" data-testid="routine-recommended-train">单练{view.weakest.chapter.label}</a>

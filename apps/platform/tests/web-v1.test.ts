@@ -97,9 +97,18 @@ describe('Web V1 local history', () => {
 })
 
 describe('Web V1 pages render real data and honest empty states', () => {
-  it('Home keeps the design hero, shows zeros and the first-use line with no history', () => {
+  it('Home shows the new hero and one empty summary card before the first training', () => {
     const html = renderToStaticMarkup(createElement(HomeV1Page, { repositories: emptyRepositories(), now: at(60) }))
     expect(html).toContain('fh-landing')
+    expect(html).toContain('/web-v1/formpilot-wordmark.png')
+    expect(html).toContain('/web-v1/powder-blue-orb-loop.mp4')
+    expect(html).toContain('data-testid="home-line-ornament"')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('data-testid="home-metric-toggle"')
+    expect(html).not.toContain('data-testid="home-metrics-additional"')
+    expect(html).not.toContain('class="metric-value"')
+    expect(html).not.toContain('fh-float-card')
+    expect(visibleText(html)).not.toMatch(/Personal training|Get started|Regular exercise|Motion quality/)
     expect(html).toContain('完成第一次训练后，这里会出现你的变化')
     expect(html).toContain('data-testid="home-recent-empty"')
     for (const value of PROTOTYPE_DEMO_VALUES) expect(visibleText(html), value).not.toContain(value)

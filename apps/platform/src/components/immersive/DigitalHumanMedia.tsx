@@ -13,6 +13,7 @@ interface Props {
   playing: boolean
   rate?: number
   playableEnd: number
+  previewLoop?: { start: number; end: number }
   visible: boolean
   testId: string
 }
@@ -22,11 +23,13 @@ const BUFFER_NOTICE_MS = 700
 const STALL_TIMEOUT_MS = 8_000
 
 /** The decoded demonstration itself supplies the time for every format. Packed Alpha draws the same frames to a canvas. */
-export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFailure, playing, rate = 1, playableEnd, visible, testId }: Props) {
+export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFailure, playing, rate = 1, playableEnd, previewLoop, visible, testId }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const playingRef = useRef(playing)
   const updatePlaybackRef = useRef<() => void>(() => undefined)
   const packed = media.transparency?.mode === 'stacked-alpha'
+  const previewStart = previewLoop?.start
+  const previewEnd = previewLoop?.end
 
   useEffect(() => {
     const video = videoRef.current
@@ -114,6 +117,10 @@ export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFa
       else animationId = requestAnimationFrame(frameLoop)
     }
     const drawnData = () => draw()
+    const restartLoop = () => {
+      if (previewStart === undefined || previewEnd === undefined || !playingRef.current || video.seeking || !metadataReady) return
+      if (video.ended || video.currentTime >= previewEnd) video.currentTime = previewStart
+    }
     const waiting = () => { if (!video.paused) report('loading') }
     const contextLost = (event: Event) => { event.preventDefault(); fail() }
 
@@ -123,6 +130,10 @@ export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFa
     dataEvents.forEach((name) => video.addEventListener(name, drawnData))
     video.addEventListener('loadedmetadata', metadata)
     video.addEventListener('seeking', seeking)
+    if (previewStart !== undefined) {
+      video.addEventListener('timeupdate', restartLoop)
+      video.addEventListener('ended', restartLoop)
+    }
     video.addEventListener('waiting', waiting)
     video.addEventListener('error', fail)
     canvas?.addEventListener('webglcontextlost', contextLost)
@@ -148,6 +159,8 @@ export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFa
       dataEvents.forEach((name) => video.removeEventListener(name, drawnData))
       video.removeEventListener('loadedmetadata', metadata)
       video.removeEventListener('seeking', seeking)
+      video.removeEventListener('timeupdate', restartLoop)
+      video.removeEventListener('ended', restartLoop)
       video.removeEventListener('waiting', waiting)
       video.removeEventListener('error', fail)
       canvas?.removeEventListener('webglcontextlost', contextLost)
@@ -159,7 +172,7 @@ export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFa
       video.removeAttribute('src')
       video.load()
     }
-  }, [getPosition, media, onFailure, onStatus, packed, playableEnd, rate, videoRef])
+  }, [getPosition, media, onFailure, onStatus, packed, playableEnd, previewEnd, previewStart, rate, videoRef])
 
   useEffect(() => {
     playingRef.current = playing
@@ -168,9 +181,9 @@ export function DigitalHumanMedia({ media, videoRef, getPosition, onStatus, onFa
 
   const mode = media.transparency?.mode ?? 'opaque'
   return (
-    <div className="imm-digital-human-layer" style={{ visibility: visible ? 'visible' : 'hidden' }} data-digital-mode={mode} data-testid="routine-digital-layer" aria-hidden="true">
+    <div className="imm-digital-human-layer" style={{ visibility: visible ? 'visible' : 'hidden' }} data-digital-mode={mode} data-testid={previewLoop ? 'routine-preparation-preview-layer' : 'routine-digital-layer'} aria-hidden="true">
       <video ref={videoRef} className={packed ? 'imm-digital-source' : 'imm-digital-picture'} muted playsInline preload="auto" tabIndex={-1} data-testid={testId} />
-      {packed ? <canvas ref={canvasRef} width={media.width} height={media.height / 2} className="imm-digital-picture" data-testid="routine-digital-canvas" /> : null}
+      {packed ? <canvas ref={canvasRef} width={media.width} height={media.height / 2} className="imm-digital-picture" data-testid={previewLoop ? 'routine-preparation-preview-canvas' : 'routine-digital-canvas'} /> : null}
     </div>
   )
 }
