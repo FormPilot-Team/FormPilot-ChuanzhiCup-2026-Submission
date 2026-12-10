@@ -149,8 +149,55 @@ export function validateAnswer(answer: string, context: ValidationContext): Answ
   const refs = new Set(context.citationRefs)
   text = text.replace(/\[(K\d+)\]/gu, (marker, ref: string) => (refs.has(ref) ? marker : ''))
   // Invented reference markers (「[规则1]」「[原因1]」「[动作依据2]」「[R1]」「[来源]」) look like evidence but are not: strip them.
-  text = text.replace(/\[(?!K\d+\])[^\]\n]{0,10}\]/gu, (marker) => (/\d\]$/u.test(marker) || /(规则|工具|来源|依据|资料|证据|引用|参考)/u.test(marker) ? '' : marker))
+  text = text.replace(/\[(?!K\d+\])[^\]\n]{0,10}\]/gu, (marker) => (/\d\]$/u.test(marker) || /^\[K/u.test(marker) || /(规则|工具|来源|依据|资料|证据|引用|参考)/u.test(marker) ? '' : marker))
   if (/\[K\d+\]/u.test(answer) && !refs.size) issues.push('CITATION_WITHOUT_RETRIEVAL')
+  text = stripBoilerplate(text, context.question)
   const hard = issues.filter((issue) => !issue.startsWith('CITATION_WITHOUT_RETRIEVAL'))
   return { ok: hard.length === 0, issues, text }
+}
+
+const BOILERPLATE = /(医学概率|工程建议|改善效果.{0,4}核验)/u
+const NO_RECORDS = /(没有附带|未附带|未读取到|没有读取到)(你的)?训练记录/u
+const BULLET = /^\s*(-|\d+\.|·)\s*/u
+const ASKS_FIT = /(适配|概率|医学|靠谱|准不准|有没有用)/u
+const ASKS_RECORDS = /(记录|上次|上一次|最近|练得|进步|报告|分数|几次|多少分钟|表现|上个月|这周|本周|数据)/u
+
+/**
+ * The same caveat repeated in every answer is noise (2026-12-10 evaluation): the fit caveat and "no records attached"
+ * stay only when the user asks about them. Same rules as validate_answer.py strip_boilerplate.
+ */
+export function stripBoilerplate(text: string, question: string): string {
+  const dropFit = !ASKS_FIT.test(question)
+  const dropRecords = !ASKS_RECORDS.test(question)
+  if (!dropFit && !dropRecords) return text
+  const parts = text.split(/([，；。！？\n])/u)
+  const out: Array<[string, string]> = []
+  let sentence: Array<[string, string]> = []
+  for (let i = 0; i < parts.length; i += 2) {
+    const delim = parts[i + 1] ?? ''
+    sentence.push([parts[i], delim])
+    if (delim === '，' || delim === '；') continue
+    if (!(dropRecords && sentence.some(([clause]) => NO_RECORDS.test(clause)))) {
+      const kept: Array<[string, string]> = []
+      for (const [clause, d] of sentence) {
+        if (dropFit && BOILERPLATE.test(clause)) {
+          const bullet = BULLET.exec(clause)?.[0] ?? ''
+          if (bullet) {
+            kept.push([bullet, ''])
+            continue
+          }
+          const last = kept[kept.length - 1]
+          if (d !== '，' && d !== '；' && last && (last[1] === '，' || last[1] === '；')) last[1] = d
+          continue
+        }
+        kept.push([clause, d])
+      }
+      out.push(...kept)
+    } else out.push([BULLET.exec(sentence[0][0])?.[0] ?? '', delim === '\n' ? '\n' : ''])
+    sentence = []
+  }
+  const lines = out.map(([clause, d]) => clause + d).join('').split('\n')
+    .filter((line) => !/^\s*(-|\d+\.|·)?\s*$/u.test(line) || line === '')
+  const result = lines.join('\n').replace(/\n{3,}/gu, '\n\n').trim()
+  return result || text
 }

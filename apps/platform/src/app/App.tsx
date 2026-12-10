@@ -8,7 +8,7 @@ import { SettingsPage } from '../pages/Web/SettingsPage'
 import { GamesCenterPage } from '../pages/Web/GamesCenterPage'
 import { SmartTrainingPage } from '../pages/SmartTraining/SmartTrainingPage'
 import { TrainingPage } from '../pages/Training/TrainingPage'
-import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TRAINING_CENTER_PATH, isTrainingRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
+import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TRAINING_CENTER_PATH, isDarkRoute, isTrainingRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
 
 const TrainingReportPage = lazy(async () => {
   const module = await import('../pages/Report/TrainingReportPage')
@@ -43,8 +43,10 @@ const RoutineRoutePage = lazy(async () => {
  */
 const PublicDemoApp = import.meta.env.VITE_COACH_AGENT_MODE === 'public-demo' ? lazy(() => import('../publicDemo/PublicDemoApp')) : null
 
+/** Loading placeholder in the colours of the page being opened, so switching pages never flashes white. */
 function WebLoading({ text }: { text: string }) {
-  return <div className="grid min-h-dvh place-items-center bg-[#f7fafc] px-4 text-sm font-semibold text-slate-600" role="status">{text}</div>
+  const dark = isDarkRoute(window.location.pathname, window.location.search)
+  return <div className={`grid min-h-dvh place-items-center px-4 text-sm font-semibold ${dark ? 'bg-[#0f1520] text-slate-300' : 'bg-[#f6f9fc] text-slate-600'}`} role="status">{text}</div>
 }
 
 export default function App() {
@@ -93,7 +95,7 @@ function RoutedPage() {
   if (reportMatch) {
     document.title = 'FormPilot · 训练报告'
     return (
-      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-[#f5f7fa] px-4 text-sm font-semibold text-slate-600" role="status">正在读取训练报告…</div>}>
+      <Suspense fallback={<WebLoading text="正在读取训练报告…" />}>
         <TrainingReportPage sessionId={decodeURIComponent(reportMatch[1])} />
       </Suspense>
     )
@@ -102,7 +104,7 @@ function RoutedPage() {
   if (pathname === HISTORY_PATH) {
     document.title = 'FormPilot · 我的训练'
     return (
-      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-[#f5f7fa] px-4 text-sm font-semibold text-slate-600" role="status">正在读取我的训练…</div>}>
+      <Suspense fallback={<WebLoading text="正在读取我的训练…" />}>
         <TrainingHistoryPage />
       </Suspense>
     )
@@ -112,7 +114,7 @@ function RoutedPage() {
   if (workshopRoute) {
     document.title = workshopRoute.kind === 'train' ? 'FormPilot · 我的动作训练' : 'FormPilot · 动作工坊'
     return (
-      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-[#f6f9fc] px-4 text-sm font-semibold text-slate-600" role="status">正在打开动作工坊…</div>}>
+      <Suspense fallback={<WebLoading text="正在打开动作工坊…" />}>
         <WorkshopRoutePage route={workshopRoute} />
       </Suspense>
     )
@@ -122,7 +124,7 @@ function RoutedPage() {
   if (routineRoute) {
     document.title = 'FormPilot · 跟练课程'
     return (
-      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-[#f6f9fc] px-4 text-sm font-semibold text-slate-600" role="status">正在打开跟练课程…</div>}>
+      <Suspense fallback={<WebLoading text="正在打开跟练课程…" />}>
         <RoutineRoutePage route={routineRoute} />
       </Suspense>
     )

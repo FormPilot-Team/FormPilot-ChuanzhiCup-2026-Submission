@@ -120,3 +120,9 @@ export function isTrainingRoute(pathname: string, search: string): boolean {
   const params = new URLSearchParams(search)
   return LEGACY_TRAINING_PARAMS.some((key) => params.has(key))
 }
+
+/** Training pages run the camera on a dark immersive shell; their loading placeholder (and public/boot-theme.js) is dark too. */
+export function isDarkRoute(pathname: string, search: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  return isTrainingRoute(path, search) || parseRoutineRoute(path)?.kind === 'train' || parseWorkshopRoute(path)?.kind === 'train'
+}
