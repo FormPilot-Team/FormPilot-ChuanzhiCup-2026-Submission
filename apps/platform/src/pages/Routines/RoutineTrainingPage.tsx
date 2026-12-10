@@ -26,6 +26,7 @@ import { routineExitPhase } from '../../features/training/trainingExit'
 import { cn } from '../../lib/cn'
 import { RoutineCompleteDialog } from './RoutineCompleteDialog'
 import { useRoutineRuntime, type RoutineRuntime } from './useRoutineRuntime'
+import '../../styles/routines-issue79.css'
 
 function stateText(runtime: RoutineRuntime): string {
   if (runtime.sessionStatus === 'paused') return '已暂停'
@@ -134,6 +135,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
     : undefined
   return (
     <ImmersiveShell
+      className="fp-routine-training"
       testId="routine-training-shell"
       topBar={(
         <ImmersiveTopBar

@@ -21,8 +21,13 @@ const armCloseEvent = async (page: Page) => {
 }
 
 test.describe('8G onboarding', () => {
-  test('A: first launch shows the guide once; finishing it returns to the Mode Hub and survives reload', async ({ page }) => {
+  test('A: first launch is unobstructed; the help guide can be opened and completed manually', async ({ page }) => {
     await page.goto('/')
+    await expect(page.getByTestId('home-get-started')).toBeInViewport()
+    await expect(dialog(page)).toBeHidden()
+    expect(await storedOnboarding(page)).toBeNull()
+
+    await page.getByTestId('web-help').click()
     await expect(dialog(page)).toBeVisible()
     await expect(step(page)).toHaveAttribute('data-step', 'welcome')
     await expect(page.getByRole('heading', { name: '欢迎使用 FormPilot' })).toBeVisible()
@@ -51,6 +56,7 @@ test.describe('8G onboarding', () => {
 
   test('gesture tutorial pages carry the exact user-facing gesture copy', async ({ page }) => {
     await page.goto('/')
+    await page.getByTestId('web-help').click()
     await page.getByRole('button', { name: '下一步' }).click()
     await expect(step(page)).toContainText('开始 / 继续训练')
     await expect(step(page)).toContainText('双手在胸前合拢并保持约 1.2 秒，即可开始或继续训练。')
@@ -66,6 +72,7 @@ test.describe('8G onboarding', () => {
 
   test('Escape, the close button and 跳过 all close the guide and count as seen', async ({ page }) => {
     await page.goto('/')
+    await page.getByTestId('web-help').click()
     await expect(dialog(page)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog(page)).toBeHidden()
@@ -75,14 +82,14 @@ test.describe('8G onboarding', () => {
     await expect(dialog(page)).toBeHidden()
 
     await page.evaluate((key) => localStorage.removeItem(key), ONBOARDING_STORAGE_KEY)
-    await page.reload()
+    await page.getByTestId('web-help').click()
     await expect(dialog(page)).toBeVisible()
     await page.getByRole('button', { name: '关闭使用说明' }).click()
     await expect(dialog(page)).toBeHidden()
     await recordedOnboarding(page).toMatchObject({ outcome: 'dismissed' })
 
     await page.evaluate((key) => localStorage.removeItem(key), ONBOARDING_STORAGE_KEY)
-    await page.reload()
+    await page.getByTestId('web-help').click()
     await page.getByRole('button', { name: '跳过' }).click()
     await expect(dialog(page)).toBeHidden()
     await recordedOnboarding(page).toMatchObject({ outcome: 'dismissed' })

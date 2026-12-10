@@ -1,5 +1,6 @@
-import { type Ref } from 'react'
+import { useCallback, useRef, useState, type Ref } from 'react'
 import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react'
+import type { PresenterAsset } from '../../features/demo/demoPresenter'
 import { DIGITAL_HUMAN_ASPECT } from '../../features/demo/useRoutinePresenter'
 import { VIDEO_FAILURE_TEXT, videoDiagnosticsRows } from '../../features/diagnostics/videoDiagnostics'
 import { WUQINXI_RELAXATION_CUE, WUQINXI_RELAXATION_START } from '../../features/routines/playback'
@@ -8,12 +9,41 @@ import { cn } from '../../lib/cn'
 import type { RoutineRuntime } from '../../pages/Routines/useRoutineRuntime'
 import { DiagnosticsDetails } from '../diagnostics/DiagnosticsDetails'
 import { ROUTINE_ACCENT } from '../routines/routineTheme'
-import { DigitalHumanMedia } from './DigitalHumanMedia'
+import { DigitalHumanMedia, type DigitalMediaStatus } from './DigitalHumanMedia'
+
+/** A separate player lets users preview the move while the training player stays at the assessment cursor. */
+function PreparationPreview({ media, start, end, mediaEnd }: { media: PresenterAsset; start: number; end: number; mediaEnd: number }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [status, setStatus] = useState<DigitalMediaStatus>('loading')
+  const getPosition = useCallback(() => start, [start])
+  const onFailure = useCallback(() => setStatus('loading'), [])
+
+  return (
+    <div className="routine-preparation-preview absolute inset-0" data-ready={status === 'ready'}>
+      <DigitalHumanMedia
+        media={media}
+        videoRef={videoRef}
+        getPosition={getPosition}
+        onStatus={setStatus}
+        onFailure={onFailure}
+        playing
+        playableEnd={mediaEnd}
+        previewLoop={{ start, end }}
+        visible={status === 'ready'}
+        testId="routine-preparation-preview"
+      />
+    </div>
+  )
+}
 
 export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; mediaRef: Ref<HTMLDivElement> }) {
   const { program, chapter, stageStatus, stageTime, relaxation, presenter, courseSnapshot } = runtime
   const paused = courseSnapshot.state === 'PAUSED'
   const playing = runtime.stagePlaying && stageStatus === 'ready'
+  const previewEnd = Math.min(chapter.endSeconds, runtime.mediaEnd)
+  const previewing = stageStatus === 'ready' && !relaxation && courseSnapshot.state === 'PREPARING'
+    && runtime.sessionStatus === 'active' && (runtime.cameraMode === 'live' || runtime.cameraMode === 'demo')
+    && previewEnd > chapter.startSeconds
   const accent = ROUTINE_ACCENT[program.accent]
   const chapterLength = chapter.endSeconds - chapter.startSeconds
   const chapterElapsed = Math.min(chapterLength, Math.max(0, stageTime - chapter.startSeconds))
@@ -55,6 +85,9 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
             visible={stageStatus === 'ready'}
             testId="routine-stage-video"
           />
+        ) : null}
+        {previewing && presenter.media ? (
+          <PreparationPreview key={presenter.media.src} media={presenter.media} start={chapter.startSeconds} end={previewEnd} mediaEnd={runtime.mediaEnd} />
         ) : null}
         {relaxation ? (
           <div className="imm-relaxation" data-testid="routine-relaxation" data-relaxation-start={WUQINXI_RELAXATION_START}>
