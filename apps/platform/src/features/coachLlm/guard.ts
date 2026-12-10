@@ -142,7 +142,10 @@ export function validateAnswer(answer: string, context: ValidationContext): Answ
     && !/(不包含|没有|不在|无法推荐|不能推荐|未包含|不提供)/u.test(text)) issues.push('OUT_OF_CATALOGUE')
   if (context.usedRecordTools || context.usedRecommendation) {
     const grounded = `${context.toolText} ${context.question} ${questionNumbers(context.question)} 100 0`
-    const ungrounded = claimNumbers(text).filter((value) => !grounded.includes(value))
+    // A plan's own minutes (「先练 2 分钟」「共约 8 分钟」) are a schedule, not a claim about the user's records: without
+    // record tools they need no source (2026-12-10 evaluation: summed durations were rejected).
+    const claims = context.usedRecordTools ? text : text.replace(PLAN_MINUTES, '')
+    const ungrounded = [...overBudget(text, context), ...claimNumbers(claims).filter((value) => !grounded.includes(value))]
     if (ungrounded.length) issues.push(`UNGROUNDED_NUMBER:${ungrounded.slice(0, 3).join(',')}`)
   }
   // Unknown citation markers are removed (a soft fix); they never count as evidence.
@@ -156,6 +159,17 @@ export function validateAnswer(answer: string, context: ValidationContext): Answ
   return { ok: hard.length === 0, issues, text }
 }
 
+/** Plan minutes above the time the user said they have (「大概有十五分钟」 → nothing over 15); a length quoted from the tools (「整套约 12 分钟」) is a fact, not a plan. */
+function overBudget(text: string, context: ValidationContext): string[] {
+  if (context.usedRecordTools) return []
+  // Without a time from the user, a plan may not run longer than the recommended items add up to (「每天练 45 分钟」 is invented).
+  const budget = /分钟/u.test(context.question)
+    ? Math.max(0, ...(`${context.question} ${questionNumbers(context.question)}`.match(/\d+(?:\.\d+)?/gu) ?? []).map(Number))
+    : [...context.toolText.matchAll(/约 (\d+) 分钟/gu)].reduce((sum, match) => sum + Number(match[1]), 0)
+  return [...text.matchAll(PLAN_MINUTES)].flatMap((match) => match[0].match(/\d+(?:\.\d+)?/gu) ?? []).filter((value) => Number(value) > budget && !context.toolText.includes(`${value} 分钟`))
+}
+
+const PLAN_MINUTES = /\d+(?:\.\d+)?\s*(?:[–\-~～到至]\s*\d+(?:\.\d+)?\s*)?分钟/gu
 const BOILERPLATE = /(医学概率|工程建议|改善效果.{0,4}核验)/u
 const NO_RECORDS = /(没有附带|未附带|未读取到|没有读取到)(你的)?训练记录/u
 const BULLET = /^\s*(-|\d+\.|·)\s*/u
