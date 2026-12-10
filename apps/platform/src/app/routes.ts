@@ -124,5 +124,5 @@ export function isTrainingRoute(pathname: string, search: string): boolean {
 /** Training pages run the camera on a dark immersive shell; their loading placeholder (and public/boot-theme.js) is dark too. */
 export function isDarkRoute(pathname: string, search: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  return isTrainingRoute(path, search) || parseRoutineRoute(path)?.kind === 'train' || parseWorkshopRoute(path)?.kind === 'train'
+  return isTrainingRoute(path, search) || ['entry', 'train'].includes(parseRoutineRoute(path)?.kind ?? '') || parseWorkshopRoute(path)?.kind === 'train'
 }
