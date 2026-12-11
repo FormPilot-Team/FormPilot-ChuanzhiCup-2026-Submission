@@ -13,3 +13,6 @@ test-results-web-v1-visual
 dist-public-demo
 dist-public-demo-deploy
 test-results-package-smoke
+
+# local coach voice service cache (scripts/voice/tts-server.py)
+.voice-cache/
