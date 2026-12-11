@@ -54,7 +54,8 @@ test('Routine A: Home and the 功法训练 board lead to every routine, its entr
   await expect(page).toHaveURL(/\/routines\/baduanjin\/train$/)
   await expect(page.getByRole('heading', { level: 1, name: '八段锦 · 整套跟练' })).toBeVisible()
   await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-stage-status', 'ready', { timeout: 20_000 })
-  await expect(page.getByTestId('routine-stage-video')).toHaveAttribute('src', '/assets/routines/baduanjin-standard.mp4')
+  // Digital-human demo when its media is present, else the standard video.
+  await expect(page.getByTestId('routine-stage-video')).toHaveAttribute('src', /^\/assets\/routines\/(digital-human\/baduanjin\/.+\.webm|baduanjin-standard\.mp4)$/)
   await expect(page.getByRole('button', { name: '启用摄像头' })).toBeVisible()
   await expect(routineState(page)).toContainText('启用摄像头后开始')
 
@@ -169,7 +170,8 @@ test('Routine F: ending early saves an incomplete record and its report shows th
   await expect(page.getByTestId('report-summary')).toHaveAttribute('data-report-kind', 'routine')
   await expect(page.getByRole('heading', { level: 1, name: '八段锦跟练报告' })).toBeVisible()
   await expect(page.getByTestId('report-summary')).toContainText('本次跟练未完整完成')
-  await expect(page.getByTestId('routine-report-chapter-bdj-open')).toContainText('跟练')
+  await expect(page.getByTestId('routine-report-chapter-bdj-open')).toContainText('预备势')
+  await expect(page.getByTestId('routine-report-chapter-bdj-open')).toContainText(/\d+%/)
   await page.getByTestId('routine-report-notes').locator('summary').click()
   await expect(page.getByTestId('routine-report-notes')).toContainText('测试模式')
   await page.reload()
@@ -231,7 +233,8 @@ test('Routine I: History, Home and the report route show saved routine records',
   await expect(list.locator('article')).toHaveCount(2)
   await page.getByTestId('history-card-routine-e2e-full').click()
   await expect(page).toHaveURL(/\/report\/routine-e2e-full$/)
-  await expect(page.getByTestId('routine-report-focus')).toContainText('重点复习「第二式 · 左右开弓似射雕」')
+  await expect(page.getByTestId('routine-report-focus')).toContainText('最主要的问题')
+  await expect(page.getByTestId('routine-report-focus')).toContainText('第二式 · 左右开弓似射雕')
   // Web V1: Home's 最近训练记录 lists the record and links to its report.
   await page.goto('/')
   await expect(page.getByTestId('home-recent')).toContainText('八段锦 · 整套跟练')
@@ -240,6 +243,9 @@ test('Routine I: History, Home and the report route show saved routine records',
 
 test('Routine J: the real camera pipeline follows the standard video', async ({ page }) => {
   test.setTimeout(90_000)
+  // The fake camera replays the original standard video, which is not shipped with the repository (licence pending).
+  const standard = await page.request.get('/assets/routines/baduanjin-standard.mp4')
+  test.skip(!(standard.headers()['content-type'] ?? '').startsWith('video/'), 'baduanjin-standard.mp4 is not present in this checkout')
   const errors = collectPageErrors(page)
   await page.addInitScript((source) => {
     const fake = async () => {
@@ -257,7 +263,8 @@ test('Routine J: the real camera pipeline follows the standard video', async ({ 
   await page.goto('/routines/baduanjin/train')
   await expect(page.getByTestId('routine-stage')).toHaveAttribute('data-stage-status', 'ready', { timeout: 20_000 })
   await page.getByRole('button', { name: '启用摄像头' }).click()
-  await expect(page.getByText(/摄像头已连接/)).toBeVisible({ timeout: 30_000 })
+  // The status chip text is hidden at narrower widths; its data attribute is not.
+  await expect(page.locator('[data-camera-status]')).toHaveAttribute('data-camera-status', 'live', { timeout: 30_000 })
   await page.evaluate(() => { (window as TestWindow).__gestureTestPose = 'start' })
   await expectCourseState(page, 'ACTIVE')
   await page.evaluate(() => {
@@ -291,7 +298,7 @@ test('Routine K: routine pages stay inside the target viewports', async ({ page 
 test('Routine L: controls are real, labelled buttons and the end dialog keeps keyboard focus', async ({ page }) => {
   await page.goto('/routines/baduanjin/train?fixture=synthetic')
   await expectCourseState(page, 'ACTIVE')
-  await expect(page.getByRole('button', { name: '关闭视频原声' }).or(page.getByRole('button', { name: '开启视频原声' }))).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(静音|开启语音|语音不可用)$/ })).toBeVisible()
   await expect(page.getByRole('button', { name: '跳到第一式 · 两手托天理三焦' })).toBeEnabled()
   await page.getByRole('button', { name: '结束训练' }).focus()
   await page.keyboard.press('Enter')

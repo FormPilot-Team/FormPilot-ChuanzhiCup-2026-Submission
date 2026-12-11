@@ -64,19 +64,15 @@ test('AI Coach B: free input is matched simply, and anything else is declined wi
   await expect(panel(page).getByRole('button', { name: '发送问题' })).toBeDisabled()
 })
 
-test('AI Coach C: on a report the questions and answers switch to that report', async ({ page }) => {
+test('AI Coach C: a report hands over to the AI Coach page instead of a floating widget', async ({ page }) => {
   await seed(page, SESSION_STORAGE_KEY, [FIRST_SESSION])
   await page.goto(`/report/${FIRST_SESSION.id}`)
-  await trigger(page).click()
-  await expect(panel(page)).toHaveAttribute('data-page', 'report')
-  await expect(panel(page).getByRole('group', { name: '你可以问：' }).getByRole('button')).toHaveText(['我这次表现怎么样？', '为什么是这个分数？', '最大的问题是什么？', '和上次相比有进步吗？', '下次应该重点练什么？'])
-  await panel(page).getByRole('button', { name: '我这次表现怎么样？' }).click()
-  await expect(log(page)).toContainText('综合评分')
-  await panel(page).getByRole('button', { name: '和上次相比有进步吗？' }).click()
-  await expect(log(page)).toContainText('这是第一条训练记录，暂无可对比的历史')
-  await panel(page).getByRole('button', { name: '下次应该重点练什么？' }).click()
-  await expect(log(page)).toContainText('下次目标')
-  await expect(log(page).getByText(/依据：.*训练报告/).first()).toBeVisible()
+  await expect(page.getByTestId('report-summary')).toBeVisible()
+  // Reports hide the floating AI Coach so it never covers report content (f7dfff4); the hero card links to /coach instead.
+  await expect(trigger(page)).toHaveCount(0)
+  await page.getByTestId('report-hero-ask-coach').click()
+  await expect(page).toHaveURL(`/coach?view=questions&from=report&session=${FIRST_SESSION.id}`)
+  await expect(page.getByTestId('coach-report-composer')).toContainText('来自训练报告')
 })
 
 test('AI Coach D: during a follow-along the coach reads the live match', async ({ page }) => {

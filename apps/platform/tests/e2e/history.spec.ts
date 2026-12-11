@@ -71,6 +71,7 @@ test('History E: a user can move History to Report and back to History', async (
   await page.goto('/history')
   await page.getByTestId('history-card-round-trip').getByRole('link').click()
   await expect(page).toHaveURL('/report/round-trip')
+  await page.getByText('更多操作').click()
   await page.getByRole('link', { name: '查看训练记录' }).click()
   await expect(page).toHaveURL('/history')
   await expect(page.getByTestId('history-card-round-trip')).toBeVisible()

@@ -67,6 +67,7 @@ test('Yijinjing closing exercise completes at the last visible frame and saves t
   expect(record.outcome).toBe('completed')
   expect(record.activity?.relaxationMs).toBe(0)
   await close(page).getByRole('button', { name: '查看跟练报告' }).click()
+  await page.getByTestId('routine-report-notes').locator('summary').click()
   await expect(page.getByTestId('routine-report-activity')).toBeVisible()
 })
 
@@ -86,6 +87,7 @@ test('Wuqinxi full-course closing starts on video, then completes the entire uns
   expect(record.activity?.assessmentMs).toBeLessThanOrEqual(record.activity!.demonstrationMs)
   expect(await records(page)).toHaveLength(1)
   await close(page).getByRole('button', { name: '查看跟练报告' }).click()
+  await page.getByTestId('routine-report-notes').locator('summary').click()
   const activity = page.getByTestId('routine-report-activity')
   await expect(activity).toContainText('自主收势放松')
   await expect(activity).toContainText('有效动作评估')

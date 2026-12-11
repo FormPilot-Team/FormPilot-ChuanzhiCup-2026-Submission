@@ -259,7 +259,7 @@ test.describe('8G free-training session semantics', () => {
     await expect(page.getByRole('list', { name: '评分趋势数据' }).getByRole('listitem')).toHaveCount(3)
 
     await page.goto(`/report/${session.id}`)
-    await page.getByRole('button', { name: '再次训练' }).click()
+    await page.getByTestId('report-next-again').click()
     await expect(page).toHaveURL(/\/train\?exercise=squat$/)
     await expect(page.getByRole('heading', { name: '自由训练 · 徒手深蹲专项' })).toBeVisible()
   })

@@ -74,17 +74,14 @@ test('Scoring v2 A: a warm-up report explains each exercise score by its parts, 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('Scoring v2 B: the AI Coach answers “为什么是这个分数？” from the same evidence', async ({ page }) => {
+test('Scoring v2 B: the report answers “为什么是这个分数？” in place and hands the same record to the AI Coach', async ({ page }) => {
   await seed(page, SESSION_STORAGE_KEY, [warmUpSession()])
   await page.goto('/report/scoring-v2-warmup')
-  await page.getByTestId('ai-coach-trigger').click()
-  await page.getByTestId('ai-coach-panel').getByRole('button', { name: '为什么是这个分数？' }).click()
-  const log = page.getByTestId('ai-coach-log')
-  await expect(log).toContainText('综合评分')
-  await expect(log).toContainText('主要扣分在「')
-  await expect(log).toContainText('识别到的关节角度和位置')
-  await expect(log).toContainText('评价依据：')
-  await expect(log).not.toContainText('继续努力')
+  // The floating AI Coach is hidden on reports (f7dfff4). The intent answer itself is covered by tests/scoring-v2-warmup.test.ts.
+  await expect(page.getByTestId('ai-coach-trigger')).toHaveCount(0)
+  const explanation = page.getByTestId('report-score-explanation')
+  await expect(explanation).toContainText('为什么是这个分数')
+  await expect(page.getByTestId('report-hero-ask-coach')).toHaveAttribute('href', '/coach?view=questions&from=report&session=scoring-v2-warmup')
 })
 
 test('Scoring v2 C: a routine report shows 动作规范评价 apart from 跟练相似度, with phase evidence', async ({ page }) => {

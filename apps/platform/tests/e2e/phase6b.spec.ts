@@ -17,7 +17,9 @@ test('completed fast course opens an honestly scoped reloadable training report'
   await expect(shoulderSummary).not.toContainText(/\d+\s*分/)
   for (const exerciseId of SCORED_EXERCISE_IDS) await expect(page.getByTestId(`exercise-report-${exerciseId}`)).toBeVisible()
   await expect(page.getByTestId('report-top-issues')).toBeVisible()
-  await expect(page.getByTestId('report-recommendations')).toContainText('下次训练重点')
+  // With no priority issue and no next focus the empty 下次训练重点 panel is not rendered; the hero card still says what to do next.
+  await expect(page.getByTestId('report-recommendations')).toHaveCount(0)
+  await expect(page.getByRole('article', { name: '下一步做什么' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
   await page.getByTestId('report-summary').screenshot({ path: 'test-results/regression-screenshots/phase6b/report-overview.png' })
@@ -25,7 +27,6 @@ test('completed fast course opens an honestly scoped reloadable training report'
   await page.getByTestId('exercise-report-overhead_raise').locator('summary').click()
   await page.getByTestId('report-exercises').screenshot({ path: 'test-results/regression-screenshots/phase6b/report-exercises.png' })
   await page.getByTestId('report-top-issues').screenshot({ path: 'test-results/regression-screenshots/phase6b/report-top-issues.png' })
-  await page.getByTestId('report-recommendations').screenshot({ path: 'test-results/regression-screenshots/phase6b/report-recommendations.png' })
 
   await page.reload()
   await expect(page.getByTestId('report-summary')).toContainText('本次训练未完整完成')

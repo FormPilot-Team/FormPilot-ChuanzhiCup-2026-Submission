@@ -25,6 +25,8 @@ test('Routine analyzers: 专项分析 shows live while following and the report 
   expect(record.analysis?.chapters.map((item) => item.chapterId)).toEqual(['tjq-3'])
 
   await page.getByRole('button', { name: '查看跟练报告' }).click()
+  // The analyzer section sits in a collapsed fold card on the report.
+  await page.locator('summary', { hasText: '专项分析' }).click()
   const section = page.getByTestId('routine-report-analyzer')
   await expect(section).toContainText('专项分析 · 太极拳连续性')
   await expect(section.getByTestId('routine-analyzer-score')).not.toHaveText('—')
