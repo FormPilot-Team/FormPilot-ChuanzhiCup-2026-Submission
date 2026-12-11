@@ -117,30 +117,29 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
           </div>
         ) : null}
         {stageStatus === 'ready' && courseSnapshot.state === 'COUNTDOWN' ? (
-          <div className="absolute inset-0 grid place-items-center bg-slate-950/35" data-testid="routine-countdown">
-            <p className="rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm">即将开始</p>
+          <div className="absolute inset-0 grid place-items-center bg-slate-950/45" data-testid="routine-countdown">
+            <p className="routine-stage-overlay-pill">即将开始</p>
           </div>
         ) : null}
         {stageStatus === 'ready' && paused && !relaxation ? (
-          <div className="absolute inset-0 grid place-items-center bg-slate-950/35" data-testid="routine-stage-paused">
-            <p className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm">
-              <Pause size={16} aria-hidden="true" />{runtime.sessionStatus === 'paused' ? '示范已暂停' : '已自动暂停，回到画面后继续'}
+          <div className="absolute inset-0 grid place-items-center bg-slate-950/45" data-testid="routine-stage-paused">
+            <p className="routine-stage-overlay-pill">
+              <Pause size={22} aria-hidden="true" />{runtime.sessionStatus === 'paused' ? '示范已暂停' : '已自动暂停，回到画面后继续'}
             </p>
           </div>
         ) : null}
       </div>
       <div className="imm-guidance imm-caption" data-testid="routine-stage-caption">
         <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 items-baseline gap-2">
-            <b className="shrink-0 text-sm text-white">{chapter.kind === 'form' ? chapter.name : chapter.label}</b>
-            <span className="min-w-0 truncate text-xs text-slate-300" title={chapter.cue}>{relaxation ? '按文字或语音引导完成收势' : chapter.cue}</span>
-          </p>
-          <div className="imm-hide-sm mt-1.5 flex min-w-0 items-center gap-2 text-[11px] text-slate-400">
-            <span className="shrink-0">本段</span>
-            <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div className="flex min-w-0 items-baseline justify-between gap-3">
+            <b className="routine-caption-title min-w-0 truncate text-white">{chapter.kind === 'form' ? chapter.name : chapter.label}</b>
+            <span className="routine-caption-time imm-hide-sm shrink-0 tabular-nums text-slate-400">{formatClock(chapterElapsed)} / {formatClock(chapterLength)}</span>
+          </div>
+          <p className="routine-caption-cue text-pretty text-slate-200" title={chapter.cue}>{relaxation ? '按文字或语音引导完成收势' : chapter.cue}</p>
+          <div className="imm-hide-sm mt-2 flex min-w-0 items-center" aria-hidden="true">
+            <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
               <div className={cn('h-full rounded-full', accent.fill)} style={{ width: (chapterLength > 0 ? chapterElapsed / chapterLength * 100 : 0) + '%' }} />
             </div>
-            <span className="shrink-0 tabular-nums">{formatClock(chapterElapsed)} / {formatClock(chapterLength)}</span>
           </div>
         </div>
       </div>

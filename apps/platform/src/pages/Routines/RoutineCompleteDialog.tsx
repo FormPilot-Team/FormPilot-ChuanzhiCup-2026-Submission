@@ -21,8 +21,8 @@ export function RoutineCompleteDialog({ completion, program, scope }: RoutineCom
   return (
     <AlertDialog.Root open>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-30 bg-slate-900/20" />
-        <AlertDialog.Content className="fixed left-1/2 top-1/2 z-40 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-8 text-center shadow-xl" data-testid="routine-complete-dialog" data-outcome={completion.outcome}>
+        <AlertDialog.Overlay className="fixed inset-0 z-30 bg-slate-950/65 backdrop-blur-[2px]" />
+        <AlertDialog.Content className="routine-complete-dialog fixed left-1/2 top-1/2 z-40 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-8 text-center shadow-2xl" data-testid="routine-complete-dialog" data-outcome={completion.outcome}>
           <AlertDialog.Title className="text-balance text-2xl font-bold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-3 space-y-1 text-pretty text-sm text-slate-500">
             <span className="block font-semibold text-slate-800">{status}</span>
