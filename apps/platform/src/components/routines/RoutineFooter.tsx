@@ -48,18 +48,29 @@ export function RoutineFooter({
   const chapterLength = Math.max(0, chapter.endSeconds - chapter.startSeconds)
   const scopeStart = chapters[0]?.startSeconds ?? 0
   const chapterElapsed = Math.min(chapterLength, Math.max(0, scopeStart + elapsedSeconds - chapter.startSeconds))
+  // Keep display countdown consistent with formatClock(chapterLength) (which floors totalSeconds).
+  const chapterTotalDisplay = Math.floor(chapterLength)
+  const chapterElapsedDisplay = Math.min(chapterTotalDisplay, Math.floor(Math.max(0, chapterElapsed)))
+  const chapterRemainingDisplay = Math.max(0, chapterTotalDisplay - chapterElapsedDisplay)
   return (
     <section className="imm-rail" aria-label="训练控制" data-testid="routine-footer">
-      <div className="min-w-0" data-testid="routine-next-chapter">
-        <p className="text-xs text-slate-400">
-          <span data-testid="routine-current-chapter" className="font-semibold text-slate-200">{chapterDisplayName(chapter)}</span>
-          {!finished ? <> · 本段剩余 <b className="tabular-nums text-white">{formatClock(Math.ceil(Math.max(0, chapterLength - chapterElapsed)))}</b></> : null}
-        </p>
-        <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm font-bold text-white" title={next ? chapterDisplayName(next) : undefined}>
-          <SkipForward size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
-          <span className="truncate">{next ? `下一段 · ${chapterDisplayName(next)}` : finished ? '课程进度已到终点' : chapters.length === 1 ? '单独练习本段' : '这是最后一段'}</span>
-        </p>
-        <p className="mt-0.5 text-xs tabular-nums text-slate-400"><span data-testid="routine-chapters-done">第 {Math.max(1, currentIndex + 1)} / {chapters.length} 段</span> · <span data-testid="routine-elapsed">{formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}</span></p>
+      <div className="min-w-0 routine-rail-info" data-testid="routine-next-chapter">
+        <div className="routine-rail-primary">
+          {!finished ? (
+            <span className="routine-rail-remain-group">
+              <span className="routine-rail-remain-label">本段剩余</span>
+              <b className="routine-rail-countdown tabular-nums text-white" data-testid="routine-chapter-remaining">{formatClock(chapterRemainingDisplay)}</b>
+            </span>
+          ) : null}
+          <span data-testid="routine-current-chapter" className="routine-rail-chapter truncate">{chapterDisplayName(chapter)}</span>
+        </div>
+        <div className="routine-rail-meta">
+          <p className="routine-rail-next flex min-w-0 items-center gap-1.5 truncate text-slate-300" title={next ? chapterDisplayName(next) : undefined}>
+            <SkipForward size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
+            <span className="truncate">{next ? `下一段 · ${chapterDisplayName(next)}` : finished ? '课程进度已到终点' : chapters.length === 1 ? '单独练习本段' : '这是最后一段'}</span>
+          </p>
+          <p className="routine-rail-clock tabular-nums text-slate-400"><span data-testid="routine-chapters-done">第 {Math.max(1, currentIndex + 1)} / {chapters.length} 段</span> · <span data-testid="routine-elapsed">{formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}</span></p>
+        </div>
       </div>
 
       <div className="min-w-0">
@@ -86,7 +97,7 @@ export function RoutineFooter({
                   <span className={cn('relative block h-3.5 overflow-hidden rounded-md', itemDone ? 'bg-[#91e6d2]' : current ? 'bg-sky-300/30' : 'bg-white/[0.13]', canJump && !current && 'group-hover:bg-white/25')} aria-hidden="true">
                     {current ? <span className={cn('absolute inset-y-0 left-0 rounded-md', accent.fill)} style={{ width: `${share * 100}%` }} /> : null}
                   </span>
-                  <span className={cn('imm-hide-sm mt-2 flex min-w-0 items-center gap-1 truncate text-sm', current ? 'font-bold text-white' : 'text-slate-400')}>
+                  <span className={cn('imm-hide-sm routine-step-label mt-1.5 flex min-w-0 items-center gap-1 truncate', current ? 'is-current font-bold text-white' : 'text-slate-400')}>
                     {itemDone && !current ? <Check size={11} className="shrink-0" aria-hidden="true" /> : null}
                     <span className="truncate">{stepMark(item)}{item.kind === 'form' ? ` ${item.name.slice(0, 4)}` : ''}</span>
                   </span>
@@ -122,8 +133,8 @@ export function RoutineFooter({
         <AlertDialog.Root>
           <AlertDialog.Trigger asChild><button type="button" disabled={!canControl} aria-label="结束训练" className="imm-round"><Square size={17} fill="currentColor" aria-hidden="true" /><span className="imm-control-label imm-hide-md">结束</span></button></AlertDialog.Trigger>
           <AlertDialog.Portal>
-            <AlertDialog.Overlay className="fixed inset-0 z-40 bg-slate-950/50" />
-            <AlertDialog.Content className="routine-end-dialog fixed left-1/2 top-1/2 z-50 w-[min(92vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-6 shadow-xl">
+            <AlertDialog.Overlay className="fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-[2px]" />
+            <AlertDialog.Content className="routine-end-dialog fixed left-1/2 top-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-7 shadow-2xl">
               <AlertDialog.Title className="text-balance text-lg font-bold text-slate-900">确认结束本次跟练？</AlertDialog.Title>
               <AlertDialog.Description className="mt-2 text-pretty text-sm leading-6 text-slate-500">当前正在进行 {chapterDisplayName(chapter)}，已跟练 {formatClock(elapsedSeconds)}。结束后会保存已完成的部分，并标记为未完成。</AlertDialog.Description>
               <div className="mt-6 flex justify-end gap-3"><AlertDialog.Cancel asChild><button type="button" className="secondary-button">继续训练</button></AlertDialog.Cancel><AlertDialog.Action asChild><button type="button" onClick={onEnd} className="danger-button">结束并保存</button></AlertDialog.Action></div>
