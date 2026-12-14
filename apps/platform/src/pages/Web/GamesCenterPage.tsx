@@ -96,7 +96,12 @@ export function GamesCenterPage() {
             <span role="status" data-testid="games-service" className="text-sm tabular-nums">{notice || (games === null ? '正在检查体感游戏服务…' : games.length ? '已点亮 ' + games.filter(id => visited.has(id)).length + ' / ' + games.length + ' 个地点' : '本机未安装海岛游戏包')}</span>
           </header>
           <section className="island-map" aria-label="选择岛上的地点">
-            <img src="/web-v1/game/island.png" alt="海岛地图" width="3840" height="2160"/>
+            <div className="relative col-span-full">
+              <img src="/web-v1/game/island.png" alt="海岛地图" width="3840" height="2160"/>
+              <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 3840 2160">
+                {ISLAND_GAMES.map(game => <polygon key={game.id} points={game.points} fill="transparent" className="cursor-pointer" onClick={() => select(game)} />)}
+              </svg>
+            </div>
             {ISLAND_GAMES.map(game => (
               <button key={game.id} type="button" className="island-place" style={{ left: game.x + '%', top: game.y + '%' }}
                 onClick={() => select(game)} data-testid={'game-start-' + game.id}>

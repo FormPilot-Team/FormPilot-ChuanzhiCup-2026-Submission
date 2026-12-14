@@ -9,9 +9,8 @@
 }
 .island-place::after { content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:8px solid transparent; border-top-color:#106955; }
 .fpw .island-place:is(:hover,:focus-visible) { background:#106955; color:white; outline:3px solid white; }
-@media (max-width: 700px) {
+@media (max-width: 790px) {
   .island-map { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
-  .island-map img { grid-column:1/-1; }
   .fpw .island-place { position:static; transform:none; justify-content:center; font-size:14px; padding:6px; }
   .island-place::after { display:none; }
 }

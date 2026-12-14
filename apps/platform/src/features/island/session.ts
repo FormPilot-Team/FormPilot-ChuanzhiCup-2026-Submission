@@ -33,13 +33,14 @@ export interface GameResult {
   islandItems?: Record<string, number>
 }
 
+// Hit areas from neon 2026-12-15 v2 in the original 3840 × 2160 space. Labels sit above the landmarks.
 export const ISLAND_GAMES = [
-  { id: 'english-touch', title: '指尖单词探险', place: '海风绘本屋', action: 'word-touch', x: 25, y: 25 },
-  { id: 'color-match', title: '同色出击', place: '色彩集市', action: 'color-touch', x: 56, y: 28 },
-  { id: 'racing', title: '城市赛车', place: '环岛公路', action: 'racing', x: 43, y: 61 },
-  { id: 'apple', title: '摘苹果', place: '山麓果园', action: 'reach', x: 36, y: 38 },
-  { id: 'boating', title: '林间划船', place: '西岸芦苇湾', action: 'row', x: 15, y: 52 },
-  { id: 'archery', title: '林间射箭', place: '东岸广场', action: 'aim', x: 81, y: 53 },
+  { id: 'english-touch', title: '指尖单词探险', place: '海风绘本屋', action: 'word-touch', x: 23.91, y: 18, points: '695,330 1140,330 1140,705 695,705' },
+  { id: 'color-match', title: '同色出击', place: '色彩集市', action: 'color-touch', x: 56.38, y: 28, points: '1740,455 2590,455 2590,740 1740,740' },
+  { id: 'racing', title: '城市赛车', place: '海边赛车道', action: 'racing', x: 60.29, y: 13, points: '1760,350 2020,215 2480,165 2755,315 2765,520 2620,585 2505,445 1890,445' },
+  { id: 'apple', title: '摘苹果', place: '果园', action: 'reach', x: 34.69, y: 35, points: '1155,535 1565,555 1620,745 1310,920 1045,775 1055,620' },
+  { id: 'boating', title: '林间划船', place: '划船码头', action: 'row', x: 53.33, y: 86, points: '1935,1605 2145,1615 2330,1860 2295,2065 1955,2110 1855,2020 1765,1825' },
+  { id: 'archery', title: '林间射箭', place: '射箭场', action: 'aim', x: 14.06, y: 32, points: '390,570 560,520 695,525 695,745 385,755' },
 ]
 
 export type IslandGame = typeof ISLAND_GAMES[number]
