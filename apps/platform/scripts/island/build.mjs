@@ -75,6 +75,17 @@ function trio() {
     // The package normally opens its own hub. Keep the native intro, calibration, game, result and replay.
     patch(main, 'W.useState(he.game)', 'W.useState(window.island?.launch.gameId ?? he.game)')
     patch(main, 'onHub:()=>l(null)', 'onHub:()=>window.island ? window.island.back() : l(null)')
+    if (id !== 'apple') {
+      const detector = id === 'boating' ? 'strokes' : 'draw'
+      const getter = id === 'boating' ? 'strokeState' : 'drawState'
+      const native = 'this.' + detector
+      // Keep calibration, tracking-loss pauses and the native game's scoring. Only substitute bound input events.
+      patch(main, native + '.update(r)', '(window.island?.launch.binding ? (window.island.control?.update(l,' +
+        native + '.options) ?? []) : ' + native + '.update(r))')
+      patch(main, getter + '(){return ' + native + '.state()}', getter + '(){const state=' + native +
+        '.state();return window.island?.control?.display(state) ?? state}')
+      patch(main, 'setDetectionActive(l){', 'setDetectionActive(l){if(!l)window.island?.control?.reset();')
+    }
     patch(main, 'this.round.start(l)', 'window.island?.begin(),this.round.start(l)')
     patch(main, 'this.emit({type:"end",result:l})',
       'window.island?.finish({score:l.score,durationMs:l.activeMs,accuracy:l.successRate,stability:l.motionQuality,' +

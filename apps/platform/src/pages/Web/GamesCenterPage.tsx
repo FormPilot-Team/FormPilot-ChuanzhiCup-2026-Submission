@@ -16,12 +16,16 @@ function recent() {
   try { return readGames(recordReader, Date.now()) } catch { return [] }
 }
 
-type PlayerWindow = Window & { island?: { release(): void } }
+type Workshop = typeof import('../../features/island/workshop')
+type PlayerWindow = Window & { island?: { release(): void; control?: ReturnType<Workshop['workshopController']> } }
 export function GamesCenterPage() {
   const [games, setGames] = useState<string[] | null>(null)
   const [selected, select] = useState(() => typeof window === 'undefined' ? undefined : islandGame(new URLSearchParams(location.search).get('game')))
   const [launch, setLaunch] = useState<GameLaunch>()
   const [history, setHistory] = useState(recent)
+  const [workshop, setWorkshop] = useState<Workshop>()
+  const [actions, setActions] = useState<ReturnType<Workshop['playableActions']>>([])
+  const [actionId, setActionId] = useState('')
   const [neonReady, setNeonReady] = useState(false)
   const [neon, setNeon] = useState(false)
   const [notice, setNotice] = useState('')
@@ -63,14 +67,34 @@ export function GamesCenterPage() {
     return () => window.removeEventListener('message', receive)
   }, [launch])
 
+  useEffect(() => {
+    if (selected?.id !== 'boating' && selected?.id !== 'archery') return
+    let active = true
+    void import('../../features/island/workshop').then(module => {
+      if (active) {
+        setWorkshop(module)
+        setActions(module.playableActions())
+      }
+    }).catch(() => { if (active) setNotice('工坊暂不可用，仍可使用原版动作。') })
+    return () => { active = false }
+  }, [selected])
+
+  const action = actions.find(item => item.id === actionId)
+  function connectAction() {
+    if (!workshop || !action || !launch?.binding) return
+    const child = player.current?.contentWindow as PlayerWindow | null
+    if (child?.island) child.island.control = workshop.workshopController(action, launch.gameId)
+  }
+
   function start(game: IslandGame) {
     setNotice('')
-    setLaunch({ gameId: game.id, mode: 'play', profileId: LOCAL_PROFILE, returnUrl: '/games' })
+    setLaunch({ gameId: game.id, mode: 'play', profileId: LOCAL_PROFILE, returnUrl: '/games', binding: workshop?.gameBinding(game.id, actionId) })
   }
   function leave() {
     const child = player.current?.contentWindow as PlayerWindow | null
     child?.island?.release()
     if (location.search) window.history.replaceState(null, '', '/games')
+    setActionId('')
     setLaunch(undefined)
     select(undefined)
   }
@@ -79,9 +103,9 @@ export function GamesCenterPage() {
     <main className="flex h-dvh flex-col bg-slate-950 text-white" data-testid="game-running">
       <header className="flex items-center gap-4 px-4 py-2">
         <button className="flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold text-slate-900" onClick={leave} data-testid="game-return"><ArrowLeft size={18}/>返回地图</button>
-        <span role="status" className="truncate text-sm tabular-nums">{notice || playing.title}</span>
+        <span role="status" className="truncate text-sm tabular-nums">{notice || (action ? playing.title + ' · 工坊动作「' + action.name + '」' : playing.title)}</span>
       </header>
-      <iframe className="min-h-0 w-full flex-1 border-0" ref={player} title={playing.title} allow="camera; fullscreen"
+      <iframe className="min-h-0 w-full flex-1 border-0" ref={player} onLoad={connectAction} title={playing.title} allow="camera; fullscreen"
         data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + '/index.html' + (neon && playing.id === 'racing' ? '?skin=neon' : '')} />
     </main>
   )
@@ -120,6 +144,17 @@ export function GamesCenterPage() {
             <div className="gc-dialog-head"><div><p className="gc-dialog-kicker">{selected.place}</p><h2 className="gc-dialog-title" id="game-dialog-title">{selected.title}</h2></div>
               <button className="gc-dialog-close" aria-label="关闭" onClick={leave}>×</button></div>
             <p className="gc-dialog-copy">请留出活动空间，量力而行。摄像头画面仅在本机处理。</p>
+            {(selected.id === 'boating' || selected.id === 'archery') && workshop && (
+              actions.length ? <div className="my-3">
+                <label className="flex items-center gap-2 text-sm">操控动作
+                  <select data-testid="island-action" className="min-w-0 flex-1 rounded-lg border p-2" value={actionId} onChange={event => setActionId(event.target.value)}>
+                    <option value="">原版动作</option>
+                    {actions.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                </label>
+                {action && <p className="gc-dialog-copy">按原提示完成校准。开局后，每完成一次合格的「{action.name}」{selected.id === 'boating' ? '交替划一桨。' : '触发一次游戏发射。'}</p>}
+              </div> : <a className="text-sm underline" href="/workshop">去动作工坊创建操控动作</a>
+            )}
             {selected.id === 'racing' && <label className="my-3 flex items-center gap-3 text-sm">
               赛车画风
               <select className="rounded-lg border p-2" value={neon ? 'neon' : 'original'} onChange={event => setNeon(event.target.value === 'neon')}>

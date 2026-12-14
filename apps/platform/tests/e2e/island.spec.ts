@@ -1,3 +1,5 @@
+import { islandAction } from '../helpers/islandAction'
+import { fixtureFrame } from '../../src/features/workshop/fixture'
 import { expect, test } from '@playwright/test'
 import { existsSync } from 'node:fs'
 
@@ -108,3 +110,38 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
   expect(rows[0].durationMs).toBeGreaterThanOrEqual(2000)
   expect(errors).toEqual([])
 })
+
+for (const id of ['boating', 'archery']) {
+  test(id + ' uses a saved workshop action on the existing input stream', async ({ page }) => {
+    test.setTimeout(90000)
+    test.skip(!existsSync('public/island/' + id + '/index.html'), 'Build requires ISLEWARD_ROOT')
+    await page.addInitScript(action => {
+      if (window === parent) localStorage.setItem('formpilot.custom-actions:v1', JSON.stringify({ schemaVersion: 1, actions: [action] }))
+      else history.replaceState(null, '', '?source=synthetic&duration=8&seed=7')
+    }, islandAction)
+    await page.goto('/games?game=' + id)
+    await page.getByTestId('island-action').selectOption(islandAction.id)
+    await page.getByTestId('game-launch').click()
+    const game = page.frameLocator('iframe')
+    await game.getByText('下一步', { exact: true }).click()
+    const child = page.frames().find(f => f.url().includes('/island/' + id))!
+    await child.waitForFunction('!!window.island?.control')
+    // Substitute only raw observations. Keep the workshop recognizer, native scoring and replay unchanged.
+    await child.evaluate(cycle => {
+      const { control } = (window as unknown as { island: { control: { update: (sample: object, options: object) => object[] } } }).island
+      const update = control.update
+      let tick = 0
+      control.update = (_, options) => {
+        const frame = cycle[tick % cycle.length]
+        return update({ frameTime: tick++ * 100, imageWidth: 1280, imageHeight: 720, landmarks: frame }, options)
+      }
+    }, Array.from({ length: 30 }, (_, i) => fixtureFrame('cycle', i * 100)!.landmarks))
+    await game.getByText('打开摄像头', { exact: true }).click()
+    await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 58000 })
+    if (process.env.ISLAND_EVIDENCE) await page.screenshot({ path: process.env.ISLAND_EVIDENCE + '/05-' + id + '.png' })
+    const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+    expect(rows[0]).toMatchObject({ gameId: id, actionType: 'workshop' })
+    expect(rows[0].score).toBeGreaterThan(0)
+    await page.getByTestId('game-return').click()
+  })
+}
