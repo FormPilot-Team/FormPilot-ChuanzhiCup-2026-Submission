@@ -4,6 +4,9 @@
   "version": "1.2.4",
   "type": "module",
   "scripts": {
+    "migration:android-assets": "node scripts/build-offline-transfer.mjs",
+    "migration:schema": "node scripts/write-transfer-schema.mjs",
+    "migration:android-preview": "node scripts/preview-offline-transfer.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --pretty false",

@@ -5,6 +5,7 @@ import { productName, productVersion } from '../../app/product'
 import { StatusPill, WebShell } from '../../components/web/WebShell'
 import { disableDemoData, enableDemoData, isDemoDataEnabled, subscribeDemoData } from '../../features/demoData/demoData'
 import { motionGamesBaseUrl } from '../../features/web/games'
+import { OfflineTransferPanel } from '../../components/settings/OfflineTransferPanel'
 
 type Permission = 'granted' | 'denied' | 'prompt' | 'unknown' | 'checking'
 
@@ -30,7 +31,7 @@ function usePermission(name: string): Permission {
   return state
 }
 
-/** 我的 → 设备与设置: real device / data status + isolated synthetic demo data toggle. */
+/** 我的 → 设备与设置: real device / data status + isolated demo data and offline history transfer. */
 export function SettingsPage() {
   const camera = usePermission('camera')
   const speech = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -106,6 +107,7 @@ export function SettingsPage() {
         {demoError ? <div className="fpw-alert" role="alert" style={{ marginTop: 12 }}>{demoError}</div> : null}
       </section>
 
+      <OfflineTransferPanel />
       <div className="notice" style={{ marginTop: 20 }}>FormPilot 提供运动练习建议，不做诊断，不替代医生或康复治疗师。出现疼痛、眩晕等不适请立即停止训练。</div>
       <p className="tiny" style={{ marginTop: 12 }} data-testid="product-version">{productName} {productVersion}</p>
     </WebShell>
