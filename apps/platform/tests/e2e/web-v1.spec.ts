@@ -267,33 +267,36 @@ test('Web V1 J: 动作工坊 opens from 训练中心 and 我的 under its correc
   await expect(page.getByTestId('web-nav-me')).toHaveAttribute('aria-current', 'page')
 })
 
-test('Web V1 K: with no game service the game center says it is not connected and offers only the way back', async ({ page, context }) => {
-  await context.route('http://127.0.0.1:5181/**', (route) => route.abort())
+test('Web V1 K: unavailable island games cannot start', async ({ page }) => {
+  await page.route('**/island/games.json', route => route.abort())
   await page.goto('/games')
-  await expect(page.getByTestId('games-service')).toContainText('体感游戏服务未启动')
+  await expect(page.getByTestId('games-service')).toContainText('未安装')
   await page.getByTestId('game-start-apple').click()
-  await expect(page.getByTestId('game-unavailable')).toContainText('尚未接入')
+  await expect(page.getByTestId('game-unavailable')).toContainText('缺少')
   await expect(page.getByTestId('game-launch')).toHaveCount(0)
   await page.getByTestId('game-return').click()
   await expect(page.getByTestId('game-dialog')).not.toHaveAttribute('open', '')
 })
 
-test('Web V1 L: with Motion Games Lab running, a game opens in its own window and closing it returns to the game center', async ({ page, context, request }) => {
-  const reachable = await request.get('http://127.0.0.1:5181/').then((response) => response.ok()).catch(() => false)
-  test.skip(!reachable, 'Motion Games Lab preview (pnpm --dir apps/motion-games-lab/app preview) is not running')
+test('Web V1 L: one round saves once, then returning releases the camera', async ({ page }) => {
+  await page.route('**/island/games.json', route => route.fulfill({ json: ['apple'] }))
+  await page.route('**/island/apple/index.html', route => route.fulfill({ contentType: 'text/html', body: `
+    <script>Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia: async () => ({
+      getTracks: () => [{stop: () => parent.document.title='released'}]
+    })}})</script><script src="/island-bridge.js"></script>
+    <button onclick="navigator.mediaDevices.getUserMedia(); island.begin(); island.finish({score:7}); island.finish({score:9})">结算</button>` }))
   await page.goto('/games')
-  await expect(page.getByTestId('games-service')).toContainText('已连接')
-  await page.getByTestId('game-start-archery').click()
-  const popupPromise = context.waitForEvent('page')
+  if (process.env.ISLAND_EVIDENCE) await page.screenshot({ path: process.env.ISLAND_EVIDENCE + '/01-map.png' })
+  await page.getByTestId('game-start-apple').click()
   await page.getByTestId('game-launch').click()
-  const popup = await popupPromise
-  await expect(popup).toHaveURL(/127\.0\.0\.1:5181\/\?game=archery$/)
-  await popup.waitForLoadState('domcontentloaded')
-  await expect(popup.locator('body')).toContainText('射箭', { timeout: 20_000 })
-  await expect(page.getByTestId('game-running')).toBeVisible()
-  await popup.close()
-  await expect(page.getByTestId('game-running')).toHaveCount(0, { timeout: 5_000 })
-  await expect(page.getByTestId('game-card-archery')).toBeVisible()
+  await page.frameLocator('iframe').getByText('结算').click()
+  await expect(page.getByTestId('game-running')).toContainText('7 分')
+  await page.getByTestId('game-return').click()
+  await expect(page).toHaveTitle('released')
+  await expect(page.getByTestId('game-card-apple')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(/最近一局/)).toContainText('7 分')
+  expect(await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))).toHaveLength(1)
 })
 
 test('Web V1 M: AI Coach links a recommended game to its card in the game center', async ({ page, context }) => {

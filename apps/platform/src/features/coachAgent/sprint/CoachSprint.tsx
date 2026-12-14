@@ -6,7 +6,7 @@ import { createRecommendationDemo } from '../recommendation/fixtures'
 import { COACH_KNOWLEDGE } from '../recommendation/catalogue'
 import type { CoachProfile, CoachQuestion, CoachRecommendation, RecommendationContext } from '../recommendation/types'
 
-const EMPTY_CONTEXT = (): RecommendationContext => ({ evidence: [], limitations: ['尚未授权读取训练历史；游戏历史与 StartLux 尚未接入。'], decisionStatus: 'not_connected' })
+const EMPTY_CONTEXT = (): RecommendationContext => ({ evidence: [], limitations: ['尚未授权读取训练与游戏历史。'], decisionStatus: 'not_connected' })
 const INITIAL_PROFILE: CoachProfile = { version: 1, goals: [], difficulties: [], regions: [], preference: 'mixed', risk: 'none', acknowledged: false }
 const GOALS = [['mobility', '肩颈活动练习'], ['upper_limb', '上肢动作练习'], ['daily', '日常锻炼'], ['rehab_support', '康复辅助']] as const
 const DIFFICULTIES = [['stiffness', '肩部僵硬'], ['reach_difficulty', '抬手困难'], ['soreness', '酸痛'], ['sedentary', '久坐肩颈不适'], ['none', '暂无不适']] as const
@@ -74,9 +74,9 @@ export function CoachSprint() {
           </form>
           <section className="cs-data" aria-labelledby="cs-data-title"><h2 id="cs-data-title"><Database size={16} aria-hidden="true" />推荐的数据依据</h2>
             <label className="cs-field" htmlFor="cs-source">数据范围<select aria-label="数据范围" id="cs-source" value={source} onChange={event => selectSource(event.target.value as typeof source)}><option value="none">仅按画像与规则</option><option value="local">本机训练记录（需授权）</option><option value="demo">合成样例（比赛演示）</option></select></label>
-            {source === 'local' && <><label className="cs-check"><input type="checkbox" checked={consent} onChange={event => { setConsent(event.target.checked); setContext(EMPTY_CONTEXT()); setReadStatus('') }} />允许读取此浏览器最近的热身与功法记录，各最多 8 条。</label><button className="cs-secondary" disabled={!consent} type="button" onClick={readLocal}>读取授权记录</button><p className="cs-muted">不会上传、修改训练记录；撤销勾选会清除读取结果。</p></>}
+            {source === 'local' && <><label className="cs-check"><input type="checkbox" checked={consent} onChange={event => { setConsent(event.target.checked); setContext(EMPTY_CONTEXT()); setReadStatus('') }} />允许读取此浏览器最近的热身与功法记录（各 8 条）及最多 100 局海岛战绩。</label><button className="cs-secondary" disabled={!consent} type="button" onClick={readLocal}>读取授权记录</button><p className="cs-muted">不会上传、修改训练记录；撤销勾选会清除读取结果。</p></>}
             {source === 'demo' && <><p className="cs-muted">人为构造的训练、游戏、报告与决策输出，只展示推荐流程，不代表真人或真实模型结果。</p><button className="cs-secondary" type="button" onClick={() => { setContext(createRecommendationDemo()); setReadStatus('已加载合成样例，所有记录均应标注“合成样例”。') }}>加载合成样例</button></>}
-            <p className="cs-read-status" role="status">{readStatus}</p><p className="cs-muted">游戏历史：未接入。StartLux：{context.decisionStatus === 'synthetic' ? '合成输出样例' : context.decisionStatus === 'startlux' ? '经本地守卫的输出' : '未接入'}。本页不会运行模型。</p>
+            <p className="cs-read-status" role="status">{readStatus}</p><p className="cs-muted">游戏记录 {context.evidence.filter(e => e.category === 'game').length} 局。StartLux：{context.decisionStatus === 'synthetic' ? '合成输出样例' : context.decisionStatus === 'startlux' ? '经本地守卫的输出' : '未接入'}。本页不会运行模型。</p>
           </section>
         </aside>
         <div className="cs-workspace">

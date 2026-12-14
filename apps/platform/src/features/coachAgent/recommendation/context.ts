@@ -1,3 +1,4 @@
+import { historyKey, islandGame, readGames } from '../../island/session'
 import { createCoachSessionReader } from '../sessionReader'
 import { findCriterion } from '../../scoring/criteria'
 import type { SessionSnapshot } from '../readerTypes'
@@ -63,7 +64,7 @@ export function readRecommendationContext(storage: { getItem(key: string): strin
   const training: CoachEvidence[] = [], reportCandidates: CoachEvidence[] = []
   let latestSessionAt = -Infinity
   let latestSessionRef: string | null = null
-  const limitations = ['游戏历史未接入：MotionLab 无持久历史仓储，独立游戏与平台尚无跨应用可信适配。', 'StartLux 未接入：当前没有实际模型输出，规则继续兜底。', '读取热身/功法两类本机仓储的完整 JSON，逐条校验后仅投影最近各 8 个会话；未执行历史进步比较。']
+  const limitations = ['StartLux 未接入：当前没有实际模型输出，规则继续兜底。', '读取热身/功法两类本机仓储的完整 JSON，逐条校验后仅投影最近各 8 个会话；未执行历史进步比较。']
   for (const kind of ['warmup', 'routine'] as const) {
     const result = reader.readHistory({ kind, limit: 8 })
     if (!result.ok) { limitations.push(`${kind} 历史读取失败：${result.error.code}；不能断言没有历史。`); continue }
@@ -91,5 +92,15 @@ export function readRecommendationContext(storage: { getItem(key: string): strin
   // Only the newest available report's findings answer "recent issues"; do not pool stale problems.
   evidence.push(...reportCandidates.filter(item => latestSessionRef !== null && item.references.includes(latestSessionRef)).slice(0, 3))
   if (!evidence.some(item => item.category === 'report')) limitations.push('最近报告问题证据不足：不会把自述困难或训练动作名称补造成检测结论。')
+  try {
+    const games = readGames(storage, now)
+    if (!games.length) limitations.push('暂无有效海岛战绩。')
+    for (const game of games) {
+      evidence.push({ id: 'game:' + game.sessionId, category: 'game', source: 'live',
+        title: islandGame(game.gameId)!.title, contentId: game.gameId, occurredAt: Date.parse(game.playedAt),
+        detail: game.score + ' 分 · ' + Math.round(game.durationMs / 1000) + ' 秒，仅作游戏记录',
+        focuses: ['general'], references: [historyKey() + '#' + game.sessionId] })
+    }
+  } catch { limitations.push('海岛战绩读取失败，未使用游戏数据。') }
   return { evidence, limitations, decisionStatus: 'not_connected' }
 }

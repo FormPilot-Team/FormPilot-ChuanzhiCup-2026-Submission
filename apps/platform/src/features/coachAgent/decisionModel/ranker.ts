@@ -321,7 +321,7 @@ export function rankCoachDecision(input: RankerInput, trace?: RankerTrace): Deci
     ...(gaps.length ? [`所选部位 ${gaps.map(gap => REGION_LABELS[gap.region]).join('、')} 当前没有通过安全与可用性筛选的章节或游戏，不会补造内容。`] : []),
     ...(evidence.some(item => item.source === 'synthetic') ? ['当前含 synthetic 合成样例；样例不能用于断言你的真实训练表现或模型已接入真实历史。'] : []),
     ...(pool.excludedByAvailability.length ? [`宿主可用性快照排除了 ${pool.excludedByAvailability.length} 个当前不可启动的条目。`] : []),
-    '游戏为独立应用，当前平台未配置启动地址；推荐不代表已启动或已接入游戏历史。',
+    '游戏推荐仅供选择，游玩成绩不计入训练评分。',
   ]
   const hasCandidates = chapters.length + games.length > 0
   const result: CoachRecommendationResult = {

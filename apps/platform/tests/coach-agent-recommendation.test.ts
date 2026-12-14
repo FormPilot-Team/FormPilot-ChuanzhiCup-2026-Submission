@@ -116,13 +116,13 @@ describe('competition recommendation catalogue and safe ranking', () => {
 })
 
 describe('consented local history projection', () => {
-  it('reads only the two supported stores and never promotes synthetic records to real history', () => {
+  it('reads only the three supported stores and never promotes synthetic records to real history', () => {
     const { storage, now } = storedFixture()
     const context = readRecommendationContext(storage, now)
-    expect(new Set(storage.getItem.mock.calls.map(args => args[0]))).toEqual(new Set([SESSION_STORAGE_KEY, ROUTINE_SESSION_STORAGE_KEY]))
+    expect(new Set(storage.getItem.mock.calls.map(args => args[0]))).toEqual(new Set([SESSION_STORAGE_KEY, ROUTINE_SESSION_STORAGE_KEY, 'formpilot.island:v1:local']))
     expect(context.evidence).toEqual([])
     expect(context.decisionStatus).toBe('not_connected')
-    expect(context.limitations.join(' ')).toContain('游戏历史未接入')
+    expect(context.limitations.join(' ')).toContain('暂无有效海岛战绩')
   })
   it('projects test records with live/normal metadata through the existing strict reader', () => {
     // Relabeling is confined to test memory to exercise the reader gate, not a claim about real captures.

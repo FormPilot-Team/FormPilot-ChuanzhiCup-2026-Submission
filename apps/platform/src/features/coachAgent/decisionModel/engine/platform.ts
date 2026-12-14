@@ -52,7 +52,7 @@ export function historyFromRoutineSessions(records: readonly RoutineSessionRecor
 
 /**
  * Collects the decision input from this browser's local records. Call ONLY after the user granted the AI Coach data
- * consent; without consent it returns a profile-only input. Game history has no platform store yet and stays missing.
+ * consent; without consent it returns a profile-only input. Only aggregate completed rounds for IDs in the released model catalogue.
  */
 export function collectLocalDecisionInput(profile: CoachProfile, deps: { storage: { getItem(key: string): string | null }; now: number; consent: 'granted' | 'denied' }): CoachDecisionInput {
   const input: CoachDecisionInput = { contract: COACH_DECISION_CONTRACT, profile, now: deps.now }
@@ -66,6 +66,11 @@ export function collectLocalDecisionInput(profile: CoachProfile, deps: { storage
   if (training) input.trainingHistory = training
   const known = new Set(COACH_KNOWLEDGE.map(e => e.id))
   const context = readRecommendationContext(deps.storage, deps.now)
+  const games = COACH_KNOWLEDGE.filter(e => e.kind === 'game').flatMap(({ id }) => {
+    const plays = context.evidence.filter(e => e.category === 'game' && e.source === 'live' && e.contentId === id)
+    return plays.length ? [{ gameId: id, plays: plays.length, completedPlays: plays.length, lastPlayedAt: plays[0].occurredAt }] : []
+  })
+  if (games.length) input.gameHistory = { origin: 'live_local_records', games }
   const reports = context.evidence.filter(e => e.category === 'report' && e.source === 'live' && typeof e.contentId === 'string' && known.has(e.contentId))
   const findings: CoachDecisionReport['findings'] = []
   for (const e of reports) for (const focus of e.focuses) {
