@@ -34,6 +34,8 @@ export interface GameResult {
 }
 
 export const ISLAND_GAMES = [
+  { id: 'english-touch', title: '指尖单词探险', place: '海风绘本屋', action: 'word-touch', x: 25, y: 25 },
+  { id: 'color-match', title: '同色出击', place: '色彩集市', action: 'color-touch', x: 56, y: 28 },
   { id: 'apple', title: '摘苹果', place: '山麓果园', action: 'reach', x: 36, y: 38 },
   { id: 'boating', title: '林间划船', place: '西岸芦苇湾', action: 'row', x: 15, y: 52 },
   { id: 'archery', title: '林间射箭', place: '东岸广场', action: 'aim', x: 81, y: 53 },

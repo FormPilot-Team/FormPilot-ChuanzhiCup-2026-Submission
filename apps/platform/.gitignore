@@ -16,3 +16,6 @@ test-results-package-smoke
 
 # local coach voice service cache (scripts/voice/tts-server.py)
 .voice-cache/
+
+# Generated at dev/build from the pinned Isleward revisions
+/public/island/
