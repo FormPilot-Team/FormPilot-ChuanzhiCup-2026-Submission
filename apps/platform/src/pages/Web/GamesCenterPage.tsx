@@ -22,12 +22,17 @@ export function GamesCenterPage() {
   const [selected, select] = useState(() => typeof window === 'undefined' ? undefined : islandGame(new URLSearchParams(location.search).get('game')))
   const [launch, setLaunch] = useState<GameLaunch>()
   const [history, setHistory] = useState(recent)
+  const [neonReady, setNeonReady] = useState(false)
+  const [neon, setNeon] = useState(false)
   const [notice, setNotice] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const player = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
     let active = true
+    fetch('/island/racing/neon.json', { cache: 'no-store' }).then(r => r.json()).then(files => {
+      if (active && Array.isArray(files)) setNeonReady(files.length > 0)
+    }).catch(() => {})
     packages().catch(() => []).then(ids => { if (active) setGames(ids) })
     return () => { active = false }
   }, [])
@@ -77,7 +82,7 @@ export function GamesCenterPage() {
         <span role="status" className="truncate text-sm tabular-nums">{notice || playing.title}</span>
       </header>
       <iframe className="min-h-0 w-full flex-1 border-0" ref={player} title={playing.title} allow="camera; fullscreen"
-        data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + '/index.html'} />
+        data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + '/index.html' + (neon && playing.id === 'racing' ? '?skin=neon' : '')} />
     </main>
   )
   const visited = new Set(history.map(r => r.gameId))
@@ -110,6 +115,13 @@ export function GamesCenterPage() {
             <div className="gc-dialog-head"><div><p className="gc-dialog-kicker">{selected.place}</p><h2 className="gc-dialog-title" id="game-dialog-title">{selected.title}</h2></div>
               <button className="gc-dialog-close" aria-label="关闭" onClick={leave}>×</button></div>
             <p className="gc-dialog-copy">请留出活动空间，量力而行。摄像头画面仅在本机处理。</p>
+            {selected.id === 'racing' && <label className="my-3 flex items-center gap-3 text-sm">
+              赛车画风
+              <select className="rounded-lg border p-2" value={neon ? 'neon' : 'original'} onChange={event => setNeon(event.target.value === 'neon')}>
+                <option value="original">原版</option>
+                <option value="neon" disabled={!neonReady}>{neonReady ? 'Neon' : 'Neon（未安装）'}</option>
+              </select>
+            </label>}
             {games?.includes(selected.id) ? <button className="gc-start-button gc-dialog-action" onClick={() => start(selected)} data-testid="game-launch">开始游戏</button>
               : <p role="status" className="gc-dialog-status" data-testid="game-unavailable">{games ? '本机缺少此游戏包，请安装后刷新地图。' : '正在检查游戏包…'}</p>}
             <button className="gc-secondary" onClick={leave} data-testid="game-return">返回地图</button>

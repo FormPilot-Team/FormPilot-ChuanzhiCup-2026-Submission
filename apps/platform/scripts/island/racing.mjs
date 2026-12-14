@@ -1,0 +1,57 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+
+const platform = resolve(import.meta.dirname, '../..')
+const poseverse = resolve(platform, '../poseverse')
+const vendor = join(platform, 'node_modules')
+const race = join(platform, 'public/island/racing')
+
+function copy(source, dest) {
+  mkdirSync(dirname(dest), { recursive: true })
+  cpSync(source, dest, {
+    recursive: true, preserveTimestamps: true,
+    filter(path, target) {
+      const from = statSync(path)
+      if (from.isDirectory() || !existsSync(target)) return true
+      const to = statSync(target)
+      return from.size !== to.size || Math.abs(from.mtimeMs - to.mtimeMs) > 1
+    },
+  })
+}
+
+// Only include a manually selected approved pack. Missing replacements use the original art.
+function approvedSkin(root) {
+  const files = []
+  if (!root) return files
+  for (const path of ['textures/sky_city.jpg', 'env/sky_night.hdr', 'models/eclipse-racecar-v1.glb']) {
+    const source = join(root, path)
+    if (!existsSync(source)) continue
+    copy(source, join(race, 'neon', path))
+    files.push(path)
+  }
+  if (!files.length) throw new Error('ISLAND_NEON_ROOT contains no supported racing assets')
+  return files
+}
+
+export function buildRace() {
+  for (const path of ['js', 'css', 'assets/racing', 'assets/mediapipe', 'assets/models/hand_landmarker_full.task',
+    'assets/models/action-demo', 'assets/models/licenses', 'assets/pbr/polyhaven/concrete',
+    'assets/pbr/polyhaven/corrugated_iron_03', 'assets/pbr/polyhaven/LICENSES.md',
+    'assets/img/poseverse-robot-v3.png', 'assets/img/metaverse-island-hero-v2.png',
+    'assets/img/metaverse-island-rest-v1.png', 'assets/img/metaverse-island-tired-v1.png']) {
+    const source = join(poseverse, path)
+    if (existsSync(source)) copy(source, join(race, path))
+  }
+  const addons = 'three/examples/jsm/'
+  for (const path of ['three/build/three.module.js', 'three/LICENSE', 'lucide/dist/umd/lucide.js', 'lucide/LICENSE',
+    ...['loaders/GLTFLoader.js', 'loaders/RGBELoader.js', 'geometries/RoundedBoxGeometry.js',
+      'utils/BufferGeometryUtils.js'].map(p => addons + p)]) {
+    copy(join(vendor, path), join(race, 'vendor', path))
+  }
+  const files = approvedSkin(process.env.ISLAND_NEON_ROOT)
+  writeFileSync(join(race, 'neon.json'), JSON.stringify(files))
+  const html = readFileSync(join(poseverse, 'index.html'), 'utf8')
+    .replace('https://unpkg.com/lucide@0.468.0/', './vendor/lucide/')
+    .replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/', './vendor/three/')
+  writeFileSync(join(race, 'index.html'), html)
+}

@@ -80,3 +80,31 @@ for (const id of ['apple', 'boating', 'archery']) {
     expect(failures).toEqual([])
   })
 }
+
+test('racing starts the original keyboard scene, finishes a shortened round and returns', async ({ page }) => {
+  test.setTimeout(240000)
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('https://**', route => route.abort())
+  await page.addInitScript(() => {
+    if (window !== parent) history.replaceState(null, '', '?debugScene=1')
+  })
+  await page.goto('/games?game=racing')
+  await expect(page.getByTestId('game-dialog').locator('select')).toHaveValue('original')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  for (const selector of ['#preflight-stage1-next', '[data-control="keyboard"]', '#preflight-stage2-next', '#preflight-calibrate', '#preflight-launch']) {
+    await game.locator(selector).click({ timeout: 20000 })
+  }
+  const child = page.frames().find(f => f.url().includes('/racing/'))!
+  await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 45000 })
+  await child.evaluate('window.__racingDebug.game.totalSeconds = 2')
+  await page.keyboard.down('w')
+  await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 155000 })
+  await page.keyboard.up('w')
+  await page.getByTestId('game-return').click()
+  const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+  expect(rows[0]).toMatchObject({ gameId: 'racing', actionType: 'racing' })
+  expect(rows[0].durationMs).toBeGreaterThanOrEqual(2000)
+  expect(errors).toEqual([])
+})

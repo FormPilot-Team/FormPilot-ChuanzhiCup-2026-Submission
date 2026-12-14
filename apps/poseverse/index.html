@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>姿态元境 · AI 体感游戏健康智能体</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260814-racing-workbench-2" />
+  <link rel="stylesheet" href="css/dashboard-pages.css?v=20260813-fixed-layout-1" />
+  <link rel="stylesheet" href="css/preflight.css?v=20260814-status-layout-2" />
+  <!-- Hand Landmarker is packaged locally. Pose is loaded lazily only for body modes. -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js" crossorigin="anonymous"></script>
+  <!-- Three.js (ES module) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.6/lib/three-vrm.module.min.js",
+      "kalidokit": "https://cdn.jsdelivr.net/npm/kalidokit@1.1.5/dist/kalidokit.es.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D 场景画布（底层） -->
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- HUD 2D 叠加画布（透明，覆盖在 3D 之上） -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 左下角画中画：真实摄像头 -->
+    <div id="pip">
+      <section id="gesture-recognition-meter" class="gesture-recognition-meter" data-tone="lost" hidden aria-live="polite">
+        <header><span><i></i>手势判断</span><strong id="gesture-recognition-percent">0%</strong></header>
+        <div class="gesture-recognition-track"><i id="gesture-recognition-fill"></i></div>
+        <footer><b id="gesture-recognition-label">等待手掌</b><span id="gesture-recognition-detail">将一只完整手掌放入画面</span></footer>
+      </section>
+      <div class="pip-camera-frame">
+        <video id="input-video" playsinline muted></video>
+        <span class="pip-label">你的画面 · 本地识别</span>
+      </div>
+    </div>
+
+    <aside id="agent-bubble" class="agent-bubble" hidden aria-live="polite">
+      <span class="poseverse-mini-orb"></span><div><b>PoseVerse Agent</b><p id="agent-bubble-text"></p></div>
+    </aside>
+
+    <!-- ============ 覆盖层界面 ============ -->
+    <div id="screens">
+
+      <!-- 元境首页工作台 -->
+      <section class="screen active" id="screen-title" data-screen="title">
+        <div class="pose-dashboard" data-home-dashboard>
+          <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="主导航">
+            <div class="dashboard-brand">
+              <div class="logo poseverse-orb" aria-label="PoseVerse Agent"></div>
+              <div><strong>PoseVerse</strong><span>姿态元境</span></div>
+            </div>
+            <nav class="dashboard-nav">
+              <button class="dashboard-nav-item active" type="button" data-home-nav="元境首页" aria-current="page">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>元境首页</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="训练中心">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg><span>训练中心</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="游戏">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h8a6 6 0 0 1 5.6 8.2l-1.3 3.4a2 2 0 0 1-3.2.8L15 16H9l-2.1 2.4a2 2 0 0 1-3.2-.8l-1.3-3.4A6 6 0 0 1 8 6Z"/><path d="M7 11v4M5 13h4M16 12h.01M19 14h.01"/></svg><span>游戏</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="身体图谱">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M9 22v-6l-2-3 2-4h6l2 4-2 3v6M5 12h4M15 12h4"/></svg><span>身体图谱</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="训练报告">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>训练报告</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="我的设备">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg><span>我的设备</span>
+              </button>
+              <button class="dashboard-nav-item" type="button" data-home-nav="元境商城">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span>元境商城</span>
+              </button>
+            </nav>
+            <section class="sidebar-task-card" data-daily-task-card aria-labelledby="daily-task-title">
+              <h2 id="daily-task-title">
+                <button class="sidebar-task-toggle" type="button" data-daily-task-toggle aria-expanded="false" aria-controls="daily-task-assistant">
+                  <span>今日任务</span><small>3/3 已完成</small><i aria-hidden="true"></i>
+                </button>
+              </h2>
+              <div class="sidebar-companion" id="daily-task-assistant" data-daily-task-assistant aria-hidden="true" inert>
+                <div class="companion-copy" role="status" aria-live="polite" aria-atomic="true"><b>嗨，我在这里！</b><span>今天也一起动起来吧。</span></div>
+                <div class="companion-robot-stage">
+                  <canvas id="home-agent-canvas" tabindex="0" aria-label="PoseVerse 3D 机器人助手，按回车与助手互动"></canvas>
+                  <img class="companion-robot-fallback" src="assets/img/poseverse-robot-v3.png" alt="PoseVerse 机器人助手" />
+                </div>
+                <div class="companion-actions" role="group" aria-label="机器人互动动作">
+                  <div class="companion-actions-primary" role="toolbar" aria-label="常用动作">
+                    <button type="button" data-robot-action="wave" aria-pressed="false">招手</button>
+                    <button type="button" data-robot-action="celebrate" aria-pressed="false">庆祝</button>
+                    <button type="button" data-robot-action="stretch" aria-pressed="false">伸展</button>
+                    <button class="companion-more-toggle" type="button" data-robot-actions-toggle aria-expanded="false" aria-controls="companion-actions-more">更多</button>
+                  </div>
+                  <div class="companion-actions-more" id="companion-actions-more" role="toolbar" aria-label="更多动作" hidden>
+                    <button type="button" data-robot-action="guide" aria-pressed="false">指引</button>
+                    <button type="button" data-robot-action="listen" aria-pressed="false">倾听</button>
+                    <button type="button" data-robot-action="surprised" aria-pressed="false">惊喜</button>
+                  </div>
+                </div>
+                <div class="companion-sparkles" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+              <ul>
+                <li data-daily-task data-task-label="训练时长" data-task-value="20/20 分钟" data-task-complete="true"><i></i><span>训练时长</span><b>20/20 分钟</b><em>✓</em></li>
+                <li data-daily-task data-task-label="完成游戏" data-task-value="2/2 关" data-task-complete="true"><i></i><span>完成游戏</span><b>2/2 关</b><em>✓</em></li>
+                <li data-daily-task data-task-label="活动值达到" data-task-value="80/80" data-task-complete="true"><i></i><span>活动值达到</span><b>80/80</b><em>✓</em></li>
+              </ul>
+            </section>
+            <div class="dashboard-sidebar-footer">
+              <button class="dashboard-nav-item" type="button" data-home-nav="设置">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg><span>设置</span>
+              </button>
+              <div class="dashboard-player-mini" role="button" tabindex="0" aria-label="打开个人中心"><span class="player-avatar">P</span><div><b>元境玩家</b><small>Lv.18 · 2345 / 3500</small></div></div>
+            </div>
+          </aside>
+
+          <div class="dashboard-workspace">
+            <header class="dashboard-topbar">
+              <div class="dashboard-title-group">
+                <button class="icon-button dashboard-menu-button" type="button" data-dashboard-menu aria-label="打开导航" aria-expanded="false">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div><span class="hero-tag">PoseVerse Agent · 双模式交互 · 元境持续成长</span><h1>姿态元境</h1><p class="subtitle">AI 体感游戏健康智能体</p><p class="tagline dashboard-sr">让真实动作修复虚拟世界，让每次训练都有回应</p></div>
+              </div>
+              <label class="dashboard-search">
+                <span class="dashboard-sr">搜索训练、游戏或报告</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input type="search" placeholder="搜索训练、游戏或报告" autocomplete="off" />
+              </label>
+              <div class="dashboard-tabs" role="tablist" aria-label="首页视图">
+                <button type="button" role="tab" aria-selected="true" data-home-tab="概览">概览</button>
+                <button type="button" role="tab" aria-selected="false" data-home-tab="训练计划">训练计划</button>
+                <button type="button" role="tab" aria-selected="false" data-home-tab="身体图谱">身体图谱</button>
+                <button type="button" role="tab" aria-selected="false" data-home-tab="竞技模式">竞技模式</button>
+              </div>
+              <div class="dashboard-tools">
+                <span class="dashboard-currency gem"><i></i><b>578</b></span>
+                <span class="dashboard-currency"><i></i><b>1250</b></span>
+                <button class="icon-button" type="button" aria-label="通知" data-home-nav="通知"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-dot"></span></button>
+                <button class="icon-button" type="button" aria-label="设置" data-home-nav="设置"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.8-1L14.4 3h-4.8l-.4 3.1a7 7 0 0 0-1.8 1L5 6.1 3 9.5 5.1 11a7 7 0 0 0 0 2L3 14.5 5 18l2.4-1a7 7 0 0 0 1.8 1l.4 3h4.8l.4-3a7 7 0 0 0 1.8-1l2.4 1 2-3.5-2.1-1.5a7 7 0 0 0 .1-1Z"/></svg></button>
+                <div class="dashboard-top-user" role="button" tabindex="0" aria-label="打开个人中心"><span class="player-avatar">P</span><div><b>元境玩家</b><small>Lv.18</small></div></div>
+              </div>
+            </header>
+
+            <main class="dashboard-content" id="dashboard-main">
+              <section class="dashboard-panel dashboard-world" aria-labelledby="world-title">
+                <div class="dashboard-panel-head">
+                  <div><span class="section-eyebrow">MY METAVERSE</span><h2 id="world-title">我的元境</h2></div>
+                  <div class="energy-summary"><span>身体能量</span><b><span id="home-energy-value">72</span><small>/100</small></b></div>
+                </div>
+                <div class="energy-track" aria-label="身体能量 72 / 100"><i id="home-energy-fill" style="width:72%"></i></div>
+                <div class="home-island-viewport" id="home-island-viewport" aria-label="我的成长元境三维预览">
+                  <img class="metaverse-hero-image" data-world-scene="good" src="assets/img/metaverse-island-hero-v2.png" alt="生机盎然的浮岛元境，瀑布与道路通向大树" />
+                  <img class="metaverse-hero-image" data-world-scene="tired" src="assets/img/metaverse-island-tired-v1.png" alt="" aria-hidden="true" />
+                  <img class="metaverse-hero-image" data-world-scene="rest" src="assets/img/metaverse-island-rest-v1.png" alt="" aria-hidden="true" />
+                  <canvas id="home-island-canvas" class="dashboard-live-canvas" tabindex="0" aria-label="可拖拽探索的实时三维元境，按回车查看肩颈状态"></canvas>
+                  <div class="world-grid-overlay" aria-hidden="true"></div>
+                  <div class="island-rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.32 4M5 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>拖动旋转视角</span></div>
+                  <div class="island-growth-chip"><b id="growth-stage-label">初生元境</b><span id="growth-vitality-label">0 元境活力</span></div>
+                  <div class="world-status-badge"><span class="status-dot"></span><div><b id="home-status-label">状态良好</b><small id="home-scene-copy">晴朗微风 · 瀑布充盈 · 植被活跃</small></div></div>
+                  <button class="world-stat world-stat-shoulder" type="button" data-world-hotspot="肩颈活力"><small>肩颈</small><b id="home-shoulder-value">76</b></button>
+                  <button class="world-stat world-stat-core" type="button" data-world-hotspot="核心稳定"><small>核心</small><b id="home-core-value">68</b></button>
+                  <button class="world-stat world-stat-balance" type="button" data-world-hotspot="左右平衡"><small>平衡</small><b id="home-balance-value">72</b></button>
+                </div>
+                <div class="dashboard-world-actions">
+                  <button class="btn primary" id="btn-to-status" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.3 4.7L20 9l-4 3.9.9 5.6L12 16l-4.9 2.5.9-5.6L4 9l5.7-1.3L12 3Z"/></svg><span>开始今日训练</span>
+                  </button>
+                  <button class="dashboard-action" type="button" data-home-nav="探索元境"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/></svg><span>探索</span></button>
+                  <button class="dashboard-action" type="button" data-home-nav="成长记录"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M7 16l3-4 3 2 4-7"/></svg><span>成长</span></button>
+                </div>
+              </section>
+
+              <section class="dashboard-panel dashboard-body-map" aria-labelledby="body-map-title">
+                <div class="dashboard-panel-head compact"><div><span class="section-eyebrow">BODY MAP</span><h2 id="body-map-title">身体状态图谱</h2></div><button class="text-button" type="button" data-home-tab-trigger="身体图谱">详情</button></div>
+                <div class="radar-wrap">
+                  <svg class="body-radar" viewBox="0 0 240 210" role="img" aria-labelledby="radar-title radar-desc">
+                    <title id="radar-title">身体状态五维雷达图</title><desc id="radar-desc">肩颈 76，左右平衡 72，活动度 68，稳定性 70，核心力量 68。</desc>
+                    <g class="radar-grid"><polygon points="120,22 208,86 174,188 66,188 32,86"/><polygon points="120,53 181,97 158,168 82,168 59,97"/><polygon points="120,83 154,108 141,148 99,148 86,108"/><path d="M120 22v166M32 86l142 102M208 86 66 188M32 86h176M120 22 66 188"/></g>
+                    <polygon id="home-radar-shape" class="radar-value" points="120,43 184,96 158,164 82,163 60,98"/>
+                    <g class="radar-person" aria-hidden="true">
+                      <circle cx="120" cy="82" r="10"/>
+                      <path d="M108 100Q120 92 132 100L137 126 129 141 128 169 120 169 117 143 114 169 106 169 106 140 101 126Z"/>
+                      <path d="M106 104 88 127 94 132 112 116M134 104l18 23-6 5-18-16"/>
+                    </g>
+                    <g class="radar-points"><circle cx="120" cy="43" r="4"/><circle cx="184" cy="96" r="4"/><circle cx="158" cy="164" r="4"/><circle cx="82" cy="163" r="4"/><circle cx="60" cy="98" r="4"/></g>
+                    <g class="radar-labels"><text id="home-radar-shoulder" x="120" y="13">肩颈 76</text><text id="home-radar-balance" x="214" y="84">平衡 72</text><text id="home-radar-mobility" x="184" y="204">活动度 68</text><text id="home-radar-stability" x="55" y="204">稳定性 70</text><text id="home-radar-core" x="5" y="84">核心 68</text></g>
+                  </svg>
+                </div>
+                <div class="body-metrics" aria-label="身体状态数值明细">
+                  <div class="metric-row" data-metric="shoulder"><span class="metric-name">肩颈</span><div class="metric-bar"><i></i></div><b class="metric-value">76</b></div>
+                  <div class="metric-row" data-metric="balance"><span class="metric-name">左右平衡</span><div class="metric-bar"><i></i></div><b class="metric-value">72</b></div>
+                  <div class="metric-row" data-metric="mobility"><span class="metric-name">活动度</span><div class="metric-bar"><i></i></div><b class="metric-value">68</b></div>
+                  <div class="metric-row" data-metric="stability"><span class="metric-name">稳定性</span><div class="metric-bar"><i></i></div><b class="metric-value">70</b></div>
+                  <div class="metric-row" data-metric="core"><span class="metric-name">核心力量</span><div class="metric-bar"><i></i></div><b class="metric-value">68</b></div>
+                </div>
+                <div class="body-recommendation">
+                  <div><span>今日建议</span><b id="home-status-copy">建议进行肩颈放松与核心激活训练</b><button type="button" data-start-session="奇幻闯关">开始训练</button></div>
+                  <img src="assets/img/poseverse-robot-v3.png" alt="机器人训练助手" />
+                </div>
+                <div class="trend-block"><div><b>本周状态趋势</b><span><i></i>综合状态</span></div><svg viewBox="0 0 320 76" role="img" aria-label="过去七天身体状态趋势从 58 上升到 72"><path class="trend-grid" d="M0 18h320M0 38h320M0 58h320"/><path class="trend-line" d="M4 53 C42 48 47 62 86 44 S130 18 164 40 S215 20 246 30 S285 19 316 24"/><g class="trend-points"><circle cx="4" cy="53" r="3"/><circle cx="86" cy="44" r="3"/><circle cx="164" cy="40" r="3"/><circle cx="246" cy="30" r="3"/><circle cx="316" cy="24" r="4"/></g></svg></div>
+              </section>
+
+              <aside class="dashboard-rail" aria-label="今日状态与建议">
+                <section class="dashboard-panel state-switcher">
+                  <div class="dashboard-panel-head compact"><div><span class="section-eyebrow">STATUS</span><h2>状态变化可视化</h2></div><span>点击切换</span></div>
+                  <div class="state-options">
+                    <button class="active" type="button" data-home-state="good" aria-pressed="true"><span class="state-scene good"></span><b>状态良好</b><small>最佳 80-100</small><em>●</em></button>
+                    <button type="button" data-home-state="tired" aria-pressed="false"><span class="state-scene tired"></span><b>轻度疲劳</b><small>提醒 50-79</small><em>●</em></button>
+                    <button type="button" data-home-state="rest" aria-pressed="false"><span class="state-scene rest"></span><b>状态较差</b><small>预警 0-49</small><em>●</em></button>
+                  </div>
+                </section>
+                <section class="dashboard-panel training-preview-card">
+                  <div class="dashboard-panel-head compact"><div><span class="section-eyebrow">LIVE TRAINING</span><h2>训练中界面</h2></div><b>00:45</b></div>
+                  <div class="training-preview-art"><span>肩颈舒展 · 等级1</span><i>连击<br><b>12</b></i><em>动作评分<br><b>86</b></em><div><strong>抬臂伸展</strong><small>保持手臂抬起，感受肩部拉伸</small></div></div>
+                </section>
+                <section class="dashboard-panel agent-home-card dashboard-feedback">
+                  <div class="feedback-head"><img src="assets/img/poseverse-robot-v3.png" alt="PoseVerse 机器人助手" /><div><b>训练完成反馈</b><em id="agent-status">本地安全模式</em></div><button class="agent-settings-button" id="btn-agent-settings" type="button">连接 AI</button></div>
+                  <p id="agent-home-message">太棒了！动作完成稳定，肩颈活动范围正在提升。</p>
+                  <div class="feedback-score"><span>本次得分</span><b>92<small>分</small></b><div><i></i><i></i><i></i></div><small>超过 85% 的玩家</small></div>
+                </section>
+                <section class="dashboard-panel sticker-card"><div class="dashboard-panel-head compact"><h2>贴片 & 潮玩元素</h2><span>›</span></div><div><img src="assets/img/poseverse-robot-v3.png" alt="机器人贴纸" /><i>♥</i><i>★</i><i>◆</i><i>☁</i></div></section>
+              </aside>
+
+              <section class="dashboard-game-section" aria-labelledby="game-section-title">
+                <div class="dashboard-section-head"><div><span class="section-eyebrow">PLAY & TRAIN</span><h2 id="game-section-title">游戏化训练入口</h2></div><span>选择一章，进入状态校验与动作指引</span></div>
+                <div class="dashboard-game-grid">
+                  <article class="dashboard-panel streak-card game-streak">
+                    <div class="streak-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48"/><circle class="streak-progress" cx="60" cy="60" r="48"/></svg><b>7<small>DAY</small></b></div>
+                    <div><span>连续打卡</span><b>保持连续 7 天</b><small>继续保持，解锁更多奖励</small></div>
+                  </article>
+                  <article class="dashboard-game-card game-city"><div class="game-card-art" role="img" aria-label="城市夜景赛车训练"></div><div class="game-card-content"><span>下肢活力</span><h3>城市赛车</h3><p>转向、踏步与反应训练</p><button type="button" data-start-session="城市赛车">开始<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></article>
+                  <article class="dashboard-game-card game-fantasy"><div class="game-card-art" role="img" aria-label="云端奇幻闯关训练"></div><div class="game-card-content"><span>全身协调</span><h3>奇幻闯关</h3><p>平衡、侧倾与灵活训练</p><button type="button" data-start-session="奇幻闯关">开始<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></article>
+                  <article class="dashboard-game-card game-ninja"><div class="game-card-art" role="img" aria-label="忍者道场反应训练"></div><div class="game-card-content"><span>反应专注</span><h3>忍者对决</h3><p>格挡、闪避与节奏训练</p><button type="button" data-start-session="忍者对决">开始<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></article>
+                  <article class="dashboard-game-card game-arena"><div class="game-card-art" role="img" aria-label="未来竞技场足球训练"></div><div class="game-card-content"><span>下肢控制</span><h3>竞技足球</h3><p>侧移、踢球与节奏训练</p><button type="button" data-start-session="竞技足球">开始<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></article>
+                  <article class="dashboard-game-card game-holo-archery"><div class="game-card-art" role="img" aria-label="高空光弦射箭竞技训练"></div><div class="game-card-content"><span>上肢稳定</span><h3>光弦竞技场</h3><p>瞄准、拉弓与稳定训练</p><button type="button" data-start-session="光弦竞技场">开始<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></article>
+                </div>
+              </section>
+            </main>
+          </div>
+
+          <div class="dashboard-toast" role="status" aria-live="polite" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><span></span></div>
+
+          <dialog id="agent-settings-dialog" class="agent-settings-dialog">
+            <form method="dialog" id="agent-settings-form">
+              <div class="agent-dialog-head"><span class="poseverse-mini-orb"></span><div><b>AI 分析服务</b><small>密钥只由 Electron 主进程读取，并由系统加密保存在本机。</small></div></div>
+              <div class="agent-provider-chip"><span>默认服务</span><b>SiliconFlow</b><em id="agent-active-model">Qwen/Qwen3.5-9B</em></div>
+              <label>AI API Key（可选）<input id="agent-api-key" type="password" autocomplete="off" placeholder="留空使用当前已保存的密钥"></label>
+              <label>API 地址<input id="agent-base-url" type="url" value="https://api.siliconflow.cn" required></label>
+              <label>模型（可选）<div class="agent-model-picker"><select id="agent-model"><option value="Qwen/Qwen3.5-9B">Qwen/Qwen3.5-9B</option></select><button id="btn-agent-models" type="button">刷新模型</button></div></label>
+              <p class="agent-model-hint">默认模型适合中文结构化分析；模型列表与最终显示名称均以服务端实时返回为准。</p>
+              <p id="agent-settings-feedback" class="agent-settings-feedback"></p>
+              <div class="agent-dialog-actions"><button class="btn ghost" value="cancel">取消</button><button class="btn primary" id="btn-agent-save" value="default">保存并测试连接</button></div>
+              <p class="health-disclaimer">AI 负责训练编排、分析评分与元境建议；识别中断、疼痛和风险事件仍由本地确定性安全规则处理，AI 无法绕过。</p>
+            </form>
+          </dialog>
+        </div>
+      </section>
+
+      <!-- 方案 1：统一四阶段赛前控制台 -->
+      <section class="screen preflight-screen" id="screen-preflight" data-screen="preflight" aria-label="PoseVerse 赛前准备">
+        <div class="preflight-shell">
+          <header class="preflight-topbar">
+            <div class="preflight-brand"><span><i data-lucide="sparkles" aria-hidden="true"></i></span><b>PoseVerse</b><em>赛前准备</em></div>
+            <div class="preflight-top-actions">
+              <span class="preflight-local-status"><i></i>本地安全引擎在线</span>
+              <button type="button" id="preflight-matrix-open"><i data-lucide="table-properties" aria-hidden="true"></i>适配矩阵</button>
+              <button type="button" id="preflight-exit" aria-label="退出赛前准备"><i data-lucide="x" aria-hidden="true"></i></button>
+            </div>
+          </header>
+
+          <nav class="preflight-progress" aria-label="赛前准备进度">
+            <button type="button" class="active" data-preflight-step="1" aria-current="step"><span>01</span><b>今日与游戏</b></button>
+            <i></i>
+            <button type="button" data-preflight-step="2" disabled><span>02</span><b>控制方式</b></button>
+            <i></i>
+            <button type="button" data-preflight-step="3" disabled><span>03</span><b>摄像头与动作测试</b></button>
+            <i></i>
+            <button type="button" data-preflight-step="4" disabled><span>04</span><b>开始准备</b></button>
+          </nav>
+
+          <main class="preflight-main">
+            <section class="preflight-panel" data-preflight-panel="1">
+              <header class="preflight-section-head">
+                <div><p>01 · TODAY / GAME</p><h1 tabindex="-1">确认今天的状态与游戏</h1><span>状态和自述均可跳过；填写后，建议会结合所选游戏的真实动作生成。</span></div>
+                <aside><small id="preflight-date"></small><b>赛前准备场</b></aside>
+              </header>
+              <div class="preflight-stage-one-grid">
+                <section><div class="preflight-block-title"><span>今日状态</span><small>可选 · 可取消</small></div><div class="preflight-status-list" id="preflight-status-list"></div><label class="preflight-custom-status"><span><b>补充你的状态</b><small>可选，自由输入</small></span><textarea id="preflight-custom-status" rows="2" maxlength="240" placeholder="例如：今天肩颈有点紧，希望轻松玩 5 分钟"></textarea><em id="preflight-custom-status-count">0 / 240</em></label><p class="preflight-inline-message" id="preflight-status-message" data-tone="idle">不选择也可以继续；再次点击已选状态可取消。</p></section>
+                <section><div class="preflight-block-title"><span>选择游戏</span><small>8 个入口</small></div><div class="preflight-game-list" id="preflight-game-list" role="tablist"></div></section>
+              </div>
+              <footer class="preflight-footer"><button type="button" class="preflight-back" id="preflight-stage1-exit" data-preflight-back="1" disabled><i data-lucide="arrow-left" aria-hidden="true"></i>返回</button><button type="button" class="preflight-primary" id="preflight-stage1-next">确认选择<i data-lucide="arrow-right" aria-hidden="true"></i></button></footer>
+            </section>
+
+            <section class="preflight-panel" data-preflight-panel="2" hidden>
+              <header class="preflight-section-head">
+                <div><p>02 · CONTROL METHOD</p><h2 tabindex="-1">选择控制方式</h2><span>仅显示当前游戏支持的方式，切换游戏后不会保留非法选项。</span></div>
+                <aside><small>当前游戏</small><b id="preflight-control-game">城市赛车</b></aside>
+              </header>
+              <div class="preflight-control-layout">
+                <section><div class="preflight-block-title"><span>可用控制</span><small>本地识别</small></div><div class="preflight-control-list" id="preflight-control-list"></div></section>
+                <aside class="preflight-mission-card"><p>SESSION BRIEF</p><h3 id="preflight-control-game-copy">本场任务</h3><span id="preflight-control-mission"></span><div><i data-lucide="shield-check" aria-hidden="true"></i><b>本地规则优先</b><small>AI 不参与姿态识别，也不能覆盖安全暂停。</small></div></aside>
+              </div>
+              <footer class="preflight-footer"><button type="button" class="preflight-back" data-preflight-back="1"><i data-lucide="arrow-left" aria-hidden="true"></i>返回上一步</button><button type="button" class="preflight-primary" id="preflight-stage2-next">确认控制方式<i data-lucide="arrow-right" aria-hidden="true"></i></button></footer>
+            </section>
+
+            <section class="preflight-panel" data-preflight-panel="3" hidden>
+              <header class="preflight-section-head calibration-head">
+                <div><p>03 · CAMERA TEST</p><h2 tabindex="-1">摄像头与动作测试</h2><span id="preflight-calibration-title">城市赛车 · 手势控制</span></div>
+                <aside class="preflight-quality"><small>取景状态</small><b id="preflight-camera-status" data-tone="idle">等待启用摄像头</b></aside>
+              </header>
+              <div class="preflight-calibration-grid">
+                <section class="preflight-avatar-frame" aria-labelledby="preflight-demo-action-title">
+                  <canvas id="preflight-avatar-canvas" aria-label="3D 虚拟人物动作演示"></canvas>
+                  <div class="preflight-hand-guide" aria-label="手势控制动作说明">
+                    <div class="preflight-hand-focus" aria-hidden="true"><span></span><i data-lucide="hand"></i><b></b></div>
+                    <div class="preflight-hand-steps">
+                      <div data-hand-step="0"><i data-lucide="hand"></i><span><b>张开</b><small>五指展开并正对镜头</small></span></div>
+                      <div data-hand-step="1"><i data-lucide="move-horizontal"></i><span><b>平移</b><small>保持张手，左右移动</small></span></div>
+                      <div data-hand-step="2"><i data-lucide="circle-stop"></i><span><b>握拳</b><small>完整握拳并短暂停留</small></span></div>
+                    </div>
+                    <div class="preflight-hand-live"><i></i><span id="preflight-hand-live">等待手掌进入摄像头</span></div>
+                  </div>
+                  <header><span>DEMO AVATAR / 3D</span><b id="preflight-avatar-status">动作导师载入中</b></header>
+                  <div class="preflight-demo-caption"><small>当前示范动作</small><b id="preflight-demo-action-title">张手加速</b><span id="preflight-demo-action-detail">跟随虚拟人物熟悉动作，再打开摄像头测试。</span><em id="preflight-demo-action-cue">手掌状态：五指张开</em></div>
+                  <footer><span>按当前游戏自动匹配动作角色</span><button type="button" id="preflight-avatar-replay"><i data-lucide="rotate-ccw" aria-hidden="true"></i>重播演示</button></footer>
+                </section>
+                <section class="preflight-camera-frame">
+                  <video id="preflight-camera-video" playsinline muted hidden></video>
+                  <div class="preflight-camera-idle"><i data-lucide="camera" aria-hidden="true"></i><b>等待摄像头测试</b><span>启动后逐项识别你的动作</span></div>
+                  <header><span>CAM TEST / LOCAL</span><b><i></i><em id="preflight-camera-mode">单手入镜</em></b></header>
+                  <div class="preflight-camera-feedback"><b id="preflight-live-action">尚未开始测试</b><span id="preflight-live-hint">先观察左侧虚拟人物的动作演示</span><div><i id="preflight-live-progress"></i></div></div>
+                  <footer><span>影像仅在本机识别，不上传原始画面</span><i></i></footer>
+                  <div class="preflight-keyboard-preview"><i data-lucide="keyboard" aria-hidden="true"></i><b>键盘测试模式</b><span>无需开启摄像头</span></div>
+                </section>
+                <section class="preflight-practice"><div class="preflight-block-title"><span>动作测试</span><small id="preflight-test-count">0 / 3 通过</small></div><div class="preflight-action-list" id="preflight-action-list"></div><div class="preflight-safety-note"><i data-lucide="shield-check" aria-hidden="true"></i><span><b>本地安全守护已启用</b><small>人体丢失、异常动作或主动不适反馈会优先暂停。</small></span></div></section>
+              </div>
+              <footer class="preflight-footer"><button type="button" class="preflight-back" data-preflight-back="2"><i data-lucide="arrow-left" aria-hidden="true"></i>返回上一步</button><button type="button" class="preflight-primary calibration" id="preflight-calibrate"><i data-lucide="camera" aria-hidden="true"></i>启用摄像头并开始测试</button></footer>
+            </section>
+
+            <section class="preflight-panel" data-preflight-panel="4" hidden>
+              <header class="preflight-section-head">
+                <div><p>04 · READY TO LAUNCH</p><h2 tabindex="-1">准备完成，可以开始</h2><span>动作、控制方式与本地安全约束将在游戏中持续生效。</span></div>
+                <aside class="preflight-ready-chip"><i data-lucide="circle-check" aria-hidden="true"></i><b>本地检查通过</b></aside>
+              </header>
+              <div class="preflight-ready-layout">
+                <section class="preflight-launch-card"><p>READY FOR SESSION</p><h3 id="preflight-ready-game">城市赛车</h3><span id="preflight-ready-control"></span><div class="preflight-racing-scene-modes" id="preflight-racing-scene-modes" role="group" aria-label="赛车赛道难度"><button type="button" data-racing-scene-mode="basic" aria-pressed="true"><em>01 · CLASSIC</em><b>基础模式</b><span><strong id="preflight-ready-track">经典直线赛道</strong> · <strong id="preflight-ready-vehicle">Eclipse Racecar</strong></span><small>经典直道 · 无 AI 对手 · 计时完成</small></button><button type="button" data-racing-scene-mode="hard" aria-pressed="false"><em>02 · ECLIPSE V5</em><b>困难模式</b><span>Eclipse Circuit V5 · Eclipse Racecar</span><small>完整环线 · AI 对手 · 一圈挑战</small></button></div><dl><div><dt>今日状态</dt><dd id="preflight-ready-status"></dd></div><div><dt>建议来源</dt><dd id="preflight-ready-source"></dd></div></dl><div class="preflight-local-rule"><i data-lucide="shield-check" aria-hidden="true"></i>安全规则在设备端独立运行</div></section>
+                <section class="preflight-agent-card"><header><div><p>POSEVERSE AGENT</p><b id="preflight-agent-source">本地安全规则</b></div><span id="preflight-agent-kind">LOCAL RULES</span></header><p id="preflight-agent-copy"></p><div id="preflight-plan-copy"></div><footer><i data-lucide="shield" aria-hidden="true"></i><b>AI 仅提供建议，本地安全规则始终优先</b></footer></section>
+              </div>
+              <footer class="preflight-footer"><button type="button" class="preflight-back" data-preflight-back="3"><i data-lucide="arrow-left" aria-hidden="true"></i>返回上一步</button><button type="button" class="preflight-primary launch" id="preflight-launch"><i data-lucide="flag" aria-hidden="true"></i>进入游戏</button></footer>
+            </section>
+          </main>
+        </div>
+
+        <div class="preflight-matrix-backdrop" hidden></div>
+        <aside class="preflight-matrix" id="preflight-matrix" data-open="false" aria-hidden="true" aria-labelledby="preflight-matrix-title" inert>
+          <header><div><p>ACCEPTANCE SOURCE OF TRUTH</p><h2 id="preflight-matrix-title">PoseVerse 适配矩阵</h2></div><button type="button" id="preflight-matrix-close" aria-label="关闭适配矩阵"><i data-lucide="x" aria-hidden="true"></i></button></header>
+          <strong id="preflight-matrix-summary"></strong>
+          <div><table><thead><tr><th>游戏</th><th>合法控制方式</th><th>动作</th><th>开始按钮</th></tr></thead><tbody id="preflight-matrix-body"></tbody></table></div>
+          <p>建议来源随已连接的实际模型变化；模型仅生成建议，本地安全规则保持独立。</p>
+        </aside>
+      </section>
+
+      <!-- 今日状态选择 -->
+      <section class="screen" id="screen-status" data-screen="status">
+        <div class="card section-card">
+          <div class="section-head">
+            <span class="section-kicker">POSEVERSE · 状态输入</span>
+            <h2>今天身体感觉如何？</h2>
+          </div>
+          <p class="subtitle">仅用于生成活动建议，不进行疾病诊断；安全规则始终优先</p>
+          <form id="session-profile-form" class="session-profile-grid">
+            <label>本次目标<select id="session-goal"><option value="daily">日常活动</option><option value="relax">轻松放松</option><option value="mobility">舒展灵活</option><option value="energy">唤醒活力</option></select></label>
+            <label>可用时间<select id="session-duration"><option value="3">3 分钟</option><option value="5" selected>5 分钟</option><option value="8">8 分钟</option><option value="10">10 分钟</option></select></label>
+            <label>当前不适部位<select id="session-discomfort"><option value="none">无明显不适</option><option value="neck">颈部</option><option value="shoulder">肩部</option><option value="back">腰背</option><option value="knee">膝部/下肢</option><option value="other">其他</option></select></label>
+            <fieldset><legend>安全标签（可多选）</legend><label><input type="checkbox" name="risk-tag" value="limited-lower">下肢活动受限</label><label><input type="checkbox" name="risk-tag" value="dizzy-history">近期易头晕</label><label><input type="checkbox" name="risk-tag" value="device-unstable">设备暂未固定</label></fieldset>
+            <label class="memory-toggle"><input id="session-personalization" type="checkbox" checked>使用本机历史记录生成个性化建议</label>
+          </form>
+          <div id="session-safety-summary" class="session-safety-summary" aria-live="polite">请选择当前状态，Agent 将先执行安全校验。</div>
+          <div class="status-grid" id="status-grid"></div>
+          <button class="btn ghost back" data-back="title">返回</button>
+        </div>
+      </section>
+
+      <!-- 模式选择 -->
+      <section class="screen" id="screen-mode" data-screen="mode">
+        <div class="card section-card">
+          <div class="section-head">
+            <span class="section-kicker">POSEVERSE · 今日编排</span>
+            <h2>选择元境章节</h2>
+          </div>
+          <p class="subtitle">三章属于同一个持续成长的世界，训练结果将修复场景</p>
+          <article id="agent-plan-card" class="agent-plan-card" aria-live="polite" data-state="local">
+            <header><div><span class="poseverse-mini-orb"></span><div><b>PoseVerse Agent · 今日计划</b><small id="agent-plan-progress">本地安全计划已就绪，AI 模型将在后台优化</small></div></div><span id="agent-plan-source" class="agent-source-badge local">本地安全规则</span></header>
+            <div class="agent-plan-facts"><div><small>训练强度</small><b id="agent-plan-intensity">标准</b></div><div><small>训练时长</small><b id="agent-plan-duration">5 分钟</b></div><div><small>推荐章节</small><b id="agent-plan-theme">智能匹配</b></div><div><small>体感方式</small><b id="agent-plan-control">全身取景</b></div></div>
+            <div class="agent-explain-grid"><section><b>推荐依据</b><ul id="agent-plan-reasons"><li>正在分析当前状态</li></ul></section><section><b>体感方式选择原因</b><p id="agent-plan-control-reason">根据动作能力与安全约束自动匹配</p></section><section class="agent-safety-section"><b>当前安全约束</b><ul id="agent-plan-safety"><li>安全规则始终优先</li></ul></section></div>
+            <footer><span id="agent-plan-timing">页面无需等待 AI，可直接选择章节</span><button id="btn-use-agent-chapter" class="agent-apply-button" type="button">选择推荐章节</button></footer>
+          </article>
+          <div class="mode-grid" id="mode-grid"></div>
+          <button class="btn ghost back" data-back="status">返回</button>
+        </div>
+      </section>
+
+      <!-- 双模式入口 -->
+      <section class="screen" id="screen-interaction" data-screen="interaction">
+        <div class="card section-card interaction-card">
+          <div class="section-head">
+            <span class="section-kicker">POSEVERSE · 双模式交互</span>
+            <h2>你准备怎样进入元境？</h2>
+          </div>
+          <p class="subtitle" id="interaction-chapter">先手持探索章节，再将设备置台开始身体训练</p>
+          <div class="interaction-mode-grid">
+            <button class="interaction-mode-card handheld" id="btn-handheld-explore">
+              <span class="interaction-step">推荐 · 第一步</span><span class="interaction-icon">◉</span>
+              <b>手持探索</b><small>旋转环视、倾斜拼合、保持稳定</small><em>无需开启摄像头</em>
+            </button>
+            <button class="interaction-mode-card tabletop" id="btn-tabletop-direct">
+              <span class="interaction-step">第二步</span><span class="interaction-icon">◇</span>
+              <b>置台体感</b><small>固定设备后，用真实身体动作控制关卡</small><em>按需开启摄像头</em>
+            </button>
+            <button class="interaction-mode-card keyboard" id="btn-keyboard-direct" hidden>
+              <span class="interaction-step">赛车专用</span><span class="interaction-icon">⌨</span>
+              <b>键盘驾驶</b><small>WASD / 方向键驾驶完整闭环赛道</small><em>无需开启摄像头</em>
+            </button>
+          </div>
+          <div class="mode-flow"><span>手持探索</span><i>→</i><span>设备置台</span><i>→</i><span>动作指引</span><i>→</i><span>体感训练</span></div>
+          <button class="btn ghost back" data-back="mode">返回章节</button>
+        </div>
+      </section>
+
+      <!-- 手持探索体验 -->
+      <section class="screen" id="screen-explore" data-screen="explore">
+        <div class="card section-card explore-card">
+          <div class="explore-top"><span class="section-kicker">手持探索模式</span><span class="sensor-status" id="sensor-status">触控模拟可用</span></div>
+          <h2 id="explore-title">探索元境</h2>
+          <p class="subtitle" id="explore-subtitle">轻轻倾斜设备或拖动画面，让碎片重新对齐</p>
+          <div class="sensor-stage" id="sensor-stage" tabindex="0" aria-label="手持探索交互区域">
+            <div class="sensor-horizon"></div><div class="sensor-island"><i></i><i></i><i></i></div>
+            <div class="sensor-reticle"><span></span></div>
+            <div class="sensor-agent poseverse-orb"></div>
+            <p id="sensor-prompt">向左右倾斜，寻找最稳定的元境视角</p>
+          </div>
+          <div class="sensor-meter"><span>探索稳定度</span><div><i id="sensor-meter-fill"></i></div><b id="sensor-meter-value">0%</b></div>
+          <div class="explore-actions">
+            <button class="btn primary" id="btn-to-tabletop" disabled>探索完成，放置设备</button>
+            <button class="btn ghost" id="btn-skip-explore">跳过探索</button>
+          </div>
+          <p class="hint small">设备不支持方向传感器时，可在探索区域拖动完成；探索阶段不采集摄像头画面。</p>
+        </div>
+      </section>
+
+      <!-- 置台确认 -->
+      <section class="screen" id="screen-tabletop" data-screen="tabletop">
+        <div class="card section-card tabletop-card">
+          <div class="section-head"><span class="section-kicker">模式切换 · 置台体感</span><h2>请将设备稳定放好</h2></div>
+          <div class="tabletop-visual"><div class="device-stand"><span></span></div><div class="tabletop-person"><i></i><b></b></div></div>
+          <div class="tabletop-checks">
+            <label><input type="checkbox" id="check-device-fixed"><span><b>设备已固定</b><small>放在桌面或支架上，镜头不会晃动</small></span></label>
+            <label><input type="checkbox" id="check-space-clear"><span><b>活动空间安全</b><small>身边没有桌角、杂物或易碰撞物体</small></span></label>
+            <label><input type="checkbox" id="check-body-ready"><span><b>身体状态适合</b><small>没有疼痛或明显不适，动作保持舒适范围</small></span></label>
+          </div>
+          <div class="safety-note"><b>PoseVerse 安全守护</b><span>训练中人体丢失或动作异常将立即停止判定；感到疼痛请直接退出。</span></div>
+          <button class="btn primary" id="btn-tabletop-confirm" disabled>设备已就位，学习动作</button>
+          <button class="btn ghost" data-back="interaction">返回模式选择</button>
+        </div>
+      </section>
+
+      <!-- 赛车控制方式选择 -->
+      <section class="screen" id="screen-control" data-screen="control">
+        <div class="card section-card">
+          <div class="section-head">
+            <span class="section-kicker">置台体感 · 控制适配</span>
+            <h2>选择最适合的识别方式</h2>
+          </div>
+          <p class="subtitle">根据取景范围选择，PoseVerse 将在端侧校准你的自然姿态</p>
+          <div class="mode-grid" id="control-grid"></div>
+          <button class="btn ghost back" data-back="tabletop">返回置台确认</button>
+        </div>
+      </section>
+
+      <!-- 准备 / 加载摄像头 -->
+      <section class="screen" id="screen-loading" data-screen="loading">
+        <div class="card section-card loading-card">
+          <div class="spinner"></div>
+          <h2 id="loading-title">正在准备摄像头与姿态识别…</h2>
+          <p class="subtitle" id="loading-sub">首次加载模型可能需要几秒，请稍候</p>
+          <div class="loading-steps">
+            <span>摄像头</span><span>姿态识别</span><span>主题加载</span>
+          </div>
+          <p class="error-text" id="loading-error"></p>
+        </div>
+      </section>
+
+      <!-- 开始前确认（已就绪） -->
+      <section class="screen" id="screen-ready" data-screen="ready">
+        <div class="card section-card ready-card">
+          <div class="section-head">
+            <span class="section-kicker">Step 03</span>
+            <h2>准备好了！</h2>
+          </div>
+          <p class="subtitle">站好，让身体出现在画面里。深呼吸，我们开始吧～</p>
+          <div class="ready-tips">
+            <div>🚗 赛车：连续转向、收集能量、冲刺终点</div>
+            <div>🌲 奇幻：三段路线、法阵机关、冲向终点门</div>
+            <div>🥷 忍者：格挡、结界、闪避、武道成绩单</div>
+          </div>
+          <div id="racing-ready-setup" class="racing-ready-setup" hidden>
+            <div><b>赛道方案</b><span id="racing-scene-description">经典直线赛道 · Eclipse Racecar · 无 AI 对手 · 按训练时长完成</span></div>
+            <label>难度
+              <select id="racing-scene-mode-select">
+                <option value="basic" selected>基础模式 · 经典直道 · Eclipse Racecar</option>
+                <option value="hard">困难模式 · Eclipse V5</option>
+              </select>
+            </label>
+            <label>天气
+              <select id="racing-weather-select">
+                <option value="dynamic" selected>动态天气</option>
+                <option value="clear">晴夜</option>
+                <option value="overcast">阴天</option>
+                <option value="rain">暴雨</option>
+                <option value="fog">浓雾</option>
+              </select>
+            </label>
+            <p id="racing-control-summary">体感驾驶</p>
+          </div>
+          <button class="btn primary" id="btn-start-game">开始游戏</button>
+          <button class="btn ghost back" data-back="mode">返回</button>
+        </div>
+      </section>
+
+      <!-- 结算报告 -->
+      <section class="screen" id="screen-report" data-screen="report">
+        <div class="card report-card theme-report-card">
+          <div class="report-badge" id="report-badge">POSEVERSE · 元境回执</div>
+          <h2 id="report-title">本次元境修复完成</h2>
+          <p class="subtitle" id="report-subtitle">仅保存必要的结构化训练结果</p>
+          <div class="report-score" id="report-score">0</div>
+          <div class="report-grid" id="report-grid"></div>
+          <div class="report-advice" id="report-advice"></div>
+          <details class="decision-evidence-panel" open><summary>PoseVerse Agent 决策证据</summary><div id="agent-decision-summary">本次训练未触发额外安全裁决</div><div id="agent-decision-events"></div></details>
+          <details class="history-panel"><summary>本机训练历史与隐私管理</summary><div id="agent-history-list">暂无训练记录</div><button class="btn ghost" id="btn-clear-history" type="button">删除全部训练历史</button><button class="btn ghost" id="btn-disable-personalization" type="button">关闭个性化记忆</button></details>
+          <div class="report-actions">
+            <button class="btn primary" id="btn-again">再来一局</button>
+            <button class="btn ghost" id="btn-home">回到首页</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside id="agent-game-bubble" class="agent-game-bubble" hidden aria-live="polite">
+      <span class="poseverse-mini-orb"></span><div><b>PoseVerse Agent</b><p id="agent-game-message"></p></div>
+    </aside>
+    <div id="safety-takeover" class="safety-takeover" hidden role="alertdialog" aria-modal="true">
+      <div class="safety-takeover-card"><b>安全守护已接管</b><h2 id="safety-takeover-title">请停止当前动作</h2><p id="safety-takeover-message">回到自然站姿，确认状态后再继续。</p><div><button class="btn primary" id="btn-safety-resume" type="button">状态良好，继续</button><button class="btn danger" id="btn-safety-exit" type="button">退出本次训练</button></div></div>
+    </div>
+    <button type="button" id="btn-discomfort" class="discomfort-button" hidden>我感到不适 / 疼痛</button>
+    <button type="button" id="game-pause-button" class="game-pause-button" hidden
+      title="暂停游戏（Esc）" aria-label="暂停游戏">Ⅱ</button>
+    <button type="button" id="weather-cycle-button" class="weather-cycle-button" hidden
+      title="切换天气（T）" aria-label="切换天气">天气：动态</button>
+    <div id="game-pause-overlay" class="game-pause-overlay" hidden role="dialog" aria-modal="true"
+      aria-labelledby="game-pause-title">
+      <div class="game-pause-menu">
+        <p class="section-kicker">GAME PAUSED</p>
+        <h2 id="game-pause-title">游戏已暂停</h2>
+        <p class="subtitle">计时、车辆、障碍和动作输入均已停止</p>
+        <button type="button" class="btn primary" id="btn-pause-resume">继续游戏</button>
+        <button type="button" class="btn ghost" id="btn-pause-restart">重新开始</button>
+        <button type="button" class="btn ghost danger" id="btn-pause-exit">退出到首页</button>
+        <p class="hint small">按 Esc 也可继续</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js?v=20260817-camera-release-1"></script>
+</body>
+</html>

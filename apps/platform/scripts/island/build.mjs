@@ -1,3 +1,4 @@
+import { buildRace } from './racing.mjs'
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -90,5 +91,7 @@ if (isleward) {
 } else {
   console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
 }
+buildRace()
+bridge('racing')
 writeFileSync(join(output, 'games.json'), JSON.stringify(games))
 console.log('Island games:', games.join(', '))

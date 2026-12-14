@@ -1,0 +1,78 @@
+{
+  "name": "kangban-ai",
+  "productName": "康伴 AI",
+  "version": "1.2.12",
+  "description": "康伴 AI - 体感健康智能体",
+  "type": "module",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "npx --yes serve -l 5173 .",
+    "test": "node --test \"test/*.test.js\"",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "keywords": [
+    "pose",
+    "mediapipe",
+    "game",
+    "fitness",
+    "relax",
+    "electron"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "^1.0.1",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.kangban.ai",
+    "productName": "康伴 AI",
+    "files": [
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "games/**/*",
+      "!assets/**/source/**",
+      "!assets/**/*.blend",
+      "!assets/**/*.blend1",
+      "!assets/**/*.fbx",
+      "!assets/**/*.py",
+      "!assets/**/*.pyc",
+      "!assets/boxing/poseverse-boxing-arena-v*.glb",
+      "!assets/boxing/poseverse-boxing-character-v*.glb",
+      "!assets/models/poseverse-robot-v3.glb",
+      "!assets/models/poseverse-metaverse.glb",
+      "!assets/racing/circuit/eclipse-circuit-v4.glb",
+      "!assets/racing/circuit/eclipse-circuit-v5-lod*.glb",
+      "!assets/temple_runner/props/jump-barrier.glb",
+      "!assets/temple_runner/props/slide-gate.glb",
+      "!assets/temple_runner/props/lane-blocker.glb",
+      "!assets/temple_runner/props/ruin-tree.glb",
+      "!assets/temple_runner/props/magic-lamp.glb",
+      "!assets/temple_runner/landmarks/crystal-gate.glb",
+      "!assets/temple_runner/landmarks/checkpoint.glb",
+      "!assets/temple_runner/landmarks/tree-portal.glb",
+      "!assets/temple_runner/landmarks/world-map.glb",
+      "electron-main.js",
+      "electron-preload.cjs",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

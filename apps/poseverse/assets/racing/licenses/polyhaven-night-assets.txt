@@ -1,0 +1,9 @@
+﻿Poly Haven HDRI assets used in this project:
+
+- Rooftop Night: https://polyhaven.com/a/rooftop_night
+  Used as assets/racing/env/sky_night.hdr for city racing environment lighting.
+
+- Shanghai Bund: https://polyhaven.com/a/shanghai_bund
+  Saved as assets/racing/textures/sky_city.jpg as a lightweight city-night reference/backup texture.
+
+License: CC0 / Public Domain. See https://polyhaven.com/license

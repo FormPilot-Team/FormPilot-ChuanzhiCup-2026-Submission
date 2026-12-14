@@ -46,7 +46,7 @@ test('games: island packages include each browser runtime', async ({ page, reque
   const games = await request.get('/island/games.json')
   expect(games.status()).toBe(200)
   const ids: string[] = await games.json()
-  expect(ids).toEqual(expect.arrayContaining(['apple', 'boating', 'archery', 'color-match', 'english-touch']))
+  expect(ids).toEqual(expect.arrayContaining(['apple', 'boating', 'archery', 'color-match', 'english-touch', 'racing']))
   await page.goto('/games')
   await expect(page.getByTestId('games-service')).toContainText('已点亮')
   for (const id of ids) {
