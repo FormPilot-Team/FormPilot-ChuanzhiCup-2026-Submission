@@ -39,7 +39,9 @@ export function GamesCenterPage() {
   useEffect(() => {
     if (!launch) return
     function receive(event: MessageEvent) {
-      if (!launch || event.origin !== location.origin || event.source !== player.current?.contentWindow || event.data?.type !== 'island:result') return
+      if (!launch || event.origin !== location.origin || event.source !== player.current?.contentWindow) return
+      if (event.data?.type === 'island:back') return leave()
+      if (event.data?.type !== 'island:result') return
       const result: GameResult = event.data.result
       const now = Date.now()
       if (!validResult(result, now) || result.gameId !== launch.gameId) return
@@ -86,7 +88,7 @@ export function GamesCenterPage() {
         <div className="island-wrap">
           <header className="flex flex-wrap items-center justify-between gap-2 py-3">
             <h1 className="text-balance text-2xl font-bold">海岛游戏</h1>
-            <span role="status" data-testid="games-service" className="text-sm tabular-nums">{notice || (games === null ? '正在检查体感游戏服务…' : games.length ? '已点亮 ' + visited.size + ' / ' + games.length + ' 个地点' : '本机未安装海岛游戏包')}</span>
+            <span role="status" data-testid="games-service" className="text-sm tabular-nums">{notice || (games === null ? '正在检查体感游戏服务…' : games.length ? '已点亮 ' + games.filter(id => visited.has(id)).length + ' / ' + games.length + ' 个地点' : '本机未安装海岛游戏包')}</span>
           </header>
           <section className="island-map" aria-label="选择岛上的地点">
             <img src="/web-v1/game/island.png" alt="海岛地图" width="3840" height="2160"/>

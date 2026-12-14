@@ -57,9 +57,36 @@ function handGames() {
   }
 }
 
+function trio() {
+  const revision = '2f6694a77b88a443c4a7481cefc2b021e5f3de96'
+  for (const [id, dir] of Object.entries({ apple: 'apple-orchard', boating: 'rowing', archery: 'festival-archery' })) {
+    const dest = join(output, id)
+    const base = '/island/' + id
+    extract(revision, 'deliverables/island-game-trio/' + dir + '/运行文件', dest,
+      ['index.html', 'assets', 'art', 'models', 'wasm'])
+    const page = join(dest, 'index.html')
+    const main = join(dest, 'assets/index-D4Rz1gGZ.js')
+    writeFileSync(page, readFileSync(page, 'utf8').replaceAll('"/assets/', '"./assets/'))
+    patch(main, '"/assets/', '"' + base + '/assets/')
+    patch(main, '"/models/', '"' + base + '/models/')
+    patch(main, '"/wasm"', '"' + base + '/wasm"')
+    if (id === 'apple') patch(main, 'http://127.0.0.1:18967/art/orchard.js', '../art/orchard.js')
+    // The package normally opens its own hub. Keep the native intro, calibration, game, result and replay.
+    patch(main, 'W.useState(he.game)', 'W.useState(window.island?.launch.gameId ?? he.game)')
+    patch(main, 'onHub:()=>l(null)', 'onHub:()=>window.island ? window.island.back() : l(null)')
+    patch(main, 'this.round.start(l)', 'window.island?.begin(),this.round.start(l)')
+    patch(main, 'this.emit({type:"end",result:l})',
+      'window.island?.finish({score:l.score,durationMs:l.activeMs,accuracy:l.successRate,stability:l.motionQuality,' +
+      'islandItems:l.gameId==="apple"?{apple:l.completed}:l.gameId==="boating"?{lantern:l.completed}:undefined}),' +
+      'this.emit({type:"end",result:l})')
+    bridge(id)
+  }
+}
+
 mkdirSync(output, { recursive: true })
 if (isleward) {
   handGames()
+  trio()
 } else {
   console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
 }

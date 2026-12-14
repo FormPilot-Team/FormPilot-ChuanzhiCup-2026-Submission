@@ -42,15 +42,18 @@ for (const id of ROUTINES) {
   })
 }
 
-test('games: the packaged Motion Games Lab service answers and the games board sees it', async ({ page, request }) => {
-  const games = await request.get('http://localhost:5181/')
+test('games: island packages include each browser runtime', async ({ page, request }) => {
+  const games = await request.get('/island/games.json')
   expect(games.status()).toBe(200)
-  expect(await games.text()).toContain('<div id="root"')
+  const ids: string[] = await games.json()
+  expect(ids).toEqual(expect.arrayContaining(['apple', 'boating', 'archery', 'color-match', 'english-touch']))
   await page.goto('/games')
-  await expect(page.getByTestId('games-service')).toContainText('体感游戏服务已连接', { timeout: 20_000 })
-  const cards = await page.locator('[data-testid^="game-card-"]').count()
-  results.games = { status: games.status(), cards }
-  expect(cards).toBe(3)
+  await expect(page.getByTestId('games-service')).toContainText('已点亮')
+  for (const id of ids) {
+    await expect(page.getByTestId('game-card-' + id)).toBeVisible()
+    expect(await (await request.get('/island/' + id + '/index.html')).text()).toContain('island-bridge.js')
+  }
+  results.games = { status: games.status(), ids }
   await page.screenshot({ path: join(OUT, 'games.png') })
 })
 

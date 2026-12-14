@@ -49,3 +49,34 @@ for (const id of ['color-match', 'english-touch']) {
     expect(external).toEqual([])
   })
 }
+
+for (const id of ['apple', 'boating', 'archery']) {
+  test(id + ' runs the packaged Isleward game with its synthetic source', async ({ page }) => {
+    test.setTimeout(90000)
+    test.skip(!existsSync('public/island/' + id + '/index.html'), 'Build requires ISLEWARD_ROOT')
+    const failures: string[] = []
+    page.on('pageerror', err => failures.push(err.message))
+    page.on('response', r => { if (r.status() >= 400) failures.push(r.url()) })
+    // Enable the upstream simulator only in this ephemeral browser context.
+    await page.addInitScript(() => {
+      if (window !== parent) history.replaceState(null, '', '?source=synthetic&duration=8&seed=7')
+    })
+    await page.goto('/games')
+    await page.getByTestId('game-start-' + id).click()
+    await page.getByTestId('game-launch').click()
+    const game = page.frameLocator('iframe')
+    await game.getByText('下一步', { exact: true }).click({ timeout: 20000 })
+    await game.getByText('打开摄像头', { exact: true }).click()
+    await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 58000 })
+    await expect(game.getByText('再玩一次', { exact: true })).toBeVisible()
+    if (process.env.ISLAND_EVIDENCE) await page.screenshot({ path: process.env.ISLAND_EVIDENCE + '/03-map-' + id + '.png' })
+    await game.getByText('返回游戏选择', { exact: true }).click()
+    await expect(page.getByTestId('game-start-' + id)).toBeVisible()
+    const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ gameId: id, durationMs: 8000 })
+    expect(rows[0].score).toBeGreaterThan(0)
+    expect(rows[0].stability).toBeGreaterThan(0)
+    expect(failures).toEqual([])
+  })
+}

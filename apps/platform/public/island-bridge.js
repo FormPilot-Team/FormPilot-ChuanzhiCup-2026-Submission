@@ -29,6 +29,10 @@
   let round = null
   window.island = {
     launch, release,
+    back() {
+      release()
+      parent.postMessage({ type: 'island:back' }, location.origin)
+    },
     begin() {
       round = { id: crypto.randomUUID(), start: performance.now() }
     },

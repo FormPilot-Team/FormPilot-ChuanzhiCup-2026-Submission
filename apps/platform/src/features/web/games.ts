@@ -1,11 +1,4 @@
-/**
- * 游戏中心 (Web V1): the three Motion Games Lab games shown on the #52 design cards.
- *
- * The games are NOT re-implemented here. They run in the separate Motion Games Lab app
- * (apps/motion-games-lab/app, MediaPipe Pose + Phaser), which opens a game directly with `?game=<id>`.
- * The platform only checks that the app answers, opens it in its own window, and lets the user come back.
- * Game scores stay inside that app: they never enter formal training records, 完成度 or 五维能力.
- */
+/** Original card art and legacy external service helpers. The island launches its packaged games in-page. */
 export type WebGameId = 'apple' | 'boating' | 'archery'
 
 export interface WebGame {
