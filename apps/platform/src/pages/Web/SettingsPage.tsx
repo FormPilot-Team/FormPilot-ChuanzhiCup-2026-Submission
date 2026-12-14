@@ -4,6 +4,7 @@ import { resolveCoachDecisionMode } from '../../app/coachDecisionConfig'
 import { productName, productVersion } from '../../app/product'
 import { StatusPill, WebShell } from '../../components/web/WebShell'
 import { motionGamesBaseUrl } from '../../features/web/games'
+import { OfflineTransferPanel } from '../../components/settings/OfflineTransferPanel'
 
 type Permission = 'granted' | 'denied' | 'prompt' | 'unknown' | 'checking'
 
@@ -29,7 +30,7 @@ function usePermission(name: string): Permission {
   return state
 }
 
-/** 我的 → 设备与设置: real device / data status only. Nothing here changes training data. */
+/** 我的 → 设备与设置: device status and explicitly confirmed offline history transfer. */
 export function SettingsPage() {
   const camera = usePermission('camera')
   const speech = typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -54,6 +55,7 @@ export function SettingsPage() {
           <div className="fpw-setting-row">体感游戏<span>独立应用 {motionGamesBaseUrl()} · 成绩不写入训练记录</span></div>
         </div>
       </section>
+      <OfflineTransferPanel />
       <div className="notice" style={{ marginTop: 20 }}>FormPilot 提供运动练习建议，不做诊断，不替代医生或康复治疗师。出现疼痛、眩晕等不适请立即停止训练。</div>
       <p className="tiny" style={{ marginTop: 12 }} data-testid="product-version">{productName} {productVersion}</p>
     </WebShell>
