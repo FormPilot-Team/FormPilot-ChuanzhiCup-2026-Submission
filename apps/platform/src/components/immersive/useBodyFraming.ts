@@ -131,6 +131,9 @@ export function useBodyFraming({ overlayRef, enabled, ready, skeletonVisible, hi
       // While following, the full skeleton is hidden; a confirmed region correction is still marked on the body.
       if (!settings.current.skeletonVisible && settings.current.highlightActive) innerRef.current?.draw(frame, [], options)
     },
+    drawFuture(future, options) {
+      innerRef.current?.drawFuture?.(future, options)
+    },
   }), [track])
 
   return { innerRef, stageRef, layerRef }

@@ -19,7 +19,7 @@ import { routineAnalyzerTitle } from '../../features/routines/analyzers/registry
 import { routinePrimaryControl } from '../../features/routines/primaryControl'
 import type { RoutineFeedback, RoutineFeedbackTone } from '../../features/routines/followAlong/feedbackPolicy'
 import { liveChecks } from '../../features/routines/followAlong/liveChecks'
-import type { FollowAlongMatch } from '../../features/routines/followAlong/matcher'
+import type { FollowAlongMatch, FollowAlongRegion } from '../../features/routines/followAlong/matcher'
 import { chapterDisplayName, scopeChapters } from '../../features/routines/scope'
 import type { RoutineProgram, RoutineScope } from '../../features/routines/types'
 import { routineExitPhase } from '../../features/training/trainingExit'
@@ -90,6 +90,8 @@ function rhythmShort(match: FollowAlongMatch): string {
   if (match.status === 'mismatch') return '差异较大'
   return '同步'
 }
+
+const REGION_LABEL: Readonly<Record<FollowAlongRegion, string>> = { arms: '手臂', torso: '躯干', legs: '腿部' }
 
 const STATUS_DOT: Readonly<Record<RoutineFeedbackTone, string>> = { neutral: 'bg-slate-400', info: 'bg-sky-300', success: 'bg-emerald-300', warning: 'bg-amber-300' }
 
@@ -187,9 +189,16 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
             framingAssist={runtime.poseUnavailable ? undefined : runtime.framingAssist}
             highlight={highlight}
             headerExtra={measured ? (
-              <span className="imm-chip tabular-nums" data-testid="routine-hud" data-match-status={measured.status}>
-                相似度 <b className="text-white">{Math.round(measured.similarity * 100)}%</b><span className="imm-hide-sm text-slate-400">· 节奏{rhythmShort(measured)}</span>
-              </span>
+              <>
+                {following && runtime.futureRisks.length ? (
+                  <span className="imm-chip imm-chip-warn imm-hide-sm" data-testid="future-risk" data-future-risks={runtime.futureRisks.join(',')} title="照现在的做法继续，约 1 秒后这里可能对不上；虚影上已标出">
+                    预判 · {runtime.futureRisks.map((region) => REGION_LABEL[region]).join('、')}
+                  </span>
+                ) : null}
+                <span className="imm-chip tabular-nums" data-testid="routine-hud" data-match-status={measured.status}>
+                  相似度 <b className="text-white">{Math.round(measured.similarity * 100)}%</b><span className="imm-hide-sm text-slate-400">· 节奏{rhythmShort(measured)}</span>
+                </span>
+              </>
             ) : null}
             guidance={<CoachToast message={coach.message} tone={coach.tone} detail={highlight ? '已在你的画面上标出需要调整的部位' : undefined} label={coach.tone === 'warning' ? '需要调整' : undefined} testId="routine-coach-toast" />}
             onStart={runtime.startCamera}

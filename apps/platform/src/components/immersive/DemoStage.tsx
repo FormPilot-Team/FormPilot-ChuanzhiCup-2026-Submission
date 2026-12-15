@@ -65,9 +65,14 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
           {relaxation ? '收势放松' : '数字人示范'}
         </h2>
         <span className={cn('imm-chip max-w-[44%] truncate', accent.chip)} data-testid="routine-stage-chapter">{chapterDisplayName(chapter)}</span>
-        <span className="imm-chip ml-auto shrink-0" data-testid="routine-stage-playback">
+        <span className="imm-chip ml-auto shrink-0" data-testid="routine-stage-playback" data-pace={playing && runtime.pace ? runtime.pace.state : 'steady'}>
           {playing ? <Play size={13} fill="currentColor" aria-hidden="true" /> : <Pause size={13} fill="currentColor" aria-hidden="true" />}
-          <span className="imm-hide-sm">{playing ? '进行中' : paused ? '已暂停' : '课程示范'}</span>
+          {playing && runtime.pace ? (
+            // 示范等你：视频倍速跟着用户走
+            <span className="tabular-nums">{runtime.pace.state === 'waiting' ? '示范在等你' : '示范跟上你'} · {runtime.pace.rate.toFixed(1)}×</span>
+          ) : (
+            <span className="imm-hide-sm">{playing ? '进行中' : paused ? '已暂停' : '课程示范'}</span>
+          )}
         </span>
       </div>
       <div ref={mediaRef} className="imm-demo-media imm-demo-transparent" style={{ aspectRatio: DIGITAL_HUMAN_ASPECT }} data-testid="routine-stage-media">
