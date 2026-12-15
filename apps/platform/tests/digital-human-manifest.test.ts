@@ -48,7 +48,7 @@ describe('digital-human manifest (dh-1.0.0 development assets)', () => {
         expect(entry, file.src).toBeDefined()
         expect(entry!.sha256).toBe(file.sha256)
         expect(entry!.runtime).toBe(false)
-        expect(entry!.class).toBe('licence-unconfirmed')
+        expect(entry!.class).toBe('team-made')
         if ('bytes' in file) expect(entry!.size).toBe(file.bytes)
       }
       expect(JSON.stringify(routine)).not.toMatch(/_dh_alpha_hd\./)
