@@ -20,7 +20,7 @@
   overflow: visible;
   padding: 42px clamp(32px, 6vw, 80px) 60px;
   border: 0;
-  background: transparent url("../neon/ui/ui_settlement_panel.png") center / 100% 100% no-repeat;
+  background: transparent url("../neon/ui/ui_settlement_panel.webp") center / 100% 100% no-repeat;
   color: #523520;
   box-shadow: none;
   display: flex;

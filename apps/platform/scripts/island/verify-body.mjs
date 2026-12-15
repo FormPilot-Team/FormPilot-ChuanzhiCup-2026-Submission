@@ -124,6 +124,15 @@ try {
   await expect(f.locator('#report-grid .m-value').first()).toContainText('1 分 0 秒')
   await page.waitForTimeout(1100)
   await expect(f.locator('#report-title')).toHaveText('海边赛车道')
+  if (neon) {
+    await f.locator('.report-card').evaluate(async card => {
+      const url = getComputedStyle(card).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]
+      if (!url) throw new Error('Missing island result artwork')
+      const image = new Image()
+      image.src = url
+      await image.decode()
+    })
+  }
   await screenshot('result')
   if (cdp) {
     await cdp.send('Page.stopScreencast')
