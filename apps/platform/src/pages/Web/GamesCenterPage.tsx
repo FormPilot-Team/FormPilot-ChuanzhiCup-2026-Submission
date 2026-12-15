@@ -159,7 +159,7 @@ export function GamesCenterPage() {
               赛车画风
               <select className="rounded-lg border p-2" value={neon ? 'neon' : 'original'} onChange={event => setNeon(event.target.value === 'neon')}>
                 <option value="original">原版</option>
-                <option value="neon" disabled={!neonReady}>{neonReady ? 'Neon' : 'Neon（未安装）'}</option>
+                <option value="neon" disabled={!neonReady}>{neonReady ? '海岛手绘' : '海岛手绘（未安装）'}</option>
               </select>
             </label>}
             {games?.includes(selected.id) ? <button className="gc-start-button gc-dialog-action" onClick={() => start(selected)} data-testid="game-launch">开始游戏</button>

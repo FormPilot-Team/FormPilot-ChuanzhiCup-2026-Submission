@@ -3,7 +3,9 @@ import { GAMES_PATH, HISTORY_PATH, ME_SETTINGS_PATH, TRAINING_CENTER_PATH, WORKS
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
 import { isReliableFullCourse } from '../../features/history/TrainingHistory'
 import type { HistoryEntry } from '../../features/history/historyEntries'
-import { entrySource, loadWebHistory, type WebHistoryRepositories } from '../../features/web/webHistory'
+import { recordReader } from '../../features/demoData/recordStorage'
+import { islandGame, readGames } from '../../features/island/session'
+import { entrySource, formatDuration, formatEntryDate, loadWebHistory, type WebHistoryRepositories } from '../../features/web/webHistory'
 import { HistoryRow } from './webParts'
 
 type MeFilter = 'all' | 'training' | 'routine' | 'game'
@@ -45,6 +47,36 @@ function TrendChart({ points }: { points: TrendPoint[] }) {
   )
 }
 
+function GameHistory({ now }: { now: number }) {
+  let rows
+  try {
+    rows = readGames(recordReader, now)
+  } catch {
+    return <p role="alert">本机游戏记录读取失败。</p>
+  }
+  if (!rows.length) {
+    return <WebEmpty mark="◈" title="游戏成绩不进入训练记录" testId="me-games-empty">完成一局海岛游戏后，你可以在这里查看时间和得分。</WebEmpty>
+  }
+  return (
+    <div className="history-list" data-testid="me-games">
+      {rows.map(row => {
+        const title = islandGame(row.gameId)?.title
+        return (
+          <div className="history-item" key={row.sessionId}>
+            <div className="history-symbol" aria-hidden="true">◈</div>
+            <div className="history-main">
+              <strong>{title}{row.actionType === 'workshop' ? ' · 自创动作' : ''}</strong>
+              <span>{formatEntryDate(Date.parse(row.playedAt))} · {formatDuration(row.durationMs)}</span>
+            </div>
+            <span className="history-score">{row.score} 分</span>
+            <a className="icon-btn" href={GAMES_PATH + '?game=' + row.gameId} aria-label={'再玩一次 ' + title}>→</a>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /** 我的: personal data assets. Everything shown is read from this browser's local records. */
 export function MePage({ repositories, now }: { repositories?: WebHistoryRepositories; now?: number }) {
   const [filter, setFilter] = useState<MeFilter>('all')
@@ -71,9 +103,9 @@ export function MePage({ repositories, now }: { repositories?: WebHistoryReposit
       </div>
       <section className="me-grid">
         <div className="panel glass card" data-testid="me-history">
-          <div className="panel-title"><div><h3>最近记录</h3><p>{filter === 'game' ? '游戏记录' : `共 ${filtered.length} 条本机记录`}</p></div><a className="btn btn-ghost" href={HISTORY_PATH} data-testid="me-history-all">查看全部 →</a></div>
+          <div className="panel-title"><div><h3>最近记录</h3><p>{filter === 'game' ? '游戏记录' : `共 ${filtered.length} 条本机记录`}</p></div><a className="btn btn-ghost" href={filter === 'game' ? GAMES_PATH : HISTORY_PATH} data-testid="me-history-all">{filter === 'game' ? '去游戏中心' : '查看全部'} →</a></div>
           {filter === 'game' ? (
-            <WebEmpty mark="◈" title="游戏成绩不进入训练记录" testId="me-games-empty" action={<a className="btn btn-secondary" href={GAMES_PATH}>去游戏中心</a>}>体感游戏在独立的游戏应用中运行，成绩只在游戏内显示，不与正式训练的完成度和五维能力混合。</WebEmpty>
+            <GameHistory now={now ?? Date.now()} />
           ) : filtered.length ? (
             <div className="history-list">{filtered.slice(0, 5).map((entry) => <HistoryRow key={entry.id} entry={entry} />)}</div>
           ) : (

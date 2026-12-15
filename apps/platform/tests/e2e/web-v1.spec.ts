@@ -297,6 +297,40 @@ test('Web V1 L: one round saves once, then returning releases the camera', async
   await page.reload()
   await expect(page.getByText(/最近一局/)).toContainText('7 分')
   expect(await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))).toHaveLength(1)
+  await page.goto('/me')
+  await page.getByTestId('me-filter-game').click()
+  await expect(page.getByTestId('me-games')).toContainText('摘苹果')
+  await expect(page.getByTestId('me-games')).toContainText('7 分')
+  await expect(page.getByTestId('me-stats')).toContainText('0累计训练')
+  if (process.env.ISLAND_EVIDENCE) await page.screenshot({ path: process.env.ISLAND_EVIDENCE + '/me-games.png' })
+  await page.getByRole('link', { name: '再玩一次 摘苹果' }).click()
+  await expect(page.getByTestId('game-dialog')).toHaveAttribute('open', '')
+})
+
+test('Island results appear in AI Coach only after consent', async ({ page }) => {
+  await page.goto('/coach')
+  await page.evaluate(() => localStorage.setItem('formpilot.island:v1:local', JSON.stringify([{
+    gameId: 'color-match', sessionId: 'consent-test', actionType: 'color-touch',
+    durationMs: 16000, score: 23, accuracy: 0.75, stability: null, playedAt: new Date().toISOString(),
+  }])))
+  await page.getByTestId('coach-enter').click()
+  await page.getByTestId('coach-link-profile').click()
+  await fillProfileP(page)
+  const basis = page.getByTestId('coach-basis-fold')
+  const row = basis.getByText('同色出击 · 23 分 · 16 秒 · 正确率 75%')
+  await expect(basis).toContainText('游戏历史 无可用记录')
+  await expect(row).toHaveCount(0)
+  await page.getByTestId('coach-link-profile').click()
+  await page.getByTestId('coach-scope-local').check()
+  await page.getByTestId('coach-consent').check()
+  await page.getByTestId('coach-submit').click()
+  await basis.locator('summary').click()
+  await expect(row).toBeVisible()
+  if (process.env.ISLAND_EVIDENCE) {
+    await row.scrollIntoViewIfNeeded()
+    await expect(row).toBeInViewport()
+    await page.screenshot({ path: process.env.ISLAND_EVIDENCE + '/coach-games.png' })
+  }
 })
 
 test('Web V1 M: AI Coach links a recommended game to its card in the game center', async ({ page, context }) => {

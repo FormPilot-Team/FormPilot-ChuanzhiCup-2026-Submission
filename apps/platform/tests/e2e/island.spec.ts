@@ -1,17 +1,21 @@
 import { islandAction } from '../helpers/islandAction'
 import { fixtureFrame } from '../../src/features/workshop/fixture'
 import { expect, test } from '@playwright/test'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 for (const id of ['color-match', 'english-touch']) {
   test(id + ' uses local hand assets and reports the upstream summary (synthetic input)', async ({ page, request }) => {
+    test.setTimeout(90000)
     test.skip(!existsSync('public/island/' + id + '/index.html'), 'Build requires ISLEWARD_ROOT')
     const external: string[] = []
     page.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:4173/')) external.push(r.url()) })
     await page.route('https://**', route => route.abort())
     for (const path of ['/island/hands/hand.task', '/island/hands/vision.mjs', '/wasm/vision_wasm_internal.wasm']) {
       const res = await request.get(path)
-      expect((await res.body()).byteLength).toBeGreaterThan(100000)
+      expect(res.ok()).toBe(true)
+      const body = await res.body()
+      expect(body.byteLength).toBeGreaterThan(100000)
+      expect(body.equals(readFileSync('public' + path))).toBe(true)
     }
     await page.addInitScript(() => {
       navigator.mediaDevices.getUserMedia = async () => {
