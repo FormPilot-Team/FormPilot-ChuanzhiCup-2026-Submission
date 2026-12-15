@@ -11,6 +11,14 @@ export interface PoseOverlayHandle {
    * framing and for the correction highlight. Optional; the plain overlay ignores it.
    */
   observe?(frame: PoseFrame | null, options?: PoseOverlayDrawOptions): void
+  /** 未来的我：约 1 秒后的半透明身影，风险部位标为琥珀色；null 清除。只画，不参与任何判断。 */
+  drawFuture?(future: FuturePoseView | null, options?: PoseOverlayDrawOptions): void
+}
+
+/** 未来身影：归一化画面坐标（与摄像头帧一致，未镜像），及需要提前提醒的部位 */
+export interface FuturePoseView {
+  points: ReadonlyMap<number, { x: number; y: number }>
+  risks: ReadonlyArray<PoseHighlightRegion>
 }
 
 /** A body region to mark on the user's own skeleton, from a confirmed follow-along correction. */
@@ -56,6 +64,8 @@ const REGION_CONNECTIONS: Readonly<Record<PoseHighlightRegion, ReadonlyArray<rea
 
 export const PoseOverlay = forwardRef<PoseOverlayHandle, PoseOverlayProps>(function PoseOverlay({ visible = true, highlight, highlightOnly = false }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const futureRef = useRef<HTMLCanvasElement>(null)
+  const futureShownRef = useRef(false)
   const sizeRef = useRef({ width: 0, height: 0 })
   const highlightRef = useRef({ highlight, highlightOnly })
   highlightRef.current = { highlight, highlightOnly }
@@ -81,6 +91,70 @@ export const PoseOverlay = forwardRef<PoseOverlayHandle, PoseOverlayProps>(funct
 
   useImperativeHandle(ref, () => ({
     clear,
+    drawFuture(future, options = {}) {
+      const canvas = futureRef.current
+      if (!canvas) return
+      const context = canvas.getContext('2d')
+      if (!future || future.points.size === 0) {
+        if (futureShownRef.current) {
+          context?.clearRect(0, 0, canvas.width, canvas.height)
+          futureShownRef.current = false
+          canvas.dataset.future = 'none'
+          canvas.dataset.futureRisks = ''
+        }
+        return
+      }
+      const bounds = sizeRef.current.width > 0 ? sizeRef.current : canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const targetWidth = Math.round(bounds.width * dpr)
+      const targetHeight = Math.round(bounds.height * dpr)
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        canvas.width = targetWidth
+        canvas.height = targetHeight
+      }
+      if (!context) return
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      futureShownRef.current = true
+      canvas.dataset.future = 'shown'
+      canvas.dataset.futureRisks = future.risks.join(',')
+      const mapping = {
+        destWidth: canvas.width,
+        destHeight: canvas.height,
+        sourceWidth: options.sourceWidth ?? canvas.width,
+        sourceHeight: options.sourceHeight ?? canvas.height,
+        fit: options.fit ?? 'cover' as const,
+        mirrored: options.mirrored ?? true,
+      }
+      const at = (index: number) => {
+        const point = future.points.get(index)
+        return point ? mapNormalizedLandmarkToCanvas(point.x, point.y, mapping) : undefined
+      }
+      const risky = (a: number, b: number) => future.risks.some((region) => REGION_CONNECTIONS[region].some(([x, y]) => (x === a && y === b) || (x === b && y === a)))
+      context.lineCap = 'round'
+      context.lineJoin = 'round'
+      for (const [a, b] of CONNECTIONS) {
+        const start = at(a)
+        const end = at(b)
+        if (!start || !end) continue
+        const warn = risky(a, b)
+        context.strokeStyle = warn ? 'rgba(255, 196, 64, 0.85)' : 'rgba(200, 186, 255, 0.5)'
+        context.lineWidth = (warn ? 9 : 7) * dpr
+        context.beginPath()
+        context.moveTo(start.x, start.y)
+        context.lineTo(end.x, end.y)
+        context.stroke()
+      }
+      const head = at(0)
+      const leftShoulder = at(11)
+      const rightShoulder = at(12)
+      if (head && leftShoulder && rightShoulder) {
+        const radius = Math.max(6 * dpr, Math.hypot(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y) * 0.32)
+        context.fillStyle = 'rgba(200, 186, 255, 0.35)'
+        context.beginPath()
+        context.arc(head.x, head.y, radius, 0, Math.PI * 2)
+        context.fill()
+      }
+    },
     draw(frame, errors, options = {}) {
       const canvas = canvasRef.current
       if (!canvas || !frame) return clear()
@@ -155,6 +229,14 @@ export const PoseOverlay = forwardRef<PoseOverlayHandle, PoseOverlayProps>(funct
   }))
 
   return (
+    <>
+    <canvas
+      ref={futureRef}
+      className="pointer-events-none absolute inset-0 size-full"
+      aria-hidden="true"
+      data-testid="future-self-overlay"
+      data-future="none"
+    />
     <canvas
       ref={canvasRef}
       className="pointer-events-none absolute inset-0 size-full"
@@ -164,5 +246,6 @@ export const PoseOverlay = forwardRef<PoseOverlayHandle, PoseOverlayProps>(funct
       data-overlay-highlight={highlight ?? ''}
       hidden={!visible}
     />
+    </>
   )
 })

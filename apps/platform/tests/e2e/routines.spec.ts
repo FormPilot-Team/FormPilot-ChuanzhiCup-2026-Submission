@@ -275,6 +275,8 @@ test('Routine J: the real camera pipeline follows the standard video', async ({ 
   })
   await expect.poll(async () => similarity(page).getAttribute('data-match-status'), { timeout: 30_000 }).toMatch(/in_sync|ahead|behind/)
   await expect.poll(async () => Number(await similarity(page).getAttribute('data-match-similarity')), { timeout: 20_000 }).toBeGreaterThanOrEqual(70)
+  // 「未来的我」默认关，只在设置里打开
+  await expect(page.getByTestId('future-self-overlay')).toHaveAttribute('data-future', 'none')
   expect(errors).toEqual([])
 })
 

@@ -5,6 +5,7 @@ import { productName, productVersion } from '../../app/product'
 import { StatusPill, WebShell } from '../../components/web/WebShell'
 import { disableDemoData, enableDemoData, isDemoDataEnabled, subscribeDemoData } from '../../features/demoData/demoData'
 import { OfflineTransferPanel } from '../../components/settings/OfflineTransferPanel'
+import { isFutureSelfPreferred, setFutureSelfPreferred, subscribeFutureSelfPreference } from '../../features/worldModel/preferences'
 
 type Permission = 'granted' | 'denied' | 'prompt' | 'unknown' | 'checking'
 
@@ -41,6 +42,9 @@ export function SettingsPage() {
 
   useEffect(() => subscribeDemoData(() => setDemoOn(isDemoDataEnabled())), [])
 
+  const [futureOn, setFutureOn] = useState(isFutureSelfPreferred)
+  useEffect(() => subscribeFutureSelfPreference(() => setFutureOn(isFutureSelfPreferred())), [])
+
   const toggleDemo = async () => {
     if (demoBusy) return
     setDemoError(null)
@@ -75,6 +79,31 @@ export function SettingsPage() {
           <div className="fpw-setting-row">AI Coach 画像<span>保存在当前标签页会话中，关闭即清除；授权勾选不保存</span></div>
           <div className="fpw-setting-row" data-testid="settings-model">AI Coach 决策模型<span>{mode === 'active' ? 'ACTIVE（竞赛构建：训练模型推荐，异常或弃权时回退规则）' : mode === 'shadow' ? 'SHADOW（开发验收：后台运行，界面仍为规则推荐）' : '关闭（规则推荐）'} · 实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注</span></div>
           <div className="fpw-setting-row">体感游戏<span>海岛战绩保存在本机 · 成绩不写入训练记录</span></div>
+        </div>
+      </section>
+
+      <section className="panel glass card" id="follow-assist" style={{ marginTop: 18 }} data-testid="settings-follow-assist">
+        <div className="panel-title" style={{ marginBottom: 12 }}>
+          <div>
+            <h3>跟练辅助</h3>
+            <p>功法跟练时的两项实验功能，只改变画面，不参与计次和评分。</p>
+          </div>
+        </div>
+        <div className="fpw-setting-row">示范等你<span>已开启 · 跟不上时示范自动放慢（最慢 0.5×），报告里会写明放慢了几次、共几秒</span></div>
+        <div className="fpw-setting-row" data-testid="settings-future-self">
+          未来的我
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <span>{futureOn ? '已开启' : '已关闭'} · 在你身上叠一个约 1 秒后的半透明身影（实验中，尚未经过真人测试）</span>
+            <button
+              type="button"
+              className={futureOn ? 'btn btn-secondary' : 'btn btn-dark'}
+              aria-pressed={futureOn}
+              onClick={() => setFutureSelfPreferred(!futureOn)}
+              data-testid="settings-future-self-toggle"
+            >
+              {futureOn ? '关闭' : '开启'}
+            </button>
+          </span>
         </div>
       </section>
 

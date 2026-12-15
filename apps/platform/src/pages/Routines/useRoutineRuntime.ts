@@ -20,16 +20,20 @@ import { buildTrainingHistoryItems } from '../../features/history/TrainingHistor
 import { buildRoutineHistoryItems } from '../../features/history/routineHistory'
 import { extractPoseQuality } from '../../features/motion/sharedFeatures'
 import { PoseDetector } from '../../features/pose/PoseDetector'
-import { PoseFilter } from '../../features/pose/PoseFilter'
+import { createPoseSmoother, type PoseSmoother } from '../../features/pose/poseSmoothing'
 import { normalizePoseFrame } from '../../features/pose/PoseNormalizer'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { FULL_BODY_BOUNDS, SQUAT_REQUIRED, type PoseFrame } from '../../features/pose/types'
 import { createRoutineAnalysis, type RoutineAnalysis } from '../../features/routines/analyzers/registry'
 import type { RoutineAnalysisLive } from '../../features/routines/analyzers/RoutineAnalysisEngine'
 import { RoutineFeedbackPolicy, type RoutineFeedback } from '../../features/routines/followAlong/feedbackPolicy'
-import { FOLLOW_ALONG_CONFIG, FollowAlongMatcher, type FollowAlongMatch } from '../../features/routines/followAlong/matcher'
+import { FOLLOW_ALONG_CONFIG, FollowAlongMatcher, type FollowAlongMatch, type FollowAlongRegion } from '../../features/routines/followAlong/matcher'
 import { loadReferenceTrack, type ReferenceTrack } from '../../features/routines/followAlong/referenceTrack'
 import { mirrorPoseFrame, referencePoseFrame } from '../../features/routines/followAlong/referencePoseFrame'
+import { DemoPacer, type DemoPace } from '../../features/worldModel/demoPacer'
+import { FutureSelf } from '../../features/worldModel/futureSelf'
+import { PaceLog } from '../../features/worldModel/paceLog'
+import { isFutureSelfPreferred, resolveWorldModelFlags } from '../../features/worldModel/preferences'
 import { createRoutineCourse, deriveRoutineVoiceEvents, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
 import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock, WUQINXI_RELAXATION_CUE } from '../../features/routines/playback'
 import { chapterAt, playbackScopeChapters } from '../../features/routines/scope'
@@ -80,6 +84,13 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const fixtureMirror = synthetic && params.get('mirror') === '1'
   const voiceFlowEnabled = !synthetic || (import.meta.env.DEV && params.get('voice') === '1')
   const playbackRate = fast ? 8 : 1
+  // 世界模型 v1：示范等你（视频倍速跟随用户，默认开）与未来的我（约 1 秒后的身影，默认关，在设置里打开）。
+  // 快速模式不启用；synthetic 测试的“用户”追不上放慢的视频，两项都只按 ?pace=1 / ?future=1 打开。
+  const [worldModelFlags] = useState(() => resolveWorldModelFlags({
+    search: window.location.search, fast, synthetic, futurePreferred: isFutureSelfPreferred(),
+  }))
+  const paceEnabled = worldModelFlags.pace
+  const futureEnabled = worldModelFlags.future
 
   const chapters = useMemo(() => playbackScopeChapters(program, scope), [program, scope])
   const courseRef = useRef(null as unknown as CourseController<RoutineCourseStep>)
@@ -100,10 +111,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const detectorRef = useRef(null as unknown as PoseDetector)
   detectorRef.current ??= new PoseDetector()
   if (import.meta.env.DEV) Object.assign(window, { __poseDetector: detectorRef.current })
-  const filterRef = useRef(null as unknown as PoseFilter)
-  filterRef.current ??= new PoseFilter()
-  const gestureFilterRef = useRef(null as unknown as PoseFilter)
-  gestureFilterRef.current ??= new PoseFilter({ medianWindow: 3, emaAlpha: 0.5 })
+  const filterRef = useRef(null as unknown as PoseSmoother)
+  filterRef.current ??= createPoseSmoother('exercise')
+  const gestureFilterRef = useRef(null as unknown as PoseSmoother)
+  gestureFilterRef.current ??= createPoseSmoother('gesture')
   const gestureControllerRef = useRef(null as unknown as GestureRuntimeController)
   gestureControllerRef.current ??= new GestureRuntimeController()
   const framingAssistRef = useRef(null as unknown as FramingAssistController)
@@ -149,11 +160,24 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const startGestureConfirmedRef = useRef(false)
   const chapterIdRef = useRef(chapters[0].id)
   const matchRef = useRef<FollowAlongMatch | undefined>(undefined)
+  const pacerRef = useRef(null as unknown as DemoPacer)
+  pacerRef.current ??= new DemoPacer()
+  const paceLogRef = useRef(null as unknown as PaceLog)
+  paceLogRef.current ??= new PaceLog()
+  const futureSelfRef = useRef(null as unknown as FutureSelf)
+  futureSelfRef.current ??= new FutureSelf()
+  /** 当前实际倍速 = 基础倍速 × 示范等你的系数 */
+  const effectiveRateRef = useRef(playbackRate)
+  const lastPaceAtRef = useRef(0)
+  const paceViewRef = useRef<DemoPace | undefined>(undefined)
+  const futureRisksRef = useRef('')
   const processFrameRef = useRef<(frame: PoseFrame, options: PoseOverlayDrawOptions & { aspect: number }) => void>(() => undefined)
   const processNoPoseRef = useRef<(now: number) => void>(() => undefined)
   const tickRef = useRef<(now: number) => void>(() => undefined)
 
   const [cameraMode, setCameraMode] = useState<RoutineCameraMode>(synthetic ? 'demo' : 'idle')
+  const [pace, setPace] = useState<DemoPace | undefined>(undefined)
+  const [futureRisks, setFutureRisks] = useState<ReadonlyArray<FollowAlongRegion>>([])
   const { failure: cameraFailure, report: reportCameraFailure, clear: clearCameraFailure } = useCameraFailure()
   const [courseSnapshot, setCourseSnapshot] = useState<CourseSnapshot>(() => courseRef.current.getSnapshot())
   const [sessionStatus, setSessionStatus] = useState<RoutineSessionStatus>('ready')
@@ -271,6 +295,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (techniqueRef.current) record.technique = techniqueRef.current.snapshot()
     if (analysisRef.current) record.analysis = analysisRef.current.snapshot()
     record.matcher = { version: FOLLOW_ALONG_CONFIG.version, available: record.matcher.available || Boolean(matcherRef.current) }
+    const pacing = paceLogRef.current.snapshot()
+    if (pacing) record.pacing = pacing
     if (outcome) record.outcome = outcome
     if (endedAt !== undefined) record.endedAt = endedAt
     lastPersistAtRef.current = performance.now()
@@ -306,6 +332,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     cancelAnimationFrame(rafRef.current)
     cameraRef.current.stop(cameraVideoRef.current ?? undefined)
     overlayRef.current?.clear()
+    overlayRef.current?.drawFuture?.(null)
     stageRef.current?.pause()
   }, [])
 
@@ -337,6 +364,9 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         beginRecord()
         matcherRef.current?.reset()
         feedbackPolicyRef.current.reset()
+        pacerRef.current.reset()
+        paceLogRef.current.reset()
+        futureSelfRef.current.reset()
       }
     }
     dispatchCourseVoice(before, after, now)
@@ -351,8 +381,24 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const before = courseRef.current.getSnapshot()
     const following = before.state === 'ACTIVE' && sessionStatusRef.current === 'active' && !document.hidden
     const usingMedia = mediaStatusRef.current === 'ready' && stage && !stage.seeking && (!stage.paused || stage.ended)
+    const pacing = paceEnabled && following && !inRoutineRelaxation(program, clock.seconds)
+    if (pacing) {
+      // 没有新比对时（例如短暂丢失姿态）也要推进，让倍速慢慢回到原速
+      if (now - lastPaceAtRef.current >= 250) {
+        lastPaceAtRef.current = now
+        pacerRef.current.update(now)
+      }
+    } else if (effectiveRateRef.current !== playbackRate) {
+      pacerRef.current.reset()
+    }
+    const paceNow = pacing ? pacerRef.current.current() : undefined
+    if (paceEnabled) paceLogRef.current.observe(now, paceNow)
+    const effectiveRate = playbackRate * (paceNow?.rate ?? 1)
+    effectiveRateRef.current = effectiveRate
+    // 直接设置视频倍速：DigitalHumanMedia 把 rate 当作重新加载的依赖，改属性会重载视频
+    if (stage && Math.abs(stage.playbackRate - effectiveRate) > 0.005) stage.playbackRate = effectiveRate
     const { from, mediaMs, relaxationMs } = clock.advance({
-      now, playing: following, rate: playbackRate,
+      now, playing: following, rate: effectiveRate,
       mediaSeconds: usingMedia ? stage.currentTime : undefined,
       mediaEnded: stage?.ended,
     })
@@ -373,6 +419,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       setMatch(undefined)
       setFeedback(undefined)
       lastComparisonRef.current = undefined
+      futureSelfRef.current.reset()
+      overlayRef.current?.drawFuture?.(null)
     }
     if (guiding && following && !relaxationAnnouncedRef.current) {
       relaxationAnnouncedRef.current = true
@@ -400,8 +448,13 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       lastUiAtRef.current = now
       setStageTime(stageTimeNow)
       setCoveredSeconds(recorderRef.current.coveredSeconds())
+      const shownPace = paceNow && paceNow.state !== 'steady' ? { rate: Math.round(paceNow.rate * 10) / 10, state: paceNow.state } : undefined
+      if (shownPace?.rate !== paceViewRef.current?.rate || shownPace?.state !== paceViewRef.current?.state) {
+        paceViewRef.current = shownPace
+        setPace(shownPace)
+      }
     }
-  }, [applyCourse, chapters, clock, dispatchVoiceEvent, persist, playbackRate, program, step])
+  }, [applyCourse, chapters, clock, dispatchVoiceEvent, paceEnabled, persist, playbackRate, program, step])
   tickRef.current = tick
 
   const processFrame = useCallback((rawFrame: PoseFrame, options: PoseOverlayDrawOptions & { aspect: number }) => {
@@ -484,8 +537,14 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         const previous = lastComparisonRef.current
         const activity = recordRef.current?.activity
         if (result.status !== 'insufficient' && previous && activity && now - previous.at <= 250) {
-          activity.assessmentMs += Math.max(0, (seconds - previous.seconds) * 1000 / playbackRate)
+          activity.assessmentMs += Math.max(0, (seconds - previous.seconds) * 1000 / effectiveRateRef.current)
         }
+        // 示范等你、未来的我只读比对结果；它们的输出不回到计次、评分和比对记录
+        if (paceEnabled) {
+          lastPaceAtRef.current = now
+          pacerRef.current.update(now, result)
+        }
+        if (futureEnabled) futureSelfRef.current.observeMatch(now, result)
         lastComparisonRef.current = result.status === 'insufficient' ? undefined : { seconds, at: now }
         if (techniqueRef.current && now - lastTechniqueViewAtRef.current >= TECHNIQUE_VIEW_INTERVAL_MS) {
           lastTechniqueViewAtRef.current = now
@@ -500,10 +559,23 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       }
     }
     const following = courseRef.current.getSnapshot().state === 'ACTIVE'
+    const track = trackRef.current
+    const future = futureEnabled && following && track && sessionStatusRef.current === 'active' && mediaAdvancedRef.current
+      ? futureSelfRef.current.predict({
+        now, track, landmarks: normalized.landmarks, aspect: options.aspect,
+        mirrored: futureSelfRef.current.mirrored, fallbackTempo: effectiveRateRef.current,
+      })
+      : null
+    overlayRef.current?.drawFuture?.(future, options)
+    const risks = future?.risks ?? []
+    if (risks.join() !== futureRisksRef.current) {
+      futureRisksRef.current = risks.join()
+      setFutureRisks(risks)
+    }
     const shownValid = following ? inFrame : framingValid
     showFraming({ valid: shownValid && assist.isReady, hint: assist.primaryHint })
     setFramingAssist((current) => current.status === assist.status && current.primaryHint === assist.primaryHint ? current : assist)
-  }, [applyCourse, clock, dispatchPoseAvailability, dispatchVoiceEvent, playbackRate, program, showFraming, showGesture, stageReady])
+  }, [applyCourse, clock, dispatchPoseAvailability, dispatchVoiceEvent, futureEnabled, paceEnabled, program, showFraming, showGesture, stageReady])
   processFrameRef.current = processFrame
 
   const processNoPose = useCallback((now: number) => {
@@ -512,6 +584,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const lostFor = now - noPoseStartedAtRef.current
     if (lostFor < 500) return
     overlayRef.current?.clear()
+    overlayRef.current?.drawFuture?.(null)
     if (!poseUnavailableRef.current) {
       poseUnavailableRef.current = true
       setPoseUnavailable(true)
@@ -825,6 +898,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     mediaEnd,
     stagePlaying: courseSnapshot.state === 'ACTIVE' && sessionStatus === 'active',
     playbackRate,
+    /** 示范等你：偏离原速时的倍速与状态（原速附近为 undefined） */
+    pace,
+    /** 未来的我：已确认的提前提醒部位 */
+    futureRisks,
     relaxation,
     presenter,
     trackStatus,

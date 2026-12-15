@@ -90,7 +90,16 @@ export class PoseDetector implements PoseDetectorLike {
       presence: 1,
     }))
     const confidence = landmarks.reduce((sum, point) => sum + point.visibility, 0) / landmarks.length
-    return { timestamp, landmarks, confidence }
+    const rawWorld = result.worldLandmarks?.[0]
+    if (!rawWorld || rawWorld.length !== landmarks.length) return { timestamp, landmarks, confidence }
+    const worldLandmarks: PoseLandmark[] = rawWorld.map((point, index) => ({
+      x: point.x,
+      y: point.y,
+      z: point.z,
+      visibility: landmarks[index].visibility,
+      presence: 1,
+    }))
+    return { timestamp, landmarks, worldLandmarks, confidence }
   }
 
   close(): void {

@@ -286,6 +286,11 @@ export function RoutineReportHero({ report }: { report: RoutineReport }) {
           </div>
 
           <p className="mt-4 text-pretty text-sm font-medium leading-6 text-[#162033]">{routineSummary(report)}</p>
+          {report.pacing ? (
+            <p className="mt-2 text-xs leading-5 text-[#5d6b7d]" data-testid="routine-report-pacing" data-slowdowns={report.pacing.slowdowns} data-slowed-seconds={report.pacing.slowedSeconds}>
+              {report.pacing.text}
+            </p>
+          ) : null}
 
           <dl className="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-200/60 pt-4 text-sm" data-testid="report-facts">
             <div>
@@ -582,6 +587,9 @@ export function RoutineReportView({ report }: { report: RoutineReport }) {
               <dl className="grid gap-2.5 text-xs sm:grid-cols-3" data-testid="routine-report-activity">
                 <div className="rounded-xl bg-slate-50/90 px-3 py-2.5"><dt className="text-[#5d6b7d]">数字人跟练</dt><dd className="mt-1 text-sm font-bold tabular-nums text-[#162033]">{formatActivityDuration(activity.demonstrationMs)}</dd></div>
                 <div className="rounded-xl bg-slate-50/90 px-3 py-2.5"><dt className="text-[#5d6b7d]">有效动作评估</dt><dd className="mt-1 text-sm font-bold tabular-nums text-[#162033]">{activity.assessmentMs > 0 ? formatActivityDuration(activity.assessmentMs) : '未评估'}</dd></div>
+                {report.pacing ? (
+                  <div className="rounded-xl bg-slate-50/90 px-3 py-2.5"><dt className="text-[#5d6b7d]">示范等你</dt><dd className="mt-1 text-sm font-bold tabular-nums text-[#162033]">放慢 {report.pacing.slowdowns} 次 · 共 {report.pacing.slowedSeconds} 秒</dd></div>
+                ) : null}
                 {report.program.id === 'wuqinxi' && report.chapters.some((item) => item.chapter.id === 'wqx-close') ? (
                   <div className="rounded-xl bg-slate-50/90 px-3 py-2.5"><dt className="text-[#5d6b7d]">自主收势放松</dt><dd className="mt-1 text-sm font-bold tabular-nums text-[#162033]">{formatActivityDuration(activity.relaxationMs)}</dd></div>
                 ) : null}

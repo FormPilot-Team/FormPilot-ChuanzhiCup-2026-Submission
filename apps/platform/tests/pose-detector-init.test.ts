@@ -62,4 +62,24 @@ describe('pose detector start-up', () => {
     expect((unreachable as InstanceType<typeof PoseModelError>).details).toMatchObject({ stage: 'model-fetch', modelStatus: null })
     expect(createFromOptions).not.toHaveBeenCalled()
   })
+
+  it('keeps the model 3D landmarks next to the image ones', async () => {
+    class FakeCanvas { width = 640; height = 480 }
+    vi.stubGlobal('HTMLVideoElement', class {})
+    vi.stubGlobal('HTMLImageElement', class {})
+    vi.stubGlobal('HTMLCanvasElement', FakeCanvas)
+    const image = Array.from({ length: 33 }, (_, index) => ({ x: 0.5, y: 0.5, z: -0.1, visibility: index === 0 ? 0.2 : 0.9 }))
+    const world = Array.from({ length: 33 }, () => ({ x: 0.1, y: -0.4, z: 0.05, visibility: 0.5 }))
+    landmarker.detectForVideo.mockReturnValueOnce({ landmarks: [image], worldLandmarks: [world] })
+    landmarker.detectForVideo.mockReturnValueOnce({ landmarks: [image], worldLandmarks: [] })
+    createFromOptions.mockResolvedValueOnce(landmarker)
+    const detector = new PoseDetector(CONFIG)
+    await detector.initialize()
+    const canvas = new FakeCanvas() as unknown as HTMLCanvasElement
+    const frame = detector.detect(canvas, 100)
+    expect(frame?.worldLandmarks).toHaveLength(33)
+    expect(frame?.worldLandmarks?.[0]).toEqual({ x: 0.1, y: -0.4, z: 0.05, visibility: 0.2, presence: 1 })
+    const withoutWorld = detector.detect(canvas, 133)
+    expect(withoutWorld && 'worldLandmarks' in withoutWorld).toBe(false)
+  })
 })
