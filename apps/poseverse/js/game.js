@@ -565,11 +565,12 @@ export class Game {
     if (this.damageFlash > 0) this.damageFlash -= dt * 2;
     if (this.phaseBanner.time > 0) this.phaseBanner.time -= gameplayDt;
 
+    const finishByLap = this.modeTheme === 'city' && this.racingSceneProfile?.finishByLap === true;
     const remain = Math.ceil(this.totalSeconds - this.elapsed);
     const whole = Math.floor(this.elapsed);
     if (whole !== this._lastWholeSecond) {
       this._lastWholeSecond = whole;
-      if (remain <= 3 && remain > 0) this.audio.countTick();
+      if (!finishByLap && remain <= 3 && remain > 0) this.audio.countTick();
     }
 
     if (this.phaseElapsed >= this.phaseDurations[this.phaseIndex] && this.phaseIndex < PHASES.length - 1) {
@@ -577,11 +578,8 @@ export class Game {
       this._enterPhase(this.phaseIndex + 1);
     }
 
-    if (this.elapsed >= this.totalSeconds) this._finish();
-    if (this.modeTheme === 'city'
-      && this.racingSceneProfile?.finishByLap
-      && this.city?.lap >= 1
-      && this.running) this._finish();
+    if (!finishByLap && this.elapsed >= this.totalSeconds) this._finish();
+    if (finishByLap && this.city?.lap >= 1 && this.running) this._finish();
   }
 
   // 由 2D 图像推算角色整体平移：左右移动（髋部水平位置）+ 下蹲（肩部相对基线下降）
@@ -2035,25 +2033,26 @@ export class Game {
     ctx.restore();
     if (sceneProfile.circuit) this._drawRacingMiniMap();
 
-    // Speed/gear: compact lower-right cluster.
+    // Speed/gear: compact lower-right cluster, kept clear of the discomfort button.
     const powertrain = this.city.powertrain || {};
+    const speedBoxY = H - 172;
     ctx.fillStyle = 'rgba(18, 28, 62, 0.92)';
-    roundRect(ctx, W - 196, H - 126, 168, 92, 20);
+    roundRect(ctx, W - 196, speedBoxY, 168, 92, 20);
     ctx.fill();
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 36px "PingFang SC", system-ui';
-    ctx.fillText(speed, W - 80, H - 89);
+    ctx.fillText(speed, W - 80, speedBoxY + 37);
     ctx.fillStyle = '#6ad7f4';
     ctx.font = '700 11px "PingFang SC", system-ui';
-    ctx.fillText('KM/H', W - 42, H - 88);
+    ctx.fillText('KM/H', W - 42, speedBoxY + 38);
     ctx.textAlign = 'left';
     ctx.fillStyle = powertrain.shifting ? '#f3c75d' : '#78e1b5';
     ctx.font = '900 22px "PingFang SC", system-ui';
-    ctx.fillText(`G${powertrain.gear || 1}`, W - 180, H - 89);
+    ctx.fillText(`G${powertrain.gear || 1}`, W - 180, speedBoxY + 37);
     ctx.font = '650 10px "PingFang SC", system-ui';
     ctx.fillStyle = 'rgba(219, 233, 255, 0.72)';
-    ctx.fillText(`${Math.round(powertrain.rpm || 900)} RPM`, W - 180, H - 57);
+    ctx.fillText(`${Math.round(powertrain.rpm || 900)} RPM`, W - 180, speedBoxY + 69);
 
     // A thin race progress line replaces the large bottom panel.
     const barX = Math.min(282, Math.max(30, W * 0.2));
@@ -2104,7 +2103,7 @@ export class Game {
     ctx.textAlign = 'left';
     ctx.fillStyle = paper ? '#583529' : '#cfe8ff';
     ctx.font = '700 12px "PingFang SC", system-ui';
-    ctx.fillText('赛道', panel.x + 10, panel.y + 14);
+    ctx.fillText('赛道', panel.x + (paper ? 18 : 10), panel.y + (paper ? 18 : 14));
 
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -2250,15 +2249,17 @@ export class Game {
 
   _drawPopups() {
     const ctx = this.ctx;
-    for (const p of this.popups) {
+    const racingPopup = this.modeTheme === 'city';
+    for (let index = 0; index < this.popups.length; index += 1) {
+      const p = this.popups[index];
       const t = p.age / p.life;
       const inS = Math.min(1, p.age / 0.16);
       const scale = (0.6 + 0.4 * inS) * (t > 0.7 ? 1 + (t - 0.7) * 0.5 : 1);
       const alpha = t > 0.7 ? Math.max(0, 1 - (t - 0.7) / 0.3) : 1;
       ctx.save();
       ctx.globalAlpha = alpha;
-      const racingPopup = this.modeTheme === 'city';
-      ctx.translate(W / 2, H * (racingPopup ? 0.245 : 0.3));
+      const yOffset = racingPopup ? index * 42 : 0;
+      ctx.translate(W / 2, H * (racingPopup ? 0.245 : 0.3) + yOffset);
       ctx.scale(scale, scale);
       if (this.scene.islandArt && p.text === '碰撞!') {
         this.scene.islandArt.lettering(ctx, p.text, 0, 0, alpha);

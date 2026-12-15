@@ -118,7 +118,7 @@ export class Spawner {
         : roll < 0.5 ? 'coin' : roll < 0.72 ? 'boost' : 'obstacle';
       this.scene.spawnCityTarget({ type: kind, lane, z: -12 - Math.random() * 6, speed: 1.4 + Math.random() * 1.5 });
       const adaptiveSpawnScale = this.game.bodyDifficulty?.profile?.spawnScale || 1;
-      this.timers.city = 1.35 / (this.diff.spawnMul * adaptiveSpawnScale);
+      this.timers.city = 1.35 / ((this.diff?.spawnMul || 1) * adaptiveSpawnScale);
     }
   }
 

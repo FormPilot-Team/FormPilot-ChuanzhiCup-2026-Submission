@@ -60,7 +60,7 @@ export async function loadCarSprites(THREE) {
       ])));
     }
     const maps = rival ? rivals.get(rival.id) : player;
-    const material = new THREE.SpriteMaterial({ map: maps.rear, alphaTest: 0.05, toneMapped: false });
+    const material = new THREE.SpriteMaterial({ map: maps.rear, alphaTest: 0.05, toneMapped: false, fog: false });
     const sprite = new THREE.Sprite(material);
     sprite.name = 'island-car';
     // Rival vehicles are excluded from track camera occluders, including their billboard.

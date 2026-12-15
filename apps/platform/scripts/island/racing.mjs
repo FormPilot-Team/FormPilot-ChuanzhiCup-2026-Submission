@@ -53,6 +53,15 @@ export function buildRace() {
     if (existsSync(source)) copy(source, join(race, path))
   }
   prepareLocalPose(race)
+  // Keep Hand Landmarker on the same non-reporting local Tasks Vision bundle and paired WASM.
+  const vision = join(vendor, '@mediapipe/tasks-vision')
+  copy(join(vision, 'vision_bundle.mjs'), join(race, 'js/vendor/mediapipe/tasks-vision/vision_bundle.mjs'))
+  for (const variant of ['vision_wasm_internal', 'vision_wasm_nosimd_internal', 'vision_wasm_module_internal']) {
+    for (const ext of ['js', 'wasm']) {
+      const wasmPath = 'wasm/' + variant + '.' + ext
+      copy(join(vision, wasmPath), join(race, 'assets/mediapipe/tasks-vision/' + wasmPath))
+    }
+  }
   const addons = 'three/examples/jsm/'
   for (const path of ['three/build/three.module.js', 'three/LICENSE', 'lucide/dist/umd/lucide.js', 'lucide/LICENSE',
     ...['loaders/GLTFLoader.js', 'loaders/RGBELoader.js', 'geometries/RoundedBoxGeometry.js',

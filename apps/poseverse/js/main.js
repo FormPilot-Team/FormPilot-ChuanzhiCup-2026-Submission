@@ -283,6 +283,10 @@ async function ensureGame() {
       pip.classList.remove('show');
       setGestureRecognitionVisible(false);
       ui.setGameControlsVisible(false);
+      const discomfort = document.getElementById('btn-discomfort');
+      if (discomfort) discomfort.hidden = true;
+      clearTimeout(agentBubbleTimer);
+      if (agentBubble) agentBubble.hidden = true;
       ui.show('loading');
       ui.setLoading('正在生成本次智能分析…', '模型将结合游戏任务、真实动作、赛前状态与本地遥测生成评分');
       if (islandRace && report.theme === 'city') {
@@ -331,6 +335,8 @@ async function ensureGame() {
         const text = document.getElementById('agent-game-message');
         if (text) text.textContent = `${message}（规则 ${decision.ruleId}，AI 不可覆盖）`;
         if (bubble) bubble.hidden = false;
+        clearTimeout(agentBubbleTimer);
+        agentBubbleTimer = setTimeout(() => { if (bubble) bubble.hidden = true; }, 4500);
         return;
       }
       publishMetaverseState('rest', 'safety-event');
@@ -496,6 +502,8 @@ async function goHome() {
     ui.setGameControlsVisible(false);
     const discomfort = document.getElementById('btn-discomfort');
     if (discomfort) discomfort.hidden = true;
+    clearTimeout(agentBubbleTimer);
+    if (agentBubble) agentBubble.hidden = true;
     const takeover = document.getElementById('safety-takeover');
     if (takeover) takeover.hidden = true;
     if (islandRace) return islandRace.back();

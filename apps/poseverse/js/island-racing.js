@@ -44,7 +44,7 @@ function hud(game, { speed, progress, energy, lineName, sceneProfile, position, 
   text(distance + ' m', 121, 80, 17);
   card(898, 18, 152, 75);
   text(Math.floor(lapSeconds / 60) + ':' + String(lapSeconds % 60).padStart(2, '0'), 974, 55, 30);
-  card(488, 20, 304, 55);
+  card(464, 20, 352, 55);
   text((palmState || lineName) + '   ·   能量 ' + energy + '%', 640, 48, 17);
   if (sceneProfile.circuit) game._drawRacingMiniMap();
   ctx.drawImage(ui.hud_speedometer_bg, 1066, 484, 192, 148);
