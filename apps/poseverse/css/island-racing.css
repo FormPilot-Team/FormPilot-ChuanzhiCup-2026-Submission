@@ -1,0 +1,109 @@
+#weather-cycle-button, #game-pause-button, #agent-game-bubble {
+  background: #fff1cf !important;
+  border: 2px solid #8c6040 !important;
+  color: #553523 !important;
+  box-shadow: 0 2px 0 #64432342 !important;
+}
+#agent-game-bubble { bottom: 35% !important; max-width: min(26vw, 310px); }
+#agent-game-bubble b, #agent-game-bubble p { color: #563620 !important; }
+#btn-discomfort { background: #ae4034 !important; bottom: 1.5% !important; }
+
+#screen-report {
+  background: #24363350;
+  overflow-y: auto;
+  align-items: safe center;
+}
+#screen-report .report-card {
+  width: min(900px, 96vw);
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: 42px clamp(32px, 6vw, 80px) 60px;
+  border: 0;
+  background: transparent url("../neon/ui/ui_settlement_panel.png") center / 100% 100% no-repeat;
+  color: #523520;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#screen-report .report-card::before, #screen-report .report-card::after { content: none; }
+#screen-report #report-title {
+  color: #653920;
+  font-size: 27px;
+  margin: 0;
+  letter-spacing: .06em;
+}
+#screen-report #report-subtitle, #screen-report .report-badge { display: none; }
+#screen-report #report-score {
+  background: transparent;
+  color: #aa402a;
+  -webkit-text-fill-color: currentColor;
+  font: 900 48px/1.15 system-ui;
+  text-shadow: none;
+  margin: 0;
+}
+#screen-report #report-score::before, #screen-report #report-score::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 60px;
+  height: 60px;
+  margin: 0 20px;
+  background: url("../neon/ui/ui_trophy.png") center / contain no-repeat;
+}
+#screen-report #report-score::after { background-image: url("../neon/ui/ui_medal.png"); }
+#screen-report #report-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  gap: 5px;
+}
+#screen-report .metric {
+  background: #fffaf0bf;
+  border: 1px solid #96653555;
+  padding: 5px 10px;
+  border-radius: 9px;
+}
+#screen-report .metric .m-label { color: #624328; font-size: 12px; }
+#screen-report .metric .m-value { color: #3e321f; font-size: 16px; margin: 0; }
+#screen-report .metric .bar { height: 4px; margin-top: 4px; background: #e0cba7; }
+#screen-report .metric .bar i { background: #3b9586; }
+#screen-report #report-advice, #screen-report details {
+  border: 0;
+  margin: 0;
+  padding: 4px 10px;
+  color: #583c28;
+  font-size: 12px;
+  background: #fff9eddb;
+  border-radius: 8px;
+}
+#screen-report .agent-advice-title { display: none; }
+#screen-report .health-disclaimer { color: #934935; margin-top: 3px; }
+#screen-report .report-actions { display: flex; justify-content: center; gap: 14px; margin: 4px 0 0; }
+#screen-report .report-actions button {
+  background: transparent url("../neon/ui/ui_replay.png") center / 100% 100% no-repeat;
+  width: min(150px, 33vw);
+  flex: none;
+  height: 52px;
+  padding: 0;
+  border: none;
+  color: white;
+  font-weight: 900;
+  text-shadow: 0 1px 3px #57230e;
+  box-shadow: none;
+}
+#screen-report .report-actions #btn-home { background-image: url("../neon/ui/ui_exit.png"); }
+@media (max-width: 660px) {
+  #screen-report #report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+#screen-report .report-card { padding-block: 32px 42px; gap: 5px; }
+#screen-report #report-advice { line-height: 1.4; }
+#screen-report .report-actions { order: -1; }
+#screen-report #report-title, #screen-report #report-score, #screen-report #report-grid { order: -2; }
+#screen-report details { font-size: 11px; width: 75%; align-self: center; }
+#screen-report .report-actions button { height: 44px; width: 135px; }
+#screen-report .metric:first-child .m-label { display: none; }
+#screen-report .metric:first-child { text-align: center; }
+#screen-report .report-card { animation: none !important; }

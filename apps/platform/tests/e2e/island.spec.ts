@@ -154,15 +154,18 @@ for (const id of ['boating', 'archery']) {
 test('island skin uses 2.5D steering views and recolors only the paint on all three rivals', async ({ page }) => {
   test.setTimeout(180000)
   // Tiny pixel fixtures live only in this context, never in the distributed game.
-  const layers = ['rear', 'left', 'right', 'rival-base', 'rival-paint'].map(name => 'cars/' + name + '.png')
+  const layers = [
+    'player_rear_center', 'player_rear_left', 'player_rear_right', 'rival_base_structure',
+    'rival_body_paint_layer', 'rival_left_base', 'rival_left_paint', 'rival_right_base', 'rival_right_paint',
+  ].map(name => 'vehicles/car_' + name + '.png')
   const pixels = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 4
     canvas.height = 1
     const ctx = canvas.getContext('2d')!
-    return [11, 12, 13, 14, 15].map((red, index) => {
+    return [11, 12, 13, 14, 15, 16, 17, 18, 19].map((red, index) => {
       ctx.clearRect(0, 0, 4, 1)
-      if (index === 4) {
+      if ([4, 6, 8].includes(index)) {
         ctx.fillStyle = 'white'
         ctx.fillRect(1, 0, 1, 1)
         ctx.fillStyle = '#808080'
@@ -179,7 +182,7 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
     if (/\/models\/.*(?:racecar|car).*\.glb/i.test(r.url())) vehicles.push(r.url())
   })
   await page.route('**/racing/neon.json', route => route.fulfill({ json: layers }))
-  await page.route('**/racing/neon/cars/*.png', route => {
+  await page.route('**/racing/neon/vehicles/*.png', route => {
     const index = layers.indexOf(route.request().url().split('/neon/')[1])
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(pixels[index], 'base64') })
   })
@@ -195,7 +198,7 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
   }
   const child = page.frames().find(frame => frame.url().includes('/racing/'))!
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 60000 })
-  const state = await child.evaluate<{ hidden: boolean; player: string[][]; rivals: number[][] }>(`(() => {
+  const state = await child.evaluate<{ hidden: boolean; player: string[][]; rivals: number[][][] }>(`(() => {
     const scene = window.__racingDebug.game.scene
     const sample = sprite => [0, -0.15, 0.15, 0].map(angle => {
       sprite.userData.steer(angle)
@@ -205,16 +208,20 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
       hidden: !scene.glbVehicleRoot.visible && !scene.fallbackVehicleRoot.visible,
       player: sample(scene.islandCar),
       rivals: scene.racingRivalCars.map(car => {
-        const image = car.userData.lowVisual.material.map.image
-        return [...image.getContext('2d').getImageData(0, 0, 4, 1).data]
+        const sprite = car.userData.lowVisual
+        return [0, -0.15, 0.15].map(angle => {
+          sprite.userData.steer(angle)
+          return [...sprite.material.map.image.getContext('2d').getImageData(0, 0, 4, 1).data]
+        })
       }),
     }
   })()`)
   expect(state.hidden).toBe(true)
-  expect(state.player).toEqual([['rear', 'rear.png'], ['left', 'left.png'], ['right', 'right.png'], ['rear', 'rear.png']])
-  expect(state.rivals).toEqual([[54, 143, 146], [243, 190, 73], [131, 170, 202]].map(paint => [
-    14, 20, 30, 255, ...paint, 255, ...paint.map(channel => Math.round(channel * 128 / 255)), 255, 0, 0, 0, 0,
-  ]))
+  expect(state.player).toEqual(['rear', 'left', 'right', 'rear'].map((view, i) => [view, layers[i % 3].split('/')[1]]))
+  expect(state.rivals).toEqual([[85, 178, 168], [238, 184, 72], [92, 148, 206]].map(paint =>
+    [14, 16, 18].map(red => [
+      red, 20, 30, 255, ...paint, 255, ...paint.map(channel => Math.round(channel * 128 / 255)), 255, 0, 0, 0, 0,
+    ])))
   expect(vehicles).toEqual([])
   await page.getByTestId('game-return').click()
 })

@@ -1,7 +1,9 @@
 // The original vehicle motion and camera remain owned by Scene3D.
 const views = ['rear', 'left', 'right'];
-export const carLayers = [...views.map(view => 'cars/' + view + '.png'), 'cars/rival-base.png', 'cars/rival-paint.png'];
-const colors = { 'NR-16': 0x368f92, 'AX-09': 0xf3be49, 'VX-21': 0x83aaca };
+export const carLayers = [...views.map(view => 'vehicles/car_player_rear_' + (view === 'rear' ? 'center' : view) + '.png'),
+  'vehicles/car_rival_base_structure.png', 'vehicles/car_rival_body_paint_layer.png',
+  ...['left', 'right'].flatMap(dir => ['base', 'paint'].map(layer => 'vehicles/car_rival_' + dir + '_' + layer + '.png'))];
+const colors = { 'NR-16': 0x55b2a8, 'AX-09': 0xeeb848, 'VX-21': 0x5c94ce };
 
 export function carView(steering, previous = 'rear') {
   if (steering < -0.045) return 'left';
@@ -53,25 +55,28 @@ export async function loadCarSprites(THREE) {
   return function makeSprite(rival) {
     if (rival && !rivals.has(rival.id)) {
       const paint = colors[rival.id] ?? rival.paint;
-      rivals.set(rival.id, texture(tint(images[3], images[4], paint)));
+      rivals.set(rival.id, Object.fromEntries(views.map((view, i) => [
+        view, texture(tint(images[3 + 2 * i], images[4 + 2 * i], paint)),
+      ])));
     }
-    const map = rival ? rivals.get(rival.id) : player.rear;
-    const material = new THREE.SpriteMaterial({ map, alphaTest: 0.05, toneMapped: false });
+    const maps = rival ? rivals.get(rival.id) : player;
+    const material = new THREE.SpriteMaterial({ map: maps.rear, alphaTest: 0.05, toneMapped: false });
     const sprite = new THREE.Sprite(material);
     sprite.name = 'island-car';
-    sprite.center.set(0.5, 0);
-    sprite.scale.set(1.55, 1.55 * height / width, 1);
+    // Rival vehicles are excluded from track camera occluders, including their billboard.
+    if (rival) sprite.raycast = () => {};
+    sprite.center.set(0.5, 1 - 650 / 768);
+    const span = rival ? 2.6 : 3.05;
+    sprite.scale.set(span, span * height / width, 1);
     sprite.userData.rivalOwnedMaterials = [material];
-    if (!rival) {
-      sprite.userData.view = 'rear';
-      sprite.userData.steer = angle => {
-        const next = carView(angle, sprite.userData.view);
-        if (next !== sprite.userData.view) {
-          sprite.userData.view = next;
-          material.map = player[next];
-        }
-      };
-    }
+    sprite.userData.view = 'rear';
+    sprite.userData.steer = angle => {
+      const next = carView(angle, sprite.userData.view);
+      if (next !== sprite.userData.view) {
+        sprite.userData.view = next;
+        material.map = maps[next];
+      }
+    };
     return sprite;
   };
 }

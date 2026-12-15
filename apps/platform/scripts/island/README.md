@@ -7,7 +7,7 @@
 - 两款指尖游戏使用本地 Tasks Vision、WASM 和 Poseverse 的 hand_landmarker_full.task。赛车保留原键盘、手势和身体模式。身体模式用本地 Pose Landmarker Lite，构建时从平台复制模型、Tasks Vision 脚本和配套 WASM，无需在线加载 Pose。
 - 用 `pnpm build` 生成 dist 后，从 apps/platform 运行 `node scripts/island/verify-body.mjs`。使用 127.0.0.1:4291 临时预览生产包，在独立 Edge 上下文中用本地 step-jack.mp4 循环传给模拟摄像头，通过原生三项校准后跑基础上半身模式 60 秒。浏览器缩放系数为 0.5，游戏计时、跟踪暂停和摄像头识别保持原状。任意外部请求尝试、资源加载错误或跟踪暂停都会让验收失败。设置 ISLAND_EVIDENCE 可保存截图、逐段遥测和网络记录。
 - 在 apps/poseverse 独立运行时先安装 apps/platform 锁定依赖。`npm run dev`、`npm start`、`npm run pack`、`npm run dist` 会准备本地识别文件。直接用静态服务器打开独立版前运行 `node tools/prepare-local-pose.mjs`。独立版首页仍沿用原有外部脚本，零外部请求验收覆盖海岛入口的赛车体感回合。
-- 只为审核通过的分层素材目录设置 `ISLAND_NEON_ROOT`。未设置时“海岛手绘”禁用。原版始终加载三维车模。手绘包另可附带 textures/sky_city.jpg 和 env/sky_night.hdr。两个版本共用操控、赛道和碰撞逻辑。
+- 为包含完整清单的交付目录设置 `ISLAND_NEON_ROOT`。未设置时“海岛手绘”禁用。原版始终加载三维车模。两个版本共用操控、赛道和碰撞逻辑。
 - 完成 `pnpm build` 后用 `pnpm exec playwright test --config playwright.island.config.ts` 跑本机 Edge 验收。使用独立的 4292 端口预览 dist，避免复用其他工作树的开发服务。测试只在隔离浏览器上下文中模拟输入和缩短时长。手部测试用替身验证本地文件地址与结算，不能替代摄像头实测。配好资源后可设置 ISLAND_EVIDENCE 保存截图。
 
 同一个工作树的 dev 和 build 会生成相同路径的游戏文件，请等其中一个准备好后再启动另一个。中断时重新运行构建，核对 dist/island/games.json 列出六个游戏且各自 index.html 都引用 /island-bridge.js。海岛测试配置只对预览进程设置 FORMPILOT_PACKAGE_PUBLIC=manual，避免重新生成素材。生产构建时不要设置这个变量，否则 Vite 不会复制公共文件。
@@ -16,19 +16,20 @@
 
 战绩仅在原游戏发出结算事件时保存。未测量的准确度和稳定度为 null，已测量的比率为 0 到 1。每个本机档案保留最近 100 局，演示模式沿用平台的独立存储。教练在获得授权后查看战绩，发布模型只接收已支持编号的局数和最近游玩时间。
 
+## 海岛手绘赛车
 
-## 海岛手绘车辆的接入规格
+在 PowerShell 中将 `ISLAND_NEON_ROOT` 设到含 `racing_assets_manifest.json` 的本机 `racing_assets` 目录，再运行 `pnpm build`。开发预览用同一环境变量。素材与原始生成图均留在交付目录和验收目录，Git 只跟踪接入代码。未设置路径时只启用原版。手绘皮肤需在海岛地图的城市赛车弹窗主动选择，独立版和原版沿用三维车模。
 
-按 neon v2 清单预留以下包内相对路径，交付文件名以实际分层素材为准。构建会拒绝不完整的贴图包，不能直接使用多角度样张。五张透明 PNG 共用尺寸、中心线和轮胎接地点。推荐 1024×768 或 1024×1024，轮胎底部对齐画布底边。
+构建读取清单的 completed_assets，路径相对于美术交付目录。只复制运行用 PNG，不复制两张换色预览。车辆贴图位于 vehicles，画布统一 1024×768，后轮接地中点为 [512,650]。模型与贴图共用已有转向角，超过 ±0.045 切到相应姿态，回到 ±0.018 以内恢复正视。玩家使用 car_player_rear_center、left 和 right 三姿。对手三个方向均有独立结构和车漆层。先用 #55B2A8、#EEB848、#5C94CE 逐通道乘车漆 RGB，再叠加结构层，保留明暗及透明度。
 
-| 文件 | 画面 |
-| --- | --- |
-| cars/rear.png | 玩家车尾正视，保留主车色 |
-| cars/left.png | 玩家车尾左倾 |
-| cars/right.png | 玩家车尾右倾 |
-| cars/rival-base.png | 对手底图。保留轮胎、车手、阴影、高光和描边，车漆区域留透明 |
-| cars/rival-paint.png | 对手车漆。白色或灰度，车漆以外完全透明 |
+基础模式使用原有直道行进距离和倒计时。困难模式按原环道采样位置和倾角贴合路面，保留原来的碰撞、车道、对手行为和圈数。两条路径共用手绘 HUD 和结算卡，实际分数、时间、进度和驾驶提示均来自游戏。
 
-转向角跨过 ±0.045 时切到相应视角，回到 ±0.018 以内恢复正视。对手车只对车漆层 RGB 逐通道乘色，保留原 Alpha 和灰度明暗，再叠加底图。当前海青、暖黄、海雾蓝使用预设色 #368F92、#F3BE49、#83AACA。基础直道无对手，三辆对手沿用困难环道原有逻辑。贴图无法解码时降级为原版车辆。
+```powershell
+pnpm exec playwright test --config playwright.island.config.ts -g "racing starts|2.5D steering"
+$env:ISLAND_SKIN = "neon"
+$env:ISLAND_RECORD = "1"
+$env:ISLAND_EVIDENCE = "F:/ProjectEvidence/FormPilot/island-racing-replay"
+node scripts/island/verify-body.mjs
+```
 
-运行 `pnpm exec playwright test --config playwright.island.config.ts -g "racing starts|2.5D steering"` 检查原版 GLB、手绘视角和三辆对手的像素颜色。测试素材只在浏览器内存中使用，正式素材仍需实机检查尺寸、轮胎接地点与切换连贯性。
+第一条命令分别检查原版 GLB 和三姿车漆乘色。第二组命令在静态生产包上运行录像模拟摄像头。开启录屏时按原始像素比 1 保存 1152×704 浏览器帧和时间戳。frames.json 与 07-network.json 的 ms 都是 Unix 毫秒，可对照游戏 elapsed 区分真实采集时间与游戏计时。复测请使用独立证据目录。

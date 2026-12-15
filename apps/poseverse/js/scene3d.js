@@ -17,6 +17,8 @@ const makeIslandCar = neon.length ? await import('./island-car-sprites.js').then
 function racingArt(root, path) {
   return neon.includes(path) ? './neon/' + path : root + '/' + path;
 }
+const islandArt = makeIslandCar && neon.includes('ui/ui_hud_card_frame.png')
+  ? await import('./island-racing.js').then(module => module.loadIslandArt(neon)) : null;
 const VrmAvatar = islandRace ? null : (await import('./vrmAvatar.js')).VrmAvatar;
 import { applyVehicleRepresentation } from './vehicle-representation.js';
 import {
@@ -3264,6 +3266,7 @@ export class Scene3D {
       );
       const highVisual = car.userData.highVisual;
       const lowVisual = car.userData.lowVisual;
+      lowVisual?.userData.steer?.(steering);
       const useHighDetail = !!highVisual && getRacingRivalLod(relativeDistance) === 'high';
       if (highVisual) highVisual.visible = useHighDetail;
       if (lowVisual) lowVisual.visible = !useHighDetail;
@@ -3504,7 +3507,9 @@ export class Scene3D {
     vehicleRoot.add(collisionProxy);
 
     if (makeIslandCar) {
+      this.islandArt = islandArt;
       this.islandCar = makeIslandCar();
+      this.islandCar.position.y = 0.14;
       vehicleRoot.add(this.islandCar);
     }
     this.carWheelLowestLocalY = makeIslandCar ? 0 : -0.14;
@@ -4090,6 +4095,7 @@ export class Scene3D {
     const lane = Number.isInteger(state.lane) ? state.lane : 1;
     const distance = Number.isFinite(state.distance) ? state.distance : 0;
     this.cityState = {
+      secondsLeft: state.secondsLeft,
       lane,
       lateralOffset: Number.isFinite(state.lateralOffset)
         ? state.lateralOffset : (RACING_LANE_CENTERS[lane] ?? 0),
@@ -4305,7 +4311,10 @@ export class Scene3D {
     const trackDistance = (this.cityState?.trackDistance || 0) + aheadDistance;
     const profile = getRacingTargetProfile(spec.type, spec.kind);
     let mesh;
-    if (spec.type === 'coin') {
+    const prop = this.islandArt?.target(spec.type, spec.kind);
+    if (prop) {
+      group.add(prop);
+    } else if (spec.type === 'coin') {
       mesh = this._cityCoin();
       group.add(mesh);
     } else if (spec.type === 'boost') {
@@ -4988,6 +4997,7 @@ export class Scene3D {
     }
     if (this.theme === 'fantasy') this._renderFantasy();
     if (this.theme === 'ninja') this._renderNinja();
+    if (this.islandArt && this.theme === 'city') this.islandArt.update(this, this.cityState || {});
     this.renderer.render(this.scene, this.camera);
   }
 

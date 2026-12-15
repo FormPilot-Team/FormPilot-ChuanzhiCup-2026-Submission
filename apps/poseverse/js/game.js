@@ -458,6 +458,7 @@ export class Game {
       else this._updateCity(gameplayDt, controls);
       this.scene.setRacingWeather?.(this.weatherState);
       this.scene.setCityState({
+        secondsLeft: this.totalSeconds - this.elapsed,
         lane: this.city.lane,
         lateralOffset: this.city.lateralOffset,
         targetLateralOffset: this.city.targetLateralOffset,
@@ -1920,6 +1921,67 @@ export class Game {
     ctx.save();
     ctx.textBaseline = 'middle';
 
+    const palmState = this.controlMode === 'gesture'
+      ? [
+        ({ open: '张手加速', fist: '握拳刹车', transition: '手势确认中', none: '等待手掌' }[
+          this.currentControls?.gesture || 'none'
+        ] || '等待手掌'),
+        ({ left: '左转', right: '右转' }[this.currentControls?.steeringDirection]),
+      ].filter(Boolean).join(' · ')
+      : null;
+    if (this.scene.islandArt) {
+      this.scene.islandArt.hud(this, {
+        speed, progress, energy, lineName, sceneProfile, position, totalCars, lapSeconds, distance, palmState,
+      });
+    } else {
+      this._drawOriginalCityGauges({
+        speed, progress, energy, lineName, sceneProfile, position, totalCars, lapSeconds, distance, palmState, weatherLabel,
+      });
+    }
+
+    // Only show guidance when it can be acted on. Neutral driving stays clean.
+    const direction = Math.abs(this.city.steer || 0) > 0.14
+      ? (this.city.steer < 0 ? '← 目标线路向左' : '目标线路向右 →') : null;
+    const onboarding = this.elapsed < 9
+      ? (this.controlMode === 'keyboard'
+        ? '自动巡航已开启 · A/D 选择线路 · W 加速 · S 刹车 · Space 冲刺'
+        : this.controlMode === 'gesture'
+          ? 'Palm Racer · 张手加速 · 左右移动换道 · 同方向可连续换道 · 握拳刹车'
+          : '自动巡航已开启 · 轻轻侧倾选择线路 · 双手上举冲刺')
+      : null;
+    const actionPrompt = this.controlMode !== 'keyboard'
+      && this.bodyDifficulty?.actionWindowActive
+      && this.bodyDifficulty?.level !== 'simple'
+      ? `${this.bodyDifficulty.label}奖励窗口 · ${this.bodyDifficulty.prompt}` : null;
+    const sharedPrompt = this.city.sharedControl?.safetyActive
+      ? `AI 共享控制 · 预测到${this.city.sharedControl.risk.cause === 'edge' ? '赛道边界' : '前方碰撞'}风险，正在柔和修正路线`
+      : null;
+    const predictedIntent = this.city.racingPrediction?.intent;
+    const predictionPrompt = ['prepare', 'weak'].includes(this.city.racingPrediction?.execution)
+      && ['left', 'right'].includes(predictedIntent)
+      ? `动作趋势已识别 · ${predictedIntent === 'left' ? '准备左侧路线' : '准备右侧路线'}`
+      : null;
+    const prompt = sharedPrompt || actionPrompt || predictionPrompt || direction || onboarding;
+    if (prompt) {
+      ctx.font = '700 13px "PingFang SC", system-ui';
+      const promptW = Math.min(W - 420, Math.max(230, ctx.measureText(prompt).width + 40));
+      const promptX = W / 2 - promptW / 2;
+      const promptY = this.scene.islandArt ? H - 104 : H - 72;
+      ctx.fillStyle = 'rgba(18, 28, 62, 0.9)';
+      roundRect(ctx, promptX, promptY, promptW, 34, 17);
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = actionPrompt
+        ? (this.bodyDifficulty.profile?.color || '#78e1b5') : '#dff8ff';
+      ctx.fillText(prompt, W / 2, promptY + 17);
+    }
+    ctx.restore();
+  }
+
+  _drawOriginalCityGauges({
+    speed, progress, energy, lineName, sceneProfile, position, totalCars, lapSeconds, distance, palmState, weatherLabel,
+  }) {
+    const ctx = this.ctx;
     // Position and lap: compact corner card, leaving the road visible.
     ctx.fillStyle = 'rgba(18, 28, 62, 0.9)';
     roundRect(ctx, 20, 18, 218, 66, 16);
@@ -1939,14 +2001,6 @@ export class Game {
       : `经典直道 · ${distance} m`, 36, 67);
 
     // Track status is a thin ribbon instead of a full-width panel.
-    const palmState = this.controlMode === 'gesture'
-      ? [
-        ({ open: '张手加速', fist: '握拳刹车', transition: '手势确认中', none: '等待手掌' }[
-          this.currentControls?.gesture || 'none'
-        ] || '等待手掌'),
-        ({ left: '左转', right: '右转' }[this.currentControls?.steeringDirection]),
-      ].filter(Boolean).join(' · ')
-      : null;
     const statusText = palmState
       ? `${lineName} · ${palmState} · ${weatherLabel}`
       : `${lineName} · ${weatherLabel}`;
@@ -2010,44 +2064,6 @@ export class Game {
     ctx.fillStyle = progressGrad;
     roundRect(ctx, barX, barY, Math.max(8, barW * progress), 8, 4);
     ctx.fill();
-
-    // Only show guidance when it can be acted on. Neutral driving stays clean.
-    const direction = Math.abs(this.city.steer || 0) > 0.14
-      ? (this.city.steer < 0 ? '← 目标线路向左' : '目标线路向右 →') : null;
-    const onboarding = this.elapsed < 9
-      ? (this.controlMode === 'keyboard'
-        ? '自动巡航已开启 · A/D 选择线路 · W 加速 · S 刹车 · Space 冲刺'
-        : this.controlMode === 'gesture'
-          ? 'Palm Racer · 张手加速 · 左右移动换道 · 同方向可连续换道 · 握拳刹车'
-          : '自动巡航已开启 · 轻轻侧倾选择线路 · 双手上举冲刺')
-      : null;
-    const actionPrompt = this.controlMode !== 'keyboard'
-      && this.bodyDifficulty?.actionWindowActive
-      && this.bodyDifficulty?.level !== 'simple'
-      ? `${this.bodyDifficulty.label}奖励窗口 · ${this.bodyDifficulty.prompt}` : null;
-    const sharedPrompt = this.city.sharedControl?.safetyActive
-      ? `AI 共享控制 · 预测到${this.city.sharedControl.risk.cause === 'edge' ? '赛道边界' : '前方碰撞'}风险，正在柔和修正路线`
-      : null;
-    const predictedIntent = this.city.racingPrediction?.intent;
-    const predictionPrompt = ['prepare', 'weak'].includes(this.city.racingPrediction?.execution)
-      && ['left', 'right'].includes(predictedIntent)
-      ? `动作趋势已识别 · ${predictedIntent === 'left' ? '准备左侧路线' : '准备右侧路线'}`
-      : null;
-    const prompt = sharedPrompt || actionPrompt || predictionPrompt || direction || onboarding;
-    if (prompt) {
-      ctx.font = '700 13px "PingFang SC", system-ui';
-      const promptW = Math.min(W - 420, Math.max(230, ctx.measureText(prompt).width + 40));
-      const promptX = W / 2 - promptW / 2;
-      const promptY = H - 72;
-      ctx.fillStyle = 'rgba(18, 28, 62, 0.9)';
-      roundRect(ctx, promptX, promptY, promptW, 34, 17);
-      ctx.fill();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = actionPrompt
-        ? (this.bodyDifficulty.profile?.color || '#78e1b5') : '#dff8ff';
-      ctx.fillText(prompt, W / 2, promptY + 17);
-    }
-    ctx.restore();
   }
 
   _drawRacingMiniMap() {
@@ -2152,6 +2168,7 @@ export class Game {
     const isGo = sequence.label === 'GO!';
     const stage = Math.min(3, Math.floor(sequence.elapsed) + 1);
     const scale = 1 + Math.sin(Math.min(1, sequence.elapsed % 1) * Math.PI) * 0.06;
+    if (this.scene.islandArt) return this.scene.islandArt.countdown(this, stage, isGo, scale);
     ctx.save();
     ctx.fillStyle = 'rgba(2, 7, 16, 0.35)';
     ctx.fillRect(0, 132, W, H - 264);

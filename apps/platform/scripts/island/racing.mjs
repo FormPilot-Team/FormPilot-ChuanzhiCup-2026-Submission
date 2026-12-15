@@ -27,11 +27,18 @@ function approvedSkin(root) {
   if (!root) return files
   const missing = carLayers.filter(path => !existsSync(join(root, path)))
   if (missing.length) throw new Error('Incomplete island car layers: ' + missing.join(', '))
-  for (const path of [...carLayers, 'textures/sky_city.jpg', 'env/sky_night.hdr']) {
+  const manifest = JSON.parse(readFileSync(join(root, 'racing_assets_manifest.json'), 'utf8'))
+  for (const entry of manifest.completed_assets) {
+    const path = entry.path.replace(/^racing_assets\//, '')
+    if (!/^(vehicles|track|env|ui|props)\/[a-z0-9_]+\.png$/.test(path)) throw new Error('Invalid racing asset ' + path)
+    if (path.includes('_preview_')) continue
     const source = join(root, path)
-    if (!existsSync(source)) continue
+    if (!existsSync(source)) throw new Error('Missing racing asset ' + path)
     copy(source, join(race, 'neon', path))
     files.push(path)
+  }
+  if (manifest.status !== 'complete' || !carLayers.every(path => files.includes(path))) {
+    throw new Error('Incomplete island racing manifest')
   }
   return files
 }

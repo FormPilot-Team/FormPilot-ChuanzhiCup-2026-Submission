@@ -5,6 +5,10 @@ import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
 const out = process.env.ISLAND_EVIDENCE
+const neon = process.env.ISLAND_SKIN === 'neon'
+const capture = process.env.ISLAND_RECORD === '1' && out
+const frames = []
+if (capture) mkdirSync(join(out, 'frames'), { recursive: true })
 if (out) mkdirSync(out, { recursive: true })
 const server = await preview({ root, configFile: false, preview: { host: '127.0.0.1', port: 4291, strictPort: true } })
 const base = 'http://127.0.0.1:4291'
@@ -17,7 +21,8 @@ const screenshot = async name => {
 
 try {
   browser = await chromium.launch({ channel: 'msedge', headless: true })
-  const context = await browser.newContext({ deviceScaleFactor: 0.5, serviceWorkers: 'block', viewport: { width: 1120, height: 800 } })
+  const context = await browser.newContext({ deviceScaleFactor: capture ? 1 : 0.5, serviceWorkers: 'block',
+    viewport: capture ? { width: 1152, height: 704 } : { width: 1120, height: 800 } })
   // Block AND fail on any attempted egress, even if the app handles the network error.
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -38,7 +43,7 @@ try {
   page.on('console', msg => { if (msg.type() === 'error') console.log(msg.text().slice(0, 160)) })
   await page.addInitScript(() => {
     if (window === parent || !location.pathname.includes('/island/racing/')) return
-    history.replaceState(null, '', '?debugScene=1')
+    history.replaceState(null, '', location.search ? location.search + '&debugScene=1' : '?debugScene=1')
     // Replay only the checked-in demo. Shift its framing for the steering calibration.
     navigator.mediaDevices.getUserMedia = async () => {
       const source = document.createElement('video')
@@ -66,6 +71,7 @@ try {
     }
   })
   await page.goto(base + '/games?game=racing')
+  if (neon) await page.getByTestId('game-dialog').locator('select').selectOption('neon')
   await page.getByTestId('game-launch').click()
   const f = page.frameLocator('iframe')
   for (const sel of ['#preflight-stage1-next','[data-control="upper-body"]','#preflight-stage2-next','#preflight-calibrate']) {
@@ -82,6 +88,16 @@ try {
   expect(passed).toBe(true)
   await screenshot('preflight')
   await f.locator('#preflight-calibrate').click()
+  const cdp = capture ? await context.newCDPSession(page) : null
+  if (cdp) {
+    cdp.on('Page.screencastFrame', ({data, metadata, sessionId}) => {
+      const file = String(frames.length).padStart(6, '0') + '.jpg'
+      writeFileSync(join(out, 'frames', file), Buffer.from(data, 'base64'))
+      frames.push({ file, ms: metadata.timestamp * 1000 })
+      void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
+    })
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 91, everyNthFrame: 1 })
+  }
   await f.locator('#preflight-launch').click()
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 60000 })
   const started = Date.now()
@@ -89,7 +105,7 @@ try {
   while (Date.now() - started < 900000) {
     const sample = await child.evaluate(() => {
       const g = window.__racingDebug.game
-      return { elapsed: g.elapsed, total: g.totalSeconds, control: g.controlMode, scene: g.scene.raceCarMode,
+      return { ms: Date.now(), view: g.scene.islandCar?.userData.view, elapsed: g.elapsed, total: g.totalSeconds, control: g.controlMode, scene: g.scene.raceCarMode,
         status: g.scene.raceCarLoadStatus, tracking: g.currentControls?.tracking, points: g.pose.getImage()?.length,
         distance: g.city?.distance, running: g.running, paused: g.paused, input: g.pose.inputState,
         camera: g.pose.inputSource, error: g.pose.lastError?.message, time: g.pose.videoEl.currentTime,
@@ -100,11 +116,17 @@ try {
     if (sample.paused) throw new Error('Tracking paused')
     if (!sample.running) break
     if (!captured && sample.elapsed > 5) { await screenshot('body'); captured = true }
-    await page.waitForTimeout(3500)
+    await page.waitForTimeout(capture ? 800 : 3500)
   }
   await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 15000 })
   await expect(f.locator('#report-grid .m-value').first()).toContainText('1 分 0 秒')
+  await page.waitForTimeout(1100)
   await screenshot('result')
+  if (cdp) {
+    await cdp.send('Page.stopScreencast')
+    writeFileSync(join(out, 'frames.json'), JSON.stringify(frames))
+    expect(frames.length).toBeGreaterThan(60)
+  }
   await page.getByTestId('game-return').click()
   await expect(page.getByTestId('game-start-racing')).toBeVisible()
   const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
@@ -112,6 +134,7 @@ try {
   record = rows[0]
   expect(samples[0]).toMatchObject({ control: 'upper-body', total: 60, scene: 'basic' })
   expect(samples.some(s => s.points === 33 && s.tracking && s.distance > 0)).toBe(true)
+  if (neon) expect(samples[0].status).toBe('sprite')
   expect(record.gameId).toBe('racing')
   expect(record.durationMs).toBeGreaterThanOrEqual(60000)
   for (const pattern of [/pose_landmarker_lite\.task$/, /vision_bundle\.mjs$/, /vision_wasm.*\.wasm$/]) {
