@@ -5,7 +5,7 @@ import { BrowserCameraAdapter } from '../../adapters/camera/BrowserCameraAdapter
 import { useCameraFailure } from '../../features/camera/useCameraFailure'
 import { BrowserSpeechAdapter, type VoicePlaybackState } from '../../adapters/speech/BrowserSpeechAdapter'
 import { PoseDetector } from '../../features/pose/PoseDetector'
-import { PoseFilter } from '../../features/pose/PoseFilter'
+import { createPoseSmoother, type PoseSmoother } from '../../features/pose/poseSmoothing'
 import { normalizePoseFrame } from '../../features/pose/PoseNormalizer'
 import type { PoseFrame } from '../../features/pose/types'
 import type { BaseMotionFeatures } from '../../features/motion/types'
@@ -140,8 +140,10 @@ export function useTrainingRuntime() {
   const cameraRef = useRef(new BrowserCameraAdapter())
   const detectorRef = useRef(new PoseDetector())
   if (import.meta.env.DEV) Object.assign(window, { __poseDetector: detectorRef.current })
-  const filterRef = useRef(new PoseFilter())
-  const gestureFilterRef = useRef(new PoseFilter({ medianWindow: 3, emaAlpha: 0.5 }))
+  const filterRef = useRef(null as unknown as PoseSmoother)
+  filterRef.current ??= createPoseSmoother('exercise')
+  const gestureFilterRef = useRef(null as unknown as PoseSmoother)
+  gestureFilterRef.current ??= createPoseSmoother('gesture')
   const gestureControllerRef = useRef(new GestureRuntimeController())
   const framingAssistRef = useRef(new FramingAssistController(undefined, getFramingProfile(initialExerciseId).id))
   const runtimeRef = useRef<ExerciseRuntime>(createExerciseRuntime(initialDefinition))

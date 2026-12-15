@@ -57,3 +57,25 @@ export function normalizeDistance(value: number, reference: number): number {
 export function clamp(value: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, value))
 }
+
+/** 三维夹角（度），用于模型自带的 worldLandmarks（米） */
+export function angleDegrees3d(a: PoseLandmark, joint: PoseLandmark, c: PoseLandmark): number {
+  const bax = a.x - joint.x
+  const bay = a.y - joint.y
+  const baz = a.z - joint.z
+  const bcx = c.x - joint.x
+  const bcy = c.y - joint.y
+  const bcz = c.z - joint.z
+  const denominator = Math.hypot(bax, bay, baz) * Math.hypot(bcx, bcy, bcz)
+  if (denominator < EPSILON) return 0
+  const cosine = Math.min(1, Math.max(-1, (bax * bcx + bay * bcy + baz * bcz) / denominator))
+  return (Math.acos(cosine) * 180) / Math.PI
+}
+
+/**
+ * 身体朝向（度）：0 = 正对镜头；左肩比右肩离镜头远为正。
+ * 用 worldLandmarks 的两肩连线在水平面上的方向计算，二维画面算不出这个量。
+ */
+export function bodyYawDegrees(leftShoulder: PoseLandmark, rightShoulder: PoseLandmark): number {
+  return (Math.atan2(leftShoulder.z - rightShoulder.z, leftShoulder.x - rightShoulder.x) * 180) / Math.PI
+}

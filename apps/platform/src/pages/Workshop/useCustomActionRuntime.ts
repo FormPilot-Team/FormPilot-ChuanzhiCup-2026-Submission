@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BrowserSpeechAdapter, type VoicePlaybackState } from '../../adapters/speech/BrowserSpeechAdapter'
 import { CourseController, type CourseSnapshot } from '../../features/course/CourseController'
 import { GestureRuntimeController, type GestureAction } from '../../features/gesture/GestureRuntimeController'
-import { PoseFilter } from '../../features/pose/PoseFilter'
+import { createPoseSmoother, type PoseSmoother } from '../../features/pose/poseSmoothing'
 import { normalizePoseFrame } from '../../features/pose/PoseNormalizer'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { resolveTrainingMode } from '../../features/training/trainingMode'
@@ -57,8 +57,8 @@ export function useCustomActionRuntime(action: CustomActionDefinition) {
   const recognizerRef = useRef(null as unknown as CustomActionRecognizer)
   recognizerRef.current ??= new CustomActionRecognizer(action)
   const setup = recognizerRef.current.setup
-  const gestureFilterRef = useRef(null as unknown as PoseFilter)
-  gestureFilterRef.current ??= new PoseFilter({ medianWindow: 3, emaAlpha: 0.5 })
+  const gestureFilterRef = useRef(null as unknown as PoseSmoother)
+  gestureFilterRef.current ??= createPoseSmoother('gesture')
   const gestureControllerRef = useRef(null as unknown as GestureRuntimeController)
   gestureControllerRef.current ??= new GestureRuntimeController()
   const speechRef = useRef(null as unknown as BrowserSpeechAdapter)

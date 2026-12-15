@@ -24,6 +24,11 @@ export interface PoseLandmark {
 export interface PoseFrame {
   timestamp: number
   landmarks: ReadonlyArray<PoseLandmark>
+  /**
+   * 模型自带的三维坐标（米，原点在两髋中点；+x 与画面 x 同向即正对镜头时本人左侧，+y 向下，+z 远离镜头）。
+   * 与 landmarks 一一对应；旧数据、合成数据可能没有。
+   */
+  worldLandmarks?: ReadonlyArray<PoseLandmark>
   confidence: number
 }
 

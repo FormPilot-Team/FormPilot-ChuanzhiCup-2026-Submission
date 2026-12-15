@@ -3,7 +3,7 @@ import { BrowserCameraAdapter } from '../../adapters/camera/BrowserCameraAdapter
 import type { PoseOverlayHandle } from '../../components/pose/PoseOverlay'
 import { useCameraFailure } from '../../features/camera/useCameraFailure'
 import { normalizePoseFrame, type NormalizedPoseFrame } from '../../features/pose/PoseNormalizer'
-import { PoseFilter } from '../../features/pose/PoseFilter'
+import { createPoseSmoother, type PoseSmoother } from '../../features/pose/poseSmoothing'
 import type { PoseFrame } from '../../features/pose/types'
 import { WorkshopGestureDetector, WorkshopPoseDetector, type WorkshopModelVariant } from '../../features/workshop/detector'
 import { FIXTURE_ASPECT, FIXTURE_SIZE, fixtureFrame, type FixtureMode } from '../../features/workshop/fixture'
@@ -51,7 +51,7 @@ export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = (
   const gestureDetectorRef = useRef<WorkshopGestureDetector | null>(null)
   const gestureFramesRef = useRef(gestureFrames)
   gestureFramesRef.current = gestureFrames
-  const filterRef = useRef<PoseFilter | null>(null)
+  const filterRef = useRef<PoseSmoother | null>(null)
   const generationRef = useRef(0)
   const rafRef = useRef(0)
   const lastVideoTimeRef = useRef(-1)
@@ -66,7 +66,7 @@ export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = (
   const showOverlayRef = useRef(showOverlay)
   showOverlayRef.current = showOverlay
   const deliver = useCallback((raw: PoseFrame | null, timestamp: number, aspect: number, mirrored: boolean, width: number, height: number, detected: PoseFrame | null = raw) => {
-    const filtered = raw ? (filterRef.current ??= new PoseFilter()).push(raw) : null
+    const filtered = raw ? (filterRef.current ??= createPoseSmoother('exercise')).push(raw) : null
     const pose = filtered ? normalizePoseFrame(filtered) : null
     if (filtered && showOverlayRef.current()) overlayRef.current?.draw(filtered, [], { mirrored, sourceWidth: width, sourceHeight: height, fit: 'contain' })
     else overlayRef.current?.clear()

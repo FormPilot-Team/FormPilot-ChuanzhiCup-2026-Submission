@@ -20,7 +20,7 @@ import { buildTrainingHistoryItems } from '../../features/history/TrainingHistor
 import { buildRoutineHistoryItems } from '../../features/history/routineHistory'
 import { extractPoseQuality } from '../../features/motion/sharedFeatures'
 import { PoseDetector } from '../../features/pose/PoseDetector'
-import { PoseFilter } from '../../features/pose/PoseFilter'
+import { createPoseSmoother, type PoseSmoother } from '../../features/pose/poseSmoothing'
 import { normalizePoseFrame } from '../../features/pose/PoseNormalizer'
 import { shouldShowPoseOverlay } from '../../features/pose/poseOverlayVisibility'
 import { FULL_BODY_BOUNDS, SQUAT_REQUIRED, type PoseFrame } from '../../features/pose/types'
@@ -100,10 +100,10 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const detectorRef = useRef(null as unknown as PoseDetector)
   detectorRef.current ??= new PoseDetector()
   if (import.meta.env.DEV) Object.assign(window, { __poseDetector: detectorRef.current })
-  const filterRef = useRef(null as unknown as PoseFilter)
-  filterRef.current ??= new PoseFilter()
-  const gestureFilterRef = useRef(null as unknown as PoseFilter)
-  gestureFilterRef.current ??= new PoseFilter({ medianWindow: 3, emaAlpha: 0.5 })
+  const filterRef = useRef(null as unknown as PoseSmoother)
+  filterRef.current ??= createPoseSmoother('exercise')
+  const gestureFilterRef = useRef(null as unknown as PoseSmoother)
+  gestureFilterRef.current ??= createPoseSmoother('gesture')
   const gestureControllerRef = useRef(null as unknown as GestureRuntimeController)
   gestureControllerRef.current ??= new GestureRuntimeController()
   const framingAssistRef = useRef(null as unknown as FramingAssistController)
