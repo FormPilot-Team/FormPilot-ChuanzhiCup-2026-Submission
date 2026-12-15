@@ -4,11 +4,11 @@ import { expect, test } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 
 for (const id of ['color-match', 'english-touch']) {
-  test(id + ' uses local hand assets and reports the upstream summary (synthetic input)', async ({ page, request }) => {
+  test(id + ' uses local hand assets and reports the upstream summary (synthetic input)', async ({ page, request, baseURL }) => {
     test.setTimeout(90000)
     test.skip(!existsSync('public/island/' + id + '/index.html'), 'Build requires ISLEWARD_ROOT')
     const external: string[] = []
-    page.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:4173/')) external.push(r.url()) })
+    page.on('request', r => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== baseURL) external.push(r.url()) })
     await page.route('https://**', route => route.abort())
     for (const path of ['/island/hands/hand.task', '/island/hands/vision.mjs', '/wasm/vision_wasm_internal.wasm']) {
       const res = await request.get(path)
@@ -104,6 +104,7 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
   }
   const child = page.frames().find(f => f.url().includes('/racing/'))!
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 45000 })
+  expect(await child.evaluate('window.__racingDebug.game.scene.getVehicleDebugState().activeVehicleType')).toBe('glb')
   await child.evaluate('window.__racingDebug.game.totalSeconds = 2')
   await page.keyboard.down('w')
   await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 155000 })
@@ -149,3 +150,71 @@ for (const id of ['boating', 'archery']) {
     await page.getByTestId('game-return').click()
   })
 }
+
+test('island skin uses 2.5D steering views and recolors only the paint on all three rivals', async ({ page }) => {
+  test.setTimeout(180000)
+  // Tiny pixel fixtures live only in this context, never in the distributed game.
+  const layers = ['rear', 'left', 'right', 'rival-base', 'rival-paint'].map(name => 'cars/' + name + '.png')
+  const pixels = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4
+    canvas.height = 1
+    const ctx = canvas.getContext('2d')!
+    return [11, 12, 13, 14, 15].map((red, index) => {
+      ctx.clearRect(0, 0, 4, 1)
+      if (index === 4) {
+        ctx.fillStyle = 'white'
+        ctx.fillRect(1, 0, 1, 1)
+        ctx.fillStyle = '#808080'
+        ctx.fillRect(2, 0, 1, 1)
+      } else {
+        ctx.fillStyle = 'rgb(' + red + ', 20, 30)'
+        ctx.fillRect(0, 0, 1, 1)
+      }
+      return canvas.toDataURL().split(',')[1]
+    })
+  })
+  const vehicles: string[] = []
+  page.on('request', r => {
+    if (/\/models\/.*(?:racecar|car).*\.glb/i.test(r.url())) vehicles.push(r.url())
+  })
+  await page.route('**/racing/neon.json', route => route.fulfill({ json: layers }))
+  await page.route('**/racing/neon/cars/*.png', route => {
+    const index = layers.indexOf(route.request().url().split('/neon/')[1])
+    return route.fulfill({ contentType: 'image/png', body: Buffer.from(pixels[index], 'base64') })
+  })
+  await page.addInitScript(() => {
+    if (window !== parent) history.replaceState(null, '', location.search + '&debugScene=1')
+  })
+  await page.goto('/games?game=racing')
+  await page.getByTestId('game-dialog').locator('select').selectOption('neon')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  for (const selector of ['#preflight-stage1-next', '[data-control="keyboard"]', '#preflight-stage2-next', '#preflight-calibrate', '#preflight-launch']) {
+    await game.locator(selector).click({ timeout: 30000 })
+  }
+  const child = page.frames().find(frame => frame.url().includes('/racing/'))!
+  await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 60000 })
+  const state = await child.evaluate<{ hidden: boolean; player: string[][]; rivals: number[][] }>(`(() => {
+    const scene = window.__racingDebug.game.scene
+    const sample = sprite => [0, -0.15, 0.15, 0].map(angle => {
+      sprite.userData.steer(angle)
+      return [sprite.userData.view, sprite.material.map.image.src.split('/').pop()]
+    })
+    return {
+      hidden: !scene.glbVehicleRoot.visible && !scene.fallbackVehicleRoot.visible,
+      player: sample(scene.islandCar),
+      rivals: scene.racingRivalCars.map(car => {
+        const image = car.userData.lowVisual.material.map.image
+        return [...image.getContext('2d').getImageData(0, 0, 4, 1).data]
+      }),
+    }
+  })()`)
+  expect(state.hidden).toBe(true)
+  expect(state.player).toEqual([['rear', 'rear.png'], ['left', 'left.png'], ['right', 'right.png'], ['rear', 'rear.png']])
+  expect(state.rivals).toEqual([[54, 143, 146], [243, 190, 73], [131, 170, 202]].map(paint => [
+    14, 20, 30, 255, ...paint, 255, ...paint.map(channel => Math.round(channel * 128 / 255)), 255, 0, 0, 0, 0,
+  ]))
+  expect(vehicles).toEqual([])
+  await page.getByTestId('game-return').click()
+})

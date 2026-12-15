@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { carLayers } from '../../../poseverse/js/island-car-sprites.js'
 import { prepareLocalPose } from '../../../poseverse/tools/prepare-local-pose.mjs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -20,17 +21,18 @@ function copy(source, dest) {
   })
 }
 
-// Only include a manually selected approved pack. Missing replacements use the original art.
+// Never enable the skin for a partial car set or a multi-view concept sheet.
 function approvedSkin(root) {
   const files = []
   if (!root) return files
-  for (const path of ['textures/sky_city.jpg', 'env/sky_night.hdr', 'models/eclipse-racecar-v1.glb']) {
+  const missing = carLayers.filter(path => !existsSync(join(root, path)))
+  if (missing.length) throw new Error('Incomplete island car layers: ' + missing.join(', '))
+  for (const path of [...carLayers, 'textures/sky_city.jpg', 'env/sky_night.hdr']) {
     const source = join(root, path)
     if (!existsSync(source)) continue
     copy(source, join(race, 'neon', path))
     files.push(path)
   }
-  if (!files.length) throw new Error('ISLAND_NEON_ROOT contains no supported racing assets')
   return files
 }
 

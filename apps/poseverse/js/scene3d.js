@@ -6,6 +6,14 @@ import { LM, WORLD, TARGET_RADIUS, TARGET_COLORS, RENDER } from './config.js';
 const islandRace = globalThis.island?.launch?.gameId === 'racing';
 const neon = islandRace && new URLSearchParams(location.search).get('skin') === 'neon'
   ? await fetch('./neon.json').then(response => response.json()).catch(() => []) : [];
+// Only the island skin requests the 2.5D layers. The original keeps its GLB loader.
+const makeIslandCar = neon.length ? await import('./island-car-sprites.js').then(async module => {
+  if (!module.carLayers.every(path => neon.includes(path))) return null;
+  return module.loadCarSprites(THREE);
+}).catch(error => {
+  console.warn('手绘车辆资源不可用，使用原版车辆', error);
+  return null;
+}) : null;
 function racingArt(root, path) {
   return neon.includes(path) ? './neon/' + path : root + '/' + path;
 }
@@ -398,8 +406,18 @@ export class Scene3D {
     if (this.fallbackVehicleRoot) this.fallbackVehicleRoot.visible = false;
     if (this.glbVehicleRoot) this.glbVehicleRoot.visible = false;
     const root = this.assetRoot || 'assets/racing';
+    if (this.islandCar) {
+      this.carModel = this.islandCar;
+      this.carBaseY = 0;
+      this.carWheels = [];
+      this.carModelExternal = true;
+      this.raceCarMode = mode;
+      this.raceCarLoadStatus = 'sprite';
+      this.raceCarAssetSettled = true;
+      return true;
+    }
     const candidates = getRacingVehicleCandidates(mode, root);
-    if (neon.includes('models/eclipse-racecar-v1.glb')) candidates.unshift('./neon/models/eclipse-racecar-v1.glb');
+
     for (const url of candidates) {
       try {
         const gltf = await this.gltfLoader.loadAsync(url);
@@ -1353,8 +1371,8 @@ export class Scene3D {
       car.userData.rivalId = spec.id;
       car.userData.palette = spec.label;
       car.userData.wheelSpin = 0;
-      const lowVisual = this._createProceduralRacingRivalVisual(spec);
-      const highVisual = this._createHighDetailRacingRivalVisual(sourceModel, spec);
+      const lowVisual = makeIslandCar ? makeIslandCar(spec) : this._createProceduralRacingRivalVisual(spec);
+      const highVisual = makeIslandCar ? null : this._createHighDetailRacingRivalVisual(sourceModel, spec);
       lowVisual.visible = !highVisual;
       car.add(lowVisual);
       if (highVisual) car.add(highVisual);
@@ -3250,7 +3268,7 @@ export class Scene3D {
       if (highVisual) highVisual.visible = useHighDetail;
       if (lowVisual) lowVisual.visible = !useHighDetail;
       car.userData.noseAlongNegativeZ = !useHighDetail;
-      const tyreLowest = useHighDetail ? this.carWheelLowestLocalY : -0.018;
+      const tyreLowest = (makeIslandCar || useHighDetail) ? this.carWheelLowestLocalY : -0.018;
       car.position.set(
         transform.position.x,
         getRacingVehicleRideRootY(suspension.roadY, tyreLowest, RACING_TYRE_CLEARANCE),
@@ -3485,7 +3503,11 @@ export class Scene3D {
     this.collisionProxy = collisionProxy;
     vehicleRoot.add(collisionProxy);
 
-    this.carWheelLowestLocalY = -0.14;
+    if (makeIslandCar) {
+      this.islandCar = makeIslandCar();
+      vehicleRoot.add(this.islandCar);
+    }
+    this.carWheelLowestLocalY = makeIslandCar ? 0 : -0.14;
     this.carSuspensionGeometry = { wheelbase: 1.64, trackWidth: 1.24 };
     const contactShadow = this._createRacingContactShadow('player-racing-contact-shadow');
     this.carContactShadow = contactShadow;
@@ -4152,7 +4174,7 @@ export class Scene3D {
     const cameraPosition = this.camera?.getWorldPosition?.(new THREE.Vector3());
     return {
       glbLoadStatus: this.raceCarLoadStatus,
-      activeVehicleType: this.glbVehicleRoot?.visible ? 'glb' : 'fallback',
+      activeVehicleType: this.islandCar ? 'sprite' : this.glbVehicleRoot?.visible ? 'glb' : 'fallback',
       visibleVehicleMeshCount: countMeshes(this.vehicleRoot, true),
       glbMeshCount: countMeshes(this.glbVehicleRoot),
       vehicleRootWorldPosition: vector(this.vehicleRoot?.getWorldPosition?.(new THREE.Vector3())),
@@ -4620,7 +4642,7 @@ export class Scene3D {
     if (this.ground) this.ground.visible = !city && !fantasy && !ninja;
     if (this.car) this.car.visible = city;
     if (city) {
-      if (this.raceCarAssetSettled) applyVehicleRepresentation(this, this.carModelExternal === true);
+      if (this.raceCarAssetSettled && !this.islandCar) applyVehicleRepresentation(this, this.carModelExternal === true);
       else {
         if (this.fallbackVehicleRoot) this.fallbackVehicleRoot.visible = false;
         if (this.glbVehicleRoot) this.glbVehicleRoot.visible = false;
@@ -4794,6 +4816,7 @@ export class Scene3D {
           -0.4,
           0.4,
         );
+        this.islandCar?.userData.steer(steering);
         const cornerLoad = THREE.MathUtils.clamp(
           (s.yawRate || 0) * (0.038 + paceRatio * 0.055) - (s.slipAngle || 0) * 0.08,
           -0.14,
