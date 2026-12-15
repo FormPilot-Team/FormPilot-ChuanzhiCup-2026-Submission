@@ -77,6 +77,7 @@ describe('pose detector start-up', () => {
     await detector.initialize()
     const canvas = new FakeCanvas() as unknown as HTMLCanvasElement
     const frame = detector.detect(canvas, 100)
+    expect(frame?.aspect).toBeCloseTo(640 / 480, 6)
     expect(frame?.worldLandmarks).toHaveLength(33)
     expect(frame?.worldLandmarks?.[0]).toEqual({ x: 0.1, y: -0.4, z: 0.05, visibility: 0.2, presence: 1 })
     const withoutWorld = detector.detect(canvas, 133)

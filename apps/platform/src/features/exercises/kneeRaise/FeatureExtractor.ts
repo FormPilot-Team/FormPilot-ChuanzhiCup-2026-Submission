@@ -14,7 +14,7 @@ export class KneeRaiseFeatureExtractor implements ExerciseFeatureExtractor<KneeR
   reset(): void { this.previous = undefined; this.baseline.reset() }
 
   extract(frame: NormalizedPoseFrame): KneeRaiseFeatures {
-    const at = (index: number) => frame.landmarks[index]
+    const at = (index: number) => frame.metricLandmarks[index]
     const quality = extractPoseQuality(frame, KNEE_RAISE_REQUIRED, this.frameMargin)
     const { hipMid, shoulderMid } = frame.body
     const torsoLength = Math.max(frame.body.torsoLength, 1e-6)

@@ -387,8 +387,11 @@ export function useTrainingRuntime() {
       setCourseSnapshot(courseRef.current.resume(rawFrame.timestamp))
     }
     if (completedRef.current) return
+    const aspect = overlayOptions.sourceWidth && overlayOptions.sourceHeight
+      ? overlayOptions.sourceWidth / overlayOptions.sourceHeight
+      : rawFrame.aspect
     const gestureFiltered = gestureFilterRef.current.push(rawFrame)
-    const gesturePose = normalizePoseFrame(gestureFiltered)
+    const gesturePose = normalizePoseFrame(gestureFiltered, aspect)
     if (!gesturePose) return
     if (sessionRef.current.status() === 'paused') {
       const gesture = courseEnabled
@@ -404,7 +407,7 @@ export function useTrainingRuntime() {
     if (sessionRef.current.status() !== 'active') return
     const exerciseFrame = { ...rawFrame, timestamp: rawFrame.timestamp - pausedDurationRef.current }
     const filtered = filterRef.current.push(exerciseFrame)
-    const normalized = normalizePoseFrame(filtered)
+    const normalized = normalizePoseFrame(filtered, aspect)
     if (!normalized || !runtimeRef.current.definition.isPoseCompatible(normalized)) return
     const assist = framingAssistRef.current.update(getFramingProfile(runtimeRef.current.definition.id).id, normalized, rawFrame.timestamp)
     const courseBefore = courseRef.current.getSnapshot()

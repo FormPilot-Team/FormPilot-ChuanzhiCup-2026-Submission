@@ -19,7 +19,7 @@ export class StepJackFeatureExtractor implements ExerciseFeatureExtractor<StepJa
   }
 
   extract(frame: NormalizedPoseFrame): StepJackFeatures {
-    const at = (index: number) => frame.landmarks[index]
+    const at = (index: number) => frame.metricLandmarks[index]
     const arms = extractArmFeatures(frame)
     const quality = extractPoseQuality(frame, REQUIRED, this.frameMargin)
     const leftHip = at(LANDMARK_INDEX.leftHip)

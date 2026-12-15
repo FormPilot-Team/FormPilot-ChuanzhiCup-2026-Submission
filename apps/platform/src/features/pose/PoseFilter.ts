@@ -88,6 +88,7 @@ export class PoseFilter {
     const result: PoseFrame = {
       timestamp: frame.timestamp,
       landmarks: filteredLandmarks,
+      ...(frame.aspect !== undefined ? { aspect: frame.aspect } : {}),
       confidence: medianInPlace(visibilities),
     }
     this.previous = result

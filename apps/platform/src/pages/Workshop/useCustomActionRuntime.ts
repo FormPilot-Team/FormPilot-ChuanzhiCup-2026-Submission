@@ -261,7 +261,7 @@ export function useCustomActionRuntime(action: CustomActionDefinition) {
     }
     if (completedRef.current) return
 
-    const gesturePose = frame.detected ? normalizePoseFrame(gestureFilterRef.current.push(frame.detected)) : null
+    const gesturePose = frame.detected ? normalizePoseFrame(gestureFilterRef.current.push(frame.detected), frame.aspect) : null
     const hint = framingHintFor(pose.landmarks, setup)
     const framingValid = !hint && pose.confidence >= FRAMING_CONFIDENCE
     const before = courseRef.current.getSnapshot()

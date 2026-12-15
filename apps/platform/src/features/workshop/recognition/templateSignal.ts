@@ -18,7 +18,7 @@ export interface TemplateSignal {
 }
 
 export function templateSignal(frame: NormalizedPoseFrame, profile: RecognitionProfile, templateId: FeatureTemplateId): TemplateSignal {
-  const at = (index: number): PoseLandmark | undefined => frame.landmarks[index]
+  const at = (index: number): PoseLandmark | undefined => frame.metricLandmarks[index]
   const ok = (point: PoseLandmark | undefined): point is PoseLandmark => isFinitePoint(point)
   const torso = Number.isFinite(frame.body.torsoLength) ? Math.max(frame.body.torsoLength, 1e-6) : 1
   const shoulder = Number.isFinite(frame.body.shoulderWidth) ? Math.max(frame.body.shoulderWidth, 1e-6) : 1

@@ -35,6 +35,19 @@ export class PoseModelError extends Error {
   }
 }
 
+function sourceAspect(source: PoseImageSource): number | undefined {
+  if (source instanceof HTMLVideoElement) {
+    return source.videoWidth > 0 && source.videoHeight > 0 ? source.videoWidth / source.videoHeight : undefined
+  }
+  if (source instanceof HTMLImageElement) {
+    return source.naturalWidth > 0 && source.naturalHeight > 0 ? source.naturalWidth / source.naturalHeight : undefined
+  }
+  if (source instanceof HTMLCanvasElement) {
+    return source.width > 0 && source.height > 0 ? source.width / source.height : undefined
+  }
+  return undefined
+}
+
 const DEFAULT_CONFIG: PoseDetectorConfig = {
   wasmRoot: '/wasm',
   modelAssetPath: '/models/pose_landmarker_lite.task',
@@ -90,8 +103,11 @@ export class PoseDetector implements PoseDetectorLike {
       presence: 1,
     }))
     const confidence = landmarks.reduce((sum, point) => sum + point.visibility, 0) / landmarks.length
+    const aspect = sourceAspect(source)
     const rawWorld = result.worldLandmarks?.[0]
-    if (!rawWorld || rawWorld.length !== landmarks.length) return { timestamp, landmarks, confidence }
+    if (!rawWorld || rawWorld.length !== landmarks.length) {
+      return aspect !== undefined ? { timestamp, landmarks, aspect, confidence } : { timestamp, landmarks, confidence }
+    }
     const worldLandmarks: PoseLandmark[] = rawWorld.map((point, index) => ({
       x: point.x,
       y: point.y,
@@ -99,7 +115,9 @@ export class PoseDetector implements PoseDetectorLike {
       visibility: landmarks[index].visibility,
       presence: 1,
     }))
-    return { timestamp, landmarks, worldLandmarks, confidence }
+    return aspect !== undefined
+      ? { timestamp, landmarks, worldLandmarks, aspect, confidence }
+      : { timestamp, landmarks, worldLandmarks, confidence }
   }
 
   close(): void {

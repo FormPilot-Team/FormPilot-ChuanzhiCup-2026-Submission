@@ -80,7 +80,7 @@ const POSE_MATCH_ISSUE: Readonly<Record<PoseMatchIssue, string>> = {
 const TORSO_ANCHORS: ReadonlyArray<LandmarkName> = ['leftShoulder', 'rightShoulder', 'leftHip', 'rightHip']
 
 function capturedFrame(pose: CapturedPose): NormalizedPoseFrame | null {
-  return normalizePoseFrame({ timestamp: 0, landmarks: pose.landmarks.map((point) => ({ ...point, presence: point.visibility })), confidence: 1 })
+  return normalizePoseFrame({ timestamp: 0, landmarks: pose.landmarks.map((point) => ({ ...point, presence: point.visibility })), aspect: pose.aspect, confidence: 1 }, pose.aspect)
 }
 
 /** 根据信号来源和已录制的姿势决定测量方式 */

@@ -473,9 +473,9 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
 
     const forcedGesture = import.meta.env.DEV ? (window as GestureTestWindow).__gestureTestPose : undefined
     const gestureSource = forcedGesture === 'start' || forcedGesture === 'pause' ? createGestureDemoPoseFrame(now, forcedGesture, rawFrame) : rawFrame
-    const gesturePose = normalizePoseFrame(gestureFilterRef.current.push(gestureSource))
+    const gesturePose = normalizePoseFrame(gestureFilterRef.current.push(gestureSource), options.aspect)
     const filtered = filterRef.current.push(rawFrame)
-    const normalized = normalizePoseFrame(filtered)
+    const normalized = normalizePoseFrame(filtered, options.aspect)
     if (!normalized || !gesturePose) return
     const quality = extractPoseQuality(normalized, REQUIRED_LANDMARKS, FRAME_MARGIN, FULL_BODY_BOUNDS)
     const assist = framingAssistRef.current.update('FULL_BODY', normalized, now)
@@ -500,7 +500,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       const track = trackRef.current
       const referenceCrossed = track && !inRoutineRelaxation(program, clock.seconds) && [-0.8, 0, 0.8].some((offset) => {
         const frame = referencePoseFrame(track, Math.max(0, clock.seconds + offset), now)
-        const reference = frame && normalizePoseFrame(frame)
+        const reference = frame && normalizePoseFrame(frame, track.width / track.height)
         return reference ? detectPauseGesture(reference) : false
       })
       if (!referenceCrossed) {
