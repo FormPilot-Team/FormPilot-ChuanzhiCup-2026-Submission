@@ -32,6 +32,8 @@ import { loadReferenceTrack, type ReferenceTrack } from '../../features/routines
 import { mirrorPoseFrame, referencePoseFrame } from '../../features/routines/followAlong/referencePoseFrame'
 import { DemoPacer, type DemoPace } from '../../features/worldModel/demoPacer'
 import { FutureSelf } from '../../features/worldModel/futureSelf'
+import { PaceLog } from '../../features/worldModel/paceLog'
+import { isFutureSelfPreferred, resolveWorldModelFlags } from '../../features/worldModel/preferences'
 import { createRoutineCourse, deriveRoutineVoiceEvents, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
 import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock, WUQINXI_RELAXATION_CUE } from '../../features/routines/playback'
 import { chapterAt, playbackScopeChapters } from '../../features/routines/scope'
@@ -82,10 +84,13 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const fixtureMirror = synthetic && params.get('mirror') === '1'
   const voiceFlowEnabled = !synthetic || (import.meta.env.DEV && params.get('voice') === '1')
   const playbackRate = fast ? 8 : 1
-  // 世界模型 v1：示范等你（视频倍速跟随用户）与未来的我（约 1 秒后的身影）。快速模式不启用；
-  // synthetic 测试的“用户”绑在视频时间上，追不上放慢的视频，所以默认关闭，?pace=1 / ?future=1 打开。
-  const paceEnabled = !fast && (synthetic ? params.get('pace') === '1' : params.get('pace') !== '0')
-  const futureEnabled = !fast && (synthetic ? params.get('future') === '1' : params.get('future') !== '0')
+  // 世界模型 v1：示范等你（视频倍速跟随用户，默认开）与未来的我（约 1 秒后的身影，默认关，在设置里打开）。
+  // 快速模式不启用；synthetic 测试的“用户”追不上放慢的视频，两项都只按 ?pace=1 / ?future=1 打开。
+  const [worldModelFlags] = useState(() => resolveWorldModelFlags({
+    search: window.location.search, fast, synthetic, futurePreferred: isFutureSelfPreferred(),
+  }))
+  const paceEnabled = worldModelFlags.pace
+  const futureEnabled = worldModelFlags.future
 
   const chapters = useMemo(() => playbackScopeChapters(program, scope), [program, scope])
   const courseRef = useRef(null as unknown as CourseController<RoutineCourseStep>)
@@ -157,6 +162,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const matchRef = useRef<FollowAlongMatch | undefined>(undefined)
   const pacerRef = useRef(null as unknown as DemoPacer)
   pacerRef.current ??= new DemoPacer()
+  const paceLogRef = useRef(null as unknown as PaceLog)
+  paceLogRef.current ??= new PaceLog()
   const futureSelfRef = useRef(null as unknown as FutureSelf)
   futureSelfRef.current ??= new FutureSelf()
   /** 当前实际倍速 = 基础倍速 × 示范等你的系数 */
@@ -288,6 +295,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     if (techniqueRef.current) record.technique = techniqueRef.current.snapshot()
     if (analysisRef.current) record.analysis = analysisRef.current.snapshot()
     record.matcher = { version: FOLLOW_ALONG_CONFIG.version, available: record.matcher.available || Boolean(matcherRef.current) }
+    const pacing = paceLogRef.current.snapshot()
+    if (pacing) record.pacing = pacing
     if (outcome) record.outcome = outcome
     if (endedAt !== undefined) record.endedAt = endedAt
     lastPersistAtRef.current = performance.now()
@@ -356,6 +365,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         matcherRef.current?.reset()
         feedbackPolicyRef.current.reset()
         pacerRef.current.reset()
+        paceLogRef.current.reset()
         futureSelfRef.current.reset()
       }
     }
@@ -382,6 +392,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       pacerRef.current.reset()
     }
     const paceNow = pacing ? pacerRef.current.current() : undefined
+    if (paceEnabled) paceLogRef.current.observe(now, paceNow)
     const effectiveRate = playbackRate * (paceNow?.rate ?? 1)
     effectiveRateRef.current = effectiveRate
     // 直接设置视频倍速：DigitalHumanMedia 把 rate 当作重新加载的依赖，改属性会重载视频

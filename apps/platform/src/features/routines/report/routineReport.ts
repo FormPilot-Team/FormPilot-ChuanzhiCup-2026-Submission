@@ -100,6 +100,29 @@ export interface RoutineReport {
   technique: RoutineTechniqueReport
   /** 本功法分析器的专项分析；没有分析记录时为 null */
   analysis: AnalyzerReportMetrics | null
+  /** 「示范等你」放慢示范的次数与总秒数；没有放慢过时不出现（报告结构与改动前一致） */
+  pacing?: RoutinePacingSummary
+}
+
+export interface RoutinePacingSummary {
+  slowdowns: number
+  slowedSeconds: number
+  minRate: number
+  /** 报告里显示的一句话 */
+  text: string
+}
+
+export function routinePacingSummary(record: RoutineSessionRecord): RoutinePacingSummary | undefined {
+  const pacing = record.pacing
+  if (!pacing || pacing.slowdowns <= 0) return undefined
+  const slowedSeconds = Math.round(pacing.slowedMs / 1000)
+  const minRate = Math.round(pacing.minRate * 10) / 10
+  return {
+    slowdowns: pacing.slowdowns,
+    slowedSeconds,
+    minRate,
+    text: `示范放慢过 ${pacing.slowdowns} 次，共 ${slowedSeconds} 秒等你跟上（最慢 ${minRate.toFixed(1)}×）。`,
+  }
 }
 
 const REGIONS: ReadonlyArray<FollowAlongRegion> = ['arms', 'torso', 'legs']
@@ -258,7 +281,7 @@ export function compareWithPrevious(record: RoutineSessionRecord, program: Routi
   }
 }
 
-function focusItems(report: Omit<RoutineReport, 'focus' | 'focusItems' | 'notes' | 'headline' | 'comparison' | 'technique' | 'analysis'>, program: RoutineProgram): RoutineFocusItem[] {
+function focusItems(report: Omit<RoutineReport, 'focus' | 'focusItems' | 'notes' | 'headline' | 'comparison' | 'technique' | 'analysis' | 'pacing'>, program: RoutineProgram): RoutineFocusItem[] {
   const items: RoutineFocusItem[] = []
   const weakest = report.weakestChapter
   if (weakest && weakest.similarity !== null && report.similarity !== null && weakest.band !== 'high'
@@ -346,6 +369,8 @@ export function buildRoutineReport(record: RoutineSessionRecord, history: readon
   }
   notes.push('动作规范评价按官方动作要求逐项检查关键阶段的关节角度与位置，与跟练相似度分开计算，两者不合成一个分数。')
   notes.push('跟练相似度比较你与标准视频在同一时刻的身体姿态，只反映二维姿态，不评估呼吸、手型与眼神。')
+  const pacing = routinePacingSummary(record)
+  if (pacing) notes.push(`${pacing.text}示范放慢时按放慢后的画面比对节奏，所以“稍慢”的判定会比原速跟练时少。`)
 
   const coverageText = base.complete && base.coverage >= 0.9 ? '完整跟练' : `跟练完成 ${percent(base.coverage)}%`
   const headline = similarity === null
@@ -361,5 +386,6 @@ export function buildRoutineReport(record: RoutineSessionRecord, history: readon
     headline,
     technique: buildRoutineTechniqueReport(program, record.scope, record.technique, record.matcher.available),
     analysis: buildRoutineAnalysisReport(program, record.scope, record.analysis),
+    ...(pacing ? { pacing } : {}),
   }
 }

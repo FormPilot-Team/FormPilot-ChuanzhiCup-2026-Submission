@@ -2,6 +2,7 @@ import { isRoutineTechniqueRecord, type RoutineTechniqueRecord } from '../../sco
 import type { RoutineAnalysisRecord } from '../analyzers/analysisRecord'
 import type { FollowAlongRegion } from '../followAlong/matcher'
 import type { RoutineId, RoutineScope } from '../types'
+import type { RoutinePacingRecord } from '../../worldModel/paceLog'
 
 // 跟练会话记录，与智能训练的 TrainingSessionState 分开：跟练按章节衡量跟随标准视频的程度
 export const ROUTINE_SESSION_SCHEMA_VERSION = 1
@@ -49,6 +50,8 @@ export interface RoutineSessionRecord {
   technique?: RoutineTechniqueRecord
   /** 分析器结果（可选）；这里只检查是对象，深层校验在报告中，异常时忽略而不拒绝整条记录 */
   analysis?: RoutineAnalysisRecord
+  /** 「示范等你」放慢示范的统计（可选，从未放慢或旧记录没有）；不参与计次和评分 */
+  pacing?: RoutinePacingRecord
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -104,6 +107,14 @@ export function isRoutineSessionRecord(value: unknown): value is RoutineSessionR
     && Array.isArray(value.chapters) && value.chapters.every(isChapterResult)
     && (value.technique === undefined || isRoutineTechniqueRecord(value.technique))
     && (value.analysis === undefined || isRecord(value.analysis))
+    && (value.pacing === undefined || isPacingRecord(value.pacing))
+}
+
+function isPacingRecord(value: unknown): value is RoutinePacingRecord {
+  return isRecord(value)
+    && isFiniteNumber(value.slowdowns) && value.slowdowns >= 0
+    && isFiniteNumber(value.slowedMs) && value.slowedMs >= 0
+    && isFiniteNumber(value.minRate) && value.minRate > 0
 }
 
 export function createRoutineSessionId(now: number): string {

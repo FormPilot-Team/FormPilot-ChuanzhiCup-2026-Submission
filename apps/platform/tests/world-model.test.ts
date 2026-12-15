@@ -7,6 +7,11 @@ import type { FollowAlongMatch } from '../src/features/routines/followAlong/matc
 import type { ReferenceFrame, ReferenceTrack } from '../src/features/routines/followAlong/referenceTrack'
 import { DEMO_PACER_CONFIG, DemoPacer } from '../src/features/worldModel/demoPacer'
 import { FutureSelf } from '../src/features/worldModel/futureSelf'
+import { PaceLog } from '../src/features/worldModel/paceLog'
+import { resolveWorldModelFlags } from '../src/features/worldModel/preferences'
+import { buildRoutineReport } from '../src/features/routines/report/routineReport'
+import { isRoutineSessionRecord } from '../src/features/routines/session/types'
+import { routineRecord } from './helpers/routineFixtures'
 import { PhaseTracker } from '../src/features/worldModel/phase'
 import { ReferenceFutureModel, referencePoseAt } from '../src/features/worldModel/referenceFuture'
 import { mediaPipeWorldToSiMLPe, SiMLPeRuntime, type SiMLPeModelInfo } from '../src/features/worldModel/simlpe'
@@ -210,5 +215,77 @@ describe('siMLPe port', () => {
     expect(vector?.[10 * 3 + 2]).toBeCloseTo(0.1, 6)
     world[11] = { ...world[11], visibility: 0.1 }
     expect(mediaPipeWorldToSiMLPe(world)).toBeNull()
+  })
+})
+
+describe('world model switches', () => {
+  const base = { search: '', fast: false, synthetic: false, futurePreferred: false }
+
+  it('keeps 示范等你 on and 未来的我 off by default', () => {
+    expect(resolveWorldModelFlags(base)).toEqual({ pace: true, future: false })
+  })
+
+  it('turns 未来的我 on from settings, and lets the link override both ways', () => {
+    expect(resolveWorldModelFlags({ ...base, futurePreferred: true })).toEqual({ pace: true, future: true })
+    expect(resolveWorldModelFlags({ ...base, futurePreferred: true, search: '?future=0' }).future).toBe(false)
+    expect(resolveWorldModelFlags({ ...base, search: '?future=1&pace=0' })).toEqual({ pace: false, future: true })
+  })
+
+  it('disables both in fast mode and only opens them by link in synthetic tests', () => {
+    expect(resolveWorldModelFlags({ ...base, fast: true, futurePreferred: true, search: '?future=1' })).toEqual({ pace: false, future: false })
+    expect(resolveWorldModelFlags({ ...base, synthetic: true, futurePreferred: true })).toEqual({ pace: false, future: false })
+    expect(resolveWorldModelFlags({ ...base, synthetic: true, search: '?pace=1&future=1' })).toEqual({ pace: true, future: true })
+  })
+})
+
+describe('PaceLog', () => {
+  const steady = { rate: 1, state: 'steady' as const }
+  const waiting = (rate: number) => ({ rate, state: 'waiting' as const })
+
+  it('counts each slowdown once and sums only the slowed time', () => {
+    const log = new PaceLog()
+    let now = 0
+    const run = (ms: number, pace: Parameters<PaceLog['observe']>[1]) => {
+      for (const end = now + ms; now < end; now += 100) log.observe(now, pace)
+    }
+    expect(log.snapshot()).toBeUndefined()
+    run(1000, steady)
+    run(3000, waiting(0.8))
+    run(5000, steady)
+    run(2000, waiting(0.7))
+    run(1000, steady)
+    const snapshot = log.snapshot()!
+    expect(snapshot.slowdowns).toBe(2)
+    expect(snapshot.slowedMs).toBeGreaterThanOrEqual(4700)
+    expect(snapshot.slowedMs).toBeLessThanOrEqual(5000)
+    expect(snapshot.minRate).toBe(0.7)
+  })
+
+  it('merges brief recoveries and ignores pauses', () => {
+    const log = new PaceLog()
+    log.observe(0, waiting(0.85))
+    log.observe(100, waiting(0.85))
+    log.observe(200, steady)
+    log.observe(1200, waiting(0.85))
+    log.observe(1300, undefined)
+    log.observe(60_000, waiting(0.85))
+    log.observe(60_100, waiting(0.85))
+    expect(log.snapshot()).toEqual({ slowdowns: 2, slowedMs: 200, minRate: 0.85 })
+  })
+})
+
+describe('pacing in the routine report', () => {
+  it('states how often and how long the demonstration was slowed', () => {
+    const record = { ...routineRecord(), pacing: { slowdowns: 3, slowedMs: 41_600, minRate: 0.68 } }
+    expect(isRoutineSessionRecord(record)).toBe(true)
+    const report = buildRoutineReport(record)!
+    expect(report.pacing).toMatchObject({ slowdowns: 3, slowedSeconds: 42, minRate: 0.7 })
+    expect(report.pacing!.text).toBe('示范放慢过 3 次，共 42 秒等你跟上（最慢 0.7×）。')
+    expect(report.notes.some((note) => note.startsWith('示范放慢过 3 次，共 42 秒'))).toBe(true)
+  })
+
+  it('says nothing for sessions without slowdowns, and rejects broken pacing data', () => {
+    expect('pacing' in buildRoutineReport(routineRecord())!).toBe(false)
+    expect(isRoutineSessionRecord({ ...routineRecord(), pacing: { slowdowns: -1, slowedMs: 0, minRate: 1 } })).toBe(false)
   })
 })
