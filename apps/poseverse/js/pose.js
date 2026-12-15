@@ -14,37 +14,10 @@ import { BrowserCameraSource } from './browser-camera-source.js?v=20260813-full-
 const VIS_THRESHOLD = 0.5;
 const MODE_TRACKING_CONFIDENCE = 0.45;
 const DEFAULT_HAND_INITIALIZATION_RETRY_DELAYS_MS = Object.freeze([120, 360]);
-const POSE_RUNTIME_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js';
-let poseRuntimePromise = null;
-
-const ensurePoseRuntime = () => {
-  if (typeof globalThis.window?.Pose === 'function') return Promise.resolve(globalThis.window.Pose);
-  if (poseRuntimePromise) return poseRuntimePromise;
-  poseRuntimePromise = new Promise((resolve, reject) => {
-    if (!globalThis.document?.head) {
-      reject(new Error('MediaPipe Pose 未能加载'));
-      return;
-    }
-    const existing = globalThis.document.querySelector('script[data-poseverse-pose-runtime]');
-    const script = existing || globalThis.document.createElement('script');
-    const loaded = () => {
-      if (typeof globalThis.window?.Pose === 'function') resolve(globalThis.window.Pose);
-      else reject(new Error('MediaPipe Pose 脚本已加载但未提供 Pose'));
-    };
-    const failed = () => reject(new Error('MediaPipe Pose 未能加载'));
-    script.addEventListener('load', loaded, { once: true });
-    script.addEventListener('error', failed, { once: true });
-    if (!existing) {
-      script.src = POSE_RUNTIME_URL;
-      script.crossOrigin = 'anonymous';
-      script.dataset.poseversePoseRuntime = 'true';
-      globalThis.document.head.appendChild(script);
-    }
-  }).catch((error) => {
-    poseRuntimePromise = null;
-    throw error;
-  });
-  return poseRuntimePromise;
+// Embedded hosts may supply an existing Pose implementation. Otherwise stay fully local.
+const ensurePoseRuntime = async () => {
+  if (typeof globalThis.window?.Pose === 'function') return globalThis.window.Pose;
+  return (await import('./local-pose-runtime.js')).LocalPoseRuntime;
 };
 
 export class PoseTracker {
@@ -175,10 +148,8 @@ export class PoseTracker {
   _ensurePose() {
     if (this.pose) return Promise.resolve(this.pose);
     if (this._posePromise) return this._posePromise;
-    this._posePromise = ensurePoseRuntime().then((PoseRuntime) => {
-      const pose = new PoseRuntime({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`,
-      });
+    this._posePromise = ensurePoseRuntime().then(async (PoseRuntime) => {
+      const pose = new PoseRuntime();
       pose.setOptions({
         modelComplexity: 0,
         smoothLandmarks: true,
@@ -187,6 +158,11 @@ export class PoseTracker {
         minTrackingConfidence: 0.5,
       });
       pose.onResults((results) => this._onResults(results));
+      await pose.initialize?.();
+      if (this._disposed) {
+        await pose.close?.();
+        throw new Error('姿态识别器已关闭');
+      }
       this.pose = pose;
       return pose;
     }).finally(() => { this._posePromise = null; });

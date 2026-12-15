@@ -398,7 +398,7 @@ async function startLoading() {
   } catch (e) {
     console.error(e);
     ui.showError('启动失败：' + (e && e.message ? e.message : e) +
-      '\n请确认已允许摄像头权限、使用 http://localhost 访问，并检查网络是否可访问 CDN。');
+      '\n请允许摄像头权限，使用 localhost 或 HTTPS 访问，并检查本地识别组件是否齐全。');
   }
 }
 
@@ -410,11 +410,17 @@ async function startGame() {
     const activeGame = await ensureGame();
     const keyboardMode = ['city', 'fantasy'].includes(selected.mode?.theme)
       && selected.controlMode === 'keyboard';
+    const islandBody = islandRace && ['upper-body', 'full-body'].includes(selected.controlMode);
     if (selected.mode?.theme === 'city') {
       const racingProfile = getRacingSceneProfile(selected.racingSceneMode);
       activeGame.scene.setRacingSceneMode?.(racingProfile.id);
       ui.setLoading(racingProfile.loadingTitle, racingProfile.loadingDetail);
       await activeGame.scene.prepareRacingScene?.(racingProfile.id);
+      // Warm the city shaders before reacquiring the camera after calibration.
+      if (islandBody) {
+        activeGame.scene.setTheme('city');
+        activeGame.scene.render();
+      }
     }
     racingInput.select(keyboardMode ? 'keyboard' : 'pose');
     if (!keyboardMode) {
@@ -426,6 +432,18 @@ async function startGame() {
       await pose.ensureRacingControlModeReady?.();
     }
     await racingInput.resume();
+    if (islandBody) {
+      ui.setLoading('正在确认体感输入…', '请保持头肩清晰入镜');
+      const deadline = performance.now() + 10000;
+      while (!pose.getRacingControls().tracking) {
+        if (pose.lastError || performance.now() >= deadline) {
+          const error = pose.lastError || new Error('未识别到身体，请调整位置后再试。');
+          await racingInput.stop();
+          throw error;
+        }
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+    }
     if (selected.mode?.theme === 'city' && !keyboardMode) pose.startRacingQualitySession();
     else pose.resetRacingQualitySession();
     ui.hideAll();
@@ -462,7 +480,7 @@ async function startGame() {
     setGestureRecognitionVisible(false);
     ui.show('loading');
     ui.showError('游戏启动失败：' + (e && e.message ? e.message : e) +
-      '\n请检查网络是否能访问 Three.js / VRM CDN，或重新启动应用后再试。');
+      (islandRace ? '\n请检查本地游戏资源和摄像头权限。' : '\n请检查网络是否能访问 Three.js / VRM CDN，或重新启动应用后再试。'));
   }
 }
 

@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { prepareLocalPose } from '../../../poseverse/tools/prepare-local-pose.mjs'
 import { dirname, join, resolve } from 'node:path'
 
 const platform = resolve(import.meta.dirname, '../..')
@@ -34,7 +35,7 @@ function approvedSkin(root) {
 }
 
 export function buildRace() {
-  for (const path of ['js', 'css', 'assets/racing', 'assets/mediapipe', 'assets/models/hand_landmarker_full.task',
+  for (const path of ['js', 'css', 'assets/racing', 'assets/mediapipe/tasks-vision', 'assets/models/hand_landmarker_full.task',
     'assets/models/action-demo', 'assets/models/licenses', 'assets/pbr/polyhaven/concrete',
     'assets/pbr/polyhaven/corrugated_iron_03', 'assets/pbr/polyhaven/LICENSES.md',
     'assets/img/poseverse-robot-v3.png', 'assets/img/metaverse-island-hero-v2.png',
@@ -42,6 +43,7 @@ export function buildRace() {
     const source = join(poseverse, path)
     if (existsSync(source)) copy(source, join(race, path))
   }
+  prepareLocalPose(race)
   const addons = 'three/examples/jsm/'
   for (const path of ['three/build/three.module.js', 'three/LICENSE', 'lucide/dist/umd/lucide.js', 'lucide/LICENSE',
     ...['loaders/GLTFLoader.js', 'loaders/RGBELoader.js', 'geometries/RoundedBoxGeometry.js',

@@ -6,6 +6,10 @@
   "type": "module",
   "main": "electron-main.js",
   "scripts": {
+    "prestart": "node tools/prepare-local-pose.mjs",
+    "predev": "node tools/prepare-local-pose.mjs",
+    "prepack": "node tools/prepare-local-pose.mjs",
+    "predist": "node tools/prepare-local-pose.mjs",
     "start": "electron .",
     "dev": "npx --yes serve -l 5173 .",
     "test": "node --test \"test/*.test.js\"",
