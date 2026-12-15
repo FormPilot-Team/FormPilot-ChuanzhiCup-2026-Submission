@@ -40,7 +40,7 @@ export function finiteDifference(previous: number | undefined, current: number, 
 }
 
 export function extractArmFeatures(frame: NormalizedPoseFrame): ArmFeatures {
-  const at = (index: number) => frame.landmarks[index]
+  const at = (index: number) => frame.metricLandmarks[index]
   const leftShoulderAngle = angleDegrees(at(LANDMARK_INDEX.leftHip), at(LANDMARK_INDEX.leftShoulder), at(LANDMARK_INDEX.leftElbow))
   const rightShoulderAngle = angleDegrees(at(LANDMARK_INDEX.rightHip), at(LANDMARK_INDEX.rightShoulder), at(LANDMARK_INDEX.rightElbow))
   const leftElbowAngle = angleDegrees(at(LANDMARK_INDEX.leftShoulder), at(LANDMARK_INDEX.leftElbow), at(LANDMARK_INDEX.leftWrist))

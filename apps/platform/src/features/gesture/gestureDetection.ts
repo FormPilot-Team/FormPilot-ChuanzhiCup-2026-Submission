@@ -35,12 +35,12 @@ function midpoint2d(a: PoseLandmark, b: PoseLandmark): Pick<PoseLandmark, 'x' | 
 
 export function detectStartGesture(pose: NormalizedPoseFrame): boolean {
   if (!requiredLandmarksAreVisible(pose)) return false
-  const leftShoulder = pose.landmarks[LANDMARK_INDEX.leftShoulder]
-  const rightShoulder = pose.landmarks[LANDMARK_INDEX.rightShoulder]
-  const leftElbow = pose.landmarks[LANDMARK_INDEX.leftElbow]
-  const rightElbow = pose.landmarks[LANDMARK_INDEX.rightElbow]
-  const leftWrist = pose.landmarks[LANDMARK_INDEX.leftWrist]
-  const rightWrist = pose.landmarks[LANDMARK_INDEX.rightWrist]
+  const leftShoulder = pose.metricLandmarks[LANDMARK_INDEX.leftShoulder]
+  const rightShoulder = pose.metricLandmarks[LANDMARK_INDEX.rightShoulder]
+  const leftElbow = pose.metricLandmarks[LANDMARK_INDEX.leftElbow]
+  const rightElbow = pose.metricLandmarks[LANDMARK_INDEX.rightElbow]
+  const leftWrist = pose.metricLandmarks[LANDMARK_INDEX.leftWrist]
+  const rightWrist = pose.metricLandmarks[LANDMARK_INDEX.rightWrist]
   const wristMid = midpoint2d(leftWrist, rightWrist)
   const leftElbowAngle = angleDegrees(leftShoulder, leftElbow, leftWrist)
   const rightElbowAngle = angleDegrees(rightShoulder, rightElbow, rightWrist)
@@ -56,12 +56,12 @@ export function detectStartGesture(pose: NormalizedPoseFrame): boolean {
 
 export function detectPauseGesture(pose: NormalizedPoseFrame): boolean {
   if (!requiredLandmarksAreVisible(pose)) return false
-  const leftShoulder = pose.landmarks[LANDMARK_INDEX.leftShoulder]
-  const rightShoulder = pose.landmarks[LANDMARK_INDEX.rightShoulder]
-  const leftElbow = pose.landmarks[LANDMARK_INDEX.leftElbow]
-  const rightElbow = pose.landmarks[LANDMARK_INDEX.rightElbow]
-  const leftWrist = pose.landmarks[LANDMARK_INDEX.leftWrist]
-  const rightWrist = pose.landmarks[LANDMARK_INDEX.rightWrist]
+  const leftShoulder = pose.metricLandmarks[LANDMARK_INDEX.leftShoulder]
+  const rightShoulder = pose.metricLandmarks[LANDMARK_INDEX.rightShoulder]
+  const leftElbow = pose.metricLandmarks[LANDMARK_INDEX.leftElbow]
+  const rightElbow = pose.metricLandmarks[LANDMARK_INDEX.rightElbow]
+  const leftWrist = pose.metricLandmarks[LANDMARK_INDEX.leftWrist]
+  const rightWrist = pose.metricLandmarks[LANDMARK_INDEX.rightWrist]
   const centerX = pose.body.shoulderMid.x
   const leftSide = Math.sign(leftShoulder.x - centerX)
   const rightSide = Math.sign(rightShoulder.x - centerX)

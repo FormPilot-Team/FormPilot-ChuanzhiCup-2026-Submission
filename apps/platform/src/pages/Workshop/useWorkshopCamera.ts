@@ -67,7 +67,7 @@ export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = (
   showOverlayRef.current = showOverlay
   const deliver = useCallback((raw: PoseFrame | null, timestamp: number, aspect: number, mirrored: boolean, width: number, height: number, detected: PoseFrame | null = raw) => {
     const filtered = raw ? (filterRef.current ??= createPoseSmoother('exercise')).push(raw) : null
-    const pose = filtered ? normalizePoseFrame(filtered) : null
+    const pose = filtered ? normalizePoseFrame(filtered, aspect) : null
     if (filtered && showOverlayRef.current()) overlayRef.current?.draw(filtered, [], { mirrored, sourceWidth: width, sourceHeight: height, fit: 'contain' })
     else overlayRef.current?.clear()
     onFrameRef.current({ pose, raw: filtered, detected, timestamp, aspect })

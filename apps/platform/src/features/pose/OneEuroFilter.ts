@@ -1,3 +1,4 @@
+import { aspectScaleTo16x9 } from '../motion/geometry'
 import type { PoseFrame, PoseLandmark } from './types'
 
 /**
@@ -91,16 +92,17 @@ function pointFilters(params: OneEuroParams): PointFilters {
   return { x: new OneEuro(params), y: new OneEuro(params), z: new OneEuro(params) }
 }
 
-/** 人体框的平均边长，作为画面坐标速度的尺子；人远人近同一套参数都适用 */
-function objectScale(landmarks: ReadonlyArray<PoseLandmark>): number {
+/** 人体框的平均边长（换算到等效 16:9 尺度），作为画面坐标速度的尺子；人远人近、横屏竖屏同一套参数都适用 */
+function objectScale(landmarks: ReadonlyArray<PoseLandmark>, aspectScale = 1): number {
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
   let maxY = -Infinity
   for (const point of landmarks) {
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue
-    if (point.x < minX) minX = point.x
-    if (point.x > maxX) maxX = point.x
+    const x = point.x * aspectScale
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
     if (point.y < minY) minY = point.y
     if (point.y > maxY) maxY = point.y
   }
@@ -151,12 +153,14 @@ export class OneEuroPoseFilter {
       this.pendingDt = frame.landmarks.map(() => 0)
     }
     const confidenceAlpha = dt > 0 ? smoothingFactor(dt, this.config.confidenceCutoff) : 1
-    const scale = objectScale(frame.landmarks)
+    const aspectScale = frame.aspect !== undefined ? aspectScaleTo16x9(frame.aspect) : 1
+    const scale = objectScale(frame.landmarks, aspectScale)
+    const xSpeedScale = scale / aspectScale
     const previous = this.last
     // 与上次接受的原始位置比，而不是与滤波输出比：滤波输出本身有延迟，快动作时会被误判成跳点
     const holding = frame.landmarks.map((point, index) => {
       const anchor = this.accepted[index]
-      const jump = previous ? Math.hypot(point.x - anchor.x, point.y - anchor.y) / scale : 0
+      const jump = previous ? Math.hypot((point.x - anchor.x) * aspectScale, point.y - anchor.y) / scale : 0
       if (previous && jump > this.config.outlierJump && this.held[index] < this.config.outlierHoldFrames) {
         this.held[index] += 1
         this.pendingDt[index] += dt
@@ -179,7 +183,7 @@ export class OneEuroPoseFilter {
       const before = previous?.landmarks[index]
       if (holding[index] && before) return { ...before, visibility: this.visibility[index], presence: this.presence[index] }
       return {
-        x: filters.x.filter(point.x, pointDt[index], scale),
+        x: filters.x.filter(point.x, pointDt[index], xSpeedScale),
         y: filters.y.filter(point.y, pointDt[index], scale),
         z: filters.z.filter(point.z, pointDt[index], scale),
         visibility: this.visibility[index],
@@ -211,8 +215,19 @@ export class OneEuroPoseFilter {
     const middle = Math.floor(sorted.length / 2)
     const confidence = sorted.length === 0 ? 0 : sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
     const result: PoseFrame = worldLandmarks
-      ? { timestamp: frame.timestamp, landmarks, worldLandmarks, confidence }
-      : { timestamp: frame.timestamp, landmarks, confidence }
+      ? {
+          timestamp: frame.timestamp,
+          landmarks,
+          worldLandmarks,
+          ...(frame.aspect !== undefined ? { aspect: frame.aspect } : {}),
+          confidence,
+        }
+      : {
+          timestamp: frame.timestamp,
+          landmarks,
+          ...(frame.aspect !== undefined ? { aspect: frame.aspect } : {}),
+          confidence,
+        }
     this.last = result
     return result
   }

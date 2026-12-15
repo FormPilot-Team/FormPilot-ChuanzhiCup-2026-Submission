@@ -23,7 +23,7 @@ export class SquatFeatureExtractor implements ExerciseFeatureExtractor<SquatFeat
   }
 
   extract(frame: NormalizedPoseFrame): SquatFeatures {
-    const at = (index: number) => frame.landmarks[index]
+    const at = (index: number) => frame.metricLandmarks[index]
     const quality = extractPoseQuality(frame, SQUAT_REQUIRED, this.frameMargin)
     const leftKnee = at(LANDMARK_INDEX.leftKnee)
     const rightKnee = at(LANDMARK_INDEX.rightKnee)

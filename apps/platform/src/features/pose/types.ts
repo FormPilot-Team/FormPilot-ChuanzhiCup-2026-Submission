@@ -29,6 +29,8 @@ export interface PoseFrame {
    * 与 landmarks 一一对应；旧数据、合成数据可能没有。
    */
   worldLandmarks?: ReadonlyArray<PoseLandmark>
+  /** 源画面宽高比 W / H；缺省按 16 / 9 处理 */
+  aspect?: number
   confidence: number
 }
 

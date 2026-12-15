@@ -1,6 +1,34 @@
 import type { DerivedBodyPoints, PoseLandmark } from '../pose/types'
 
 const EPSILON = 1e-8
+export const REFERENCE_ASPECT = 16 / 9
+
+export function resolveAspect(aspect?: number): number {
+  return typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0 ? aspect : REFERENCE_ASPECT
+}
+
+export function aspectScaleTo16x9(aspect?: number): number {
+  return resolveAspect(aspect) / REFERENCE_ASPECT
+}
+
+/**
+ * 将归一化画面坐标换算成“等效 16:9 坐标”：x' = x · (W/H) / (16/9)，y 不变。
+ * 16:9 画面上系数为 1，直接原样返回，保证既有阈值和逐帧输出完全不变。
+ */
+export function toEquivalent16x9Landmark(point: PoseLandmark, aspect?: number): PoseLandmark {
+  const scale = aspectScaleTo16x9(aspect)
+  if (scale === 1) return point
+  return { ...point, x: point.x * scale }
+}
+
+export function toEquivalent16x9Landmarks(
+  landmarks: ReadonlyArray<PoseLandmark>,
+  aspect?: number,
+): ReadonlyArray<PoseLandmark> {
+  const scale = aspectScaleTo16x9(aspect)
+  if (scale === 1) return landmarks
+  return landmarks.map((point) => ({ ...point, x: point.x * scale }))
+}
 
 export function distance(a: Pick<PoseLandmark, 'x' | 'y'>, b: Pick<PoseLandmark, 'x' | 'y'>): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
