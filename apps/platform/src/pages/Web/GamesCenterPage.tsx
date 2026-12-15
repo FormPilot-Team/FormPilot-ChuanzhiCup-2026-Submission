@@ -26,17 +26,13 @@ export function GamesCenterPage() {
   const [workshop, setWorkshop] = useState<Workshop>()
   const [actions, setActions] = useState<ReturnType<Workshop['playableActions']>>([])
   const [actionId, setActionId] = useState('')
-  const [neonReady, setNeonReady] = useState(false)
-  const [neon, setNeon] = useState(false)
+  const [neon, setNeon] = useState(true)
   const [notice, setNotice] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const player = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
     let active = true
-    fetch('/island/racing/neon.json', { cache: 'no-store' }).then(r => r.json()).then(files => {
-      if (active && Array.isArray(files)) setNeonReady(files.length > 0)
-    }).catch(() => {})
     packages().catch(() => []).then(ids => { if (active) setGames(ids) })
     return () => { active = false }
   }, [])
@@ -158,8 +154,8 @@ export function GamesCenterPage() {
             {selected.id === 'racing' && <label className="my-3 flex items-center gap-3 text-sm">
               赛车画风
               <select className="rounded-lg border p-2" value={neon ? 'neon' : 'original'} onChange={event => setNeon(event.target.value === 'neon')}>
+                <option value="neon">海岛手绘</option>
                 <option value="original">原版</option>
-                <option value="neon" disabled={!neonReady}>{neonReady ? '海岛手绘' : '海岛手绘（未安装）'}</option>
               </select>
             </label>}
             {games?.includes(selected.id) ? <button className="gc-start-button gc-dialog-action" onClick={() => start(selected)} data-testid="game-launch">开始游戏</button>

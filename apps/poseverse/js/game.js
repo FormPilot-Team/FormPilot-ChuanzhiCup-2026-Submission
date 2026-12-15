@@ -1427,7 +1427,7 @@ export class Game {
       { label: '进阶动作奖励', value: `${this.city.bodyActionBonuses || 0} 次`, pct: Math.min(100, (this.city.bodyActionBonuses || 0) * 20) },
     ] : [];
     return {
-      title: '城市赛车',
+      title: globalThis.island?.launch?.gameId === 'racing' ? '海边赛车道' : '城市赛车',
       subtitle: '本次赛道表现报告',
       theme: 'city',
       badge: '赛道成绩单',
@@ -1500,7 +1500,11 @@ export class Game {
     }
 
     for (const p of this.particles) p.draw(ctx);
-    for (const f of this.floats) f.draw(ctx);
+    for (const f of this.floats) {
+      if (this.scene.islandArt && f.text === '+能量') {
+        this.scene.islandArt.lettering(ctx, f.text, f.x, f.y, 1 - f.age / f.life);
+      } else f.draw(ctx);
+    }
 
     if (this.modeTheme === 'ninja') this._drawGauge();
     this._drawPopups();
@@ -2084,17 +2088,21 @@ export class Game {
     });
 
     ctx.save();
-    ctx.fillStyle = 'rgba(18, 28, 62, 0.92)';
-    roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 14);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(161, 139, 255, 0.48)';
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 14);
-    ctx.stroke();
-
+    const paper = this.scene.islandArt?.paper;
+    if (paper) {
+      ctx.drawImage(paper, panel.x - 14, panel.y - 4, panel.w + 28, panel.h + 10);
+    } else {
+      ctx.fillStyle = 'rgba(18, 28, 62, 0.92)';
+      roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(161, 139, 255, 0.48)';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, panel.x, panel.y, panel.w, panel.h, 14);
+      ctx.stroke();
+    }
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#cfe8ff';
+    ctx.fillStyle = paper ? '#583529' : '#cfe8ff';
     ctx.font = '700 12px "PingFang SC", system-ui';
     ctx.fillText('赛道', panel.x + 10, panel.y + 14);
 
@@ -2109,7 +2117,7 @@ export class Game {
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
     ctx.lineWidth = 8;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(106, 215, 244, 0.72)';
+    ctx.strokeStyle = paper ? '#ffda99' : 'rgba(106, 215, 244, 0.72)';
     ctx.lineWidth = 3;
     ctx.stroke();
 
@@ -2252,6 +2260,11 @@ export class Game {
       const racingPopup = this.modeTheme === 'city';
       ctx.translate(W / 2, H * (racingPopup ? 0.245 : 0.3));
       ctx.scale(scale, scale);
+      if (this.scene.islandArt && p.text === '碰撞!') {
+        this.scene.islandArt.lettering(ctx, p.text, 0, 0, alpha);
+        ctx.restore();
+        continue;
+      }
       ctx.rotate(-0.05);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `900 ${racingPopup ? 32 : 64}px "PingFang SC", system-ui, sans-serif`;

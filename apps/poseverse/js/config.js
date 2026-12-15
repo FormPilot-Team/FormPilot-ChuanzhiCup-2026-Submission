@@ -271,7 +271,7 @@ export const PHASES = [
 
 // 时长模式（秒）
 export const MODES = [
-  { key: 'city', label: '城市赛车', sub: '约 1 分钟', seconds: 60, theme: 'city', icon: '🚗', badge: '元境章节 01', feature1: '协调激活', feature2: '重心控制', intro: '身体倾斜控制路线，踏步蓄能，抬臂越障', cover: '道路与城市灯带将实时映射你的动作稳定性。' },
+  { key: 'city', label: globalThis.island?.launch?.gameId === 'racing' ? '海边赛车道' : '城市赛车', sub: '约 1 分钟', seconds: 60, theme: 'city', icon: '🚗', badge: '元境章节 01', feature1: '协调激活', feature2: '重心控制', intro: '身体倾斜控制路线，踏步蓄能，抬臂越障', cover: '道路与城市灯带将实时映射你的动作稳定性。' },
   { key: 'fantasy', label: '遗迹奔逃', sub: '约 3 分钟', seconds: 180, theme: 'fantasy', icon: '◆', badge: '元境章节 02', feature1: '石像追猎', feature2: '连击闯关', intro: '逃离苏醒的石像守卫，沿金币路线穿越雨林遗迹', cover: '在三轨遗迹中换道、跳跃与滑行，连续闪避会拉开追兵距离。' },
   { key: 'ninja', label: '忍者对决', sub: '约 5 分钟', seconds: 300, theme: 'ninja', icon: '🥷', badge: '元境章节 03', feature1: '肩颈活动', feature2: '反应训练', intro: '格挡、闪避与开肩，抵挡疲劳残影', cover: 'PoseVerse Agent 会根据表现降低敌人速度并简化路线。' },
 ];

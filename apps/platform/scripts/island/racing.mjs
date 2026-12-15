@@ -7,12 +7,14 @@ const platform = resolve(import.meta.dirname, '../..')
 const poseverse = resolve(platform, '../poseverse')
 const vendor = join(platform, 'node_modules')
 const race = join(platform, 'public/island/racing')
+const skin = join(poseverse, 'assets/racing/island')
 
 function copy(source, dest) {
   mkdirSync(dirname(dest), { recursive: true })
   cpSync(source, dest, {
     recursive: true, preserveTimestamps: true,
     filter(path, target) {
+      if (path === skin) return false // Pack the manifest entries once, under neon/.
       const from = statSync(path)
       if (from.isDirectory() || !existsSync(target)) return true
       const to = statSync(target)
@@ -24,14 +26,12 @@ function copy(source, dest) {
 // Never enable the skin for a partial car set or a multi-view concept sheet.
 function approvedSkin(root) {
   const files = []
-  if (!root) return files
   const missing = carLayers.filter(path => !existsSync(join(root, path)))
   if (missing.length) throw new Error('Incomplete island car layers: ' + missing.join(', '))
   const manifest = JSON.parse(readFileSync(join(root, 'racing_assets_manifest.json'), 'utf8'))
   for (const entry of manifest.completed_assets) {
-    const path = entry.path.replace(/^racing_assets\//, '')
-    if (!/^(vehicles|track|env|ui|props)\/[a-z0-9_]+\.png$/.test(path)) throw new Error('Invalid racing asset ' + path)
-    if (path.includes('_preview_')) continue
+    const path = entry.path
+    if (!/^(vehicles|track|env|ui|props)\/[a-z0-9_]+\.(png|webp)$/.test(path)) throw new Error('Invalid racing asset ' + path)
     const source = join(root, path)
     if (!existsSync(source)) throw new Error('Missing racing asset ' + path)
     copy(source, join(race, 'neon', path))
@@ -59,9 +59,10 @@ export function buildRace() {
       'utils/BufferGeometryUtils.js'].map(p => addons + p)]) {
     copy(join(vendor, path), join(race, 'vendor', path))
   }
-  const files = approvedSkin(process.env.ISLAND_NEON_ROOT)
+  const files = approvedSkin(skin)
   writeFileSync(join(race, 'neon.json'), JSON.stringify(files))
   const html = readFileSync(join(poseverse, 'index.html'), 'utf8')
+    .replaceAll('城市赛车', '海边赛车道')
     .replace('https://unpkg.com/lucide@0.468.0/', './vendor/lucide/')
     .replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/', './vendor/three/')
   writeFileSync(join(race, 'index.html'), html)

@@ -1,0 +1,781 @@
+{
+  "version": "2026-12-15-island-neon",
+  "status": "complete",
+  "style_anchor": "island_map_full.png + 01_赛车样张_游戏内画面_v2.png + 02_赛车样张_原创赛车多角度_v2.png",
+  "vehicle_rear_anchor": {
+    "canvas_size": [
+      1024,
+      768
+    ],
+    "anchor_px": [
+      512,
+      650
+    ],
+    "anchor_norm": [
+      0.5,
+      0.8463541666666666
+    ],
+    "anchor_meaning": "Rear axle ground-contact midpoint between left and right rear slick tires"
+  },
+  "rival_layer_compositing_rule": {
+    "order": [
+      "1. Tint car_rival_body_paint_layer.png by multiply with target RGB color",
+      "2. Composite car_rival_base_structure.png on top (alpha-over)"
+    ],
+    "example_palettes": {
+      "player_terracotta": "#D96B52",
+      "rival_teal": "#55B2A8",
+      "rival_ochre": "#EEB848",
+      "rival_coastal_blue": "#5C94CE"
+    }
+  },
+  "completed_assets": [
+    {
+      "path": "track/road_asphalt_tile.webp",
+      "category": "路面",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "seamless_axes": [
+        "V"
+      ],
+      "usage": "平整暖灰色手绘水彩三车道柏油无缝贴图（纵向无缝平铺，已通过 2x 拼接验证零接缝），直接替换 scene3d.js _roadTexture() 与 V5 赛道沥青材质",
+      "source": {
+        "method": "neon 已交付原图，沿用原始文件 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 柏油路面"
+      },
+      "sha256": "b8c8d3dabc3fedf0d02588a69b2fd55320483212704d3175197903809ba5dda9"
+    },
+    {
+      "path": "vehicles/car_player_rear_center.png",
+      "category": "车辆-玩家车",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "usage": "玩家车 2.5D 车尾正视（0°偏转、0°侧倾，尾翼严格按后视图样式，真实透明底 PNG）",
+      "source": {
+        "method": "neon 已交付原图，沿用原始文件",
+        "date": "2026-12-15",
+        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 车尾正视"
+      },
+      "sha256": "d5d292ccf4cfa9c4df583947c86f7b457ae5f8417aee1cb7beeabeb415042dea"
+    },
+    {
+      "path": "vehicles/car_rival_base_structure.png",
+      "category": "车辆-对手车结构底图",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "usage": "对手车 2.5D 结构底图（含轮胎/轮毂/悬挂/扩散器/排气管/防滚架/车手头盔/奶白条纹/墨线描边，与车身色层 0.0px 对齐）",
+      "source": {
+        "method": "neon 已交付原图，沿用原始文件",
+        "date": "2026-12-15",
+        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 对手结构"
+      },
+      "sha256": "d9d16865ccda36d7ab1e10259833136863ac4509bad70edcf2413fa7dbf99e41"
+    },
+    {
+      "path": "vehicles/car_rival_body_paint_layer.png",
+      "category": "车辆-对手车车身色层",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "usage": "对手车独立车身色层（中性明度水彩明暗透明 PNG，工程直接乘色 RGB 后叠于结构底图之下即可无损换色）",
+      "source": {
+        "method": "neon 已交付原图，沿用原始文件",
+        "date": "2026-12-15",
+        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 车漆层"
+      },
+      "sha256": "9b2fca7e54e854e8e0379e230c49a36b976b82985a46f195c5a2e56d70c05788"
+    },
+    {
+      "path": "vehicles/car_player_rear_left.png",
+      "category": "车辆转向",
+      "usage": "左倾玩家",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾玩家"
+      },
+      "sha256": "fcbc94f36d986e8a66f8a3fada861213f30951f12dfd3ef01a131f0bb145a70a"
+    },
+    {
+      "path": "vehicles/car_rival_left_base.png",
+      "category": "车辆转向",
+      "usage": "左倾对手结构",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾对手结构"
+      },
+      "sha256": "cc1ccd0a0551501c4f36b3cbde6da11f522657e8f3181b194dc34bc16520f50f"
+    },
+    {
+      "path": "vehicles/car_rival_left_paint.png",
+      "category": "车辆转向",
+      "usage": "左倾对手车漆",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾对手车漆"
+      },
+      "sha256": "5e584750edbf787df3dac74f4f9b2a800f1e54a23877e9a4eed1bdb888cbeb50"
+    },
+    {
+      "path": "vehicles/car_player_rear_right.png",
+      "category": "车辆转向",
+      "usage": "右倾玩家",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾玩家"
+      },
+      "sha256": "d2851483a7ef33e30c673c118722ffb9b6865dd201f5a60b3de0b2341057b499"
+    },
+    {
+      "path": "vehicles/car_rival_right_base.png",
+      "category": "车辆转向",
+      "usage": "右倾对手结构",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾对手结构"
+      },
+      "sha256": "84d9438217790fb826675bf26d957fffb76887056c62435e33f4ec235dd48ccd"
+    },
+    {
+      "path": "vehicles/car_rival_right_paint.png",
+      "category": "车辆转向",
+      "usage": "右倾对手车漆",
+      "size": [
+        1024,
+        768
+      ],
+      "alpha": true,
+      "anchor_px": [
+        512,
+        650
+      ],
+      "source": {
+        "method": "同锚点仿射变换 · 交付正视图及原始分层",
+        "date": "2026-12-15",
+        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾对手车漆"
+      },
+      "sha256": "8fcce4847d83e24f8d51191c3f3a1b08b3d55c8e68819ecabcf237a6bc3dd1da"
+    },
+    {
+      "path": "ui/ui_countdown_3.png",
+      "category": "仪表和倒计时",
+      "usage": "3",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 3"
+      },
+      "sha256": "7cb721d42949365b82563b23ef517b8d0baf1e1a6537cc9185ad1a6e06381638"
+    },
+    {
+      "path": "ui/ui_countdown_2.png",
+      "category": "仪表和倒计时",
+      "usage": "2",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 2"
+      },
+      "sha256": "300a571e0b0039edfc31256f2e9441265397847cc3aa5ed78f7b0ca187f9735b"
+    },
+    {
+      "path": "ui/ui_countdown_1.png",
+      "category": "仪表和倒计时",
+      "usage": "1",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 1"
+      },
+      "sha256": "75984a7ccf36efd3a633f865c3814489909ae1f236432a83ca121f7068128d03"
+    },
+    {
+      "path": "ui/ui_countdown_go.png",
+      "category": "仪表和倒计时",
+      "usage": "GO!",
+      "size": [
+        512,
+        320
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · GO!"
+      },
+      "sha256": "46d59436cec2d1c25214f05473034ed0000d569199eeb631622b7048040726aa"
+    },
+    {
+      "path": "ui/ui_progress_kart_icon.png",
+      "category": "仪表和倒计时",
+      "usage": "侧面进度小车",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 侧面进度小车"
+      },
+      "sha256": "69a1a86dc4a6f1e42074d0d172da6187313eedda5604d83aaa5bd245922cb812"
+    },
+    {
+      "path": "ui/ui_hud_card_frame.png",
+      "category": "仪表和倒计时",
+      "usage": "顶栏",
+      "size": [
+        512,
+        256
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 顶栏"
+      },
+      "sha256": "237915ec5257aec1b78c67c7d7a38978e900ab2194d0efa1a293afe825905858"
+    },
+    {
+      "path": "ui/ui_hud_speedometer_bg.png",
+      "category": "仪表和倒计时",
+      "usage": "仪表盘",
+      "size": [
+        512,
+        400
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 仪表盘"
+      },
+      "sha256": "30e6ac827b6ef2c5c89388a6b9c849a7aa0195cac409a70132206b0dea7bec14"
+    },
+    {
+      "path": "ui/ui_start_lights_red.png",
+      "category": "仪表和倒计时",
+      "usage": "红灯",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 红灯"
+      },
+      "sha256": "9774e819b2438d7fd7b341059c6ff87cb5fc56f21fc953a6de6fadd49207f468"
+    },
+    {
+      "path": "ui/ui_start_lights_green.png",
+      "category": "仪表和倒计时",
+      "usage": "绿灯",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 绿灯"
+      },
+      "sha256": "42ebb408b823e2dba7909985725147bfc65368c818d0ccfc0b48e88b87f246b6"
+    },
+    {
+      "path": "props/olive.png",
+      "category": "路边景物",
+      "usage": "橄榄树",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 橄榄树"
+      },
+      "sha256": "9a3657f189f564ca8f377c10fce0c3c7eaf9db549ebda501180ab1045fd930a7"
+    },
+    {
+      "path": "props/cypress.png",
+      "category": "路边景物",
+      "usage": "柏树",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 柏树"
+      },
+      "sha256": "e5265004eddda65bdce0595998a3e1fc20b956158a556d1c421698f210584b52"
+    },
+    {
+      "path": "props/house.png",
+      "category": "路边景物",
+      "usage": "红瓦屋",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 红瓦屋"
+      },
+      "sha256": "ad20a7c6ccdcef4abd01b06fefee300eca6154ebb4ede56d555c5006fd5e4114"
+    },
+    {
+      "path": "props/parasol.png",
+      "category": "路边景物",
+      "usage": "条纹阳伞",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 条纹阳伞"
+      },
+      "sha256": "c84138859c60adab4378bc9f81d59050ef5685329b7c4ee42ccf9764962f9066"
+    },
+    {
+      "path": "props/flowers.png",
+      "category": "路边景物",
+      "usage": "花丛",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 花丛"
+      },
+      "sha256": "4feab116cd954ae219cbd3ffc13a61bdee950850c58d8202c9e42a64987843c9"
+    },
+    {
+      "path": "props/fence.png",
+      "category": "路边景物",
+      "usage": "木围栏",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 木围栏"
+      },
+      "sha256": "d1e7c282c04fc71dec32168b861b52a71332c628e4552a90ffdf831fe4b0d663"
+    },
+    {
+      "path": "props/arrow.png",
+      "category": "路边景物",
+      "usage": "弯道牌",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 弯道牌"
+      },
+      "sha256": "27eeebbc1a77755962d219986843b924f5f5442e948a48222cab60dc3369ae81"
+    },
+    {
+      "path": "props/lighthouse.png",
+      "category": "路边景物",
+      "usage": "灯塔",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 灯塔"
+      },
+      "sha256": "d4dd85337fddaff8c0ffe9adb982b9f176829dab46db5565a75912130d36d98c"
+    },
+    {
+      "path": "props/coin.png",
+      "category": "路边景物",
+      "usage": "太阳金币",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 太阳金币"
+      },
+      "sha256": "04f312bd76aa977153c1a8a249cdb7d16d0ca9f8a68252cf5135a5ecd64b4ef0"
+    },
+    {
+      "path": "props/cone.png",
+      "category": "路边景物",
+      "usage": "锥桶",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 锥桶"
+      },
+      "sha256": "f883136abf050542a9da20c18f05f4fbc5ddbd18a903f5954a1c592c60d0933a"
+    },
+    {
+      "path": "props/rocks.png",
+      "category": "路边景物",
+      "usage": "海岸岩石",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 海岸岩石"
+      },
+      "sha256": "1390e337146379d9f8bae19ca47f623eae19c6c4dd9179b5a6cd0b56cec37417"
+    },
+    {
+      "path": "props/boat.png",
+      "category": "路边景物",
+      "usage": "帆船",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 帆船"
+      },
+      "sha256": "d9e8c79d2887787d47cf9a9396f09bcaf2d697586bf50ce0bbab794524ebc0bc"
+    },
+    {
+      "path": "env/sky_coastal_day_2to1.webp",
+      "category": "天空",
+      "usage": "天空盒",
+      "size": [
+        2048,
+        1024
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "正午蓝天白云与平静海面，水彩纸纹，横向全景 · 天空盒"
+      },
+      "sha256": "d90a1589a74560ab670d42648ab494b815e0767f7ea7db8d4ca46b6a828df16d"
+    },
+    {
+      "path": "env/sky_backdrop_horizon_strip.png",
+      "category": "远景",
+      "usage": "远景环带",
+      "size": [
+        2048,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "透明天空的海岸、远山、灯塔、帆船和小镇 · 远景环带"
+      },
+      "sha256": "ddba9355fa987ff68b3e396356c7a16d4b49d94e55196be6a66d65c9f53e049d"
+    },
+    {
+      "path": "track/verge.webp",
+      "category": "草坡",
+      "usage": "路边草坡",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "俯视水彩草坪，黄绿野花小径 · 路边草坡"
+      },
+      "sha256": "eb4fbdc6d83fc435363d337015b4e87706e42f87ec5d9a971b013b42d281c6f2"
+    },
+    {
+      "path": "props/gantry.png",
+      "category": "木拱门",
+      "usage": "起终点",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "正面木横梁、麻绳和珊瑚海青三角旗，门洞透明无字 · 起终点"
+      },
+      "sha256": "64ec27809f909e7392064f49827f7d463b5d0034c2576812e43f974489145ad8"
+    },
+    {
+      "path": "track/road_curb_tile.webp",
+      "category": "平铺纹理",
+      "usage": "路肩",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "seamless_axes": [
+        "V"
+      ],
+      "source": {
+        "method": "程序生成平铺纹理，采样已交付柏油路面颗粒 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "红陶色奶白交替路肩，深褐奶白起终点格线 · 路肩"
+      },
+      "sha256": "90bb5b60b75aab8b0081b56afbe76670c27bd58189b1d5bf4fb6cb08b9cf46ba"
+    },
+    {
+      "path": "track/track_start_finish_line.webp",
+      "category": "平铺纹理",
+      "usage": "方格线",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "source": {
+        "method": "程序生成平铺纹理，采样已交付柏油路面颗粒 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "红陶色奶白交替路肩，深褐奶白起终点格线 · 方格线"
+      },
+      "sha256": "2a22d11fd3a9b27a812cfd2be116ce75594876a7421669065c8c9b04d3052d6c"
+    },
+    {
+      "path": "track/prop_boost_pad.webp",
+      "category": "道具",
+      "usage": "加速带",
+      "size": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "海青双箭带、金色手绘高光 · 加速带"
+      },
+      "sha256": "2ca1e0591bacd65cbb94c128cda548ba361bd4f2e1cac1a020e3f2cf324ffda2"
+    },
+    {
+      "path": "track/fx_speed_lines.png",
+      "category": "冲刺效果",
+      "usage": "速度线",
+      "size": [
+        1920,
+        1080
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "边缘向外发散的奶油色细长水彩线条，透明中心 · 速度线"
+      },
+      "sha256": "164bf5fcb3b84e08f51b4fa6a6e786d2bcbaaf26e7990cae664246de475c7a32"
+    },
+    {
+      "path": "ui/ui_settlement_panel.webp",
+      "category": "结算底卡",
+      "usage": "结算底卡",
+      "size": [
+        1600,
+        1000
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15",
+        "prompt_summary": "牛皮纸墨线、暖阳海湾水彩角景，留白用于动态数据 · 结算底卡"
+      },
+      "sha256": "d19c33a6a1979a88b42d08e9a68f879ae9475debd080a0e6c469418bdab52b8a"
+    },
+    {
+      "path": "ui/ui_trophy.png",
+      "category": "结算组件",
+      "usage": "奖杯",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 奖杯"
+      },
+      "sha256": "a34dee6a7245c45496b4f684286a46e147f601066c3974d514718ca61ca12ff3"
+    },
+    {
+      "path": "ui/ui_medal.png",
+      "category": "结算组件",
+      "usage": "花环勋章",
+      "size": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 花环勋章"
+      },
+      "sha256": "0ac4cac073d285b2ec8c4df0e159b6d4f5128926b48bee3a14cd01c681cd4146"
+    },
+    {
+      "path": "ui/ui_replay.png",
+      "category": "结算组件",
+      "usage": "重玩按钮",
+      "size": [
+        512,
+        174
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 重玩按钮"
+      },
+      "sha256": "a19cb8c8757e6c2c61f90544d763cc5694795822c6d42d35beee2915dc506b15"
+    },
+    {
+      "path": "ui/ui_exit.png",
+      "category": "结算组件",
+      "usage": "退出按钮",
+      "size": [
+        512,
+        174
+      ],
+      "alpha": true,
+      "source": {
+        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15",
+        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 退出按钮"
+      },
+      "sha256": "cf55c06fc26336190c57e10655b9481b3f7b4823279bfed7ebe54f520ffa51c4"
+    }
+  ],
+  "pending_assets_waiting_capacity": []
+}

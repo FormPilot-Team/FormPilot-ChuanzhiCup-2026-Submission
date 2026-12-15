@@ -9,7 +9,7 @@ export async function loadIslandArt(files) {
     const img = new Image();
     img.src = prefix + path;
     await img.decode();
-    const key = path.split('/').pop().slice(0, -4);
+    const key = path.split('/').pop().split('.')[0];
     if (path.startsWith('ui/') || key.startsWith('fx_')) ui[key.replace(/^ui_/, '')] = img;
     else art[key] = img;
   }));
@@ -19,7 +19,7 @@ export async function loadIslandArt(files) {
   document.head.appendChild(style);
   document.querySelector('#screen-report .decision-evidence-panel').open = false;
   document.querySelector('#btn-home').textContent = '返回地图';
-  return { hud, countdown, target, update };
+  return { hud, countdown, target, update, paper: ui.hud_card_frame, lettering };
 }
 
 function hud(game, { speed, progress, energy, lineName, sceneProfile, position, totalCars, lapSeconds, distance, palmState }) {
@@ -276,4 +276,27 @@ function circuitView(scene, root) {
     if (object !== scene.racingRivalsRoot) object.visible = false;
   }
   return track;
+}
+
+// Keep the arcade labels legible against both sky and asphalt.
+function lettering(ctx, text, x, y, opacity) {
+  const energy = text === '+能量';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(energy ? -.09 : -.045);
+  ctx.globalAlpha = Math.min(1, opacity * 3);
+  ctx.font = '1000 40px "KaiTi", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  const label = energy ? text : '碰撞！';
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = '#fff5d6';
+  ctx.strokeText(label, 0, 1);
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = energy ? '#183c36' : '#561b16';
+  ctx.strokeText(label, 0, 0);
+  ctx.fillStyle = energy ? '#ffe662' : '#fff4ea';
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
 }

@@ -96,7 +96,10 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
     if (window !== parent) history.replaceState(null, '', '?debugScene=1')
   })
   await page.goto('/games?game=racing')
-  await expect(page.getByTestId('game-dialog').locator('select')).toHaveValue('original')
+  await expect(page.getByTestId('game-dialog')).toContainText('海边赛车道')
+  const skin = page.getByTestId('game-dialog').locator('select')
+  await expect(skin).toHaveValue('neon')
+  await skin.selectOption('original')
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
   for (const selector of ['#preflight-stage1-next', '[data-control="keyboard"]', '#preflight-stage2-next', '#preflight-calibrate', '#preflight-launch']) {

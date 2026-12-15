@@ -44,7 +44,7 @@ const action = (id, title, detail, cue = '') => Object.freeze({
 
 export const GAME_PROFILES = Object.freeze([
   Object.freeze({
-    id: 'city-racing', name: '城市赛车', code: 'CITY / RACE', engineTheme: 'city',
+    id: 'city-racing', name: globalThis.island?.launch?.gameId === 'racing' ? '海边赛车道' : '城市赛车', code: 'CITY / RACE', engineTheme: 'city',
     aliases: ['城市赛车', '赛车', '竞技专区'], controls: ['gesture', 'full-body', 'upper-body', 'keyboard'],
     mission: '在城市夜赛中用身体或手势控制速度、转向与冲刺。', cta: '进入城市赛道',
     advice: '先用小幅输入确认转向响应，第一圈保持稳定节奏。',

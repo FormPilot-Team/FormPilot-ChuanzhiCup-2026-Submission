@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
 const out = process.env.ISLAND_EVIDENCE
-const neon = process.env.ISLAND_SKIN === 'neon'
+const neon = process.env.ISLAND_SKIN !== 'original'
 const capture = process.env.ISLAND_RECORD === '1' && out
 const frames = []
 if (capture) mkdirSync(join(out, 'frames'), { recursive: true })
@@ -71,7 +71,9 @@ try {
     }
   })
   await page.goto(base + '/games?game=racing')
-  if (neon) await page.getByTestId('game-dialog').locator('select').selectOption('neon')
+  const skin = page.getByTestId('game-dialog').locator('select')
+  await expect(skin).toHaveValue('neon')
+  if (!neon) await skin.selectOption('original')
   await page.getByTestId('game-launch').click()
   const f = page.frameLocator('iframe')
   for (const sel of ['#preflight-stage1-next','[data-control="upper-body"]','#preflight-stage2-next','#preflight-calibrate']) {
@@ -121,6 +123,7 @@ try {
   await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 15000 })
   await expect(f.locator('#report-grid .m-value').first()).toContainText('1 分 0 秒')
   await page.waitForTimeout(1100)
+  await expect(f.locator('#report-title')).toHaveText('海边赛车道')
   await screenshot('result')
   if (cdp) {
     await cdp.send('Page.stopScreencast')
