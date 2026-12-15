@@ -288,7 +288,7 @@ async function ensureGame() {
       if (islandRace && report.theme === 'city') {
         islandRace.finish({ score: report.score, durationMs: report.durationSec * 1000 });
         await racingInput.stop();
-        ui.showReport(finalReport);
+        ui.showReport({ ...finalReport, durationSec: Math.round(report.durationSec) });
         return;
       }
       const analysisResult = await agent.analyzeTrainingReport({

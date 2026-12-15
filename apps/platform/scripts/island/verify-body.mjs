@@ -103,6 +103,7 @@ try {
     await page.waitForTimeout(3500)
   }
   await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 15000 })
+  await expect(f.locator('#report-grid .m-value').first()).toContainText('1 分 0 秒')
   await screenshot('result')
   await page.getByTestId('game-return').click()
   await expect(page.getByTestId('game-start-racing')).toBeVisible()
