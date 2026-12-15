@@ -50,7 +50,7 @@ describe('#75 dh-1.0.0 development digital-human manifest', () => {
     }
   })
 
-  it('registers all 16 license-unconfirmed media outside Git and outside the public runtime asset class', () => {
+  it('registers all 16 team-made media outside Git and outside the public runtime asset class', () => {
     const parsed = manifest as { routines: Array<Record<string, unknown>>; mediaRoot: string }
     for (const routine of parsed.routines) {
       const id = routine.routineId as string
@@ -67,7 +67,7 @@ describe('#75 dh-1.0.0 development digital-human manifest', () => {
         expect(entry, src).toBeDefined()
         expect(entry!.sha256).toBe(file.sha256)
         expect(entry!.runtime).toBe(false)
-        expect(entry!.class).toBe('licence-unconfirmed')
+        expect(entry!.class).toBe('team-made')
         if ('bytes' in file) expect(entry!.size).toBe(file.bytes)
       }
     }
