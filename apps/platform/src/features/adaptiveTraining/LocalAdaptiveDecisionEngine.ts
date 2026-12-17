@@ -1,6 +1,6 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
 import { USER_STATE_PARAMS, UserStateFilter, type UserStateParams } from './userStateModel.ts'
-import { fuseProbabilities, studentProbabilities, type DecisionContext, type StudentWeights } from './teacherStudent.ts'
+import { fuseStudent, studentProbabilities, type DecisionContext, type StudentFusionMode, type StudentWeights } from './teacherStudent.ts'
 
 export const LOCAL_POLICY = {
   windowMs: 30000, sampleMs: 1000, evaluationMs: 2000, warmupSamples: 4,
@@ -20,8 +20,8 @@ export type LocalEngineVersion = 'v1' | 'v2' | 'v2-shadow'
  */
 export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
 /**
- * 是否加载蒸馏学生（老师 gemini-decision-2，见 docs/adaptive-training/distill-plan.json）：
- * 测试集 S1–S3 都通过才打开；否则保持 v2。
+ * 是否加载蒸馏学生（老师 gemini-decision-2）。第一轮（distill-plan.json，full 融合）S3 未通过；
+ * 第二轮（distill-r2-plan.json，学生只选干预种类）测试集门槛全部通过才打开，用 studentFusion.ts 的方式与权重；否则保持 v2。
  */
 export const PRODUCT_USES_STUDENT: boolean = false
 export interface LocalEngineOptions {
@@ -29,8 +29,8 @@ export interface LocalEngineOptions {
   engine?: LocalEngineVersion
   userStateParams?: Readonly<UserStateParams>
   policy?: Partial<UserStatePolicy>
-  /** 蒸馏出的学生模型与融合权重（0 = 不用）；只在 v2 / v2-shadow 下生效 */
-  student?: { model: StudentWeights; weight: number }
+  /** 蒸馏出的学生模型、融合权重（0 = 不用）与参与方式（默认 full）；只在 v2 / v2-shadow 下生效 */
+  student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
 }
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
 const mean = (values: number[]) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
@@ -86,7 +86,7 @@ export class LocalAdaptiveDecisionEngine {
   private pausedSince?: number
   private estimate?: UserStateEstimate
   private context?: DecisionContext
-  private readonly student?: { model: StudentWeights; weight: number }
+  private readonly student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
 
   constructor(options: LocalEngineOptions = {}) {
     this.version = options.engine ?? 'v1'
@@ -242,7 +242,7 @@ export class LocalAdaptiveDecisionEngine {
     this.filterActiveMs = this.activeMs
     this.context = this.memoryIssue === undefined ? undefined : this.buildContext(input, f, code)
     let probabilities = filter.strategyProbabilities()
-    if (this.student && this.context) probabilities = fuseProbabilities(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight)
+    if (this.student && this.context) probabilities = fuseStudent(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight, this.student.mode)
     const confidence = Math.max(...STRATEGIES.map(s => probabilities[s]))
     this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state } }
   }

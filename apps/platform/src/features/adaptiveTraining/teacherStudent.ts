@@ -96,6 +96,43 @@ export function fuseProbabilities(
   return Object.fromEntries(STRATEGIES.map((s, i) => [s, raw[i] / total])) as Record<InterventionStrategy, number>
 }
 
+/**
+ * 学生怎样参与（蒸馏第二轮，见 docs/adaptive-training/distill-r2-plan.json）：
+ * - full：四种策略整体几何融合（第一轮，会改变“要不要干预”，S3 未通过）
+ * - split：“继续”和“休息”的概率保持 v2 原值，只按融合后的比例重新分配“换提示 / 分解步骤”之间的概率
+ * - rank：概率数值全部用 v2 的，学生只决定“换提示 / 分解步骤”谁排在前面
+ * split / rank 下“需要帮助”的概率与 v2 完全相同，所以要不要干预、要不要弃权都不变。
+ */
+export type StudentFusionMode = 'full' | 'split' | 'rank'
+export const STUDENT_FUSION_MODES: readonly StudentFusionMode[] = ['full', 'split', 'rank']
+
+/** 换提示在“换提示 + 分解步骤”里所占的比例：v2 与学生按权重几何融合 */
+export function fusedCueShare(filter: Record<InterventionStrategy, number>, student: Record<InterventionStrategy, number>, weight: number): number | null {
+  const fc = filter.SWITCH_CUE + filter.SHOW_DECOMPOSITION
+  const sc = student.SWITCH_CUE + student.SHOW_DECOMPOSITION
+  if (!(fc > 0) || !(sc > 0)) return null
+  const rf = Math.min(1 - 1e-9, Math.max(1e-9, filter.SWITCH_CUE / fc))
+  const rs = Math.min(1 - 1e-9, Math.max(1e-9, student.SWITCH_CUE / sc))
+  const a = rf ** (1 - weight) * rs ** weight
+  const b = (1 - rf) ** (1 - weight) * (1 - rs) ** weight
+  return a / (a + b)
+}
+
+export function fuseStudent(
+  filter: Record<InterventionStrategy, number>, student: Record<InterventionStrategy, number>, weight: number, mode: StudentFusionMode = 'full',
+): Record<InterventionStrategy, number> {
+  if (mode === 'full') return fuseProbabilities(filter, student, weight)
+  const share = fusedCueShare(filter, student, weight)
+  if (share === null) return { ...filter }
+  if (mode === 'split') {
+    const mass = filter.SWITCH_CUE + filter.SHOW_DECOMPOSITION
+    return { ...filter, SWITCH_CUE: mass * share, SHOW_DECOMPOSITION: mass * (1 - share) }
+  }
+  const cueFirst = filter.SWITCH_CUE >= filter.SHOW_DECOMPOSITION
+  if (share === .5 || (share > .5) === cueFirst) return { ...filter }
+  return { ...filter, SWITCH_CUE: filter.SHOW_DECOMPOSITION, SHOW_DECOMPOSITION: filter.SWITCH_CUE }
+}
+
 const GUIDANCE_TEXT: Record<InterventionStrategy, string> = {
   CONTINUE_STANDARD: 'no extra guidance (standard demo and correction prompts only)',
   SWITCH_CUE: 'an alternative wording of the correction cue',
