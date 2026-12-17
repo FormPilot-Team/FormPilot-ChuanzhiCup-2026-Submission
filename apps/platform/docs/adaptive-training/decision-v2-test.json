@@ -1,0 +1,929 @@
+{
+ "plan": "formpilot-decision-v2-plan-v1",
+ "split": "test",
+ "label": "SIMULATION",
+ "params": {
+  "onsetPrior": {
+   "TRANSIENT": 0.5,
+   "CUE": 0.28,
+   "SKILL": 0.22
+  },
+  "fatigueShare": 0.12,
+  "fatigueAfterSeconds": 180,
+  "newIssueRate": 0.033,
+  "resolve": {
+   "TRANSIENT": 0.15,
+   "CUE": {
+    "CONTINUE_STANDARD": 0.01,
+    "SWITCH_CUE": 0.2,
+    "SHOW_DECOMPOSITION": 0.1,
+    "SUGGEST_PAUSE": 0.01
+   },
+   "SKILL": {
+    "CONTINUE_STANDARD": 0.004,
+    "SWITCH_CUE": 0.02,
+    "SHOW_DECOMPOSITION": 0.12,
+    "SUGGEST_PAUSE": 0.004
+   },
+   "FATIGUE": {
+    "CONTINUE_STANDARD": 0.01,
+    "SWITCH_CUE": 0.01,
+    "SHOW_DECOMPOSITION": 0.01,
+    "SUGGEST_PAUSE": 0.01
+   }
+  },
+  "actionDelaySeconds": 2,
+  "promptSeconds": 3,
+  "issue": {
+   "FINE": 0.06,
+   "TRANSIENT": 0.8,
+   "CUE": 0.8,
+   "SKILL": 0.8,
+   "FATIGUE": 0.8
+  },
+  "scoreLow": {
+   "FINE": 0.1,
+   "TRANSIENT": 0.55,
+   "CUE": 0.55,
+   "SKILL": 0.55,
+   "FATIGUE": 0.55
+  },
+  "slowReps": {
+   "FINE": 0.05,
+   "TRANSIENT": 0.05,
+   "CUE": 0.05,
+   "SKILL": 0.05,
+   "FATIGUE": 0.6
+  },
+  "corrected": {
+   "FINE": 0.5,
+   "TRANSIENT": 0.05,
+   "CUE": 0.02,
+   "SKILL": 0.02,
+   "FATIGUE": 0.02
+  },
+  "persistent": {
+   "FINE": 0.05,
+   "TRANSIENT": 0.15,
+   "CUE": 0.6,
+   "SKILL": 0.6,
+   "FATIGUE": 0.6
+  },
+  "persistentPrompts": 3,
+  "windowedPower": 0.15,
+  "windowedOneSided": true,
+  "temperature": 1
+ },
+ "policy": {
+  "interveneAbove": 0.8,
+  "margin": 0.3,
+  "scoreLowBy": 12,
+  "slowRepsRatio": 1.3,
+  "restedAfterMs": 10000
+ },
+ "gates": {
+  "D1_calibration": {
+   "ece": 0.0356,
+   "pass": true
+  },
+  "D2_outcome": {
+   "nominal": {
+    "mean": -5.42,
+    "lo": -8.485,
+    "hi": -2.45
+   },
+   "misspecified": [
+    {
+     "variant": "noisy",
+     "v1": 158.99,
+     "v2": 147.56,
+     "ratio": 0.9281
+    },
+    {
+     "variant": "slow",
+     "v1": 197.06,
+     "v2": 186.28,
+     "ratio": 0.9453
+    },
+    {
+     "variant": "mix",
+     "v1": 169.11,
+     "v2": 163.2,
+     "ratio": 0.9651
+    }
+   ],
+   "pass": true
+  },
+  "D3_nagging": {
+   "nominal": {
+    "mean": -0.7125,
+    "lo": -0.885,
+    "hi": -0.545
+   },
+   "pass": true
+  },
+  "D4_rules": {
+   "note": "见单元测试 tests/decision-engine-v2.test.ts 与 tests/local-adaptive-decision.test.ts（CI）",
+   "pass": null
+  }
+ },
+ "results": {
+  "nominal": {
+   "variant": "nominal",
+   "seeds": [
+    10000,
+    10399
+   ],
+   "v1": {
+    "sessions": 400,
+    "cost": 151.54,
+    "issueSeconds": 100.24,
+    "wrongInterventions": 4.985,
+    "wrongPauses": 0.072,
+    "wrongByNeed": {
+     "FINE": 0.33,
+     "TRANSIENT": 1.248,
+     "CUE": 0.475,
+     "SKILL": 1.738,
+     "FATIGUE": 1.195
+    },
+    "pauses": 0.242,
+    "helpEpisodes": 1395,
+    "byNeed": {
+     "CUE": {
+      "episodes": 710,
+      "reachedRight": 0.886,
+      "medianTimeToRight": 9,
+      "meanDuration": 15.2,
+      "wrongPerEpisode": 0.268
+     },
+     "SKILL": {
+      "episodes": 561,
+      "reachedRight": 0.797,
+      "medianTimeToRight": 17,
+      "meanDuration": 25.8,
+      "wrongPerEpisode": 1.239
+     },
+     "FATIGUE": {
+      "episodes": 124,
+      "reachedRight": 0.75,
+      "medianTimeToRight": 42,
+      "meanDuration": 62.4,
+      "wrongPerEpisode": 3.855
+     },
+     "TRANSIENT": {
+      "episodes": 1150,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.7,
+      "wrongPerEpisode": 0.434
+     }
+    },
+    "ece": null,
+    "calibrationSeconds": 0
+   },
+   "v2": {
+    "sessions": 400,
+    "cost": 146.12,
+    "issueSeconds": 101.59,
+    "wrongInterventions": 4.272,
+    "wrongPauses": 0.09,
+    "wrongByNeed": {
+     "FINE": 0.145,
+     "TRANSIENT": 1.038,
+     "CUE": 0.495,
+     "SKILL": 1.643,
+     "FATIGUE": 0.953
+    },
+    "pauses": 0.285,
+    "helpEpisodes": 1387,
+    "byNeed": {
+     "CUE": {
+      "episodes": 710,
+      "reachedRight": 0.889,
+      "medianTimeToRight": 10,
+      "meanDuration": 16.5,
+      "wrongPerEpisode": 0.279
+     },
+     "SKILL": {
+      "episodes": 553,
+      "reachedRight": 0.77,
+      "medianTimeToRight": 18,
+      "meanDuration": 26.9,
+      "wrongPerEpisode": 1.188
+     },
+     "FATIGUE": {
+      "episodes": 124,
+      "reachedRight": 0.806,
+      "medianTimeToRight": 36,
+      "meanDuration": 60.6,
+      "wrongPerEpisode": 3.073
+     },
+     "TRANSIENT": {
+      "episodes": 1140,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.5,
+      "wrongPerEpisode": 0.364
+     }
+    },
+    "ece": 0.0356,
+    "calibrationSeconds": 114391
+   },
+   "difference": {
+    "cost": {
+     "mean": -5.42,
+     "lo": -8.485,
+     "hi": -2.45
+    },
+    "issueSeconds": {
+     "mean": 1.355,
+     "lo": -0.2325,
+     "hi": 2.9525
+    },
+    "wrongInterventions": {
+     "mean": -0.7125,
+     "lo": -0.885,
+     "hi": -0.545
+    },
+    "wrongPauses": {
+     "mean": 0.0175,
+     "lo": -0.015,
+     "hi": 0.0525
+    }
+   },
+   "calibration": {
+    "ece": 0.0356,
+    "table": [
+     {
+      "bin": "0.0–0.1",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 142,
+      "meanProbability": 0.287,
+      "hitRate": 0.261
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 12580,
+      "meanProbability": 0.357,
+      "hitRate": 0.352
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 10417,
+      "meanProbability": 0.447,
+      "hitRate": 0.405
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 5675,
+      "meanProbability": 0.541,
+      "hitRate": 0.512
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 3624,
+      "meanProbability": 0.649,
+      "hitRate": 0.647
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 3573,
+      "meanProbability": 0.757,
+      "hitRate": 0.627
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 3718,
+      "meanProbability": 0.848,
+      "hitRate": 0.782
+     },
+     {
+      "bin": "0.9–1.0",
+      "n": 74662,
+      "meanProbability": 0.993,
+      "hitRate": 0.956
+     }
+    ]
+   },
+   "shadowCalibration": {
+    "ece": 0.0331,
+    "note": "v1 选策略时，v2 只估计的校准（影子模式）"
+   },
+   "exampleTimeline": {
+    "legend": "每秒：隐藏需要首字母 + 显示的策略第 2 个字母（. = 常规，W = 换提示，H = 分解，U = 休息）",
+    "v1": "F. F. F. F. F. F. F. F. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. SW SW SW SW S. SW S. SW SW SH SH SH S. SH S. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. T. T. T. T. T. T. TW F. F. F. F.",
+    "v2": "F. F. F. F. F. F. F. F. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. S. S. SW S. SW SW SW SW SW S. SH S. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. T. T. TW T. TH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. T. T. T. T. T. T. TW F. F. F. F."
+   }
+  },
+  "noisy": {
+   "variant": "noisy",
+   "seeds": [
+    20000,
+    20399
+   ],
+   "v1": {
+    "sessions": 400,
+    "cost": 158.99,
+    "issueSeconds": 99.36,
+    "wrongInterventions": 5.808,
+    "wrongPauses": 0.077,
+    "wrongByNeed": {
+     "FINE": 0.845,
+     "TRANSIENT": 1.357,
+     "CUE": 0.485,
+     "SKILL": 1.917,
+     "FATIGUE": 1.202
+    },
+    "pauses": 0.225,
+    "helpEpisodes": 1356,
+    "byNeed": {
+     "CUE": {
+      "episodes": 686,
+      "reachedRight": 0.898,
+      "medianTimeToRight": 8.5,
+      "meanDuration": 14.9,
+      "wrongPerEpisode": 0.283
+     },
+     "SKILL": {
+      "episodes": 553,
+      "reachedRight": 0.799,
+      "medianTimeToRight": 16,
+      "meanDuration": 26.7,
+      "wrongPerEpisode": 1.387
+     },
+     "FATIGUE": {
+      "episodes": 117,
+      "reachedRight": 0.701,
+      "medianTimeToRight": 40,
+      "meanDuration": 63.1,
+      "wrongPerEpisode": 4.111
+     },
+     "TRANSIENT": {
+      "episodes": 1205,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.4,
+      "wrongPerEpisode": 0.451
+     }
+    },
+    "ece": null,
+    "calibrationSeconds": 0
+   },
+   "v2": {
+    "sessions": 400,
+    "cost": 147.56,
+    "issueSeconds": 99.36,
+    "wrongInterventions": 4.64,
+    "wrongPauses": 0.09,
+    "wrongByNeed": {
+     "FINE": 0.32,
+     "TRANSIENT": 1.12,
+     "CUE": 0.45,
+     "SKILL": 1.833,
+     "FATIGUE": 0.917
+    },
+    "pauses": 0.258,
+    "helpEpisodes": 1342,
+    "byNeed": {
+     "CUE": {
+      "episodes": 679,
+      "reachedRight": 0.892,
+      "medianTimeToRight": 9,
+      "meanDuration": 15.4,
+      "wrongPerEpisode": 0.265
+     },
+     "SKILL": {
+      "episodes": 554,
+      "reachedRight": 0.807,
+      "medianTimeToRight": 17,
+      "meanDuration": 27.8,
+      "wrongPerEpisode": 1.323
+     },
+     "FATIGUE": {
+      "episodes": 109,
+      "reachedRight": 0.807,
+      "medianTimeToRight": 35,
+      "meanDuration": 62.7,
+      "wrongPerEpisode": 3.367
+     },
+     "TRANSIENT": {
+      "episodes": 1200,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.4,
+      "wrongPerEpisode": 0.373
+     }
+    },
+    "ece": 0.0277,
+    "calibrationSeconds": 114470
+   },
+   "difference": {
+    "cost": {
+     "mean": -11.4275,
+     "lo": -14.7975,
+     "hi": -8.0175
+    },
+    "issueSeconds": {
+     "mean": -0.0025,
+     "lo": -1.595,
+     "hi": 1.5925
+    },
+    "wrongInterventions": {
+     "mean": -1.1675,
+     "lo": -1.38,
+     "hi": -0.9675
+    },
+    "wrongPauses": {
+     "mean": 0.0125,
+     "lo": -0.02,
+     "hi": 0.045
+    }
+   },
+   "calibration": {
+    "ece": 0.0277,
+    "table": [
+     {
+      "bin": "0.0–0.1",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 197,
+      "meanProbability": 0.288,
+      "hitRate": 0.299
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 12640,
+      "meanProbability": 0.358,
+      "hitRate": 0.353
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 10243,
+      "meanProbability": 0.447,
+      "hitRate": 0.419
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 5600,
+      "meanProbability": 0.543,
+      "hitRate": 0.524
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 3477,
+      "meanProbability": 0.65,
+      "hitRate": 0.616
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 4729,
+      "meanProbability": 0.76,
+      "hitRate": 0.723
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 4462,
+      "meanProbability": 0.842,
+      "hitRate": 0.83
+     },
+     {
+      "bin": "0.9–1.0",
+      "n": 73122,
+      "meanProbability": 0.991,
+      "hitRate": 0.959
+     }
+    ]
+   },
+   "shadowCalibration": {
+    "ece": 0.0261,
+    "note": "v1 选策略时，v2 只估计的校准（影子模式）"
+   },
+   "exampleTimeline": {
+    "legend": "每秒：隐藏需要首字母 + 显示的策略第 2 个字母（. = 常规，W = 换提示，H = 分解，U = 休息）",
+    "v1": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. S. SH S. S. SW SW S. S. S. S. S. S. S. S. S. S. SW SW SW S. SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. SW SW S. SW SW SW S. SH SH S. S. S. S. S. S. S. S. S. SW SW S. S. S. S. S. S. SH SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C. C. C. C. C. C. C. C. CW C. CW C. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW SH SH SH SH SH FH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F.",
+    "v2": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. S. SH S. S. SW SW S. S. S. S. S. S. S. S. S. S. SW SW SW S. SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. SW SW SW S. SH SH S. S. S. S. S. S. S. S. S. S. S. S. SW SW S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C. C. C. C. C. C. C. CW CW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. SW SW SW S. SW SW SW S. S. S. S. SW SW SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F."
+   }
+  },
+  "slow": {
+   "variant": "slow",
+   "seeds": [
+    20000,
+    20399
+   ],
+   "v1": {
+    "sessions": 400,
+    "cost": 197.06,
+    "issueSeconds": 122.01,
+    "wrongInterventions": 7.14,
+    "wrongPauses": 0.182,
+    "wrongByNeed": {
+     "FINE": 0.323,
+     "TRANSIENT": 2.9,
+     "CUE": 0.9,
+     "SKILL": 1.988,
+     "FATIGUE": 1.03
+    },
+    "pauses": 0.33,
+    "helpEpisodes": 1186,
+    "byNeed": {
+     "CUE": {
+      "episodes": 601,
+      "reachedRight": 0.892,
+      "medianTimeToRight": 9,
+      "meanDuration": 21.1,
+      "wrongPerEpisode": 0.599
+     },
+     "SKILL": {
+      "episodes": 479,
+      "reachedRight": 0.852,
+      "medianTimeToRight": 17,
+      "meanDuration": 35,
+      "wrongPerEpisode": 1.66
+     },
+     "FATIGUE": {
+      "episodes": 106,
+      "reachedRight": 0.736,
+      "medianTimeToRight": 36,
+      "meanDuration": 60.8,
+      "wrongPerEpisode": 3.887
+     },
+     "TRANSIENT": {
+      "episodes": 1048,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 14.6,
+      "wrongPerEpisode": 1.107
+     }
+    },
+    "ece": null,
+    "calibrationSeconds": 0
+   },
+   "v2": {
+    "sessions": 400,
+    "cost": 186.28,
+    "issueSeconds": 121.46,
+    "wrongInterventions": 6.058,
+    "wrongPauses": 0.212,
+    "wrongByNeed": {
+     "FINE": 0.117,
+     "TRANSIENT": 2.535,
+     "CUE": 0.813,
+     "SKILL": 1.765,
+     "FATIGUE": 0.828
+    },
+    "pauses": 0.383,
+    "helpEpisodes": 1186,
+    "byNeed": {
+     "CUE": {
+      "episodes": 604,
+      "reachedRight": 0.899,
+      "medianTimeToRight": 9,
+      "meanDuration": 21.8,
+      "wrongPerEpisode": 0.538
+     },
+     "SKILL": {
+      "episodes": 473,
+      "reachedRight": 0.854,
+      "medianTimeToRight": 18,
+      "meanDuration": 35.5,
+      "wrongPerEpisode": 1.493
+     },
+     "FATIGUE": {
+      "episodes": 109,
+      "reachedRight": 0.761,
+      "medianTimeToRight": 36,
+      "meanDuration": 57.9,
+      "wrongPerEpisode": 3.037
+     },
+     "TRANSIENT": {
+      "episodes": 1045,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 14.5,
+      "wrongPerEpisode": 0.97
+     }
+    },
+    "ece": 0.0772,
+    "calibrationSeconds": 113505
+   },
+   "difference": {
+    "cost": {
+     "mean": -10.775,
+     "lo": -14.1525,
+     "hi": -7.5975
+    },
+    "issueSeconds": {
+     "mean": -0.55,
+     "lo": -2.3375,
+     "hi": 1.2575
+    },
+    "wrongInterventions": {
+     "mean": -1.0825,
+     "lo": -1.255,
+     "hi": -0.905
+    },
+    "wrongPauses": {
+     "mean": 0.03,
+     "lo": -0.02,
+     "hi": 0.075
+    }
+   },
+   "calibration": {
+    "ece": 0.0772,
+    "table": [
+     {
+      "bin": "0.0–0.1",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 187,
+      "meanProbability": 0.287,
+      "hitRate": 0.241
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 13291,
+      "meanProbability": 0.358,
+      "hitRate": 0.322
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 12419,
+      "meanProbability": 0.447,
+      "hitRate": 0.358
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 7865,
+      "meanProbability": 0.543,
+      "hitRate": 0.403
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 4654,
+      "meanProbability": 0.649,
+      "hitRate": 0.465
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 4124,
+      "meanProbability": 0.753,
+      "hitRate": 0.523
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 3970,
+      "meanProbability": 0.848,
+      "hitRate": 0.673
+     },
+     {
+      "bin": "0.9–1.0",
+      "n": 66995,
+      "meanProbability": 0.992,
+      "hitRate": 0.939
+     }
+    ]
+   },
+   "shadowCalibration": {
+    "ece": 0.0763,
+    "note": "v1 选策略时，v2 只估计的校准（影子模式）"
+   },
+   "exampleTimeline": {
+    "legend": "每秒：隐藏需要首字母 + 显示的策略第 2 个字母（. = 常规，W = 换提示，H = 分解，U = 休息）",
+    "v1": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. SH SH SH S. SW SW SW SW SW S. SW SW SW SW SW SW SH SH SH S. SW SW SW SW SW SW SW SW SW SW SW SW SW SW S. SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. FW FW FW FW FW F. FW FW FH FH FH FH FH FH FH FH FH FH F. F. FH FH F. FH FH FH FH FH FH FH F. FH FH F. FH FH FH FH FH F. FH F. F. F. FH F. FH F. FU F. FH FH F. FW FW FW FW FW FW FW FW FW FW FW FW FW FW FW FW FH FH F. FH FH FH F. F. F. F. FH FH FH FH FH FH FH FH FH FH FU F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C.",
+    "v2": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. SH SH SH S. SW SW SW SW SW S. SW SW SW SW SW SW SH SH SH S. SW SW SW SW SW SW SW SW SW SW SW SW SW SW S. SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. FW FW FW FW FW F. FW FW FH FH FH FH FH FH FH FH FH FH F. F. FH FH F. FH FH FH FH FH FH FH F. FH FH F. FH FH FH FH FH F. FH F. F. F. FH F. FH F. FU F. FW FW F. FH FH FH FH FH FH FH FH FH FH FH FH FH FH FH FH FH FH F. FH FH FH F. F. F. F. FH FH FH FH FH FH FH FH FH FH FU F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C."
+   }
+  },
+  "mix": {
+   "variant": "mix",
+   "seeds": [
+    20000,
+    20399
+   ],
+   "v1": {
+    "sessions": 400,
+    "cost": 169.11,
+    "issueSeconds": 111.44,
+    "wrongInterventions": 5.567,
+    "wrongPauses": 0.1,
+    "wrongByNeed": {
+     "FINE": 0.3,
+     "TRANSIENT": 0.813,
+     "CUE": 0.463,
+     "SKILL": 2.965,
+     "FATIGUE": 1.028
+    },
+    "pauses": 0.237,
+    "helpEpisodes": 1669,
+    "byNeed": {
+     "CUE": {
+      "episodes": 653,
+      "reachedRight": 0.87,
+      "medianTimeToRight": 9,
+      "meanDuration": 15.2,
+      "wrongPerEpisode": 0.283
+     },
+     "SKILL": {
+      "episodes": 908,
+      "reachedRight": 0.808,
+      "medianTimeToRight": 17,
+      "meanDuration": 26.9,
+      "wrongPerEpisode": 1.306
+     },
+     "FATIGUE": {
+      "episodes": 108,
+      "reachedRight": 0.694,
+      "medianTimeToRight": 37,
+      "meanDuration": 59.9,
+      "wrongPerEpisode": 3.806
+     },
+     "TRANSIENT": {
+      "episodes": 721,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.7,
+      "wrongPerEpisode": 0.451
+     }
+    },
+    "ece": null,
+    "calibrationSeconds": 0
+   },
+   "v2": {
+    "sessions": 400,
+    "cost": 163.2,
+    "issueSeconds": 112.2,
+    "wrongInterventions": 4.84,
+    "wrongPauses": 0.13,
+    "wrongByNeed": {
+     "FINE": 0.135,
+     "TRANSIENT": 0.685,
+     "CUE": 0.4,
+     "SKILL": 2.83,
+     "FATIGUE": 0.79
+    },
+    "pauses": 0.28,
+    "helpEpisodes": 1659,
+    "byNeed": {
+     "CUE": {
+      "episodes": 643,
+      "reachedRight": 0.886,
+      "medianTimeToRight": 10,
+      "meanDuration": 16,
+      "wrongPerEpisode": 0.249
+     },
+     "SKILL": {
+      "episodes": 909,
+      "reachedRight": 0.803,
+      "medianTimeToRight": 17,
+      "meanDuration": 27.7,
+      "wrongPerEpisode": 1.245
+     },
+     "FATIGUE": {
+      "episodes": 107,
+      "reachedRight": 0.729,
+      "medianTimeToRight": 35,
+      "meanDuration": 56.4,
+      "wrongPerEpisode": 2.953
+     },
+     "TRANSIENT": {
+      "episodes": 713,
+      "reachedRight": 0,
+      "medianTimeToRight": null,
+      "meanDuration": 7.6,
+      "wrongPerEpisode": 0.384
+     }
+    },
+    "ece": 0.0472,
+    "calibrationSeconds": 114251
+   },
+   "difference": {
+    "cost": {
+     "mean": -5.9075,
+     "lo": -9.4525,
+     "hi": -2.4325
+    },
+    "issueSeconds": {
+     "mean": 0.7675,
+     "lo": -1.0975,
+     "hi": 2.67
+    },
+    "wrongInterventions": {
+     "mean": -0.7275,
+     "lo": -0.9125,
+     "hi": -0.5425
+    },
+    "wrongPauses": {
+     "mean": 0.03,
+     "lo": -0.01,
+     "hi": 0.0675
+    }
+   },
+   "calibration": {
+    "ece": 0.0472,
+    "table": [
+     {
+      "bin": "0.0–0.1",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.1–0.2",
+      "n": 0,
+      "meanProbability": null,
+      "hitRate": null
+     },
+     {
+      "bin": "0.2–0.3",
+      "n": 180,
+      "meanProbability": 0.289,
+      "hitRate": 0.267
+     },
+     {
+      "bin": "0.3–0.4",
+      "n": 13572,
+      "meanProbability": 0.358,
+      "hitRate": 0.319
+     },
+     {
+      "bin": "0.4–0.5",
+      "n": 11634,
+      "meanProbability": 0.447,
+      "hitRate": 0.429
+     },
+     {
+      "bin": "0.5–0.6",
+      "n": 7024,
+      "meanProbability": 0.543,
+      "hitRate": 0.56
+     },
+     {
+      "bin": "0.6–0.7",
+      "n": 4045,
+      "meanProbability": 0.649,
+      "hitRate": 0.641
+     },
+     {
+      "bin": "0.7–0.8",
+      "n": 3831,
+      "meanProbability": 0.756,
+      "hitRate": 0.589
+     },
+     {
+      "bin": "0.8–0.9",
+      "n": 3915,
+      "meanProbability": 0.847,
+      "hitRate": 0.721
+     },
+     {
+      "bin": "0.9–1.0",
+      "n": 70050,
+      "meanProbability": 0.992,
+      "hitRate": 0.944
+     }
+    ]
+   },
+   "shadowCalibration": {
+    "ece": 0.0453,
+    "note": "v1 选策略时，v2 只估计的校准（影子模式）"
+   },
+   "exampleTimeline": {
+    "legend": "每秒：隐藏需要首字母 + 显示的策略第 2 个字母（. = 常规，W = 换提示，H = 分解，U = 休息）",
+    "v1": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. SH SH SH S. SW SW SW SW SW S. SW SW SW SW SW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW S. SH SH SH S. S. S. S. S. SW SW SW S. SW SW S. SW SW SW SW SW S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. SW SW SW SW S. SW S. SW S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW SH SH SH SH SH F. F. F. F. F. F. F. F. F. FW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F.",
+    "v2": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW S. S. SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW SW SW SW SW SW SW S. SH SH SH SH SH SH SH SH S. SW SW SW SW S. SW SW SW SW S. S. S. SH SH SH S. SW SW SW SW SW S. SW SW SW SW SW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW S. SH SH SH S. S. S. S. S. SW SW SW S. SW SW S. SW SW SW SW SW S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. SW SW SW SW SW SW S. SW S. SH S. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW SH SH SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F."
+   }
+  }
+ },
+ "seconds": 11.863
+}

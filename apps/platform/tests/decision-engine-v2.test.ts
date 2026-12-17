@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { LocalAdaptiveDecisionEngine, USER_STATE_POLICY } from '../src/features/adaptiveTraining/LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, USER_STATE_POLICY } from '../src/features/adaptiveTraining/LocalAdaptiveDecisionEngine'
 import { replayLocalScenario, LOCAL_EXPECTATIONS } from '../src/features/adaptiveTraining/localScenarioReplay'
 import { NORMAL_INPUT } from '../src/features/adaptiveTraining/scenarios'
 import { STRATEGIES, type TrainingDecisionInput } from '../src/features/adaptiveTraining/protocol'
@@ -138,5 +139,20 @@ describe('decision engine v2 · simulator', () => {
     expect(a.exerciseId).toBe(v1.exerciseId)
     expect(a.episodes[0].need).toBe(v1.episodes[0].need)
     expect(a.calibration.length).toBeGreaterThan(100)
+  })
+})
+
+describe('decision engine v2 · ship rule', () => {
+  it('the product only lets v2 choose when the recorded one-time test passed D1–D3 with today\'s parameters', () => {
+    const test = JSON.parse(readFileSync('docs/adaptive-training/decision-v2-test.json', 'utf8'))
+    expect(test.split).toBe('test')
+    expect(test.policy.interveneAbove).toBe(USER_STATE_POLICY.interveneAbove)
+    expect(test.policy.margin).toBe(USER_STATE_POLICY.margin)
+    expect(test.params.windowedPower).toBe(USER_STATE_PARAMS.windowedPower)
+    if (PRODUCT_LOCAL_ENGINE === 'v2') {
+      expect(test.gates.D1_calibration.pass).toBe(true)
+      expect(test.gates.D2_outcome.pass).toBe(true)
+      expect(test.gates.D3_nagging.pass).toBe(true)
+    }
   })
 })

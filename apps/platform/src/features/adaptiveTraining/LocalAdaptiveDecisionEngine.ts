@@ -14,9 +14,10 @@ export type UserStatePolicy = typeof USER_STATE_POLICY
 export type LocalEngineVersion = 'v1' | 'v2' | 'v2-shadow'
 /**
  * 产品训练页用哪一版：按 docs/adaptive-training/decision-v2-plan.json 的规则，
- * 仿真测试集 D2–D4 都通过才由 v2 选策略，否则 v1 选、v2 只估计（影子）。结果见 DECISION_ENGINE_V2.md。
+ * 仿真测试集 D2–D4 都通过才由 v2 选策略，否则 v1 选、v2 只估计（影子）。2026-12-17 测试集四项门槛均通过，
+ * 改为 v2；回退只需改回 'v1' 或 'v2-shadow'。结果见 docs/adaptive-training/DECISION_ENGINE_V2.md。
  */
-export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2-shadow'
+export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
 export interface LocalEngineOptions {
   /** v1 = 规则选策略；v2 = 用户状态模型选策略；v2-shadow = v1 选、v2 只估计 */
   engine?: LocalEngineVersion
