@@ -1,0 +1,56 @@
+{
+  "id": "formpilot-wm2-plan-v1",
+  "frozen": "2026-12-17, committed before any test-set evaluation of the new model",
+  "purpose": "World model v2: a learned short-horizon 2D pose forecaster for any movement (routines, games, workshop), with uncertainty and short occlusion fill. Predictions never enter counting, scoring, matcher records or technique assessment.",
+  "data": {
+    "location": "local only (keypoints extracted with scripts/engine/extract-landmarks.py); never committed",
+    "productModel": "pose_landmarker_lite (primary); full = secondary",
+    "train": ["dh_ape", "dh_lift", "dh_look", "dh_single"],
+    "trainNote": "Team digital-human clips (own assets). Weights shipped in the product are fitted on these only.",
+    "dev": "leave-one-clip-out over the four train clips; all model and hyper-parameter selection happens here",
+    "testGame": ["real_row", "real_arch", "real_apple"],
+    "testGameNote": "Real-person game clips. Evaluation only: never used for training, selection or tuning. Not in the repo.",
+    "testRoutine": ["dh_bdj", "dh_tjq"],
+    "testRoutineNote": "Routine digital-human clips aligned to the reference tracks; used by the v1 loop/risk bench. Not used for training or selection.",
+    "excluded": ["warp", "warpc", "b_*", "*.eng.json", "*.fit.json"],
+    "previouslySeen": "v1 report already published hold / velocity / siMLPe numbers on these clips; no number of the new model on any test clip has been looked at before this plan."
+  },
+  "inputs": {
+    "joints": [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28],
+    "history": "One Euro smoothed landmarks (product smoother), resampled at fixed lags from timestamps so the model does not depend on camera fps",
+    "coordinates": "aspect-corrected image coordinates (x * W/H, y), displacements divided by the current torso length (shoulder-mid to hip-mid)",
+    "truth": "raw observed landmark at t + horizon with visibility >= 0.6"
+  },
+  "horizonsMs": [100, 200, 300, 500, 1000],
+  "candidates": {
+    "family": "ridge-regularised linear predictors on lagged displacements (own joint + torso centre), per joint group and axis, optionally with speed-gated features",
+    "selection": "lowest mean dev error averaged over 100/200/300 ms; ties -> fewer parameters",
+    "augmentation": ["mirror (swap left/right, flip x)", "tempo resampling 0.75x / 1.0x / 1.25x"]
+  },
+  "baselines": {
+    "hold": "last smoothed pose",
+    "velocity": "v1 product extrapolation: velocity over >= 100 ms, extrapolated at most 300 ms",
+    "dampedVelocity": "velocity with exponential decay; decay constant chosen on dev"
+  },
+  "metrics": {
+    "primary": "mean joint error in % of torso length, per horizon, test-game lite, clips pooled",
+    "secondary": ["pixel error in the clip frame", "same on full-model keypoints", "90% radius coverage", "runtime per frame (Node)"],
+    "ci": "95% block bootstrap over 2-second blocks (2000 resamples), paired differences"
+  },
+  "gates": {
+    "G1_ship_forecaster": "forecaster beats both hold and velocity at 100, 200 and 300 ms on test-game lite; paired 95% CI of the difference excludes 0",
+    "G2_routine_future": "future-self blend with the forecaster in place of velocity extrapolation is not worse than v1 by more than 2% at 300 / 600 / 1000 ms on test-routine (v1 loop bench, pace on); same blend weight as v1, no tuning",
+    "G3_uncertainty": "90% radius coverage on test-game lite within [0.85, 0.95] at every horizon; if not met, uncertainty is shown only as a relative cue and not claimed as calibrated",
+    "G4_runtime": "< 0.2 ms per frame for all 13 joints (Node, single thread)",
+    "G5_gap_fill": "short-gap fill (100 / 200 / 300 ms synthetic drop-outs on test-game lite) beats holding the last pose at every gap length; CI excludes 0"
+  },
+  "reportedNotGated": [
+    "risk warning precision / recall on test-routine (same definition as v1 §2.4); no thresholds tuned on it",
+    "per-clip results"
+  ],
+  "notClaimed": [
+    "no real-person camera test of the experience",
+    "no compensation prediction",
+    "no 3D"
+  ]
+}
