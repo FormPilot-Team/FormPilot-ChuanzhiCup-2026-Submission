@@ -1,0 +1,1248 @@
+{
+ "plan": "formpilot-personal-decision-plan-v1",
+ "split": "test",
+ "label": "SIMULATION",
+ "gates": {
+  "strength": 2,
+  "P1_outcome": {
+   "nominal": {
+    "mean": -4.6675,
+    "lo": -6.0475,
+    "hi": -3.345
+   },
+   "pass": true
+  },
+  "P2_typical": {
+   "ratio": 1.0004,
+   "vsV2": {
+    "mean": 0.06,
+    "lo": -1.06375,
+    "hi": 1.1828125
+   },
+   "pass": true
+  },
+  "P3_misspecified": {
+   "ratios": [
+    {
+     "variant": "noisy",
+     "ratio": 0.9693
+    },
+    {
+     "variant": "slow",
+     "ratio": 0.9703
+    },
+    {
+     "variant": "mix",
+     "ratio": 0.9308
+    }
+   ],
+   "pass": true
+  },
+  "P4_calibration": {
+   "ece": 0.0365,
+   "pass": true
+  },
+  "P5_fatigue": {
+   "v2": {
+    "episodes": 920,
+    "reachedRight": 0.758,
+    "medianTimeToRight": 35,
+    "meanDuration": 57.6,
+    "wrongPerEpisode": 2.94
+   },
+   "personal": {
+    "episodes": 936,
+    "reachedRight": 0.769,
+    "medianTimeToRight": 34,
+    "meanDuration": 57.3,
+    "wrongPerEpisode": 2.681
+   },
+   "pass": true
+  },
+  "P6_rules": {
+   "scenarios": 25,
+   "differingWithEmptyProfile": [],
+   "safetyFallbacksBroken": [],
+   "pass": true
+  },
+  "ship": true
+ },
+ "results": {
+  "nominal": {
+   "persons": [
+    70000,
+    70399
+   ],
+   "spread": 0.8,
+   "variant": "nominal",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 139.62,
+     "issueSeconds": 96.65,
+     "wrongInterventions": 4.12,
+     "wrongPauses": 0.088,
+     "wrongByNeed": {
+      "FINE": 0.148,
+      "TRANSIENT": 1.021,
+      "CUE": 0.433,
+      "SKILL": 1.673,
+      "FATIGUE": 0.845
+     },
+     "pauses": 0.258,
+     "helpEpisodes": 10473,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5144,
+       "reachedRight": 0.89,
+       "medianTimeToRight": 10,
+       "meanDuration": 16.1,
+       "wrongPerEpisode": 0.27
+      },
+      "SKILL": {
+       "episodes": 4409,
+       "reachedRight": 0.786,
+       "medianTimeToRight": 18,
+       "meanDuration": 26.6,
+       "wrongPerEpisode": 1.214
+      },
+      "FATIGUE": {
+       "episodes": 920,
+       "reachedRight": 0.758,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.6,
+       "wrongPerEpisode": 2.94
+      },
+      "TRANSIENT": {
+       "episodes": 9474,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.5,
+       "wrongPerEpisode": 0.345
+      }
+     },
+     "ece": 0.0292,
+     "calibrationSeconds": 916254,
+     "persons": 400,
+     "perPersonCost": 139.62
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 134.95,
+     "issueSeconds": 94.97,
+     "wrongInterventions": 3.813,
+     "wrongPauses": 0.093,
+     "wrongByNeed": {
+      "FINE": 0.148,
+      "TRANSIENT": 0.95,
+      "CUE": 0.69,
+      "SKILL": 1.241,
+      "FATIGUE": 0.784
+     },
+     "pauses": 0.266,
+     "helpEpisodes": 10625,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5195,
+       "reachedRight": 0.717,
+       "medianTimeToRight": 9,
+       "meanDuration": 16.1,
+       "wrongPerEpisode": 0.425
+      },
+      "SKILL": {
+       "episodes": 4494,
+       "reachedRight": 0.839,
+       "medianTimeToRight": 13,
+       "meanDuration": 24.7,
+       "wrongPerEpisode": 0.884
+      },
+      "FATIGUE": {
+       "episodes": 936,
+       "reachedRight": 0.769,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.3,
+       "wrongPerEpisode": 2.681
+      },
+      "TRANSIENT": {
+       "episodes": 9481,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.4,
+       "wrongPerEpisode": 0.321
+      }
+     },
+     "ece": 0.0365,
+     "calibrationSeconds": 915915,
+     "persons": 400,
+     "perPersonCost": 134.95
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 128.86,
+     "issueSeconds": 93.3,
+     "wrongInterventions": 3.392,
+     "wrongPauses": 0.082,
+     "wrongByNeed": {
+      "FINE": 0.14,
+      "TRANSIENT": 0.869,
+      "CUE": 0.678,
+      "SKILL": 0.95,
+      "FATIGUE": 0.755
+     },
+     "pauses": 0.256,
+     "helpEpisodes": 10720,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5225,
+       "reachedRight": 0.718,
+       "medianTimeToRight": 9,
+       "meanDuration": 15.8,
+       "wrongPerEpisode": 0.415
+      },
+      "SKILL": {
+       "episodes": 4550,
+       "reachedRight": 0.876,
+       "medianTimeToRight": 10,
+       "meanDuration": 23,
+       "wrongPerEpisode": 0.668
+      },
+      "FATIGUE": {
+       "episodes": 945,
+       "reachedRight": 0.765,
+       "medianTimeToRight": 34,
+       "meanDuration": 56.6,
+       "wrongPerEpisode": 2.558
+      },
+      "TRANSIENT": {
+       "episodes": 9555,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.5,
+       "wrongPerEpisode": 0.291
+      }
+     },
+     "ece": 0.0284,
+     "calibrationSeconds": 916527,
+     "persons": 400,
+     "perPersonCost": 128.86
+    }
+   },
+   "personalVsV2": {
+    "mean": -4.6675,
+    "lo": -6.0475,
+    "hi": -3.345
+   },
+   "oracleVsV2": {
+    "mean": -10.755625,
+    "lo": -12.3315625,
+    "hi": -9.2725
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     -5.25,
+     -5.36,
+     -7.51,
+     -4.95,
+     -3.95,
+     -4.99,
+     -5.34
+    ],
+    "oracleMinusV2": [
+     -9.65,
+     -11.7,
+     -10.32,
+     -13.72,
+     -10.52,
+     -9.79,
+     -10.82,
+     -9.52
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.2956,
+    "population": 0.4367
+   }
+  },
+  "typical": {
+   "persons": [
+    71000,
+    71399
+   ],
+   "spread": 0,
+   "variant": "nominal",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 140.76,
+     "issueSeconds": 97.76,
+     "wrongInterventions": 4.136,
+     "wrongPauses": 0.082,
+     "wrongByNeed": {
+      "FINE": 0.142,
+      "TRANSIENT": 1.009,
+      "CUE": 0.415,
+      "SKILL": 1.679,
+      "FATIGUE": 0.89
+     },
+     "pauses": 0.258,
+     "helpEpisodes": 10483,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5239,
+       "reachedRight": 0.888,
+       "medianTimeToRight": 9,
+       "meanDuration": 15.9,
+       "wrongPerEpisode": 0.253
+      },
+      "SKILL": {
+       "episodes": 4277,
+       "reachedRight": 0.794,
+       "medianTimeToRight": 18,
+       "meanDuration": 27.6,
+       "wrongPerEpisode": 1.256
+      },
+      "FATIGUE": {
+       "episodes": 967,
+       "reachedRight": 0.77,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.5,
+       "wrongPerEpisode": 2.944
+      },
+      "TRANSIENT": {
+       "episodes": 9531,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.4,
+       "wrongPerEpisode": 0.339
+      }
+     },
+     "ece": 0.0275,
+     "calibrationSeconds": 915852,
+     "persons": 400,
+     "perPersonCost": 140.76
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 140.82,
+     "issueSeconds": 97.32,
+     "wrongInterventions": 4.144,
+     "wrongPauses": 0.103,
+     "wrongByNeed": {
+      "FINE": 0.144,
+      "TRANSIENT": 1.03,
+      "CUE": 0.774,
+      "SKILL": 1.366,
+      "FATIGUE": 0.831
+     },
+     "pauses": 0.286,
+     "helpEpisodes": 10464,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5221,
+       "reachedRight": 0.677,
+       "medianTimeToRight": 10,
+       "meanDuration": 16.5,
+       "wrongPerEpisode": 0.474
+      },
+      "SKILL": {
+       "episodes": 4280,
+       "reachedRight": 0.826,
+       "medianTimeToRight": 16,
+       "meanDuration": 26.6,
+       "wrongPerEpisode": 1.021
+      },
+      "FATIGUE": {
+       "episodes": 963,
+       "reachedRight": 0.787,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.8,
+       "wrongPerEpisode": 2.761
+      },
+      "TRANSIENT": {
+       "episodes": 9559,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.5,
+       "wrongPerEpisode": 0.345
+      }
+     },
+     "ece": 0.0479,
+     "calibrationSeconds": 914403,
+     "persons": 400,
+     "perPersonCost": 140.82
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 140.61,
+     "issueSeconds": 97.72,
+     "wrongInterventions": 4.13,
+     "wrongPauses": 0.08,
+     "wrongByNeed": {
+      "FINE": 0.142,
+      "TRANSIENT": 1.009,
+      "CUE": 0.415,
+      "SKILL": 1.673,
+      "FATIGUE": 0.891
+     },
+     "pauses": 0.256,
+     "helpEpisodes": 10486,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5240,
+       "reachedRight": 0.888,
+       "medianTimeToRight": 9,
+       "meanDuration": 15.9,
+       "wrongPerEpisode": 0.253
+      },
+      "SKILL": {
+       "episodes": 4278,
+       "reachedRight": 0.793,
+       "medianTimeToRight": 18,
+       "meanDuration": 27.5,
+       "wrongPerEpisode": 1.252
+      },
+      "FATIGUE": {
+       "episodes": 968,
+       "reachedRight": 0.77,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.4,
+       "wrongPerEpisode": 2.944
+      },
+      "TRANSIENT": {
+       "episodes": 9536,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.4,
+       "wrongPerEpisode": 0.339
+      }
+     },
+     "ece": 0.0275,
+     "calibrationSeconds": 915985,
+     "persons": 400,
+     "perPersonCost": 140.61
+    }
+   },
+   "personalVsV2": {
+    "mean": 0.06,
+    "lo": -1.06375,
+    "hi": 1.1828125
+   },
+   "oracleVsV2": {
+    "mean": -0.1428125,
+    "lo": -0.256875,
+    "hi": -0.0459375
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     1.36,
+     2.49,
+     -1.64,
+     -1.68,
+     0.1,
+     1.52,
+     -1.69
+    ],
+    "oracleMinusV2": [
+     -0.09,
+     -0.1,
+     0,
+     0,
+     -0.13,
+     -0.48,
+     -0.27,
+     -0.08
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.2555,
+    "population": 0.0044
+   }
+  },
+  "noisy": {
+   "persons": [
+    72000,
+    72399
+   ],
+   "spread": 0.8,
+   "variant": "noisy",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 145.91,
+     "issueSeconds": 97.71,
+     "wrongInterventions": 4.654,
+     "wrongPauses": 0.083,
+     "wrongByNeed": {
+      "FINE": 0.365,
+      "TRANSIENT": 1.134,
+      "CUE": 0.476,
+      "SKILL": 1.793,
+      "FATIGUE": 0.886
+     },
+     "pauses": 0.243,
+     "helpEpisodes": 10534,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5313,
+       "reachedRight": 0.903,
+       "medianTimeToRight": 9,
+       "meanDuration": 15.7,
+       "wrongPerEpisode": 0.287
+      },
+      "SKILL": {
+       "episodes": 4313,
+       "reachedRight": 0.807,
+       "medianTimeToRight": 17,
+       "meanDuration": 27.6,
+       "wrongPerEpisode": 1.33
+      },
+      "FATIGUE": {
+       "episodes": 908,
+       "reachedRight": 0.757,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.4,
+       "wrongPerEpisode": 3.123
+      },
+      "TRANSIENT": {
+       "episodes": 9378,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.387
+      }
+     },
+     "ece": 0.0221,
+     "calibrationSeconds": 917100,
+     "persons": 400,
+     "perPersonCost": 145.91
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 141.43,
+     "issueSeconds": 94.84,
+     "wrongInterventions": 4.494,
+     "wrongPauses": 0.083,
+     "wrongByNeed": {
+      "FINE": 0.367,
+      "TRANSIENT": 1.122,
+      "CUE": 1.108,
+      "SKILL": 1.057,
+      "FATIGUE": 0.842
+     },
+     "pauses": 0.249,
+     "helpEpisodes": 10738,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5385,
+       "reachedRight": 0.563,
+       "medianTimeToRight": 9,
+       "meanDuration": 16.3,
+       "wrongPerEpisode": 0.658
+      },
+      "SKILL": {
+       "episodes": 4417,
+       "reachedRight": 0.896,
+       "medianTimeToRight": 10,
+       "meanDuration": 23.4,
+       "wrongPerEpisode": 0.766
+      },
+      "FATIGUE": {
+       "episodes": 936,
+       "reachedRight": 0.757,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.5,
+       "wrongPerEpisode": 2.877
+      },
+      "TRANSIENT": {
+       "episodes": 9441,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.38
+      }
+     },
+     "ece": 0.0323,
+     "calibrationSeconds": 916860,
+     "persons": 400,
+     "perPersonCost": 141.43
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 135.03,
+     "issueSeconds": 94.08,
+     "wrongInterventions": 3.917,
+     "wrongPauses": 0.089,
+     "wrongByNeed": {
+      "FINE": 0.35,
+      "TRANSIENT": 0.947,
+      "CUE": 0.714,
+      "SKILL": 1.096,
+      "FATIGUE": 0.809
+     },
+     "pauses": 0.264,
+     "helpEpisodes": 10828,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5430,
+       "reachedRight": 0.76,
+       "medianTimeToRight": 8,
+       "meanDuration": 15.5,
+       "wrongPerEpisode": 0.421
+      },
+      "SKILL": {
+       "episodes": 4457,
+       "reachedRight": 0.89,
+       "medianTimeToRight": 10,
+       "meanDuration": 23.8,
+       "wrongPerEpisode": 0.787
+      },
+      "FATIGUE": {
+       "episodes": 941,
+       "reachedRight": 0.775,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.1,
+       "wrongPerEpisode": 2.752
+      },
+      "TRANSIENT": {
+       "episodes": 9427,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.322
+      }
+     },
+     "ece": 0.0205,
+     "calibrationSeconds": 915927,
+     "persons": 400,
+     "perPersonCost": 135.03
+    }
+   },
+   "personalVsV2": {
+    "mean": -4.473125,
+    "lo": -6.049375,
+    "hi": -2.94625
+   },
+   "oracleVsV2": {
+    "mean": -10.876875,
+    "lo": -12.6171875,
+    "hi": -9.2703125
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     -2.4,
+     -5.32,
+     -4.04,
+     -6.51,
+     -3.03,
+     -8.98,
+     -5.49
+    ],
+    "oracleMinusV2": [
+     -15.61,
+     -8.59,
+     -8,
+     -10.2,
+     -14.03,
+     -9.06,
+     -10.63,
+     -10.89
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.3679,
+    "population": 0.4315
+   }
+  },
+  "slow": {
+   "persons": [
+    72000,
+    72399
+   ],
+   "spread": 0.8,
+   "variant": "slow",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 180.78,
+     "issueSeconds": 118.18,
+     "wrongInterventions": 5.894,
+     "wrongPauses": 0.183,
+     "wrongByNeed": {
+      "FINE": 0.152,
+      "TRANSIENT": 2.41,
+      "CUE": 0.764,
+      "SKILL": 1.805,
+      "FATIGUE": 0.762
+     },
+     "pauses": 0.32,
+     "helpEpisodes": 9407,
+     "byNeed": {
+      "CUE": {
+       "episodes": 4763,
+       "reachedRight": 0.888,
+       "medianTimeToRight": 9,
+       "meanDuration": 20.9,
+       "wrongPerEpisode": 0.514
+      },
+      "SKILL": {
+       "episodes": 3850,
+       "reachedRight": 0.842,
+       "medianTimeToRight": 18,
+       "meanDuration": 34.6,
+       "wrongPerEpisode": 1.5
+      },
+      "FATIGUE": {
+       "episodes": 794,
+       "reachedRight": 0.757,
+       "medianTimeToRight": 34,
+       "meanDuration": 58.7,
+       "wrongPerEpisode": 3.072
+      },
+      "TRANSIENT": {
+       "episodes": 8356,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 14.1,
+       "wrongPerEpisode": 0.923
+      }
+     },
+     "ece": 0.0681,
+     "calibrationSeconds": 912204,
+     "persons": 400,
+     "perPersonCost": 180.78
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 175.41,
+     "issueSeconds": 115.6,
+     "wrongInterventions": 5.618,
+     "wrongPauses": 0.181,
+     "wrongByNeed": {
+      "FINE": 0.144,
+      "TRANSIENT": 2.361,
+      "CUE": 1.141,
+      "SKILL": 1.245,
+      "FATIGUE": 0.727
+     },
+     "pauses": 0.323,
+     "helpEpisodes": 9563,
+     "byNeed": {
+      "CUE": {
+       "episodes": 4810,
+       "reachedRight": 0.657,
+       "medianTimeToRight": 9,
+       "meanDuration": 21.3,
+       "wrongPerEpisode": 0.759
+      },
+      "SKILL": {
+       "episodes": 3939,
+       "reachedRight": 0.904,
+       "medianTimeToRight": 10,
+       "meanDuration": 30.6,
+       "wrongPerEpisode": 1.012
+      },
+      "FATIGUE": {
+       "episodes": 814,
+       "reachedRight": 0.752,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.6,
+       "wrongPerEpisode": 2.857
+      },
+      "TRANSIENT": {
+       "episodes": 8437,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 14.1,
+       "wrongPerEpisode": 0.895
+      }
+     },
+     "ece": 0.0746,
+     "calibrationSeconds": 912119,
+     "persons": 400,
+     "perPersonCost": 175.41
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 168.44,
+     "issueSeconds": 114.71,
+     "wrongInterventions": 5.003,
+     "wrongPauses": 0.185,
+     "wrongByNeed": {
+      "FINE": 0.139,
+      "TRANSIENT": 2.117,
+      "CUE": 0.915,
+      "SKILL": 1.148,
+      "FATIGUE": 0.685
+     },
+     "pauses": 0.328,
+     "helpEpisodes": 9653,
+     "byNeed": {
+      "CUE": {
+       "episodes": 4853,
+       "reachedRight": 0.766,
+       "medianTimeToRight": 8,
+       "meanDuration": 20.6,
+       "wrongPerEpisode": 0.603
+      },
+      "SKILL": {
+       "episodes": 3984,
+       "reachedRight": 0.904,
+       "medianTimeToRight": 10,
+       "meanDuration": 30.1,
+       "wrongPerEpisode": 0.922
+      },
+      "FATIGUE": {
+       "episodes": 816,
+       "reachedRight": 0.76,
+       "medianTimeToRight": 34,
+       "meanDuration": 56.8,
+       "wrongPerEpisode": 2.685
+      },
+      "TRANSIENT": {
+       "episodes": 8462,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 14.2,
+       "wrongPerEpisode": 0.801
+      }
+     },
+     "ece": 0.0604,
+     "calibrationSeconds": 911891,
+     "persons": 400,
+     "perPersonCost": 168.44
+    }
+   },
+   "personalVsV2": {
+    "mean": -5.376875,
+    "lo": -6.9421875,
+    "hi": -3.8890625
+   },
+   "oracleVsV2": {
+    "mean": -12.3384375,
+    "lo": -13.8925,
+    "hi": -10.7521875
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     -4.86,
+     -6.62,
+     -8.91,
+     -6.23,
+     -4.39,
+     -9.93,
+     -2.08
+    ],
+    "oracleMinusV2": [
+     -11.18,
+     -11.66,
+     -11.34,
+     -12.93,
+     -14.59,
+     -12.49,
+     -16.04,
+     -8.48
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.4075,
+    "population": 0.4315
+   }
+  },
+  "mix": {
+   "persons": [
+    72000,
+    72399
+   ],
+   "spread": 0.8,
+   "variant": "mix",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 156.4,
+     "issueSeconds": 107.55,
+     "wrongInterventions": 4.68,
+     "wrongPauses": 0.102,
+     "wrongByNeed": {
+      "FINE": 0.153,
+      "TRANSIENT": 0.722,
+      "CUE": 0.409,
+      "SKILL": 2.587,
+      "FATIGUE": 0.807
+     },
+     "pauses": 0.252,
+     "helpEpisodes": 12447,
+     "byNeed": {
+      "CUE": {
+       "episodes": 4904,
+       "reachedRight": 0.898,
+       "medianTimeToRight": 10,
+       "meanDuration": 16.1,
+       "wrongPerEpisode": 0.267
+      },
+      "SKILL": {
+       "episodes": 6674,
+       "reachedRight": 0.797,
+       "medianTimeToRight": 18,
+       "meanDuration": 27,
+       "wrongPerEpisode": 1.241
+      },
+      "FATIGUE": {
+       "episodes": 869,
+       "reachedRight": 0.735,
+       "medianTimeToRight": 35,
+       "meanDuration": 56.9,
+       "wrongPerEpisode": 2.974
+      },
+      "TRANSIENT": {
+       "episodes": 6477,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.7,
+       "wrongPerEpisode": 0.357
+      }
+     },
+     "ece": 0.0407,
+     "calibrationSeconds": 916738,
+     "persons": 400,
+     "perPersonCost": 156.4
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 145.58,
+     "issueSeconds": 102.47,
+     "wrongInterventions": 4.114,
+     "wrongPauses": 0.099,
+     "wrongByNeed": {
+      "FINE": 0.152,
+      "TRANSIENT": 0.75,
+      "CUE": 0.865,
+      "SKILL": 1.603,
+      "FATIGUE": 0.743
+     },
+     "pauses": 0.255,
+     "helpEpisodes": 12850,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5028,
+       "reachedRight": 0.64,
+       "medianTimeToRight": 9,
+       "meanDuration": 16.3,
+       "wrongPerEpisode": 0.551
+      },
+      "SKILL": {
+       "episodes": 6937,
+       "reachedRight": 0.879,
+       "medianTimeToRight": 10,
+       "meanDuration": 23.1,
+       "wrongPerEpisode": 0.74
+      },
+      "FATIGUE": {
+       "episodes": 885,
+       "reachedRight": 0.727,
+       "medianTimeToRight": 35,
+       "meanDuration": 56.3,
+       "wrongPerEpisode": 2.686
+      },
+      "TRANSIENT": {
+       "episodes": 6581,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.7,
+       "wrongPerEpisode": 0.365
+      }
+     },
+     "ece": 0.0361,
+     "calibrationSeconds": 916321,
+     "persons": 400,
+     "perPersonCost": 145.58
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 139.16,
+     "issueSeconds": 99.63,
+     "wrongInterventions": 3.798,
+     "wrongPauses": 0.077,
+     "wrongByNeed": {
+      "FINE": 0.153,
+      "TRANSIENT": 0.752,
+      "CUE": 0.907,
+      "SKILL": 1.198,
+      "FATIGUE": 0.789
+     },
+     "pauses": 0.24,
+     "helpEpisodes": 13063,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5098,
+       "reachedRight": 0.631,
+       "medianTimeToRight": 8,
+       "meanDuration": 15.8,
+       "wrongPerEpisode": 0.569
+      },
+      "SKILL": {
+       "episodes": 7052,
+       "reachedRight": 0.91,
+       "medianTimeToRight": 8,
+       "meanDuration": 21,
+       "wrongPerEpisode": 0.544
+      },
+      "FATIGUE": {
+       "episodes": 913,
+       "reachedRight": 0.739,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.4,
+       "wrongPerEpisode": 2.766
+      },
+      "TRANSIENT": {
+       "episodes": 6680,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.7,
+       "wrongPerEpisode": 0.36
+      }
+     },
+     "ece": 0.0287,
+     "calibrationSeconds": 917266,
+     "persons": 400,
+     "perPersonCost": 139.16
+    }
+   },
+   "personalVsV2": {
+    "mean": -10.8128125,
+    "lo": -12.54625,
+    "hi": -9.22625
+   },
+   "oracleVsV2": {
+    "mean": -17.2378125,
+    "lo": -19.3740625,
+    "hi": -15.2290625
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     -6.74,
+     -9.29,
+     -12.09,
+     -12.41,
+     -15.04,
+     -12.87,
+     -18.07
+    ],
+    "oracleMinusV2": [
+     -19.05,
+     -15.98,
+     -14.66,
+     -19.06,
+     -15.57,
+     -17.82,
+     -16.23,
+     -19.52
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.3227,
+    "population": 0.5309
+   }
+  },
+  "mild": {
+   "persons": [
+    73000,
+    73399
+   ],
+   "spread": 0.4,
+   "variant": "nominal",
+   "summary": {
+    "v2": {
+     "sessions": 3200,
+     "cost": 139.62,
+     "issueSeconds": 97.13,
+     "wrongInterventions": 4.104,
+     "wrongPauses": 0.073,
+     "wrongByNeed": {
+      "FINE": 0.154,
+      "TRANSIENT": 1.082,
+      "CUE": 0.42,
+      "SKILL": 1.578,
+      "FATIGUE": 0.87
+     },
+     "pauses": 0.249,
+     "helpEpisodes": 10425,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5361,
+       "reachedRight": 0.892,
+       "medianTimeToRight": 9,
+       "meanDuration": 15.8,
+       "wrongPerEpisode": 0.251
+      },
+      "SKILL": {
+       "episodes": 4111,
+       "reachedRight": 0.787,
+       "medianTimeToRight": 18,
+       "meanDuration": 27,
+       "wrongPerEpisode": 1.228
+      },
+      "FATIGUE": {
+       "episodes": 953,
+       "reachedRight": 0.746,
+       "medianTimeToRight": 35,
+       "meanDuration": 58.2,
+       "wrongPerEpisode": 2.92
+      },
+      "TRANSIENT": {
+       "episodes": 9673,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.358
+      }
+     },
+     "ece": 0.0264,
+     "calibrationSeconds": 916909,
+     "persons": 400,
+     "perPersonCost": 139.62
+    },
+    "personal": {
+     "sessions": 3200,
+     "cost": 137.36,
+     "issueSeconds": 96,
+     "wrongInterventions": 3.95,
+     "wrongPauses": 0.093,
+     "wrongByNeed": {
+      "FINE": 0.144,
+      "TRANSIENT": 1.037,
+      "CUE": 0.724,
+      "SKILL": 1.219,
+      "FATIGUE": 0.826
+     },
+     "pauses": 0.267,
+     "helpEpisodes": 10492,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5380,
+       "reachedRight": 0.707,
+       "medianTimeToRight": 9,
+       "meanDuration": 16.4,
+       "wrongPerEpisode": 0.431
+      },
+      "SKILL": {
+       "episodes": 4151,
+       "reachedRight": 0.838,
+       "medianTimeToRight": 14,
+       "meanDuration": 25.5,
+       "wrongPerEpisode": 0.94
+      },
+      "FATIGUE": {
+       "episodes": 961,
+       "reachedRight": 0.759,
+       "medianTimeToRight": 35,
+       "meanDuration": 57.6,
+       "wrongPerEpisode": 2.749
+      },
+      "TRANSIENT": {
+       "episodes": 9677,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.343
+      }
+     },
+     "ece": 0.0401,
+     "calibrationSeconds": 915618,
+     "persons": 400,
+     "perPersonCost": 137.36
+    },
+    "oracle": {
+     "sessions": 3200,
+     "cost": 133.9,
+     "issueSeconds": 95.06,
+     "wrongInterventions": 3.733,
+     "wrongPauses": 0.075,
+     "wrongByNeed": {
+      "FINE": 0.152,
+      "TRANSIENT": 0.999,
+      "CUE": 0.703,
+      "SKILL": 1.067,
+      "FATIGUE": 0.813
+     },
+     "pauses": 0.253,
+     "helpEpisodes": 10560,
+     "byNeed": {
+      "CUE": {
+       "episodes": 5423,
+       "reachedRight": 0.724,
+       "medianTimeToRight": 9,
+       "meanDuration": 16.1,
+       "wrongPerEpisode": 0.415
+      },
+      "SKILL": {
+       "episodes": 4178,
+       "reachedRight": 0.854,
+       "medianTimeToRight": 12,
+       "meanDuration": 24.5,
+       "wrongPerEpisode": 0.817
+      },
+      "FATIGUE": {
+       "episodes": 959,
+       "reachedRight": 0.769,
+       "medianTimeToRight": 34,
+       "meanDuration": 57.4,
+       "wrongPerEpisode": 2.711
+      },
+      "TRANSIENT": {
+       "episodes": 9749,
+       "reachedRight": 0,
+       "medianTimeToRight": null,
+       "meanDuration": 7.6,
+       "wrongPerEpisode": 0.328
+      }
+     },
+     "ece": 0.0249,
+     "calibrationSeconds": 916609,
+     "persons": 400,
+     "perPersonCost": 133.9
+    }
+   },
+   "personalVsV2": {
+    "mean": -2.2603125,
+    "lo": -3.4134375,
+    "hi": -1.0628125
+   },
+   "oracleVsV2": {
+    "mean": -5.72,
+    "lo": -6.95125,
+    "hi": -4.4946875
+   },
+   "bySession": {
+    "personalMinusV2": [
+     0,
+     -3.29,
+     -2.23,
+     -2.07,
+     -1.88,
+     -4.8,
+     0.34,
+     -4.16
+    ],
+    "oracleMinusV2": [
+     -5.86,
+     -6.2,
+     -5.14,
+     -6.33,
+     -5.65,
+     -7.12,
+     -3.49,
+     -5.98
+    ]
+   },
+   "priorError": {
+    "personalAfter8": 0.2562,
+    "population": 0.2353
+   }
+  }
+ }
+}
