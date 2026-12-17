@@ -32,6 +32,7 @@ import { loadReferenceTrack, type ReferenceTrack } from '../../features/routines
 import { mirrorPoseFrame, referencePoseFrame } from '../../features/routines/followAlong/referencePoseFrame'
 import { DemoPacer, type DemoPace } from '../../features/worldModel/demoPacer'
 import { FutureSelf } from '../../features/worldModel/futureSelf'
+import { WM2_FORECASTER_WEIGHTS } from '../../features/worldModel/forecasterWeights'
 import { PaceLog } from '../../features/worldModel/paceLog'
 import { isFutureSelfPreferred, resolveWorldModelFlags } from '../../features/worldModel/preferences'
 import { createRoutineCourse, deriveRoutineVoiceEvents, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
@@ -165,7 +166,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const paceLogRef = useRef(null as unknown as PaceLog)
   paceLogRef.current ??= new PaceLog()
   const futureSelfRef = useRef(null as unknown as FutureSelf)
-  futureSelfRef.current ??= new FutureSelf()
+  // 世界模型 v2：“自己”那一项用通用短时预测代替速度外推（docs/engine/WORLD_MODEL_V2.md，门槛 G2）
+  futureSelfRef.current ??= new FutureSelf({ forecaster: WM2_FORECASTER_WEIGHTS })
   /** 当前实际倍速 = 基础倍速 × 示范等你的系数 */
   const effectiveRateRef = useRef(playbackRate)
   const lastPaceAtRef = useRef(0)

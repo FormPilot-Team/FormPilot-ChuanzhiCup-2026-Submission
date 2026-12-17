@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PoseLandmark } from '../src/features/pose/types'
-import { bodyFrame, forecastAt, forecastFeatures, MotionForecaster, type ForecasterWeights } from '../src/features/worldModel/forecaster'
+import { bodyFrame, forecastAt, forecastFeatures, MotionForecaster } from '../src/features/worldModel/forecaster'
 import { WM2_FORECASTER_WEIGHTS } from '../src/features/worldModel/forecasterWeights'
 import { GAP_FILL_CONFIG, GapFiller } from '../src/features/worldModel/gapFill'
 import { FutureSelf } from '../src/features/worldModel/futureSelf'
