@@ -1,0 +1,110 @@
+{
+ "plan": "formpilot-personal-decision-plan-v1",
+ "split": "dev",
+ "label": "SIMULATION",
+ "persons": {
+  "heterogeneous": [
+   60000,
+   60199
+  ],
+  "typical": [
+   61000,
+   61199
+  ]
+ },
+ "v2": {
+  "heterogeneous": 139.84,
+  "typical": 140.11
+ },
+ "candidates": [
+  {
+   "strength": 2,
+   "heterogeneous": {
+    "cost": 134.51,
+    "vsV2": {
+     "mean": -5.323125,
+     "lo": -7.2525,
+     "hi": -3.44
+    },
+    "ece": 0.0329
+   },
+   "typical": {
+    "cost": 139.97,
+    "ratio": 0.999,
+    "vsV2": {
+     "mean": -0.13625,
+     "lo": -1.524375,
+     "hi": 1.26125
+    }
+   },
+   "eligible": true
+  },
+  {
+   "strength": 4,
+   "heterogeneous": {
+    "cost": 135.18,
+    "vsV2": {
+     "mean": -4.6575,
+     "lo": -6.478125,
+     "hi": -2.8275
+    },
+    "ece": 0.0273
+   },
+   "typical": {
+    "cost": 140.95,
+    "ratio": 1.006,
+    "vsV2": {
+     "mean": 0.838125,
+     "lo": -0.455,
+     "hi": 2.106875
+    }
+   },
+   "eligible": true
+  },
+  {
+   "strength": 8,
+   "heterogeneous": {
+    "cost": 135.21,
+    "vsV2": {
+     "mean": -4.624375,
+     "lo": -6.28,
+     "hi": -3.04625
+    },
+    "ece": 0.0256
+   },
+   "typical": {
+    "cost": 141.26,
+    "ratio": 1.0082,
+    "vsV2": {
+     "mean": 1.146875,
+     "lo": -0.100625,
+     "hi": 2.384375
+    }
+   },
+   "eligible": true
+  },
+  {
+   "strength": 16,
+   "heterogeneous": {
+    "cost": 136.56,
+    "vsV2": {
+     "mean": -3.275625,
+     "lo": -4.76625,
+     "hi": -1.730625
+    },
+    "ece": 0.0261
+   },
+   "typical": {
+    "cost": 140.29,
+    "ratio": 1.0013,
+    "vsV2": {
+     "mean": 0.180625,
+     "lo": -0.768125,
+     "hi": 1.0975
+    }
+   },
+   "eligible": true
+  }
+ ],
+ "chosenStrength": 2
+}
