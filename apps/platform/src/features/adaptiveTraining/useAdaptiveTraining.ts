@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { STUDENT_FUSION_WEIGHT, STUDENT_WEIGHTS } from './studentWeights'
 import { ruleBaseline } from './decisionPolicy'
 import { TrainingDecisionObserver, type DecisionObservation } from './TrainingDecisionObserver'
 import type { TrainingDecisionInput } from './protocol'
@@ -11,7 +12,10 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   const [input, setInput] = useState<TrainingDecisionInput>()
   useEffect(() => {
     const observer = new TrainingDecisionObserver()
-    const engine = new LocalAdaptiveDecisionEngine({ engine: PRODUCT_LOCAL_ENGINE })
+    const engine = new LocalAdaptiveDecisionEngine({
+      engine: PRODUCT_LOCAL_ENGINE,
+      ...(PRODUCT_USES_STUDENT ? { student: { model: STUDENT_WEIGHTS, weight: STUDENT_FUSION_WEIGHT } } : {}),
+    })
     const sample = () => {
       const next = observer.observe(latest.current, performance.now())
       setInput(next)

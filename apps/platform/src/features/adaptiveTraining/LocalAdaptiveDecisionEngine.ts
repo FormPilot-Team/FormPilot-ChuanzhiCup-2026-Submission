@@ -19,6 +19,11 @@ export type LocalEngineVersion = 'v1' | 'v2' | 'v2-shadow'
  * 改为 v2；回退只需改回 'v1' 或 'v2-shadow'。结果见 docs/adaptive-training/DECISION_ENGINE_V2.md。
  */
 export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
+/**
+ * 是否加载蒸馏学生（老师 gemini-decision-2，见 docs/adaptive-training/distill-plan.json）：
+ * 测试集 S1–S3 都通过才打开；否则保持 v2。
+ */
+export const PRODUCT_USES_STUDENT: boolean = false
 export interface LocalEngineOptions {
   /** v1 = 规则选策略；v2 = 用户状态模型选策略；v2-shadow = v1 选、v2 只估计 */
   engine?: LocalEngineVersion
