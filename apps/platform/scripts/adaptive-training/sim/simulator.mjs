@@ -4,6 +4,8 @@
 // 模拟用户对引擎显示的干预作出反应。同一个 seed 下两种引擎共用同一串随机数（逐秒哈希），便于配对比较。
 import { LocalAdaptiveDecisionEngine } from '../../../src/features/adaptiveTraining/LocalAdaptiveDecisionEngine.ts'
 import { TrainingDecisionObserver } from '../../../src/features/adaptiveTraining/TrainingDecisionObserver.ts'
+import { mergeEvidence } from '../../../src/features/adaptiveTraining/personalProfile.ts'
+import { USER_STATE_PARAMS } from '../../../src/features/adaptiveTraining/userStateModel.ts'
 
 export const NEEDS = ['FINE', 'TRANSIENT', 'CUE', 'SKILL', 'FATIGUE']
 export const RIGHT_ACTION = { FINE: 'CONTINUE_STANDARD', TRANSIENT: 'CONTINUE_STANDARD', CUE: 'SWITCH_CUE', SKILL: 'SHOW_DECOMPOSITION', FATIGUE: 'SUGGEST_PAUSE' }
@@ -51,7 +53,7 @@ function hashU(seed, t, channel) {
   return ((h >>> 0) + 0.5) / 4294967296
 }
 const normal = (seed, t, channel) => Math.sqrt(-2 * Math.log(hashU(seed, t, channel))) * Math.cos(2 * Math.PI * hashU(seed, t, channel + 1))
-const CH = { exercise: 1, base: 2, period: 3, drop: 4, type: 10, code: 11, fine: 12, resolve: 20, observe: 21, spurious: 22, spuriousCode: 23, severity: 24, score: 25, pose: 27, accept: 28 }
+const CH = { exercise: 1, base: 2, period: 3, drop: 4, type: 10, code: 11, fine: 12, resolve: 20, observe: 21, spurious: 22, spuriousCode: 23, severity: 24, score: 25, pose: 27, accept: 28, person: 40 }
 
 const ACTION_DELAY_WINDOW = 3 // 最近 3 秒内显示过的干预，用户算“正在接受”
 
@@ -199,7 +201,48 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
   }
   if (episodes.length && episodes.at(-1).end === null) episodes.at(-1).end = variant.seconds
   const cost = issueSeconds + 10 * wrongInterventions + 20 * wrongPauses
-  return { seed, exerciseId, cost, issueSeconds, wrongInterventions, wrongByNeed, wrongPauses, pauses, episodes, calibration, timeline: timeline.join(' ') }
+  return { seed, exerciseId, cost, issueSeconds, wrongInterventions, wrongByNeed, wrongPauses, pauses, episodes, calibration, timeline: timeline.join(' '),
+    personalEvidence: engine.takePersonalEvidence(true) }
+}
+
+/**
+ * 因人而异（SIMULATION）：每个模拟的人有自己的问题比例（偶发 / 需要换说法 / 需要分解），疲劳份额不变。
+ * 个人比例 = softmax(log 全体比例 + spread × 标准正态)，spread = 0 即“典型的人”，与全体完全相同。
+ * 这是我们设定的“人与人不同”的方式，不是测出来的。
+ */
+export function personalMix(userSeed, variant = NOMINAL, spread = 0.8) {
+  const keys = ['TRANSIENT', 'CUE', 'SKILL']
+  const total = keys.reduce((a, k) => a + variant.mix[k], 0)
+  const logits = keys.map((k, i) => Math.log(variant.mix[k] / total) + spread * normal(userSeed, 0, CH.person + 2 * i))
+  const max = Math.max(...logits)
+  const w = logits.map((l) => Math.exp(l - max))
+  const sum = w.reduce((a, b) => a + b, 0)
+  return { ...Object.fromEntries(keys.map((k, i) => [k, total * w[i] / sum])), FATIGUE: variant.mix.FATIGUE }
+}
+
+/**
+ * 同一个人连续练 sessions 次。policy：
+ *   v2       不个人化
+ *   personal 每次训练结束把引擎的问题段计数并入画像，下次训练用它（strength 见 personalProfile.ts）
+ *   oracle   直接用这个人真实的比例当先验（只作上限参考，产品里做不到）
+ * 第 k 次训练的种子 = userSeed × 16 + k；三种策略共用同一串随机数。
+ */
+export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread = 0.8, policy = 'v2', strength = 6 } = {}) {
+  const mix = personalMix(userSeed, variant, spread)
+  const personVariant = { ...variant, mix }
+  const tcs = mix.TRANSIENT + mix.CUE + mix.SKILL
+  const oracleParams = { ...USER_STATE_PARAMS, onsetPrior: { TRANSIENT: mix.TRANSIENT / tcs, CUE: mix.CUE / tcs, SKILL: mix.SKILL / tcs } }
+  let profile = null
+  const results = []
+  for (let k = 0; k < sessions; k += 1) {
+    const options = policy === 'personal' ? { engine: 'v2', personal: { profile, strength } }
+      : policy === 'oracle' ? { engine: 'v2', userStateParams: oracleParams }
+      : { engine: 'v2' }
+    const run = simulateSession(userSeed * 16 + k, personVariant, options)
+    if (policy === 'personal') profile = mergeEvidence(profile, run.personalEvidence)
+    results.push(run)
+  }
+  return { userSeed, mix, profile, sessions: results }
 }
 
 export function ece(pairs, bins = 10) {

@@ -78,6 +78,8 @@ export interface UserStateEstimate {
   abstained: boolean
   /** 隐状态分布（工程标签，非医学判断） */
   userState: Record<'FINE' | 'TRANSIENT' | 'CUE' | 'SKILL' | 'FATIGUE', number>
+  /** 因人而异：已按这台设备上累计的问题段（软计数）调整了“问题刚出现时更像哪一类”的先验 */
+  personal?: { episodes: number; onsetPrior: { TRANSIENT: number; CUE: number; SKILL: number } }
 }
 export interface TrainingDecision {
   strategy: InterventionStrategy

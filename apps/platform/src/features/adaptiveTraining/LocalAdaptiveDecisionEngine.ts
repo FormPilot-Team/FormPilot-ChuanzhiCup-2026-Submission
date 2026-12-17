@@ -1,6 +1,7 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
-import { USER_STATE_PARAMS, UserStateFilter, type UserStateParams } from './userStateModel.ts'
+import { USER_STATE_PARAMS, UserStateFilter, type PersonalEvidence, type UserStateParams } from './userStateModel.ts'
 import { fuseStudent, studentProbabilities, type DecisionContext, type StudentFusionMode, type StudentWeights } from './teacherStudent.ts'
+import { personalParams, profileEpisodes, type PersonalProfile } from './personalProfile.ts'
 
 export const LOCAL_POLICY = {
   windowMs: 30000, sampleMs: 1000, evaluationMs: 2000, warmupSamples: 4,
@@ -24,11 +25,21 @@ export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
  * 第二轮（distill-r2-plan.json，学生只选干预种类）测试集门槛全部通过才打开，用 studentFusion.ts 的方式与权重；否则保持 v2。
  */
 export const PRODUCT_USES_STUDENT: boolean = false
+/**
+ * 是否“因人而异”：训练结束时把本次的问题段记录存进本机画像，下次训练用它调整先验（见 personalProfile.ts、
+ * docs/adaptive-training/personal-plan.json）。测试集 P1–P6 都通过才打开；否则保持 v2。
+ */
+export const PRODUCT_PERSONALIZES: boolean = false
 export interface LocalEngineOptions {
   /** v1 = 规则选策略；v2 = 用户状态模型选策略；v2-shadow = v1 选、v2 只估计 */
   engine?: LocalEngineVersion
   userStateParams?: Readonly<UserStateParams>
   policy?: Partial<UserStatePolicy>
+  /**
+   * 因人而异：这台设备上的个人问题画像与先验强度（见 personalProfile.ts）。只在 v2 / v2-shadow 下生效；
+   * profile 为空时与 v2 完全相同。同时给了 userStateParams 时，以其为全体先验再个人化。
+   */
+  personal?: { profile: PersonalProfile | null; strength: number }
   /** 蒸馏出的学生模型、融合权重（0 = 不用）与参与方式（默认 full）；只在 v2 / v2-shadow 下生效 */
   student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
 }
@@ -87,11 +98,14 @@ export class LocalAdaptiveDecisionEngine {
   private estimate?: UserStateEstimate
   private context?: DecisionContext
   private readonly student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
+  private readonly personalEpisodes: number
 
   constructor(options: LocalEngineOptions = {}) {
     this.version = options.engine ?? 'v1'
     this.policy = { ...USER_STATE_POLICY, ...options.policy }
-    if (this.version !== 'v1') this.filter = new UserStateFilter(options.userStateParams ?? USER_STATE_PARAMS)
+    const population = options.userStateParams ?? USER_STATE_PARAMS
+    if (this.version !== 'v1') this.filter = new UserStateFilter(options.personal ? personalParams(options.personal.profile, options.personal.strength, population) : population)
+    this.personalEpisodes = options.personal ? profileEpisodes(options.personal.profile) : 0
     if (options.student && options.student.weight > 0) this.student = options.student
   }
 
@@ -244,7 +258,15 @@ export class LocalAdaptiveDecisionEngine {
     let probabilities = filter.strategyProbabilities()
     if (this.student && this.context) probabilities = fuseStudent(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight, this.student.mode)
     const confidence = Math.max(...STRATEGIES.map(s => probabilities[s]))
-    this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state } }
+    this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state },
+      ...(this.personalEpisodes > 0 ? { personal: { episodes: this.personalEpisodes, onsetPrior: { ...filter.params.onsetPrior } } } : {}) }
+  }
+  /**
+   * 因人而异：取走本次训练累计的问题段软计数（取后清零），由调用方合并进个人画像。
+   * includeOpen = 训练结束时，还没结束的那段也按当前判断计入。v1 没有用户状态模型，返回 null。
+   */
+  takePersonalEvidence(includeOpen = false): PersonalEvidence | null {
+    return this.filter ? this.filter.takeEvidence(includeOpen) : null
   }
   /** 最近一次采样时的决策情境（给蒸馏用；没有跟踪中的问题时为 undefined） */
   decisionContext(): DecisionContext | undefined {

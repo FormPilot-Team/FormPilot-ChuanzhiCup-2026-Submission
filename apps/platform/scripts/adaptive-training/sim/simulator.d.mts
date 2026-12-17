@@ -1,5 +1,7 @@
 import type { InterventionStrategy } from '../../../src/features/adaptiveTraining/protocol.ts'
 import type { LocalEngineOptions } from '../../../src/features/adaptiveTraining/LocalAdaptiveDecisionEngine.ts'
+import type { PersonalEvidence } from '../../../src/features/adaptiveTraining/userStateModel.ts'
+import type { PersonalProfile } from '../../../src/features/adaptiveTraining/personalProfile.ts'
 
 export type Need = 'FINE' | 'TRANSIENT' | 'CUE' | 'SKILL' | 'FATIGUE'
 export const NEEDS: Need[]
@@ -25,7 +27,11 @@ export interface SimSession {
   episodes: SimEpisode[]
   calibration: Array<[number, 0 | 1, Need, InterventionStrategy]>
   timeline: string
+  personalEvidence: PersonalEvidence | null
 }
+export function personalMix(userSeed: number, variant?: SimVariant, spread?: number): SimVariant['mix']
+export interface SimUser { userSeed: number; mix: SimVariant['mix']; profile: PersonalProfile | null; sessions: SimSession[] }
+export function simulateUser(userSeed: number, variant?: SimVariant, options?: { sessions?: number; spread?: number; policy?: 'v2' | 'personal' | 'oracle'; strength?: number }): SimUser
 export function simulateSession(seed: number, variant?: SimVariant, engineOptions?: LocalEngineOptions, onSecond?: (info: { t: number; need: Need; paused: boolean; decision: unknown; engine: unknown; exerciseId: string; code: string | undefined }) => void): SimSession
 export function ece(pairs: Array<[number, number, ...unknown[]]>, bins?: number): number | null
 export function reliabilityTable(pairs: Array<[number, number, ...unknown[]]>, bins?: number): Array<{ bin: string; n: number; meanProbability: number | null; hitRate: number | null }>

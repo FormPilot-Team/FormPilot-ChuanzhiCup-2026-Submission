@@ -1,0 +1,40 @@
+{
+ "id": "formpilot-personal-decision-plan-v1",
+ "frozen": "2026-12-17, before any dev or test run",
+ "label": "SIMULATION",
+ "goal": "decision engine v2 uses one population prior for what a new problem is likely to be (transient / needs another cue / needs decomposition). Learn each person's own mix on the device, across sessions, so the first guidance fits that person.",
+ "method": {
+  "record": "each problem episode (P(problem) >= 0.5 until P(fine) >= 0.9, or session end / issue change) leaves 4 numbers: the relative likelihood of the 3 types for that episode (posterior at resolution divided by the session's onset prior) and its non-fatigue weight. Last 200 episodes kept in localStorage; nothing else (no frames, keypoints, scores, exercise names or times).",
+  "estimate": "EM over all kept episodes with a Dirichlet prior of `strength` episodes at the reference shares; onset prior = population prior x person shares / reference shares (so no records, or a typical person, gives exactly v2)",
+  "reference": "shares a typical person's episodes get, calibrated on separate persons 50000-50199 (spread 0, 8 sessions each): personalReference.ts, committed with this plan",
+  "unchanged": "selection rule, thresholds, guards, cooldowns, safety fallbacks; fatigue prior is not personalised",
+  "updates": "between sessions only (the profile is fixed during a session)"
+ },
+ "persons": {
+  "model": "person mix over transient / cue / skill = softmax(log population mix + spread x N(0,1)); fatigue share unchanged. This is our assumption of how people differ, not a measurement",
+  "spread": "0.8 = heterogeneous (main); 0 = typical (harm check); 0.4 = mild (report only)",
+  "sessions": "8 per person, session seed = person x 16 + k, all policies share the random streams",
+  "developmentSeeds": "persons 900000-910099 were used while building the method (disclosed); not used below"
+ },
+ "candidates": "strength in {2, 4, 8, 16}",
+ "selection": {
+  "dev": "persons 60000-60199 spread 0.8 nominal; typical persons 61000-61199 spread 0 nominal",
+  "rule": "lowest heterogeneous dev cost (mean per session over 8 sessions) among strengths whose typical-person cost is <= 1.02 x v2; must also be below v2's heterogeneous dev cost, otherwise not used"
+ },
+ "test": {
+  "runOnce": true,
+  "persons": "heterogeneous nominal 70000-70399; typical 71000-71399; heterogeneous noisy / slow / mix 72000-72399; mild (report only) 73000-73399",
+  "policies": "v2, personal (selected strength), oracle (the person's true mix as prior; report-only upper bound)"
+ },
+ "gates": {
+  "P1_outcome": "heterogeneous nominal: personal - v2 per-person mean cost, paired bootstrap 95% CI upper < 0",
+  "P2_typical": "typical persons: personal cost <= 1.02 x v2",
+  "P3_misspecified": "heterogeneous noisy / slow / mix: personal cost <= 1.05 x v2 each",
+  "P4_calibration": "ECE <= 0.10 (heterogeneous nominal)",
+  "P5_fatigue": "heterogeneous nominal FATIGUE episodes: reached-right share >= v2 - 0.02 and median time to it <= v2 + 2 s",
+  "P6_rules": "empty profile = v2 exactly on all 25 retained scenarios; safety fallbacks unchanged with a learned profile (tests)",
+  "report": "oracle gap, mild spread, cost by session index, prior error vs true mix"
+ },
+ "shipRule": "the product stores and uses the profile (PRODUCT_PERSONALIZES = true) only if P1-P6 pass; otherwise it stays on plain v2 and the result is reported",
+ "cost": "issueSeconds + 10 x wrong interventions + 20 x wrong pauses (as decision v2)"
+}

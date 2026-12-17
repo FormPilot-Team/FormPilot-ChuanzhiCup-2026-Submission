@@ -109,6 +109,61 @@ const STRATEGY_OF: Record<UserState, InterventionStrategy> = {
   FINE: 'CONTINUE_STANDARD', TRANSIENT: 'CONTINUE_STANDARD', CUE: 'SWITCH_CUE', SKILL: 'SHOW_DECOMPOSITION', FATIGUE: 'SUGGEST_PAUSE',
 }
 
+/**
+ * 因人而异：一段问题（从“有问题的概率过半”到“没事”的概率回到 EPISODE_CLOSE，或训练结束 / 换问题）留下的记录：
+ * [偶发, 需要换说法, 需要分解] 三类各自对这段经历的相对似然（和为 1，已除去当时用的先验），以及这段不是疲劳的权重。
+ * 只存似然而不存“按当时先验算出的归类”，这样以后能用全部记录重新估计这个人的比例，早期记录不会一直被全体先验拉向平均。
+ */
+export type PersonalEpisode = readonly [transient: number, cue: number, skill: number, weight: number]
+export interface PersonalEvidence { episodes: PersonalEpisode[] }
+export const EPISODE_OPEN = 0.5
+export const EPISODE_CLOSE = 0.9
+export type PersonalShares = { TRANSIENT: number; CUE: number; SKILL: number }
+const PERSONAL_TYPES = ['TRANSIENT', 'CUE', 'SKILL'] as const
+
+/**
+ * 由问题段记录估计这个人被计成三类的比例（EM，狄利克雷先验：strength 段典型比例 reference）。没有记录时返回 reference。
+ */
+export function estimatePersonalShares(episodes: readonly PersonalEpisode[], strength: number, reference: Readonly<PersonalShares>): PersonalShares {
+  const refTotal = PERSONAL_TYPES.reduce((a, k) => a + reference[k], 0)
+  const ref = PERSONAL_TYPES.map((k) => reference[k] / refTotal)
+  const n = episodes.reduce((a, e) => a + e[3], 0)
+  let w = [...ref]
+  if (n > 0) {
+    for (let iter = 0; iter < 200; iter += 1) {
+      const c = [0, 0, 0]
+      for (const e of episodes) {
+        const z = w[0] * e[0] + w[1] * e[1] + w[2] * e[2]
+        if (!(z > 0)) continue
+        for (let k = 0; k < 3; k += 1) c[k] += e[3] * w[k] * e[k] / z
+      }
+      const next = c.map((ck, k) => (strength * ref[k] + ck) / (strength + n))
+      const change = Math.abs(next[0] - w[0]) + Math.abs(next[1] - w[1]) + Math.abs(next[2] - w[2])
+      w = next
+      if (change < 1e-9) break
+    }
+  }
+  return { TRANSIENT: w[0], CUE: w[1], SKILL: w[2] }
+}
+
+/**
+ * 这个人的问题刚出现时的先验 ∝ 全体先验 × 个人计数比例 / 典型的人的计数比例（reference）。
+ * 除以 reference 是为了抵消计数本身的偏差（很短的偶发问题常常还没确认就好了，会被漏计）：
+ * 没有记录、或与典型的人一样时，就是全体先验。reference 缺省 = 全体先验（不纠偏）。
+ */
+export function personalOnsetPrior(
+  population: UserStateParams['onsetPrior'], episodes: readonly PersonalEpisode[], strength: number, reference?: Readonly<PersonalShares>,
+): UserStateParams['onsetPrior'] {
+  const total = PERSONAL_TYPES.reduce((a, k) => a + population[k], 0)
+  if (!episodes.length || !(total > 0)) return { ...population }
+  const ref = reference ?? population
+  const refTotal = PERSONAL_TYPES.reduce((a, k) => a + ref[k], 0)
+  const shares = estimatePersonalShares(episodes, strength, ref)
+  const raw = PERSONAL_TYPES.map((k) => population[k] * shares[k] / (ref[k] / refTotal))
+  const sum = raw.reduce((a, b) => a + b, 0)
+  return { TRANSIENT: total * raw[0] / sum, CUE: total * raw[1] / sum, SKILL: total * raw[2] / sum }
+}
+
 function normalize(belief: Belief): Belief {
   const total = USER_STATES.reduce((sum, s) => sum + belief[s], 0)
   if (!(total > 0) || !Number.isFinite(total)) return { FINE: 1, TRANSIENT: 0, CUE: 0, SKILL: 0, FATIGUE: 0 }
@@ -117,11 +172,45 @@ function normalize(belief: Belief): Belief {
 
 export class UserStateFilter {
   private belief: Belief = { FINE: 1, TRANSIENT: 0, CUE: 0, SKILL: 0, FATIGUE: 0 }
+  private episodeOpen = false
+  private evidence: PersonalEpisode[] = []
 
   constructor(readonly params: Readonly<UserStateParams> = USER_STATE_PARAMS) {}
 
   reset(): void {
+    this.closeOpenEpisode()
     this.belief = { FINE: 1, TRANSIENT: 0, CUE: 0, SKILL: 0, FATIGUE: 0 }
+  }
+
+  /**
+   * 取走本次累计的问题段软计数并清零。includeOpen：还没结束的那段也按当前判断计入（训练结束时用）。
+   * 一段问题按“它更像哪一类”分摊；分给疲劳的部分不计入（疲劳另有时长先验）。
+   */
+  takeEvidence(includeOpen = false): PersonalEvidence {
+    if (includeOpen) this.closeOpenEpisode()
+    const episodes = this.evidence
+    this.evidence = []
+    return { episodes }
+  }
+
+  /** weights = 这段经历归到各类的后验（含当时的先验）；除以当时的先验得到相对似然 */
+  private addEpisode(weights: Record<'TRANSIENT' | 'CUE' | 'SKILL' | 'FATIGUE', number>): void {
+    const total = weights.TRANSIENT + weights.CUE + weights.SKILL + weights.FATIGUE
+    const tcs = weights.TRANSIENT + weights.CUE + weights.SKILL
+    if (!(total > 0) || !(tcs > 0)) return
+    const prior = this.params.onsetPrior
+    const ratio = PERSONAL_TYPES.map((k) => prior[k] > 0 ? weights[k] / prior[k] : 0)
+    const z = ratio[0] + ratio[1] + ratio[2]
+    if (!(z > 0)) return
+    this.evidence.push([ratio[0] / z, ratio[1] / z, ratio[2] / z, tcs / total])
+  }
+
+  /** 问题没有好转就结束（换了问题、训练结束）：按当前判断分摊 */
+  private closeOpenEpisode(): void {
+    if (!this.episodeOpen) return
+    this.episodeOpen = false
+    const b = this.belief
+    this.addEpisode({ TRANSIENT: b.TRANSIENT, CUE: b.CUE, SKILL: b.SKILL, FATIGUE: b.FATIGUE })
   }
 
   get state(): Readonly<Belief> {
@@ -142,6 +231,7 @@ export class UserStateFilter {
    */
   startIssue(priorPrompts = 0, activeSeconds = 0): void {
     this.reset()
+    this.episodeOpen = false
     const seconds = Math.min(60, Math.max(0, priorPrompts - 1) * this.params.promptSeconds)
     for (let k = 0; k < seconds; k += 1) {
       this.step({ issuePresent: true, scoreLow: null, slowReps: null, corrected: false, prompts: 0, applied: 'CONTINUE_STANDARD', appliedSeconds: 0, dt: 1 }, activeSeconds)
@@ -157,9 +247,12 @@ export class UserStateFilter {
   step(obs: UserStateObservation, activeSeconds: number): void {
     const p = this.params
     const dt = Math.min(3, Math.max(0, obs.dt))
+    const before = this.belief
+    const effective = obs.appliedSeconds >= p.actionDelaySeconds ? obs.applied : 'CONTINUE_STANDARD'
+    const rate = (h: number) => 1 - (1 - h) ** dt
+    /** 归因用：至少按 1 秒计，dt = 0 时也能比较各类好转的速度 */
+    const resolveRate = (h: number) => 1 - (1 - h) ** Math.max(dt, 1)
     if (dt > 0) {
-      const effective = obs.appliedSeconds >= p.actionDelaySeconds ? obs.applied : 'CONTINUE_STANDARD'
-      const rate = (h: number) => 1 - (1 - h) ** dt
       const b = this.belief
       const toFine = {
         TRANSIENT: b.TRANSIENT * rate(p.resolve.TRANSIENT),
@@ -188,6 +281,18 @@ export class UserStateFilter {
     windowed(p.corrected, obs.corrected, true)
     windowed(p.persistent, obs.prompts >= p.persistentPrompts, true)
     this.belief = normalize(Object.fromEntries(USER_STATES.map((s) => [s, this.belief[s] * terms.reduce((acc, f) => acc * f(s), 1)])) as Belief)
+    // 问题段：有问题的概率过半算开始；“没事”回到 EPISODE_CLOSE 算好转结束，
+    // 按“结束前各类的可能 × 当前干预下各类好转的速度”判断是哪一类好转了
+    if (!this.episodeOpen && 1 - this.belief.FINE >= EPISODE_OPEN) this.episodeOpen = true
+    else if (this.episodeOpen && this.belief.FINE >= EPISODE_CLOSE) {
+      this.episodeOpen = false
+      this.addEpisode({
+        TRANSIENT: before.TRANSIENT * resolveRate(p.resolve.TRANSIENT),
+        CUE: before.CUE * resolveRate(p.resolve.CUE[effective]),
+        SKILL: before.SKILL * resolveRate(p.resolve.SKILL[effective]),
+        FATIGUE: before.FATIGUE * resolveRate(p.resolve.FATIGUE[effective]),
+      })
+    }
   }
 
   /** 每种干预“合适”的概率（温度校正后），和为 1 */
