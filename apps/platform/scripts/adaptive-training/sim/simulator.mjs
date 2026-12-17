@@ -59,7 +59,7 @@ const ACTION_DELAY_WINDOW = 3 // 最近 3 秒内显示过的干预，用户算�
  * 跑一节 300 秒的模拟训练。
  * engineOptions：传给 LocalAdaptiveDecisionEngine，例如 { engine: 'v1' } / { engine: 'v2' }
  */
-export function simulateSession(seed, variant = NOMINAL, engineOptions = {}) {
+export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onSecond = undefined) {
   const engine = new LocalAdaptiveDecisionEngine(engineOptions)
   const observer = new TrainingDecisionObserver()
   const exerciseId = EXERCISE_IDS[Math.floor(hashU(seed, 0, CH.exercise) * EXERCISE_IDS.length)]
@@ -169,6 +169,7 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}) {
     }, t * 1000)
     const decision = engine.decide(input, t * 1000)
     const strategy = decision.strategy
+    onSecond?.({ t, need, paused, decision, engine, exerciseId, code })
 
     // 记账
     if (need !== 'FINE' && !paused) issueSeconds += 1

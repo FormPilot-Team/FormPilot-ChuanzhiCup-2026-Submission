@@ -1,5 +1,6 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
 import { USER_STATE_PARAMS, UserStateFilter, type UserStateParams } from './userStateModel.ts'
+import { fuseProbabilities, studentProbabilities, type DecisionContext, type StudentWeights } from './teacherStudent.ts'
 
 export const LOCAL_POLICY = {
   windowMs: 30000, sampleMs: 1000, evaluationMs: 2000, warmupSamples: 4,
@@ -23,6 +24,8 @@ export interface LocalEngineOptions {
   engine?: LocalEngineVersion
   userStateParams?: Readonly<UserStateParams>
   policy?: Partial<UserStatePolicy>
+  /** 蒸馏出的学生模型与融合权重（0 = 不用）；只在 v2 / v2-shadow 下生效 */
+  student?: { model: StudentWeights; weight: number }
 }
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
 const mean = (values: number[]) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
@@ -77,11 +80,14 @@ export class LocalAdaptiveDecisionEngine {
   private lastReps = 0
   private pausedSince?: number
   private estimate?: UserStateEstimate
+  private context?: DecisionContext
+  private readonly student?: { model: StudentWeights; weight: number }
 
   constructor(options: LocalEngineOptions = {}) {
     this.version = options.engine ?? 'v1'
     this.policy = { ...USER_STATE_POLICY, ...options.policy }
     if (this.version !== 'v1') this.filter = new UserStateFilter(options.userStateParams ?? USER_STATE_PARAMS)
+    if (options.student && options.student.weight > 0) this.student = options.student
   }
 
   reset(): void {
@@ -90,7 +96,7 @@ export class LocalAdaptiveDecisionEngine {
     this.activeMs = 0; this.previousActive = false; this.selected = 'CONTINUE_STANDARD'; this.selectedAt = 0
     this.activations.clear(); this.failures.clear(); this.intervention = undefined; this.lastDecision = undefined
     this.filter?.reset(); this.filterActiveMs = 0; this.scoreBaseline = undefined; this.repTimes = []; this.repBaselineMs = undefined; this.lastReps = 0
-    this.pausedSince = undefined; this.estimate = undefined
+    this.pausedSince = undefined; this.estimate = undefined; this.context = undefined
   }
 
   decide(summary: TrainingDecisionInput, now = performance.now()): TrainingDecision {
@@ -128,7 +134,7 @@ export class LocalAdaptiveDecisionEngine {
       this.filterActiveMs = this.activeMs
     }
     const features = this.features(input, now)
-    if (this.filter) this.observeUserState(input, valid, sampled, now)
+    if (this.filter) this.observeUserState(input, features, valid, sampled, now)
     if (safeReason) {
       this.selected = 'CONTINUE_STANDARD'; this.intervention = undefined
       return this.result(features, [safeReason], 'safety', true, started)
@@ -199,7 +205,7 @@ export class LocalAdaptiveDecisionEngine {
   }
 
   /** 每个新的 1 Hz 有效样本推进一次用户状态模型 */
-  private observeUserState(input: TrainingDecisionInput, valid: boolean, sampled: boolean, now: number): void {
+  private observeUserState(input: TrainingDecisionInput, f: LocalDecisionFeatures, valid: boolean, sampled: boolean, now: number): void {
     const filter = this.filter!
     if (!valid) {
       if (input.trainingState === 'PAUSED') this.pausedSince ??= now
@@ -229,12 +235,42 @@ export class LocalAdaptiveDecisionEngine {
       }, input.history.activeSeconds ?? input.elapsedSeconds)
     }
     this.filterActiveMs = this.activeMs
-    const probabilities = filter.strategyProbabilities()
+    this.context = this.memoryIssue === undefined ? undefined : this.buildContext(input, f, code)
+    let probabilities = filter.strategyProbabilities()
+    if (this.student && this.context) probabilities = fuseProbabilities(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight)
     const confidence = Math.max(...STRATEGIES.map(s => probabilities[s]))
     this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state } }
   }
+  /** 最近一次采样时的决策情境（给蒸馏用；没有跟踪中的问题时为 undefined） */
+  decisionContext(): DecisionContext | undefined {
+    return this.context
+  }
+  private buildContext(input: TrainingDecisionInput, f: LocalDecisionFeatures, code: ErrorCode | undefined): DecisionContext {
+    const since = (s: InterventionStrategy) => {
+      const at = this.activations.get(s)
+      return at === undefined ? null : (this.activeMs - at) / 1000
+    }
+    return {
+      activeSeconds: input.history.activeSeconds ?? input.elapsedSeconds,
+      issuePresent: code !== undefined && code === this.memoryIssue,
+      errorFrequency: f.errorFrequency,
+      errorSeconds: f.errorDurationSeconds,
+      prompts: input.consecutiveErrors,
+      corrected: input.feedbackResponse === 'corrected',
+      scoreDrop: input.score === null || this.scoreBaseline === undefined ? null : this.scoreBaseline - input.score,
+      tempoRatio: this.tempoRatio(),
+      shown: this.selected,
+      shownSeconds: this.selected === 'CONTINUE_STANDARD' ? 0 : (this.activeMs - this.selectedAt) / 1000,
+      tried: { SWITCH_CUE: since('SWITCH_CUE'), SHOW_DECOMPOSITION: since('SHOW_DECOMPOSITION'), SUGGEST_PAUSE: since('SUGGEST_PAUSE') },
+      restAllowed: guardLocalStrategy(input, 'SUGGEST_PAUSE') === 'SUGGEST_PAUSE',
+    }
+  }
   /** 动作节奏：最近 3 次动作间隔的平均（或正在进行的这一次，取更久的）比本练习开头 4 次间隔的中位数慢 slowRepsRatio 倍以上 */
   private slowReps(): boolean | null {
+    const ratio = this.tempoRatio()
+    return ratio === null ? null : ratio >= this.policy.slowRepsRatio
+  }
+  private tempoRatio(): number | null {
     const times = this.repTimes
     if (this.repBaselineMs === undefined && times.length >= 5) {
       const early = times.slice(1, 5).map((t, i) => t - times[i]).sort((a, b) => a - b)
@@ -243,7 +279,7 @@ export class LocalAdaptiveDecisionEngine {
     if (this.repBaselineMs === undefined || !(this.repBaselineMs > 0) || times.length < 4) return null
     const gaps = times.slice(-4).slice(1).map((t, i) => t - times.slice(-4)[i])
     const current = Math.max(mean(gaps)!, this.activeMs - times.at(-1)!)
-    return current >= this.repBaselineMs * this.policy.slowRepsRatio
+    return current / this.repBaselineMs
   }
   private emptyFeatures(): LocalDecisionFeatures {
     return { windowSeconds: 30, reliableSamples: 0, poseReliability: 0, qualityScore: null, errorFrequency: 0,

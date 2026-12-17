@@ -26,7 +26,7 @@ export interface SimSession {
   calibration: Array<[number, 0 | 1, Need, InterventionStrategy]>
   timeline: string
 }
-export function simulateSession(seed: number, variant?: SimVariant, engineOptions?: LocalEngineOptions): SimSession
+export function simulateSession(seed: number, variant?: SimVariant, engineOptions?: LocalEngineOptions, onSecond?: (info: { t: number; need: Need; paused: boolean; decision: unknown; engine: unknown; exerciseId: string; code: string | undefined }) => void): SimSession
 export function ece(pairs: Array<[number, number, ...unknown[]]>, bins?: number): number | null
 export function reliabilityTable(pairs: Array<[number, number, ...unknown[]]>, bins?: number): Array<{ bin: string; n: number; meanProbability: number | null; hitRate: number | null }>
 export function pairedCi(a: number[], b: number[], resamples?: number, seed?: number): { mean: number; lo: number; hi: number }
