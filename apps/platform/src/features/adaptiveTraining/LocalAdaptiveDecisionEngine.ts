@@ -27,9 +27,10 @@ export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
 export const PRODUCT_USES_STUDENT: boolean = false
 /**
  * 是否“因人而异”：训练结束时把本次的问题段记录存进本机画像，下次训练用它调整先验（见 personalProfile.ts、
- * docs/adaptive-training/personal-plan.json）。测试集 P1–P6 都通过才打开；否则保持 v2。
+ * docs/adaptive-training/personal-plan.json）。测试集 P1–P6 都通过才打开（2026-12-17 一次性测试全部通过，
+ * 见 personal-test.json）。仍是模拟评测，未经真人验证。
  */
-export const PRODUCT_PERSONALIZES: boolean = false
+export const PRODUCT_PERSONALIZES: boolean = true
 export interface LocalEngineOptions {
   /** v1 = 规则选策略；v2 = 用户状态模型选策略；v2-shadow = v1 选、v2 只估计 */
   engine?: LocalEngineVersion

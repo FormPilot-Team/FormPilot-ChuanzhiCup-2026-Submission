@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { loadPersonalProfile, mergeEvidence, savePersonalProfile } from './personalProfile'
+import { PERSONAL_STRENGTH } from './personalSettings'
 import { STUDENT_WEIGHTS } from './studentWeights'
 import { STUDENT_FUSION } from './studentFusion'
 import { ruleBaseline } from './decisionPolicy'
@@ -13,10 +15,21 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   const [input, setInput] = useState<TrainingDecisionInput>()
   useEffect(() => {
     const observer = new TrainingDecisionObserver()
+    // 因人而异：开始时读本机画像，训练结束（离开页面或关闭标签页）时把本次的问题段记录合并回去，只记一次
+    const personalStrength = PRODUCT_PERSONALIZES ? PERSONAL_STRENGTH : null
     const engine = new LocalAdaptiveDecisionEngine({
       engine: PRODUCT_LOCAL_ENGINE,
       ...(PRODUCT_USES_STUDENT ? { student: { model: STUDENT_WEIGHTS, ...STUDENT_FUSION } } : {}),
+      ...(personalStrength !== null ? { personal: { profile: loadPersonalProfile(), strength: personalStrength } } : {}),
     })
+    let saved = false
+    const savePersonal = () => {
+      if (personalStrength === null || saved) return
+      saved = true
+      const merged = mergeEvidence(loadPersonalProfile(), engine.takePersonalEvidence(true))
+      if (merged) savePersonalProfile(merged)
+    }
+    window.addEventListener('pagehide', savePersonal)
     const sample = () => {
       const next = observer.observe(latest.current, performance.now())
       setInput(next)
@@ -24,7 +37,7 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
     }
     sample()
     const timer = setInterval(sample, 1000)
-    return () => { clearInterval(timer); engine.reset() }
+    return () => { clearInterval(timer); window.removeEventListener('pagehide', savePersonal); savePersonal(); engine.reset() }
   }, [])
   // Render-time guard also removes old interventions immediately on pose loss/pause, before the next 1 Hz sample.
   const currentInput = input ? {

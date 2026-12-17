@@ -4,7 +4,8 @@ import type { TrainingDecision, TrainingDecisionInput } from '../../features/ada
 import { ACTION_STEPS, ISSUE_LABELS, STRATEGY_LABELS, switchedCue } from '../../features/adaptiveTraining/localGuidance'
 import { DECISION_SCENARIOS } from '../../features/adaptiveTraining/scenarios'
 import { replayLocalScenario } from '../../features/adaptiveTraining/localScenarioReplay'
-import { PRODUCT_LOCAL_ENGINE } from '../../features/adaptiveTraining/LocalAdaptiveDecisionEngine'
+import { PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES } from '../../features/adaptiveTraining/LocalAdaptiveDecisionEngine'
+import { clearPersonalProfile } from '../../features/adaptiveTraining/personalProfile'
 import { STRATEGIES } from '../../features/adaptiveTraining/protocol'
 
 interface Props {
@@ -20,6 +21,7 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const params = new URLSearchParams(window.location.search)
   const demoEnabled = import.meta.env.DEV && (params.get('adaptiveDemo') === '1' || params.get('jevDemo') === '1')
   const [demoId, setDemoId] = useState('')
+  const [personalCleared, setPersonalCleared] = useState(false)
   const replay = useMemo(() => demoEnabled && demoId ? replayLocalScenario(demoId, { engine: PRODUCT_LOCAL_ENGINE }) : undefined, [demoEnabled, demoId])
   const shown = replay?.decision ?? decision
   const shownInput = replay?.input ?? input
@@ -82,6 +84,20 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
                 <p className="mt-1.5 text-pretty text-slate-400">
                   需要额外指导的估计 {percent(1 - model.probabilities.CONTINUE_STANDARD)} · 置信度 {percent(model.confidence)}{model.abstained ? ' · 本次弃权，保持常规反馈' : ''}
                 </p>
+                {PRODUCT_PERSONALIZES && !replay ? (
+                  <div className="mt-2 border-t border-white/10 pt-2" data-testid="decision-personal">
+                    <p className="text-pretty text-slate-300">
+                      {personalCleared ? '个人记录已清除，之后的训练重新开始记。'
+                        : model.personal ? `因人而异：已参考你在这台设备上的约 ${Math.round(model.personal.episodes)} 段纠错记录。你的问题刚出现时，目前按偶发 ${percent(model.personal.onsetPrior.TRANSIENT)}、需要换个说法 ${percent(model.personal.onsetPrior.CUE)}、需要分解练 ${percent(model.personal.onsetPrior.SKILL)} 来判断（粗略估计，会随训练变化）。`
+                        : '因人而异：还没有你的记录，先按大多数人的情况判断；每次训练结束后会记住你更常遇到哪类问题。'}
+                    </p>
+                    <p className="mt-1 text-pretty text-slate-400">只在本机保存每段纠错的几个数字，不保存画面或动作数据。</p>
+                    {!personalCleared && model.personal ? (
+                      <button type="button" className="mt-1.5 text-xs font-semibold text-sky-300 underline underline-offset-2 hover:text-sky-200" data-testid="decision-personal-clear"
+                        onClick={() => { clearPersonalProfile(); setPersonalCleared(true) }}>清除我的记录</button>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             ) : null}
             <p className="mt-1.5 text-pretty text-slate-400">{model?.mode === 'select' ? '规则策略分只作对照：' : ''}策略分用于比较候选，不是概率或模型置信度。</p>
