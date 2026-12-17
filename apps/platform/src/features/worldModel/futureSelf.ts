@@ -4,6 +4,7 @@ import {
   type FollowAlongMatch, type FollowAlongRegion, type PosePointLike,
 } from '../routines/followAlong/matcher'
 import type { ReferenceTrack } from '../routines/followAlong/referenceTrack'
+import { forecastAt, MotionForecaster, type ForecasterWeights } from './forecaster'
 import { PhaseTracker } from './phase'
 import { FUTURE_JOINTS, ReferenceFutureModel, referencePoseAt, type Point2 } from './referenceFuture'
 
@@ -50,9 +51,22 @@ export interface FutureSelfInput {
 
 const REGIONS: ReadonlyArray<FollowAlongRegion> = ['arms', 'torso', 'legs']
 
+export interface FutureSelfOptions {
+  /**
+   * 世界模型 v2 的通用短时预测。给了就用它代替“按当前速度外推”作为混合里的“自己”那一项；
+   * 预测器历史不够时仍退回速度外推。null = v1 行为。
+   */
+  forecaster?: ForecasterWeights | null
+}
+
 export class FutureSelf {
   private readonly phase = new PhaseTracker()
   private readonly model = new ReferenceFutureModel()
+  private readonly forecaster: MotionForecaster | null
+
+  constructor(options: FutureSelfOptions = {}) {
+    this.forecaster = options.forecaster ? new MotionForecaster(options.forecaster) : null
+  }
   private history: Array<{ at: number; points: Map<number, Point2> }> = []
   private riskSince = new Map<FollowAlongRegion, number>()
   private riskClearSince = new Map<FollowAlongRegion, number>()
@@ -61,6 +75,7 @@ export class FutureSelf {
 
   reset(): void {
     this.phase.reset()
+    this.forecaster?.reset()
     this.history = []
     this.riskSince.clear()
     this.riskClearSince.clear()
@@ -88,6 +103,8 @@ export class FutureSelf {
     }
     this.history.push({ at: input.now, points: current })
     while (this.history.length > 2 && input.now - this.history[1].at >= config.velocityWindowMs) this.history.shift()
+    this.forecaster?.observe(input.now, input.landmarks, input.aspect)
+    const learned = this.forecaster?.predict(input.aspect) ?? null
     const estimate = this.phase.estimate(input.now, input.fallbackTempo)
     if (!estimate) return null
     const futures = this.model.predict({
@@ -106,7 +123,8 @@ export class FutureSelf {
       const now = current.get(index)
       const before = base.points.get(index)
       const velocity = now && before && span > 0 ? { x: (now.x - before.x) / span, y: (now.y - before.y) / span } : { x: 0, y: 0 }
-      const own = now ? { x: now.x + velocity.x * extrapolate, y: now.y + velocity.y * extrapolate } : reference
+      const forecast = learned && forecastAt(learned, config.aheadMs, index)
+      const own = forecast ?? (now ? { x: now.x + velocity.x * extrapolate, y: now.y + velocity.y * extrapolate } : reference)
       points.set(index, { x: weight * reference.x + (1 - weight) * own.x, y: weight * reference.y + (1 - weight) * own.y })
     }
     const risks = this.updateRisks(input, future.phase, points)
