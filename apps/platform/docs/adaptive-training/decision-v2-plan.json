@@ -1,0 +1,35 @@
+{
+  "id": "formpilot-decision-v2-plan-v1",
+  "frozen": "2026-12-17, committed before any test-seed run of the new engine",
+  "purpose": "Local in-training decision engine v2: a latent user-state filter turns the existing 1 Hz training summary into a probability for each intervention (CONTINUE_STANDARD / SWITCH_CUE / SHOW_DECOMPOSITION / SUGGEST_PAUSE), a confidence, and an abstain flag. All existing safety guards (guardLocalStrategy, cooldowns, hold, pose/score validity) stay unchanged.",
+  "labels": "There are no human labels for in-training interventions. Evaluation is a closed-loop SIMULATION: simulated users have a hidden need (none / transient / cue not understood / movement not mastered / fatigue) and respond to the engine's choice. Results show how the engine behaves if users behave like the simulator, not real-world accuracy.",
+  "simulator": {
+    "file": "scripts/adaptive-training/sim/simulator.mjs",
+    "session": "300 s at 1 Hz, random exercise of the six, episodes of hidden needs separated by fine periods; the app's own correction prompts and recovery events are simulated and fed through TrainingDecisionObserver exactly as in the product",
+    "nominal": "the generator the filter's structure was designed against",
+    "misspecified": {
+      "noisy": "spurious error rate x3, score noise x2",
+      "slow": "transient issues resolve at half the rate, every intervention works at 0.6x",
+      "mix": "need mix shifted towards movement difficulty (skill 0.35, transient 0.30)"
+    }
+  },
+  "seeds": {
+    "dev": "0-299 nominal (all tuning and selection)",
+    "test": "10000-10399 nominal and 20000-20399 for each misspecified variant (run once, after the selected parameters are committed)"
+  },
+  "metrics": {
+    "cost": "per session: issue seconds + 10 x wrong interventions + 20 x wrong pauses (an intervention is wrong when it does not match the hidden need at that moment, including intervening on a transient issue)",
+    "wrongInterventions": "count per session",
+    "timeToRight": "seconds from episode start to the first matching intervention (cue / skill / fatigue episodes)",
+    "ece": "expected calibration error of the top-1 probability against the hidden need, 10 bins, seconds where the engine is not in a safety fallback",
+    "ci": "paired by seed; 95% bootstrap over sessions (2000 resamples)"
+  },
+  "gates": {
+    "D1_calibration": "ECE <= 0.10 on test nominal; otherwise the panel does not call the numbers probabilities",
+    "D2_outcome": "v2 cost lower than v1 on test nominal (CI upper < 0) and not worse than v1 by more than 5% on any misspecified variant",
+    "D3_nagging": "v2 wrong interventions per session lower than v1 on test nominal (CI upper < 0)",
+    "D4_rules": "the 25 retained scenario expectations and the safety unit tests pass unchanged"
+  },
+  "shipRule": "v2 becomes the product's selection only if D2, D3 and D4 pass; otherwise v1 keeps selecting and v2 is shown as a shadow estimate",
+  "notClaimed": ["no real-person validation", "no medical meaning: fatigue / skill are engineering labels for which intervention is likely to help", "no cloud model was called"]
+}

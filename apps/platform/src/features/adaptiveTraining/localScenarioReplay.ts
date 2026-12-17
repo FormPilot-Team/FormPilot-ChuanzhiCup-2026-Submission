@@ -1,4 +1,4 @@
-import { LocalAdaptiveDecisionEngine } from './LocalAdaptiveDecisionEngine.ts'
+import { LocalAdaptiveDecisionEngine, type LocalEngineOptions } from './LocalAdaptiveDecisionEngine.ts'
 import { DECISION_SCENARIOS, NORMAL_INPUT, type DecisionScenario } from './scenarios.ts'
 import type { TrainingDecisionInput, InterventionStrategy } from './protocol.ts'
 
@@ -38,11 +38,11 @@ export function buildLocalScenarioFrames(scenario: DecisionScenario): LocalScena
   return frames
 }
 
-export function replayLocalScenario(id: string) {
+export function replayLocalScenario(id: string, options: LocalEngineOptions = {}) {
   const scenario = DECISION_SCENARIOS.find(s => s.id === id)
   if (!scenario) throw new Error('Unknown local scenario')
   const frames = buildLocalScenarioFrames(scenario)
-  const engine = new LocalAdaptiveDecisionEngine()
+  const engine = new LocalAdaptiveDecisionEngine(options)
   const decisions = frames.map(frame => engine.decide(frame.input, frame.at))
   return { scenario, frames, decisions, input: frames.at(-1)!.input, decision: decisions.at(-1)! }
 }

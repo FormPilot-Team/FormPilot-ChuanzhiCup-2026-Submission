@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
 import { ruleBaseline } from './decisionPolicy'
 import { TrainingDecisionObserver, type DecisionObservation } from './TrainingDecisionObserver'
 import type { TrainingDecisionInput } from './protocol'
@@ -11,7 +11,7 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   const [input, setInput] = useState<TrainingDecisionInput>()
   useEffect(() => {
     const observer = new TrainingDecisionObserver()
-    const engine = new LocalAdaptiveDecisionEngine()
+    const engine = new LocalAdaptiveDecisionEngine({ engine: PRODUCT_LOCAL_ENGINE })
     const sample = () => {
       const next = observer.observe(latest.current, performance.now())
       setInput(next)

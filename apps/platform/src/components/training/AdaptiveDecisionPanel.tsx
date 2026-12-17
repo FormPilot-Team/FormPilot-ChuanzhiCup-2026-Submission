@@ -4,6 +4,7 @@ import type { TrainingDecision, TrainingDecisionInput } from '../../features/ada
 import { ACTION_STEPS, ISSUE_LABELS, STRATEGY_LABELS, switchedCue } from '../../features/adaptiveTraining/localGuidance'
 import { DECISION_SCENARIOS } from '../../features/adaptiveTraining/scenarios'
 import { replayLocalScenario } from '../../features/adaptiveTraining/localScenarioReplay'
+import { PRODUCT_LOCAL_ENGINE } from '../../features/adaptiveTraining/LocalAdaptiveDecisionEngine'
 import { STRATEGIES } from '../../features/adaptiveTraining/protocol'
 
 interface Props {
@@ -19,7 +20,7 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const params = new URLSearchParams(window.location.search)
   const demoEnabled = import.meta.env.DEV && (params.get('adaptiveDemo') === '1' || params.get('jevDemo') === '1')
   const [demoId, setDemoId] = useState('')
-  const replay = useMemo(() => demoEnabled && demoId ? replayLocalScenario(demoId) : undefined, [demoEnabled, demoId])
+  const replay = useMemo(() => demoEnabled && demoId ? replayLocalScenario(demoId, { engine: PRODUCT_LOCAL_ENGINE }) : undefined, [demoEnabled, demoId])
   const shown = replay?.decision ?? decision
   const shownInput = replay?.input ?? input
   const issue = shownInput?.errors[0]?.code
@@ -27,9 +28,11 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const sourceLabel = replay ? '本地引擎 · 构造情境' : '本地自适应 · 离线'
   const demoOptions = DECISION_SCENARIOS.filter(s => ['normal', 'switch', 'decomposition', 'pause', 'pose-missing'].includes(s.id))
   const steps = ACTION_STEPS[shownInput?.exerciseId ?? definition.id]
+  const model = shown.local?.model
+  const percent = (v: number) => `${Math.round(v * 100)}%`
 
   return (
-    <section className="mb-3.5 border-b border-white/10 pb-3.5 text-[#eef3fb]" aria-labelledby="adaptive-decision-title" data-testid="adaptive-decision" data-strategy={strategy} data-source={shown.source}>
+    <section className="mb-3.5 border-b border-white/10 pb-3.5 text-[#eef3fb]" aria-labelledby="adaptive-decision-title" data-testid="adaptive-decision" data-strategy={strategy} data-source={shown.source} data-engine={model ? model.mode : 'rules'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="adaptive-decision-title" className="text-balance text-sm font-bold text-white">智能训练决策</h3>
         <span className="rounded-full bg-sky-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-200 ring-1 ring-sky-400/30" data-testid="decision-source">{sourceLabel}</span>
@@ -67,7 +70,21 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
         <>
           <details className="mt-2.5 rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-slate-300 ring-1 ring-white/10">
             <summary className="cursor-pointer font-semibold text-slate-200">查看决策依据与策略分</summary>
-            <p className="mt-1.5 text-pretty text-slate-400">策略分用于比较候选，不是概率或模型置信度。</p>
+            {model ? (
+              <div className="mt-1.5" data-testid="decision-probabilities">
+                <p className="text-pretty text-slate-400">
+                  {model.mode === 'select' ? '用户状态模型估计每种指导有用的概率，由它选择当前指导。' : '用户状态模型的估计只作对照，当前指导仍按规则选择。'}
+                  概率在模拟训练中校准，未经真人验证。
+                </p>
+                <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 tabular-nums text-slate-200">
+                  {STRATEGIES.map(s => <div key={s} className="contents"><dt>{STRATEGY_LABELS[s]}</dt><dd>{percent(model.probabilities[s])}</dd></div>)}
+                </dl>
+                <p className="mt-1.5 text-pretty text-slate-400">
+                  需要额外指导的估计 {percent(1 - model.probabilities.CONTINUE_STANDARD)} · 置信度 {percent(model.confidence)}{model.abstained ? ' · 本次弃权，保持常规反馈' : ''}
+                </p>
+              </div>
+            ) : null}
+            <p className="mt-1.5 text-pretty text-slate-400">{model?.mode === 'select' ? '规则策略分只作对照：' : ''}策略分用于比较候选，不是概率或模型置信度。</p>
             <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 tabular-nums text-slate-200" data-testid="decision-scores">
               {STRATEGIES.map(s => <div key={s} className="contents"><dt>{STRATEGY_LABELS[s]}</dt><dd>{shown.local!.strategyScores[s].toFixed(1)}{shown.local!.eligibleStrategies.includes(s) ? '' : ' · 当前不执行'}</dd></div>)}
             </dl>

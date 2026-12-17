@@ -1,0 +1,422 @@
+{
+ "plan": "formpilot-decision-v2-plan-v1",
+ "split": "dev",
+ "label": "SIMULATION",
+ "params": {
+  "onsetPrior": {
+   "TRANSIENT": 0.5,
+   "CUE": 0.28,
+   "SKILL": 0.22
+  },
+  "fatigueShare": 0.12,
+  "fatigueAfterSeconds": 180,
+  "newIssueRate": 0.033,
+  "resolve": {
+   "TRANSIENT": 0.15,
+   "CUE": {
+    "CONTINUE_STANDARD": 0.01,
+    "SWITCH_CUE": 0.2,
+    "SHOW_DECOMPOSITION": 0.1,
+    "SUGGEST_PAUSE": 0.01
+   },
+   "SKILL": {
+    "CONTINUE_STANDARD": 0.004,
+    "SWITCH_CUE": 0.02,
+    "SHOW_DECOMPOSITION": 0.12,
+    "SUGGEST_PAUSE": 0.004
+   },
+   "FATIGUE": {
+    "CONTINUE_STANDARD": 0.01,
+    "SWITCH_CUE": 0.01,
+    "SHOW_DECOMPOSITION": 0.01,
+    "SUGGEST_PAUSE": 0.01
+   }
+  },
+  "actionDelaySeconds": 2,
+  "promptSeconds": 3,
+  "issue": {
+   "FINE": 0.06,
+   "TRANSIENT": 0.8,
+   "CUE": 0.8,
+   "SKILL": 0.8,
+   "FATIGUE": 0.8
+  },
+  "scoreLow": {
+   "FINE": 0.1,
+   "TRANSIENT": 0.55,
+   "CUE": 0.55,
+   "SKILL": 0.55,
+   "FATIGUE": 0.55
+  },
+  "slowReps": {
+   "FINE": 0.05,
+   "TRANSIENT": 0.05,
+   "CUE": 0.05,
+   "SKILL": 0.05,
+   "FATIGUE": 0.6
+  },
+  "corrected": {
+   "FINE": 0.5,
+   "TRANSIENT": 0.05,
+   "CUE": 0.02,
+   "SKILL": 0.02,
+   "FATIGUE": 0.02
+  },
+  "persistent": {
+   "FINE": 0.05,
+   "TRANSIENT": 0.15,
+   "CUE": 0.6,
+   "SKILL": 0.6,
+   "FATIGUE": 0.6
+  },
+  "persistentPrompts": 3,
+  "windowedPower": 0.15,
+  "windowedOneSided": true,
+  "temperature": 1
+ },
+ "policy": {
+  "interveneAbove": 0.8,
+  "margin": 0.3,
+  "scoreLowBy": 12,
+  "slowRepsRatio": 1.3,
+  "restedAfterMs": 10000
+ },
+ "selection": "在成本最低值 2 以内的设置里，取问题秒数最接近 v1（帮助不变慢）的一组：interveneAbove 0.8, margin 0.3",
+ "nominal": {
+  "variant": "nominal",
+  "seeds": [
+   0,
+   299
+  ],
+  "v1": {
+   "sessions": 300,
+   "cost": 147.71,
+   "issueSeconds": 96.84,
+   "wrongInterventions": 4.947,
+   "wrongPauses": 0.07,
+   "wrongByNeed": {
+    "FINE": 0.28,
+    "TRANSIENT": 1.333,
+    "CUE": 0.433,
+    "SKILL": 1.78,
+    "FATIGUE": 1.12
+   },
+   "pauses": 0.263,
+   "helpEpisodes": 961,
+   "byNeed": {
+    "CUE": {
+     "episodes": 461,
+     "reachedRight": 0.876,
+     "medianTimeToRight": 9,
+     "meanDuration": 15,
+     "wrongPerEpisode": 0.282
+    },
+    "SKILL": {
+     "episodes": 411,
+     "reachedRight": 0.798,
+     "medianTimeToRight": 17,
+     "meanDuration": 26,
+     "wrongPerEpisode": 1.299
+    },
+    "FATIGUE": {
+     "episodes": 89,
+     "reachedRight": 0.809,
+     "medianTimeToRight": 42,
+     "meanDuration": 62,
+     "wrongPerEpisode": 3.775
+    },
+    "TRANSIENT": {
+     "episodes": 968,
+     "reachedRight": 0,
+     "medianTimeToRight": null,
+     "meanDuration": 7.6,
+     "wrongPerEpisode": 0.413
+    }
+   },
+   "ece": null,
+   "calibrationSeconds": 0
+  },
+  "v2": {
+   "sessions": 300,
+   "cost": 141.68,
+   "issueSeconds": 97.58,
+   "wrongInterventions": 4.27,
+   "wrongPauses": 0.07,
+   "wrongByNeed": {
+    "FINE": 0.177,
+    "TRANSIENT": 1.133,
+    "CUE": 0.33,
+    "SKILL": 1.693,
+    "FATIGUE": 0.937
+   },
+   "pauses": 0.247,
+   "helpEpisodes": 959,
+   "byNeed": {
+    "CUE": {
+     "episodes": 460,
+     "reachedRight": 0.88,
+     "medianTimeToRight": 9,
+     "meanDuration": 15.3,
+     "wrongPerEpisode": 0.215
+    },
+    "SKILL": {
+     "episodes": 411,
+     "reachedRight": 0.793,
+     "medianTimeToRight": 17,
+     "meanDuration": 26.7,
+     "wrongPerEpisode": 1.236
+    },
+    "FATIGUE": {
+     "episodes": 88,
+     "reachedRight": 0.818,
+     "medianTimeToRight": 37,
+     "meanDuration": 60.2,
+     "wrongPerEpisode": 3.193
+    },
+    "TRANSIENT": {
+     "episodes": 963,
+     "reachedRight": 0,
+     "medianTimeToRight": null,
+     "meanDuration": 7.6,
+     "wrongPerEpisode": 0.353
+    }
+   },
+   "ece": 0.0238,
+   "calibrationSeconds": 85936
+  },
+  "difference": {
+   "cost": {
+    "mean": -6.0233,
+    "lo": -9.85,
+    "hi": -2.2167
+   },
+   "issueSeconds": {
+    "mean": 0.7433,
+    "lo": -1.2133,
+    "hi": 2.71
+   },
+   "wrongInterventions": {
+    "mean": -0.6767,
+    "lo": -0.88,
+    "hi": -0.4767
+   },
+   "wrongPauses": {
+    "mean": 0,
+    "lo": -0.0367,
+    "hi": 0.0367
+   }
+  },
+  "calibration": {
+   "ece": 0.0238,
+   "table": [
+    {
+     "bin": "0.0–0.1",
+     "n": 0,
+     "meanProbability": null,
+     "hitRate": null
+    },
+    {
+     "bin": "0.1–0.2",
+     "n": 0,
+     "meanProbability": null,
+     "hitRate": null
+    },
+    {
+     "bin": "0.2–0.3",
+     "n": 98,
+     "meanProbability": 0.287,
+     "hitRate": 0.327
+    },
+    {
+     "bin": "0.3–0.4",
+     "n": 9287,
+     "meanProbability": 0.357,
+     "hitRate": 0.353
+    },
+    {
+     "bin": "0.4–0.5",
+     "n": 7423,
+     "meanProbability": 0.447,
+     "hitRate": 0.435
+    },
+    {
+     "bin": "0.5–0.6",
+     "n": 4281,
+     "meanProbability": 0.542,
+     "hitRate": 0.54
+    },
+    {
+     "bin": "0.6–0.7",
+     "n": 2385,
+     "meanProbability": 0.65,
+     "hitRate": 0.645
+    },
+    {
+     "bin": "0.7–0.8",
+     "n": 2662,
+     "meanProbability": 0.758,
+     "hitRate": 0.668
+    },
+    {
+     "bin": "0.8–0.9",
+     "n": 2786,
+     "meanProbability": 0.848,
+     "hitRate": 0.814
+    },
+    {
+     "bin": "0.9–1.0",
+     "n": 57014,
+     "meanProbability": 0.993,
+     "hitRate": 0.965
+    }
+   ]
+  },
+  "shadowCalibration": {
+   "ece": 0.025,
+   "note": "v1 选策略时，v2 只估计的校准（影子模式）"
+  },
+  "exampleTimeline": {
+   "legend": "每秒：隐藏需要首字母 + 显示的策略第 2 个字母（. = 常规，W = 换提示，H = 分解，U = 休息）",
+   "v1": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. SW SW S. SW SW SW SW SW SW SH SH SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. SW SW S. SW SW SW SW SW SW SH SH SH SH F. F. FH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C. C. C. C. C. C. C. C. C. C. CW CW CW CW CW CW CW CW CH C. C. CH CH C. CH CH CH CH C. CW CW C. CW CW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F.",
+   "v2": "F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW SH SH SH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. T. T. T. T. T. T. T. T. T. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. S. S. S. S. S. S. S. S. S. S. S. S. SW SW SW SW SW SW SW SW SH SH F. F. FH F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. C. C. C. C. C. C. C. C. C. C. CW CW CW CW CW CW CW CW CH C. C. CH CH C. CH CH CH CH C. CW CW C. CW CW F. F. F. F. F. F. F. F. F. F. F. F. F. F. F. F."
+  }
+ },
+ "sweep": [
+  {
+   "interveneAbove": 0.6,
+   "margin": 0.1,
+   "cost": 148.78,
+   "issueSeconds": 94.55,
+   "wrongInterventions": 5.217,
+   "wrongPauses": 0.103,
+   "ece": 0.0242
+  },
+  {
+   "interveneAbove": 0.6,
+   "margin": 0.2,
+   "cost": 148.8,
+   "issueSeconds": 95.04,
+   "wrongInterventions": 5.183,
+   "wrongPauses": 0.097,
+   "ece": 0.024
+  },
+  {
+   "interveneAbove": 0.6,
+   "margin": 0.3,
+   "cost": 148.53,
+   "issueSeconds": 95.3,
+   "wrongInterventions": 5.17,
+   "wrongPauses": 0.077,
+   "ece": 0.0236
+  },
+  {
+   "interveneAbove": 0.7,
+   "margin": 0.1,
+   "cost": 145.1,
+   "issueSeconds": 94.67,
+   "wrongInterventions": 4.87,
+   "wrongPauses": 0.087,
+   "ece": 0.0234
+  },
+  {
+   "interveneAbove": 0.7,
+   "margin": 0.2,
+   "cost": 144.76,
+   "issueSeconds": 94.96,
+   "wrongInterventions": 4.813,
+   "wrongPauses": 0.083,
+   "ece": 0.023
+  },
+  {
+   "interveneAbove": 0.7,
+   "margin": 0.3,
+   "cost": 144.33,
+   "issueSeconds": 95.2,
+   "wrongInterventions": 4.78,
+   "wrongPauses": 0.067,
+   "ece": 0.0228
+  },
+  {
+   "interveneAbove": 0.8,
+   "margin": 0.1,
+   "cost": 143.01,
+   "issueSeconds": 97.47,
+   "wrongInterventions": 4.38,
+   "wrongPauses": 0.087,
+   "ece": 0.0234
+  },
+  {
+   "interveneAbove": 0.8,
+   "margin": 0.2,
+   "cost": 142.04,
+   "issueSeconds": 97.47,
+   "wrongInterventions": 4.297,
+   "wrongPauses": 0.08,
+   "ece": 0.0236
+  },
+  {
+   "interveneAbove": 0.8,
+   "margin": 0.3,
+   "cost": 141.68,
+   "issueSeconds": 97.58,
+   "wrongInterventions": 4.27,
+   "wrongPauses": 0.07,
+   "ece": 0.0238
+  },
+  {
+   "interveneAbove": 0.85,
+   "margin": 0.1,
+   "cost": 141.52,
+   "issueSeconds": 99.19,
+   "wrongInterventions": 4.067,
+   "wrongPauses": 0.083,
+   "ece": 0.0242
+  },
+  {
+   "interveneAbove": 0.85,
+   "margin": 0.2,
+   "cost": 141.43,
+   "issueSeconds": 99.73,
+   "wrongInterventions": 4.01,
+   "wrongPauses": 0.08,
+   "ece": 0.025
+  },
+  {
+   "interveneAbove": 0.85,
+   "margin": 0.3,
+   "cost": 140.66,
+   "issueSeconds": 99.62,
+   "wrongInterventions": 3.963,
+   "wrongPauses": 0.07,
+   "ece": 0.0251
+  },
+  {
+   "interveneAbove": 0.9,
+   "margin": 0.1,
+   "cost": 140.35,
+   "issueSeconds": 100.99,
+   "wrongInterventions": 3.763,
+   "wrongPauses": 0.087,
+   "ece": 0.0257
+  },
+  {
+   "interveneAbove": 0.9,
+   "margin": 0.2,
+   "cost": 139.76,
+   "issueSeconds": 101.46,
+   "wrongInterventions": 3.703,
+   "wrongPauses": 0.063,
+   "ece": 0.026
+  },
+  {
+   "interveneAbove": 0.9,
+   "margin": 0.3,
+   "cost": 140.01,
+   "issueSeconds": 101.71,
+   "wrongInterventions": 3.697,
+   "wrongPauses": 0.067,
+   "ece": 0.0257
+  }
+ ],
+ "seconds": 15.09
+}

@@ -62,7 +62,22 @@ export interface LocalDecisionExplanation {
   eligibleStrategies: InterventionStrategy[]
   features: LocalDecisionFeatures
   reasons: string[]
-  selection: 'score' | 'cooldown' | 'hysteresis' | 'sampling' | 'collecting' | 'safety'
+  selection: 'score' | 'cooldown' | 'hysteresis' | 'sampling' | 'collecting' | 'safety' | 'abstain'
+  /** 决策引擎 v2（用户状态模型）的估计；v1 没有 */
+  model?: UserStateEstimate
+}
+export interface UserStateEstimate {
+  engine: 'user-state-v2'
+  /** select = 由它选策略；shadow = 只估计、仍由 v1 规则选 */
+  mode: 'select' | 'shadow'
+  /** 每种干预合适的概率（和为 1） */
+  probabilities: Record<InterventionStrategy, number>
+  /** 最高概率 */
+  confidence: number
+  /** 置信不足、没有据此改变策略 */
+  abstained: boolean
+  /** 隐状态分布（工程标签，非医学判断） */
+  userState: Record<'FINE' | 'TRANSIENT' | 'CUE' | 'SKILL' | 'FATIGUE', number>
 }
 export interface TrainingDecision {
   strategy: InterventionStrategy
