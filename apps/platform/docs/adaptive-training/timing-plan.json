@@ -1,0 +1,47 @@
+{
+ "id": "formpilot-fatigue-timing-plan-v1",
+ "frozen": "2026-12-18, before any dev or test run",
+ "label": "SIMULATION",
+ "goal": "Learn, from the times at which a person taps 累了, when this person usually gets tired. Use it so the model expects fatigue earlier or later for this person, and optionally lower the 'train at least 180 s before a rest suggestion' rule for people who tire early.",
+ "method": {
+  "record": "each 累了 tap stores the active training seconds at that moment (last 30 taps), in the same local profile as 因人而异. No dates, no other data.",
+  "estimate": "fatigue ramp time = 180 s x exp(shrunk mean log tap time − log reference), where the person's mean log tap time is merged with `strength` typical taps; reference = typical person's geometric mean tap time, calibrated on persons 50000-50199 (spread 0, fatigue spread 0, current product): PERSONAL_TIRED_REFERENCE_SECONDS = 173, committed with this plan. No taps → exactly the current product.",
+  "guard": "with guard on, the minimum training time before a rest suggestion becomes min(180, max(60, ramp time)); it is never raised above 180. Other rest conditions (resting phase, 6 repeated prompts) are unchanged.",
+  "baseline": "the current product: v2 + 因人而异 (strength 2) + one-tap feedback (model, 10)"
+ },
+ "simulatedPersons": {
+  "note": "our assumption, not measured",
+  "fatigueTiming": "a person's fatigue onset = 150 s x exp(fatigueSpread x N(0,1)), clamped 40-600 s; after onset 10% of new problems are fatigue (unchanged simulator rule). fatigueSpread 0.4 unless stated.",
+  "mix": "problem mix spread 0.8 as in 因人而异; taps as in the one-tap feedback plan (half the people tap)"
+ },
+ "cost": "same as decision v2 and the one-tap feedback study (a user-requested rest while not fatigued counts as a wrong rest)",
+ "candidates": [
+  { "strength": 1, "guard": false }, { "strength": 3, "guard": false }, { "strength": 9, "guard": false },
+  { "strength": 1, "guard": true }, { "strength": 3, "guard": true }, { "strength": 9, "guard": true }
+ ],
+ "dev": {
+  "persons": "86000-86199, fatigue spread 0.4, taps nominal; noisy-tap constraint on the same persons",
+  "selection": "lowest mean paired difference vs baseline among candidates whose noisy-tap ratio <= 1.05; none eligible → do not ship"
+ },
+ "test": {
+  "runOnce": true,
+  "sets": {
+   "nominal": "87000-87399, fatigue spread 0.4, taps nominal",
+   "noTaps": "87000-87399 with tap share 0",
+   "typicalTiming": "88000-88399, fatigue spread 0",
+   "tapVariants": "89000-89399, taps noisy / late",
+   "simVariants": "90000-90399, simulator noisy / slow / mix",
+   "wideTiming": "91000-91399, fatigue spread 0.7 (report only)"
+  }
+ },
+ "gates": {
+  "T1_outcome": "nominal: paired difference 95% CI upper bound < 0 AND mean <= −1.0 (the feature stores tap times, so it must buy a meaningful gain)",
+  "T2_noTaps": "nobody taps: every session identical to baseline",
+  "T3_misspecified": "typical timing ratio <= 1.02; noisy taps, late taps, simulator noisy / slow / mix ratio <= 1.05",
+  "T4_calibration": "nominal ECE <= 0.10",
+  "T5_fatigue": "nominal: fatigue rested share >= baseline and median time to rest <= baseline",
+  "T6_rules": "with no tap times the 25 retained scenarios are identical; a rest is never suggested before 60 s of training, and the rule is never raised above 180 s"
+ },
+ "ship": "all of T1–T6 pass → PRODUCT_PERSONAL_FATIGUE = true and tap times are kept; otherwise tap times are not stored and nothing changes in the product",
+ "disclosure": "Before freezing, 100 development persons (991000-991099) were run with all six candidates. Results: about −0.2 per session, CI crossing 0; lowering the rest rule changed no decision. A probe showed tap times reflect when a fatigue episode happens to occur more than the person's onset. The minimum effect of −1.0 in T1 was set after that look. It makes shipping harder, not easier."
+}

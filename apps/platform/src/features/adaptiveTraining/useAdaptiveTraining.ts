@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_USER_FEEDBACK, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_PERSONAL_FATIGUE, PRODUCT_USER_FEEDBACK, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
 import { loadPersonalProfile, mergeEvidence, savePersonalProfile } from './personalProfile'
 import { PERSONAL_STRENGTH } from './personalSettings'
 import { FEEDBACK_HANDLING } from './feedbackSettings'
+import { FATIGUE_TIMING } from './fatigueTimingSettings'
 import type { UserSignal } from './userStateModel'
 import { STUDENT_WEIGHTS } from './studentWeights'
 import { STUDENT_FUSION } from './studentFusion'
@@ -21,17 +22,20 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
     const observer = new TrainingDecisionObserver()
     // 因人而异：开始时读本机画像，训练结束（离开页面或关闭标签页）时把本次的问题段记录合并回去，只记一次
     const personalStrength = PRODUCT_PERSONALIZES ? PERSONAL_STRENGTH : null
+    // 疲劳时间因人而异没打开时，不保存点“累了”的时间
+    const fatigueTiming = PRODUCT_PERSONAL_FATIGUE ? FATIGUE_TIMING : null
     const engine = new LocalAdaptiveDecisionEngine({
       engine: PRODUCT_LOCAL_ENGINE,
       ...(PRODUCT_USES_STUDENT ? { student: { model: STUDENT_WEIGHTS, ...STUDENT_FUSION } } : {}),
-      ...(personalStrength !== null ? { personal: { profile: loadPersonalProfile(), strength: personalStrength } } : {}),
+      ...(personalStrength !== null ? { personal: { profile: loadPersonalProfile(), strength: personalStrength, ...(fatigueTiming ? { timing: fatigueTiming } : {}) } } : {}),
       ...(PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING ? { feedback: FEEDBACK_HANDLING } : {}),
     })
     let saved = false
     const savePersonal = () => {
       if (personalStrength === null || saved) return
       saved = true
-      const merged = mergeEvidence(loadPersonalProfile(), engine.takePersonalEvidence(true))
+      const evidence = engine.takePersonalEvidence(true)
+      const merged = mergeEvidence(loadPersonalProfile(), evidence && !fatigueTiming ? { episodes: evidence.episodes } : evidence)
       if (merged) savePersonalProfile(merged)
     }
     window.addEventListener('pagehide', savePersonal)
@@ -54,7 +58,7 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   } : undefined
   const sameExercise = input?.exerciseId === observation.exerciseId
   const sameIssue = input?.errors[0]?.code === observation.errors[0]?.code
-  const strategy = currentInput && sameExercise && sameIssue ? guardLocalStrategy(currentInput, decision.strategy) : 'CONTINUE_STANDARD'
+  const strategy = currentInput && sameExercise && sameIssue ? guardLocalStrategy(currentInput, decision.strategy, decision.local?.restFromSeconds) : 'CONTINUE_STANDARD'
   return {
     /** 是否显示“没看懂 / 累了”按钮 */
     feedbackEnabled: PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING !== null && PRODUCT_LOCAL_ENGINE === 'v2',

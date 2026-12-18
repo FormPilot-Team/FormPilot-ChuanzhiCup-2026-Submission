@@ -118,7 +118,8 @@ const STRATEGY_OF: Record<UserState, InterventionStrategy> = {
 export type UserSignal = 'confused' | 'tired'
 
 export type PersonalEpisode = readonly [transient: number, cue: number, skill: number, weight: number]
-export interface PersonalEvidence { episodes: PersonalEpisode[] }
+/** tired：本次训练每次点“累了”时已有效训练的秒数（只在开了一键反馈时记录） */
+export interface PersonalEvidence { episodes: PersonalEpisode[]; tired?: number[] }
 export const EPISODE_OPEN = 0.5
 export const EPISODE_CLOSE = 0.9
 export type PersonalShares = { TRANSIENT: number; CUE: number; SKILL: number }
@@ -165,6 +166,19 @@ export function personalOnsetPrior(
   const raw = PERSONAL_TYPES.map((k) => population[k] * shares[k] / (ref[k] / refTotal))
   const sum = raw.reduce((a, b) => a + b, 0)
   return { TRANSIENT: total * raw[0] / sum, CUE: total * raw[1] / sum, SKILL: total * raw[2] / sum }
+}
+
+/**
+ * 这个人一般练多久会累：按点“累了”时已练的秒数估计。和“因人而异”一样按典型的人纠偏：
+ * 典型的人点“累了”的时间（几何平均）为 reference 秒时，全体用 population 秒；这个人的 log 时间均值
+ * 与 strength 个“典型的点击”合并（收缩）后，按比例换算。没有点击时就是 population。
+ */
+export function personalFatigueAfter(tired: readonly number[], strength: number, reference: number, population: number): number {
+  const xs = tired.filter((t) => Number.isFinite(t) && t >= 1)
+  if (!xs.length || !(reference > 0) || !(population > 0)) return population
+  const logRef = Math.log(reference)
+  const shrunk = (xs.reduce((a, t) => a + Math.log(t), 0) + strength * logRef) / (xs.length + strength)
+  return population * Math.exp(shrunk - logRef)
 }
 
 function normalize(belief: Belief): Belief {

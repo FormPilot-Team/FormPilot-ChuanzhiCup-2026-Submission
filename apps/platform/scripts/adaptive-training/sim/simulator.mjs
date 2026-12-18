@@ -75,7 +75,7 @@ function hashU(seed, t, channel) {
 }
 const normal = (seed, t, channel) => Math.sqrt(-2 * Math.log(hashU(seed, t, channel))) * Math.cos(2 * Math.PI * hashU(seed, t, channel + 1))
 const CH = { exercise: 1, base: 2, period: 3, drop: 4, type: 10, code: 11, fine: 12, resolve: 20, observe: 21, spurious: 22, spuriousCode: 23, severity: 24, score: 25, pose: 27, accept: 28, person: 40,
-  pressConfused: 60, pressTired: 61, presser: 62 }
+  pressConfused: 60, pressTired: 61, presser: 62, fatigueTiming: 70 }
 
 const ACTION_DELAY_WINDOW = 3 // 最近 3 秒内显示过的干预，用户算“正在接受”
 
@@ -279,17 +279,27 @@ export function personalMix(userSeed, variant = NOMINAL, spread = 0.8) {
  *   oracle   直接用这个人真实的比例当先验（只作上限参考，产品里做不到）
  * 第 k 次训练的种子 = userSeed × 16 + k；三种策略共用同一串随机数。
  */
-export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread = 0.8, policy = 'v2', strength = 6, feedback = undefined, press = undefined } = {}) {
+/**
+ * 疲劳时间因人而异（SIMULATION）：这个人开始会累的时间 = 全体（variant.fatigueAfter）× exp(fatigueSpread × 标准正态)，
+ * 限制在 40–600 秒。fatigueSpread = 0 即与全体相同。这是我们设定的，不是测出来的。
+ */
+export function personalFatigueStart(userSeed, variant = NOMINAL, fatigueSpread = 0) {
+  if (!fatigueSpread) return variant.fatigueAfter
+  return Math.min(600, Math.max(40, variant.fatigueAfter * Math.exp(fatigueSpread * normal(userSeed, 0, CH.fatigueTiming))))
+}
+
+export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread = 0.8, policy = 'v2', strength = 6, feedback = undefined, press = undefined, fatigueSpread = 0, timing = undefined } = {}) {
   const mix = personalMix(userSeed, variant, spread)
+  const fatigueAfter = personalFatigueStart(userSeed, variant, fatigueSpread)
   // 一键反馈：这个人是不是“会点的人”（与策略无关，同一个人在各策略下相同）
   const userPress = press && hashU(userSeed, 0, CH.presser) < press.share ? press : undefined
-  const personVariant = { ...variant, mix }
+  const personVariant = { ...variant, mix, fatigueAfter }
   const tcs = mix.TRANSIENT + mix.CUE + mix.SKILL
   const oracleParams = { ...USER_STATE_PARAMS, onsetPrior: { TRANSIENT: mix.TRANSIENT / tcs, CUE: mix.CUE / tcs, SKILL: mix.SKILL / tcs } }
   let profile = null
   const results = []
   for (let k = 0; k < sessions; k += 1) {
-    const base = policy === 'personal' ? { engine: 'v2', personal: { profile, strength } }
+    const base = policy === 'personal' ? { engine: 'v2', personal: { profile, strength, ...(timing ? { timing } : {}) } }
       : policy === 'oracle' ? { engine: 'v2', userStateParams: oracleParams }
       : { engine: 'v2' }
     const options = feedback ? { ...base, feedback } : base
@@ -297,7 +307,7 @@ export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread
     if (policy === 'personal') profile = mergeEvidence(profile, run.personalEvidence)
     results.push(run)
   }
-  return { userSeed, mix, profile, presser: Boolean(userPress), sessions: results }
+  return { userSeed, mix, fatigueAfter, profile, presser: Boolean(userPress), sessions: results }
 }
 
 export function ece(pairs, bins = 10) {

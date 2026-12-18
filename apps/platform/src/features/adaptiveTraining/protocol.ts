@@ -66,6 +66,8 @@ export interface LocalDecisionExplanation {
   selection: 'score' | 'cooldown' | 'hysteresis' | 'sampling' | 'collecting' | 'safety' | 'abstain' | 'user'
   /** 决策引擎 v2（用户状态模型）的估计；v1 没有 */
   model?: UserStateEstimate
+  /** 疲劳时间因人而异时，建议休息的最短训练时间（秒）；不个人化时没有（= 180） */
+  restFromSeconds?: number
 }
 export interface UserStateEstimate {
   engine: 'user-state-v2'
@@ -80,7 +82,9 @@ export interface UserStateEstimate {
   /** 隐状态分布（工程标签，非医学判断） */
   userState: Record<'FINE' | 'TRANSIENT' | 'CUE' | 'SKILL' | 'FATIGUE', number>
   /** 因人而异：已按这台设备上累计的问题段（软计数）调整了“问题刚出现时更像哪一类”的先验 */
-  personal?: { episodes: number; onsetPrior: { TRANSIENT: number; CUE: number; SKILL: number } }
+  personal?: { episodes: number; onsetPrior: { TRANSIENT: number; CUE: number; SKILL: number }
+    /** 疲劳时间因人而异：疲劳先验达到满额的训练时间（秒）与依据的“累了”点击次数 */
+    fatigueAfter?: number; tiredTaps?: number }
 }
 export interface TrainingDecision {
   strategy: InterventionStrategy
