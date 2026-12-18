@@ -1,0 +1,150 @@
+{
+ "plan": "formpilot-fatigue-timing-plan-v1",
+ "split": "dev",
+ "label": "SIMULATION",
+ "persons": [
+  86000,
+  86199
+ ],
+ "baseline": {
+  "cost": 136.11,
+  "noisyCost": 139.65,
+  "fatigue": {
+   "episodes": 476,
+   "rested": 0.693,
+   "medianTimeToRest": 32
+  }
+ },
+ "candidates": [
+  {
+   "strength": 1,
+   "guard": false,
+   "nominal": {
+    "cost": 136.04,
+    "vsBase": {
+     "mean": -0.064,
+     "lo": -0.227,
+     "hi": 0.083
+    }
+   },
+   "noisy": {
+    "ratio": 1.0009
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  },
+  {
+   "strength": 3,
+   "guard": false,
+   "nominal": {
+    "cost": 136.06,
+    "vsBase": {
+     "mean": -0.052,
+     "lo": -0.195,
+     "hi": 0.063
+    }
+   },
+   "noisy": {
+    "ratio": 1.0008
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  },
+  {
+   "strength": 9,
+   "guard": false,
+   "nominal": {
+    "cost": 136.06,
+    "vsBase": {
+     "mean": -0.046,
+     "lo": -0.188,
+     "hi": 0.061
+    }
+   },
+   "noisy": {
+    "ratio": 1
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  },
+  {
+   "strength": 1,
+   "guard": true,
+   "nominal": {
+    "cost": 135.99,
+    "vsBase": {
+     "mean": -0.115,
+     "lo": -0.347,
+     "hi": 0.102
+    }
+   },
+   "noisy": {
+    "ratio": 1.0003
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  },
+  {
+   "strength": 3,
+   "guard": true,
+   "nominal": {
+    "cost": 136.04,
+    "vsBase": {
+     "mean": -0.065,
+     "lo": -0.229,
+     "hi": 0.083
+    }
+   },
+   "noisy": {
+    "ratio": 1.0001
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  },
+  {
+   "strength": 9,
+   "guard": true,
+   "nominal": {
+    "cost": 136.07,
+    "vsBase": {
+     "mean": -0.033,
+     "lo": -0.174,
+     "hi": 0.079
+    }
+   },
+   "noisy": {
+    "ratio": 0.9999
+   },
+   "fatigue": {
+    "episodes": 476,
+    "rested": 0.693,
+    "medianTimeToRest": 32
+   },
+   "eligible": true
+  }
+ ],
+ "chosen": {
+  "strength": 1,
+  "guard": true
+ }
+}
