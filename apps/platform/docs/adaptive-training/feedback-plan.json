@@ -1,0 +1,58 @@
+{
+ "id": "formpilot-user-feedback-plan-v1",
+ "frozen": "2026-12-18, before any dev or test run",
+ "label": "SIMULATION",
+ "goal": "Let the user tell the decision engine, with one tap during training, that they did not understand the current guidance (没看懂) or that they are tired (累了). The engine answers at once and treats the tap as evidence about the user's state.",
+ "method": {
+  "confused": "没看懂 = the user needs help now. The engine picks the help: after a switched cue → decomposition; otherwise cue or decomposition by the model's probabilities (handling 'model', which includes the tap as evidence) or by a fixed ladder regular → cue → decomposition (handling 'escalate', no evidence). The chosen guidance is kept for the hold time (8 s). Safety guards and fallbacks still apply; 没看懂 never leads to a rest suggestion.",
+  "tired": "累了 = the training page pauses at once (the user asked). With handling 'model' the tap is also evidence for fatigue.",
+  "evidence": "a tap multiplies the state belief once: 没看懂 → states whose right guidance is not the one shown (cue-need while not shown a switched cue, skill-need while not shown decomposition) get `strength`, others 1; 累了 → fatigue gets `strength`, others 1. Not tapping is no evidence (most people never tap).",
+  "noTap": "with no taps the engine is identical to the current product, step for step",
+  "baseline": "the current product: engine v2 + 因人而异 (PERSONAL_STRENGTH 2), taps ignored"
+ },
+ "simulatedTaps": {
+  "note": "our assumption, not measured: share of people who ever tap, and per-second tap probabilities for those who do (scripts/adaptive-training/sim/simulator.mjs PRESS_NOMINAL / PRESS_VARIANTS)",
+  "nominal": { "share": 0.5, "after": 4, "confused": 0.06, "confusedRight": 0.01, "confusedOther": 0.004, "confusedFine": 0.0005, "tired": 0.04, "tiredAfter": 8, "tiredFalse": 0.0003, "refractory": 10 },
+  "variants": {
+   "noisy": "false taps x5 (confusedRight 0.03, confusedOther 0.02, confusedFine 0.0025, tiredFalse 0.0015)",
+   "late": "taps 3x rarer and later (after 8, confused 0.02, tired 0.013, tiredAfter 20)",
+   "everyone": "share 1"
+  },
+  "persons": "same people model as 因人而异: person mix = softmax(log population mix + spread x N(0,1)), spread 0.8 unless stated; 8 sessions of 300 s per person; session seed = person x 16 + k"
+ },
+ "cost": {
+  "definition": "per-person mean over 8 sessions of issue seconds + 10 x wrong interventions + 20 x wrong rests (same as decision v2)",
+  "userRests": "a rest the user asked for (累了) while not fatigued counts as a wrong rest (+20), the same as a wrong model suggestion. This is conservative: honouring 累了 is the product rule either way."
+ },
+ "candidates": [
+  { "handling": "escalate", "strength": 1 },
+  { "handling": "model", "strength": 3 },
+  { "handling": "model", "strength": 10 },
+  { "handling": "model", "strength": 30 }
+ ],
+ "dev": {
+  "persons": "80000-80199, spread 0.8, simulator nominal, taps nominal; noisy-tap constraint on the same persons",
+  "selection": "lowest mean paired difference vs baseline on dev nominal, among candidates whose dev noisy-tap cost ratio <= 1.05 and whose fatigue rested share is >= baseline; none eligible → do not ship"
+ },
+ "test": {
+  "runOnce": true,
+  "sets": {
+   "nominal": "81000-81399, spread 0.8, simulator nominal, taps nominal",
+   "typical": "82000-82399, spread 0, taps nominal",
+   "tapVariants": "83000-83399, spread 0.8, simulator nominal, taps noisy / late / everyone",
+   "simVariants": "84000-84399, spread 0.8, taps nominal, simulator noisy / slow / mix",
+   "noTaps": "81000-81399 with share 0",
+   "mild": "85000-85399, spread 0.4, taps nominal (report only)"
+  }
+ },
+ "gates": {
+  "F1_outcome": "nominal: paired difference (candidate − baseline) 95% CI upper bound < 0",
+  "F2_noTaps": "nobody taps: every session's cost identical to baseline",
+  "F3_misspecified": "cost ratio vs baseline <= 1.05 on typical, tap variants noisy / late / everyone and simulator variants noisy / slow / mix",
+  "F4_calibration": "nominal ECE (10 bins) <= 0.10",
+  "F5_fatigue": "nominal: share of fatigue episodes that get a rest >= baseline, and median time to rest <= baseline",
+  "F6_rules": "the 25 retained scenarios give identical decisions with feedback on and no taps; a 没看懂 tap never changes the strategy under a safety fallback (pose missing, low reliability, no score, paused, complete, knee valgus, high severity) and never yields a rest suggestion"
+ },
+ "ship": "all of F1–F6 pass → PRODUCT_USER_FEEDBACK = true with the dev-chosen handling; otherwise the buttons are not shown",
+ "disclosure": "While building the tap model and checking that the code runs, 40 development persons (990000-990039) were run with the four candidates under nominal, noisy and no taps (deltas about −2.4 nominal, +0.4 to +2.6 noisy). The candidate list was fixed after that look. Those persons are not used in dev or test."
+}

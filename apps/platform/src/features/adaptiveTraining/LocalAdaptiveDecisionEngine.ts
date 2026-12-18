@@ -1,5 +1,5 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
-import { USER_STATE_PARAMS, UserStateFilter, type PersonalEvidence, type UserStateParams } from './userStateModel.ts'
+import { USER_STATE_PARAMS, UserStateFilter, type PersonalEvidence, type UserSignal, type UserStateParams } from './userStateModel.ts'
 import { fuseStudent, studentProbabilities, type DecisionContext, type StudentFusionMode, type StudentWeights } from './teacherStudent.ts'
 import { personalParams, profileEpisodes, type PersonalProfile } from './personalProfile.ts'
 
@@ -31,6 +31,16 @@ export const PRODUCT_USES_STUDENT: boolean = false
  * 见 personal-test.json）。仍是模拟评测，未经真人验证。
  */
 export const PRODUCT_PERSONALIZES: boolean = true
+/**
+ * 训练中一键反馈“没看懂 / 累了”：用户点了就立刻回应（没看懂 → 换说法或分解，由模型判断哪种；累了 → 由训练页直接暂停），
+ * 同时作为用户状态模型的证据。用哪种处理方式见 feedbackSettings.ts（开发集选定）；测试集门槛 F1–F6 都通过才打开
+ * （docs/adaptive-training/feedback-plan.json）。不点时与不加反馈完全相同。
+ */
+export const PRODUCT_USER_FEEDBACK: boolean = false
+/** escalate = 固定顺序（常规 → 换说法 → 分解），不进模型；model = 作为证据进模型，由概率选换说法还是分解 */
+export type FeedbackHandling = 'escalate' | 'model'
+/** 点一下的回应在这段时间内有效（等到这一秒有已确认的问题、不在安全回退中） */
+export const SIGNAL_TTL_MS = 3000
 export interface LocalEngineOptions {
   /** v1 = 规则选策略；v2 = 用户状态模型选策略；v2-shadow = v1 选、v2 只估计 */
   engine?: LocalEngineVersion
@@ -41,6 +51,8 @@ export interface LocalEngineOptions {
    * profile 为空时与 v2 完全相同。同时给了 userStateParams 时，以其为全体先验再个人化。
    */
   personal?: { profile: PersonalProfile | null; strength: number }
+  /** 一键反馈的处理方式与证据强度（相对似然）；只在 v2 下生效。不给 = 忽略用户反馈 */
+  feedback?: { handling: FeedbackHandling; strength: number }
   /** 蒸馏出的学生模型、融合权重（0 = 不用）与参与方式（默认 full）；只在 v2 / v2-shadow 下生效 */
   student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
 }
@@ -100,6 +112,10 @@ export class LocalAdaptiveDecisionEngine {
   private context?: DecisionContext
   private readonly student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
   private readonly personalEpisodes: number
+  private readonly feedback?: { handling: FeedbackHandling; strength: number }
+  private pendingSignal?: { kind: UserSignal; at: number }
+  /** 按用户反馈选的指导，至少保持到这个有效训练时刻（毫秒） */
+  private userUntil = -Infinity
 
   constructor(options: LocalEngineOptions = {}) {
     this.version = options.engine ?? 'v1'
@@ -108,6 +124,7 @@ export class LocalAdaptiveDecisionEngine {
     if (this.version !== 'v1') this.filter = new UserStateFilter(options.personal ? personalParams(options.personal.profile, options.personal.strength, population) : population)
     this.personalEpisodes = options.personal ? profileEpisodes(options.personal.profile) : 0
     if (options.student && options.student.weight > 0) this.student = options.student
+    if (options.feedback && this.version === 'v2') this.feedback = options.feedback
   }
 
   reset(): void {
@@ -117,6 +134,21 @@ export class LocalAdaptiveDecisionEngine {
     this.activations.clear(); this.failures.clear(); this.intervention = undefined; this.lastDecision = undefined
     this.filter?.reset(); this.filterActiveMs = 0; this.scoreBaseline = undefined; this.repTimes = []; this.repBaselineMs = undefined; this.lastReps = 0
     this.pausedSince = undefined; this.estimate = undefined; this.context = undefined
+    this.pendingSignal = undefined; this.userUntil = -Infinity
+  }
+
+  /**
+   * 用户点了“没看懂”或“累了”。没开反馈（feedback 未给或不是 v2）时什么也不做。
+   * model 方式下立刻作为证据更新用户状态；“没看懂”在下一次 decide()（SIGNAL_TTL_MS 内）换指导。
+   * “累了”不在这里换策略：训练页直接暂停。
+   */
+  signal(kind: UserSignal, now = performance.now()): void {
+    if (!this.feedback) return
+    if (this.feedback.handling === 'model' && this.filter && this.memoryIssue !== undefined) {
+      this.filter.signal(kind, this.selected, this.feedback.strength)
+      this.refreshEstimate()
+    }
+    this.pendingSignal = kind === 'confused' ? { kind, at: now } : undefined
   }
 
   decide(summary: TrainingDecisionInput, now = performance.now()): TrainingDecision {
@@ -168,7 +200,31 @@ export class LocalAdaptiveDecisionEngine {
         ? '近期动作已经改善，减少重复干预。' : '暂无持续的已确认问题，继续常规训练。'], 'score', false, started,
         undefined, undefined, 'CONTINUE_STANDARD')
     }
-    if (features.reliableSamples < LOCAL_POLICY.warmupSamples) {
+    const pending = this.pendingSignal
+    if (pending && now - pending.at > SIGNAL_TTL_MS) this.pendingSignal = undefined
+    else if (pending?.kind === 'confused') {
+      const choice = this.confusedChoice()
+      if (guardLocalStrategy(input, choice) === choice) {
+        this.pendingSignal = undefined
+        const before = this.selected
+        if (choice !== this.selected) {
+          this.selected = choice
+          this.activations.set(choice, this.activeMs)
+          this.intervention = { strategy: choice, activeAt: this.activeMs, quality: features.qualityScore, phase: phaseKey(input), failed: false }
+        }
+        this.selectedAt = this.activeMs
+        this.userUntil = this.activeMs + LOCAL_POLICY.holdMs
+        this.lastEvaluationAt = now
+        const scores = this.score(features)
+        const eligible = [...new Set([...this.eligible(input, features, true), choice])]
+        const said = choice === 'SWITCH_CUE' ? '你点了“没看懂”，换一种说法。'
+          : before === 'SHOW_DECOMPOSITION' ? '你点了“没看懂”：按下面的步骤慢一点做，一次只关注一处。'
+          : '你点了“没看懂”，改成分解步骤，一次只练一处。'
+        return this.result(features, [said, ...this.reasons(features, 'user')], 'user', false, started, scores, eligible)
+      }
+    }
+    const userHold = this.activeMs < this.userUntil && this.selected !== 'CONTINUE_STANDARD' && guardLocalStrategy(input, this.selected) === this.selected
+    if (features.reliableSamples < LOCAL_POLICY.warmupSamples && !userHold) {
       this.selected = 'CONTINUE_STANDARD'
       return this.result(features, ['正在收集近期可靠状态，避免对偶发错误过早干预。'], 'collecting', false, started)
     }
@@ -191,7 +247,10 @@ export class LocalAdaptiveDecisionEngine {
     const eligible = this.eligible(input, features, selecting)
     let candidate: InterventionStrategy
     let selection: LocalDecisionExplanation['selection'] = 'score'
-    if (selecting) {
+    if (selecting && userHold) {
+      // 用户刚点了“没看懂”：按用户的反馈保持一段时间（安全守卫仍然有效）
+      candidate = this.selected; selection = 'user'
+    } else if (selecting) {
       // v2：先看“需要帮助”的概率（1 − 常规反馈），够高才干预，再在允许的干预里取概率最高的
       const p = this.estimate!.probabilities
       const needHelp = 1 - p.CONTINUE_STANDARD
@@ -256,11 +315,27 @@ export class LocalAdaptiveDecisionEngine {
     }
     this.filterActiveMs = this.activeMs
     this.context = this.memoryIssue === undefined ? undefined : this.buildContext(input, f, code)
+    this.refreshEstimate()
+  }
+  private refreshEstimate(): void {
+    const filter = this.filter!
     let probabilities = filter.strategyProbabilities()
     if (this.student && this.context) probabilities = fuseStudent(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight, this.student.mode)
     const confidence = Math.max(...STRATEGIES.map(s => probabilities[s]))
     this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state },
       ...(this.personalEpisodes > 0 ? { personal: { episodes: this.personalEpisodes, onsetPrior: { ...filter.params.onsetPrior } } } : {}) }
+  }
+  /**
+   * “没看懂”之后换成哪种指导：刚换过说法还没看懂 → 分解；escalate 固定按“常规 → 换说法 → 分解”；
+   * model 在换说法与分解之间取概率高的（已含这次点击的证据）。不会因为“没看懂”建议休息。
+   */
+  private confusedChoice(): InterventionStrategy {
+    const shown = this.selected
+    if (shown === 'SWITCH_CUE') return 'SHOW_DECOMPOSITION'
+    if (this.feedback!.handling === 'escalate') return shown === 'SHOW_DECOMPOSITION' ? 'SHOW_DECOMPOSITION' : 'SWITCH_CUE'
+    const p = this.estimate?.probabilities
+    if (!p) return shown === 'SHOW_DECOMPOSITION' ? 'SHOW_DECOMPOSITION' : 'SWITCH_CUE'
+    return p.SWITCH_CUE > p.SHOW_DECOMPOSITION ? 'SWITCH_CUE' : 'SHOW_DECOMPOSITION'
   }
   /**
    * 因人而异：取走本次训练累计的问题段软计数（取后清零），由调用方合并进个人画像。
@@ -370,6 +445,7 @@ export class LocalAdaptiveDecisionEngine {
     if (f.ineffectiveInterventions > 0) reasons.push('此前提示尚未产生明确改善，调整指导方式。')
     if (selection === 'cooldown') reasons.push('保持当前指导一段时间，给调整留下时间。')
     if (selection === 'hysteresis') reasons.push('候选策略差距较小，保持当前指导。')
+    if (selection === 'user') reasons.push('按你的反馈保持这个指导一会儿。')
     const model = this.version === 'v2' ? this.estimate : undefined
     if (model) {
       const needHelp = Math.round((1 - model.probabilities.CONTINUE_STANDARD) * 100)

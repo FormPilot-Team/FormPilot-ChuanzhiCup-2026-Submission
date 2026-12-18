@@ -46,6 +46,27 @@ export const VARIANTS = {
   mix: { ...NOMINAL, name: 'mix', mix: { TRANSIENT: 0.3, CUE: 0.25, SKILL: 0.35, FATIGUE: 0.1 } },
 }
 
+/**
+ * 一键反馈（SIMULATION）：一部分人（share）会在训练中点“没看懂 / 累了”，其余的人从不点。下面是“会点的人”每秒点一下的概率，
+ * 都是我们设定的，不是测出来的：
+ *   没看懂：需要换说法或需要分解、问题已持续 after 秒、当前看到的指导不对路 → confused；指导对路但还没好 → confusedRight；
+ *          偶发 / 疲劳 → confusedOther；没事 → confusedFine
+ *   累了：  疲劳已持续 tiredAfter 秒 → tired；其他时候 → tiredFalse
+ * 点过一次后 refractory 秒内不再点。
+ */
+export const PRESS_NOMINAL = {
+  name: 'press-nominal', share: 0.5, after: 4,
+  confused: 0.06, confusedRight: 0.01, confusedOther: 0.004, confusedFine: 0.0005,
+  tired: 0.04, tiredAfter: 8, tiredFalse: 0.0003, refractory: 10,
+}
+export const PRESS_VARIANTS = {
+  nominal: PRESS_NOMINAL,
+  none: { ...PRESS_NOMINAL, name: 'press-none', share: 0 },
+  everyone: { ...PRESS_NOMINAL, name: 'press-everyone', share: 1 },
+  noisy: { ...PRESS_NOMINAL, name: 'press-noisy', confusedRight: 0.03, confusedOther: 0.02, confusedFine: 0.0025, tiredFalse: 0.0015 },
+  late: { ...PRESS_NOMINAL, name: 'press-late', after: 8, confused: 0.02, tired: 0.013, tiredAfter: 20 },
+}
+
 // 逐秒哈希的随机数：同一 seed、同一秒、同一用途，两种引擎拿到同一个数
 function hashU(seed, t, channel) {
   let h = (Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(t + 7, 0x85ebca77) ^ Math.imul(channel + 13, 0xc2b2ae3d)) >>> 0
@@ -53,15 +74,18 @@ function hashU(seed, t, channel) {
   return ((h >>> 0) + 0.5) / 4294967296
 }
 const normal = (seed, t, channel) => Math.sqrt(-2 * Math.log(hashU(seed, t, channel))) * Math.cos(2 * Math.PI * hashU(seed, t, channel + 1))
-const CH = { exercise: 1, base: 2, period: 3, drop: 4, type: 10, code: 11, fine: 12, resolve: 20, observe: 21, spurious: 22, spuriousCode: 23, severity: 24, score: 25, pose: 27, accept: 28, person: 40 }
+const CH = { exercise: 1, base: 2, period: 3, drop: 4, type: 10, code: 11, fine: 12, resolve: 20, observe: 21, spurious: 22, spuriousCode: 23, severity: 24, score: 25, pose: 27, accept: 28, person: 40,
+  pressConfused: 60, pressTired: 61, presser: 62 }
 
 const ACTION_DELAY_WINDOW = 3 // 最近 3 秒内显示过的干预，用户算“正在接受”
 
 /**
  * 跑一节 300 秒的模拟训练。
  * engineOptions：传给 LocalAdaptiveDecisionEngine，例如 { engine: 'v1' } / { engine: 'v2' }
+ * press：这个人会不会点、按什么概率点（见 PRESS_NOMINAL）；不给 = 不点。引擎开了 feedback 才会回应：
+ *   “没看懂”交给 engine.signal()；“累了”由训练页直接暂停（这里按暂停处理，不是疲劳时也计一次错误休息）。
  */
-export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onSecond = undefined) {
+export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onSecond = undefined, press = undefined) {
   const engine = new LocalAdaptiveDecisionEngine(engineOptions)
   const observer = new TrainingDecisionObserver()
   const exerciseId = EXERCISE_IDS[Math.floor(hashU(seed, 0, CH.exercise) * EXERCISE_IDS.length)]
@@ -82,7 +106,10 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
   let feedbackId = 0
   let pendingRecovery = false
   let shown = { strategy: 'CONTINUE_STANDARD', since: -Infinity, last: -Infinity }
-  let issueSeconds = 0, wrongInterventions = 0, wrongPauses = 0, pauses = 0
+  let issueSeconds = 0, wrongInterventions = 0, wrongPauses = 0, pauses = 0, userPauses = 0
+  let lastPress = -Infinity
+  const presses = { confused: 0, tired: 0 }
+  const responds = Boolean(engineOptions.feedback)
   const wrongByNeed = { FINE: 0, TRANSIENT: 0, CUE: 0, SKILL: 0, FATIGUE: 0 }
   const episodes = []
   const calibration = []
@@ -100,7 +127,7 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
     code = exercise.errors[Math.floor(hashU(seed, episode, CH.code) * exercise.errors.length)]
     drop = 14 + 12 * hashU(seed, episode, CH.drop)
     episodeStart = t
-    episodes.push({ need, start: t, end: null, firstRight: null, interventions: [] })
+    episodes.push({ need, start: t, end: null, firstRight: null, firstRest: null, interventions: [] })
   }
   const endEpisode = (t) => {
     episodes.at(-1).end = t
@@ -164,6 +191,30 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
       else if (pendingRecovery) { feedbackId += 1; feedback = { id: `r${feedbackId}`, kind: 'recovery' }; pendingRecovery = false }
     }
 
+    // 一键反馈：会点的人按概率点一下
+    if (press && !paused && t - lastPress >= press.refractory) {
+      const age = t - episodeStart
+      const rc = need === 'CUE' || need === 'SKILL' ? (age >= press.after ? (experienced === RIGHT_ACTION[need] ? press.confusedRight : press.confused) : 0)
+        : need === 'TRANSIENT' || need === 'FATIGUE' ? (age >= press.after ? press.confusedOther : 0)
+        : press.confusedFine
+      const rt = need === 'FATIGUE' ? (fatigueFor >= press.tiredAfter ? press.tired : 0) : press.tiredFalse
+      const kind = hashU(seed, t, CH.pressTired) < rt ? 'tired' : hashU(seed, t, CH.pressConfused) < rc ? 'confused' : undefined
+      if (kind) {
+        lastPress = t
+        presses[kind] += 1
+        if (responds) {
+          engine.signal(kind, t * 1000)
+          if (kind === 'tired') {
+            pauses += 1; userPauses += 1
+            if (need !== 'FATIGUE') wrongPauses += 1
+            if (need !== 'FINE' && episodes.at(-1).firstRest === null) episodes.at(-1).firstRest = t - episodeStart
+            pausedAt = t + 1
+            pausedUntil = t + 1 + variant.pauseSeconds
+          }
+        }
+      }
+    }
+
     const input = observer.observe({
       exerciseId, phase, trainingState: paused ? 'PAUSED' : 'ACTIVE', poseValid, score, errors,
       ...(feedback ? { feedback } : {}),
@@ -188,6 +239,7 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
       if (strategy === 'SUGGEST_PAUSE' && !paused && hashU(seed, t, CH.accept) < variant.pauseAccept) {
         pauses += 1
         if (need !== 'FATIGUE') wrongPauses += 1
+        if (need !== 'FINE' && episodes.at(-1).firstRest === null) episodes.at(-1).firstRest = t - episodeStart
         pausedAt = t + 1
         pausedUntil = t + 1 + variant.pauseSeconds
       }
@@ -201,7 +253,7 @@ export function simulateSession(seed, variant = NOMINAL, engineOptions = {}, onS
   }
   if (episodes.length && episodes.at(-1).end === null) episodes.at(-1).end = variant.seconds
   const cost = issueSeconds + 10 * wrongInterventions + 20 * wrongPauses
-  return { seed, exerciseId, cost, issueSeconds, wrongInterventions, wrongByNeed, wrongPauses, pauses, episodes, calibration, timeline: timeline.join(' '),
+  return { seed, exerciseId, cost, issueSeconds, wrongInterventions, wrongByNeed, wrongPauses, pauses, userPauses, presses, episodes, calibration, timeline: timeline.join(' '),
     personalEvidence: engine.takePersonalEvidence(true) }
 }
 
@@ -227,22 +279,25 @@ export function personalMix(userSeed, variant = NOMINAL, spread = 0.8) {
  *   oracle   直接用这个人真实的比例当先验（只作上限参考，产品里做不到）
  * 第 k 次训练的种子 = userSeed × 16 + k；三种策略共用同一串随机数。
  */
-export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread = 0.8, policy = 'v2', strength = 6 } = {}) {
+export function simulateUser(userSeed, variant = NOMINAL, { sessions = 8, spread = 0.8, policy = 'v2', strength = 6, feedback = undefined, press = undefined } = {}) {
   const mix = personalMix(userSeed, variant, spread)
+  // 一键反馈：这个人是不是“会点的人”（与策略无关，同一个人在各策略下相同）
+  const userPress = press && hashU(userSeed, 0, CH.presser) < press.share ? press : undefined
   const personVariant = { ...variant, mix }
   const tcs = mix.TRANSIENT + mix.CUE + mix.SKILL
   const oracleParams = { ...USER_STATE_PARAMS, onsetPrior: { TRANSIENT: mix.TRANSIENT / tcs, CUE: mix.CUE / tcs, SKILL: mix.SKILL / tcs } }
   let profile = null
   const results = []
   for (let k = 0; k < sessions; k += 1) {
-    const options = policy === 'personal' ? { engine: 'v2', personal: { profile, strength } }
+    const base = policy === 'personal' ? { engine: 'v2', personal: { profile, strength } }
       : policy === 'oracle' ? { engine: 'v2', userStateParams: oracleParams }
       : { engine: 'v2' }
-    const run = simulateSession(userSeed * 16 + k, personVariant, options)
+    const options = feedback ? { ...base, feedback } : base
+    const run = simulateSession(userSeed * 16 + k, personVariant, options, undefined, userPress)
     if (policy === 'personal') profile = mergeEvidence(profile, run.personalEvidence)
     results.push(run)
   }
-  return { userSeed, mix, profile, sessions: results }
+  return { userSeed, mix, profile, presser: Boolean(userPress), sessions: results }
 }
 
 export function ece(pairs, bins = 10) {

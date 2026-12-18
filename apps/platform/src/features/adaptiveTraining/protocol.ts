@@ -62,7 +62,8 @@ export interface LocalDecisionExplanation {
   eligibleStrategies: InterventionStrategy[]
   features: LocalDecisionFeatures
   reasons: string[]
-  selection: 'score' | 'cooldown' | 'hysteresis' | 'sampling' | 'collecting' | 'safety' | 'abstain'
+  /** user = 用户点了“没看懂”，按用户的反馈换了指导 */
+  selection: 'score' | 'cooldown' | 'hysteresis' | 'sampling' | 'collecting' | 'safety' | 'abstain' | 'user'
   /** 决策引擎 v2（用户状态模型）的估计；v1 没有 */
   model?: UserStateEstimate
 }

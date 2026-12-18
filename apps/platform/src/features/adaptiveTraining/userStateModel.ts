@@ -114,6 +114,9 @@ const STRATEGY_OF: Record<UserState, InterventionStrategy> = {
  * [偶发, 需要换说法, 需要分解] 三类各自对这段经历的相对似然（和为 1，已除去当时用的先验），以及这段不是疲劳的权重。
  * 只存似然而不存“按当时先验算出的归类”，这样以后能用全部记录重新估计这个人的比例，早期记录不会一直被全体先验拉向平均。
  */
+/** 训练中用户一键反馈：没看懂 / 累了 */
+export type UserSignal = 'confused' | 'tired'
+
 export type PersonalEpisode = readonly [transient: number, cue: number, skill: number, weight: number]
 export interface PersonalEvidence { episodes: PersonalEpisode[] }
 export const EPISODE_OPEN = 0.5
@@ -236,6 +239,20 @@ export class UserStateFilter {
     for (let k = 0; k < seconds; k += 1) {
       this.step({ issuePresent: true, scoreLow: null, slowReps: null, corrected: false, prompts: 0, applied: 'CONTINUE_STANDARD', appliedSeconds: 0, dt: 1 }, activeSeconds)
     }
+  }
+
+  /**
+   * 用户自己点了“没看懂”或“累了”：只在点了的那一刻计入（没点不算证据，大多数人不点）。
+   * 没看懂：当前显示的指导不是这一类需要的（需要换说法却还是常规反馈 / 分解；需要分解却还是常规反馈 / 换说法），
+   *        相对似然为 strength，其余为 1。累了：疲劳为 strength，其余为 1。
+   */
+  signal(kind: UserSignal, shown: InterventionStrategy, strength: number): void {
+    const k = Math.max(1, strength)
+    const factor: ByState = kind === 'tired'
+      ? state(1, 1, 1, 1, k)
+      : state(1, 1, shown === 'SWITCH_CUE' ? 1 : k, shown === 'SHOW_DECOMPOSITION' ? 1 : k, 1)
+    this.belief = normalize(Object.fromEntries(USER_STATES.map((s) => [s, this.belief[s] * factor[s]])) as Belief)
+    if (!this.episodeOpen && 1 - this.belief.FINE >= EPISODE_OPEN) this.episodeOpen = true
   }
 
   /** 休息（暂停）足够久后回来：疲劳多半已缓解 */
