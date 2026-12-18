@@ -1,7 +1,7 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
 import { USER_STATE_PARAMS, UserStateFilter, type PersonalEvidence, type UserSignal, type UserStateParams } from './userStateModel.ts'
 import { fuseStudent, studentProbabilities, type DecisionContext, type StudentFusionMode, type StudentWeights } from './teacherStudent.ts'
-import { REST_FROM_SECONDS, personalFatigue, personalParams, profileEpisodes, profileTiredTaps, type FatigueTiming, type PersonalProfile } from './personalProfile.ts'
+import { REST_FROM_SECONDS, personalFatigue, personalParams, profileEpisodes, type FatigueTiming, type PersonalProfile } from './personalProfile.ts'
 
 export const LOCAL_POLICY = {
   windowMs: 30000, sampleMs: 1000, evaluationMs: 2000, warmupSamples: 4,
@@ -43,7 +43,8 @@ export type FeedbackHandling = 'escalate' | 'model'
 /**
  * 疲劳时间因人而异：按这台设备上点“累了”时已练的秒数，调整疲劳先验的时间（并可放宽“练满 180 秒才建议休息”，最低 60 秒）。
  * 方式见 fatigueTimingSettings.ts（开发集选定）；测试集门槛 T1–T6 都通过才打开（docs/adaptive-training/timing-plan.json）。
- * 没点过“累了”时与不加这一项完全相同。
+ * 没点过“累了”时与不加这一项完全相同。2026-12-18 一次性测试 T1 未通过（−0.10 [−0.28, 0.05]，要求 ≤ −1.0），保持关闭，
+ * 训练页也不保存点击时间。见 docs/adaptive-training/FATIGUE_TIMING.md。
  */
 export const PRODUCT_PERSONAL_FATIGUE: boolean = false
 /** 点一下的回应在这段时间内有效（等到这一秒有已确认的问题、不在安全回退中） */
