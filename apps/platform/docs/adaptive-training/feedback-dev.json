@@ -1,0 +1,132 @@
+{
+ "plan": "formpilot-user-feedback-plan-v1",
+ "split": "dev",
+ "label": "SIMULATION",
+ "persons": [
+  80000,
+  80199
+ ],
+ "baseline": {
+  "cost": 140.66,
+  "noisyCost": 140.66,
+  "fatigue": {
+   "episodes": 477,
+   "rested": 0.633,
+   "medianTimeToRest": 42
+  }
+ },
+ "candidates": [
+  {
+   "handling": "escalate",
+   "strength": 1,
+   "nominal": {
+    "cost": 137.56,
+    "vsBase": {
+     "mean": -3.097,
+     "lo": -4.348,
+     "hi": -1.887
+    },
+    "ece": 0.0386
+   },
+   "noisy": {
+    "ratio": 1.0022,
+    "vsBase": {
+     "mean": 0.313,
+     "lo": -0.998,
+     "hi": 1.569
+    }
+   },
+   "fatigue": {
+    "episodes": 483,
+    "rested": 0.729,
+    "medianTimeToRest": 33
+   },
+   "eligible": true
+  },
+  {
+   "handling": "model",
+   "strength": 3,
+   "nominal": {
+    "cost": 137.11,
+    "vsBase": {
+     "mean": -3.553,
+     "lo": -4.872,
+     "hi": -2.249
+    },
+    "ece": 0.0352
+   },
+   "noisy": {
+    "ratio": 1.0058,
+    "vsBase": {
+     "mean": 0.811,
+     "lo": -0.59,
+     "hi": 2.201
+    }
+   },
+   "fatigue": {
+    "episodes": 487,
+    "rested": 0.731,
+    "medianTimeToRest": 33
+   },
+   "eligible": true
+  },
+  {
+   "handling": "model",
+   "strength": 10,
+   "nominal": {
+    "cost": 136.83,
+    "vsBase": {
+     "mean": -3.83,
+     "lo": -5.074,
+     "hi": -2.551
+    },
+    "ece": 0.0361
+   },
+   "noisy": {
+    "ratio": 1.0092,
+    "vsBase": {
+     "mean": 1.294,
+     "lo": -0.123,
+     "hi": 2.789
+    }
+   },
+   "fatigue": {
+    "episodes": 491,
+    "rested": 0.721,
+    "medianTimeToRest": 32.5
+   },
+   "eligible": true
+  },
+  {
+   "handling": "model",
+   "strength": 30,
+   "nominal": {
+    "cost": 136.93,
+    "vsBase": {
+     "mean": -3.735,
+     "lo": -5,
+     "hi": -2.444
+    },
+    "ece": 0.0379
+   },
+   "noisy": {
+    "ratio": 1.0102,
+    "vsBase": {
+     "mean": 1.437,
+     "lo": -0.014,
+     "hi": 2.92
+    }
+   },
+   "fatigue": {
+    "episodes": 488,
+    "rested": 0.715,
+    "medianTimeToRest": 33
+   },
+   "eligible": true
+  }
+ ],
+ "chosen": {
+  "handling": "model",
+  "strength": 10
+ }
+}
