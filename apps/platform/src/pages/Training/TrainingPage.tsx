@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { AICoach } from '../../components/aiCoach/AICoach'
 import { buildWarmUpCoachContext, warmUpGuide } from '../../features/coachContext/liveCoachContexts'
 import { CoachToast, ImmersiveCameraPanel } from '../../components/immersive/ImmersiveCameraPanel'
@@ -99,6 +100,15 @@ export function TrainingPage() {
     completion: runtime.courseTarget > 0 ? runtime.courseProgress / runtime.courseTarget : 0,
     completedReps: runtime.exerciseState.repCount,
   })
+  // 没看懂 / 累了：按钮和远距离手势走同一个入口
+  const [lastFeedback, setLastFeedback] = useState<{ kind: 'confused' | 'tired'; at: number }>()
+  const sendFeedback = (kind: 'confused' | 'tired') => {
+    setLastFeedback({ kind, at: Date.now() })
+    adaptive.signal(kind)
+    // 累了：告诉引擎，并直接暂停（与底部暂停键、空格键同一个暂停控制）
+    if (kind === 'tired' && runtime.session.status === 'active') runtime.togglePause()
+  }
+  runtime.feedbackGestureRef.current = (kind) => { if (adaptive.feedbackEnabled) sendFeedback(kind) }
   const adaptiveDockState = adaptive.decision.strategy === 'SWITCH_CUE'
     ? { ...coachDockState, primaryMessage: switchedCue(adaptive.input?.errors[0]?.code) }
     : coachDockState
@@ -183,9 +193,10 @@ export function TrainingPage() {
               state={adaptiveDockState}
               adaptive={<AdaptiveDecisionPanel decision={adaptive.decision} input={adaptive.input} definition={definition} onPause={runtime.togglePause} canPause={canPause}
                 feedback={adaptive.feedbackEnabled ? {
-                  confused: () => adaptive.signal('confused'),
-                  // 累了：告诉引擎，并直接暂停（与底部暂停键、空格键同一个暂停控制）
-                  tired: () => { adaptive.signal('tired'); if (runtime.session.status === 'active') runtime.togglePause() },
+                  confused: () => sendFeedback('confused'),
+                  tired: () => sendFeedback('tired'),
+                  last: lastFeedback,
+                  gestures: runtime.feedbackGestures,
                 } : undefined} />}
               metrics={(
                 <MetricsPanel result={runtime.result} presentation={definition.presentation} advice={runtime.feedback?.message} guidanceOnly={runtime.courseEnabled && definition.id === 'shoulder_rotation'} trackingState={runtime.session.status === 'paused' ? 'paused' : runtime.poseUnavailable ? 'adjust' : capturing && runtime.features ? 'normal' : 'preparing'} />

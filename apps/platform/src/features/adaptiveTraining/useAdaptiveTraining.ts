@@ -3,6 +3,7 @@ import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES
 import { loadPersonalProfile, mergeEvidence, savePersonalProfile } from './personalProfile'
 import { PERSONAL_STRENGTH } from './personalSettings'
 import { FEEDBACK_HANDLING } from './feedbackSettings'
+import { USER_FEEDBACK_ENABLED } from './feedbackAvailability'
 import { FATIGUE_TIMING } from './fatigueTimingSettings'
 import type { UserSignal } from './userStateModel'
 import { STUDENT_WEIGHTS } from './studentWeights'
@@ -61,7 +62,7 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   const strategy = currentInput && sameExercise && sameIssue ? guardLocalStrategy(currentInput, decision.strategy, decision.local?.restFromSeconds) : 'CONTINUE_STANDARD'
   return {
     /** 是否显示“没看懂 / 累了”按钮 */
-    feedbackEnabled: PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING !== null && PRODUCT_LOCAL_ENGINE === 'v2',
+    feedbackEnabled: USER_FEEDBACK_ENABLED,
     signal,
     input: currentInput,
     decision: strategy === decision.strategy && sameExercise && sameIssue && currentInput && !localSafetyReason(currentInput) ? decision : {

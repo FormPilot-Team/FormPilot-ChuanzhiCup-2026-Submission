@@ -1,0 +1,216 @@
+{
+  "id": "formpilot-feedback-gestures-check-v1",
+  "label": "SYNTHETIC + 仓库姿态轨迹；本机录制只有次数",
+  "gestures": {
+    "confused": "举起一只手，另一只手放下，站定保持 1.5 秒",
+    "tired": "双手叉腰，站定保持 2 秒"
+  },
+  "exercises": {
+    "shoulder_rotation": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "overhead_raise": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "lateral_raise": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "step_jack": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "squat": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "knee_raise": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "squat (squat-depth)": {
+      "minutes": 3,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    }
+  },
+  "coachPoses": {
+    "coach-knee-raise": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "coach-lateral-raise": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "coach-overhead-raise": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "coach-shoulder-rotation": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "coach-squat": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "coach-step-jack": {
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    }
+  },
+  "routines": {
+    "baduanjin": {
+      "minutes": 12.1,
+      "confused": 6,
+      "tired": 0,
+      "pause": 0,
+      "feedbackEvents": [
+        {
+          "kind": "confused",
+          "at": 234
+        },
+        {
+          "kind": "confused",
+          "at": 243
+        },
+        {
+          "kind": "confused",
+          "at": 254
+        },
+        {
+          "kind": "confused",
+          "at": 266
+        },
+        {
+          "kind": "confused",
+          "at": 280
+        },
+        {
+          "kind": "confused",
+          "at": 293
+        }
+      ]
+    },
+    "taijiquan": {
+      "minutes": 5.7,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0,
+      "feedbackEvents": []
+    },
+    "wuqinxi": {
+      "minutes": 13.6,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0,
+      "feedbackEvents": []
+    },
+    "yijinjing": {
+      "minutes": 12.8,
+      "confused": 0,
+      "tired": 1,
+      "pause": 0,
+      "feedbackEvents": [
+        {
+          "kind": "tired",
+          "at": 751
+        }
+      ]
+    }
+  },
+  "routinesTotal": {
+    "minutes": 44.2,
+    "confused": 6,
+    "tired": 1,
+    "pause": 0
+  },
+  "localRecordings": {
+    "数字人套路与动作": {
+      "recordings": 10,
+      "minutes": 11.6,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "真人体感游戏": {
+      "recordings": 6,
+      "minutes": 5.8,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    },
+    "其他": {
+      "recordings": 4,
+      "minutes": 2.4,
+      "confused": 0,
+      "tired": 0,
+      "pause": 0
+    }
+  },
+  "recognition": {
+    "confused": {
+      "cases": 100,
+      "recognised": 1,
+      "wrongKind": 0,
+      "medianLatencyMs": 1533
+    },
+    "tired": {
+      "cases": 100,
+      "recognised": 1,
+      "wrongKind": 0,
+      "medianLatencyMs": 2033
+    }
+  },
+  "controls": {
+    "start": {
+      "cases": 100,
+      "feedbackTriggers": 0
+    },
+    "none": {
+      "cases": 100,
+      "feedbackTriggers": 0
+    }
+  },
+  "gates": {
+    "G1_exercises": {
+      "pass": true,
+      "triggers": 0
+    },
+    "G2_coachPoses": {
+      "pass": true,
+      "triggers": 0
+    },
+    "G3_recognition": {
+      "pass": true,
+      "confused": 1,
+      "tired": 1
+    },
+    "G4_controls": {
+      "pass": true
+    }
+  },
+  "pass": true
+}

@@ -1,6 +1,8 @@
 export interface GestureHoldConfig {
   holdDurationMs: number
   cooldownMs: number
+  /** 个别手势需要保持更久时按手势设置；没有设置的用 holdDurationMs */
+  holdDurationMsByKey?: Readonly<Partial<Record<string, number>>>
 }
 
 export interface GestureHoldSnapshot<TKey extends string> {
@@ -44,7 +46,8 @@ export class GestureHoldController<TKey extends string> {
       this.startedAt = now
     }
     this.startedAt ??= now
-    const progress = Math.min(1, Math.max(0, (now - this.startedAt) / this.config.holdDurationMs))
+    const duration = this.config.holdDurationMsByKey?.[key] ?? this.config.holdDurationMs
+    const progress = Math.min(1, Math.max(0, (now - this.startedAt) / duration))
     if (progress < 1) return { key, progress, triggered: false, coolingDown: false }
 
     this.cooldownUntil = now + this.config.cooldownMs

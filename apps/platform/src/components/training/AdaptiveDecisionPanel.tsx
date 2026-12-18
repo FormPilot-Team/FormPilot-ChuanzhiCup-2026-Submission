@@ -15,7 +15,8 @@ interface Props {
   onPause: () => void
   canPause: boolean
   /** 一键反馈“没看懂 / 累了”；不给就不显示按钮 */
-  feedback?: { confused: () => void; tired: () => void }
+  /** 没看懂 / 累了：按钮和远距离手势走同一个入口；last = 最近一次反馈（按钮或手势） */
+  feedback?: { confused: () => void; tired: () => void; last?: { kind: 'confused' | 'tired'; at: number }; gestures?: boolean }
 }
 /** 点了“没看懂”但当前没有已确认的问题时，显示动作步骤的时长 */
 const CONFUSED_STEPS_MS = 20000
@@ -26,7 +27,7 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const demoEnabled = import.meta.env.DEV && (params.get('adaptiveDemo') === '1' || params.get('jevDemo') === '1')
   const [demoId, setDemoId] = useState('')
   const [personalCleared, setPersonalCleared] = useState(false)
-  const [tapped, setTapped] = useState<{ kind: 'confused' | 'tired'; at: number }>()
+  const tapped = feedback?.last
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!tapped) return
@@ -49,7 +50,7 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const confusedSteps = tapped?.kind === 'confused' && now - tapped.at < CONFUSED_STEPS_MS && strategy === 'CONTINUE_STANDARD'
   const restingAfterTired = tapped?.kind === 'tired' && paused
   const tap = (kind: 'confused' | 'tired') => {
-    setTapped({ kind, at: Date.now() }); setNow(Date.now())
+    setNow(Date.now())
     if (kind === 'confused') feedback?.confused()
     else feedback?.tired()
   }
@@ -85,8 +86,11 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
             <button type="button" className="imm-ghost" data-testid="decision-feedback-confused" disabled={!training} onClick={() => tap('confused')}>没看懂</button>
             <button type="button" className="imm-ghost" data-testid="decision-feedback-tired" disabled={!training} onClick={() => tap('tired')}>累了</button>
           </div>
+          {feedback.gestures ? (
+            <p className="mt-1.5 text-pretty text-xs leading-5 text-slate-400" data-testid="decision-feedback-gestures">离屏幕远时：举起一只手站定 = 没看懂；双手叉腰站定 = 累了。</p>
+          ) : null}
           {restingAfterTired ? (
-            <p className="mt-1.5 text-pretty text-sm leading-6 text-slate-200" role="status" data-testid="decision-feedback-ack">好的，已暂停。先休息一下，准备好了点继续（或按空格）。</p>
+            <p className="mt-1.5 text-pretty text-sm leading-6 text-slate-200" role="status" data-testid="decision-feedback-ack">好的，已暂停。先休息一下，准备好了点继续（或按空格、双手胸前合拢）。</p>
           ) : confusedSteps ? (
             <div role="status" data-testid="decision-feedback-ack">
               <p className="mt-1.5 text-pretty text-sm leading-6 text-slate-200">没关系，先按这几步来，每次只关注一处：</p>

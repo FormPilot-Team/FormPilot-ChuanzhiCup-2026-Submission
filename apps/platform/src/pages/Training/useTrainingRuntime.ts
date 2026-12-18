@@ -18,7 +18,7 @@ import { TrainingSession } from '../../features/training/TrainingSession'
 import { LocalStorageTrainingSessionRepository } from '../../features/training/LocalStorageTrainingSessionRepository'
 import type { TrainingCaptureSource, TrainingSessionState } from '../../features/training/types'
 import { resolveTrainingMode } from '../../features/training/trainingMode'
-import { createExerciseDemoPoseFrame, createGestureDemoPoseFrame } from '../../data/demoPose'
+import { createExerciseDemoPoseFrame, createGestureDemoPoseFrame, type DemoGesture } from '../../data/demoPose'
 import { PerformanceTracker, type PerformanceSnapshot } from '../../features/diagnostics/PerformanceTracker'
 import { SessionDiagnosticsRecorder, type DiagnosticsDataSource } from '../../features/diagnostics/SessionDiagnosticsRecorder'
 import { CourseController, type CourseSnapshot } from '../../features/course/CourseController'
@@ -31,7 +31,9 @@ import { getFramingProfile } from '../../features/framing/framingProfiles'
 import { FramingAssistController, initialFramingAssistState } from '../../features/framing/FramingAssist'
 import { deriveCourseVoiceEvents, VoiceGuidePolicy, type VoiceGuideCommand, type VoiceGuideEvent } from '../../features/voice/VoiceGuidePolicy'
 import { EncouragementPolicy } from '../../features/voice/EncouragementPolicy'
-import { GestureRuntimeController, type GestureAction } from '../../features/gesture/GestureRuntimeController'
+import { GestureRuntimeController, type FeedbackGesture, type GestureAction } from '../../features/gesture/GestureRuntimeController'
+import { DEFAULT_GESTURE_HOLD_CONFIG } from '../../features/gesture/GestureHoldController'
+import { FEEDBACK_GESTURES_ENABLED } from '../../features/adaptiveTraining/feedbackAvailability'
 
 type CameraMode = 'idle' | 'requesting_permission' | 'model_loading' | 'live' | 'demo' | 'error'
 
@@ -144,7 +146,10 @@ export function useTrainingRuntime() {
   filterRef.current ??= createPoseSmoother('exercise')
   const gestureFilterRef = useRef(null as unknown as PoseSmoother)
   gestureFilterRef.current ??= createPoseSmoother('gesture')
-  const gestureControllerRef = useRef(new GestureRuntimeController())
+  const gestureControllerRef = useRef(null as unknown as GestureRuntimeController)
+  gestureControllerRef.current ??= new GestureRuntimeController(DEFAULT_GESTURE_HOLD_CONFIG, { feedback: FEEDBACK_GESTURES_ENABLED })
+  /** 训练页把“没看懂 / 累了”的处理放进来：远距离手势触发时与按钮走同一个入口 */
+  const feedbackGestureRef = useRef<(kind: FeedbackGesture) => void>(() => undefined)
   const framingAssistRef = useRef(new FramingAssistController(undefined, getFramingProfile(initialExerciseId).id))
   const runtimeRef = useRef<ExerciseRuntime>(createExerciseRuntime(initialDefinition))
   const coachRef = useRef(new PlaceholderCoachAnimationAdapter())
@@ -426,7 +431,13 @@ export function useTrainingRuntime() {
       setGestureStatus({ progress: 0 })
       return
     }
-    if (gesture.action === 'pause' && gesture.holding) return
+    if (gesture.triggered === 'confused' || gesture.triggered === 'tired') {
+      feedbackGestureRef.current(gesture.triggered)
+      setGestureStatus({ progress: 0 })
+      return
+    }
+    // 正在保持手势（暂停或反馈）时，这一帧不当作训练动作
+    if ((gesture.action === 'pause' || gesture.action === 'confused' || gesture.action === 'tired') && gesture.holding) return
     const engineOutput = shouldProcessRep
       ? runtimeRef.current.processFeatures(extracted)
       : { result: { ...initialResult(runtimeRef.current.definition), confidence: extracted.confidence }, state: initialState(runtimeRef.current.definition), feedback: undefined, confirmedPrimaryFeedback: undefined, recoveredFeedback: undefined }
@@ -641,7 +652,7 @@ export function useTrainingRuntime() {
         const started = performance.now()
         const forceNoPose = import.meta.env.DEV && Boolean((window as typeof window & { __forceNoPose?: boolean }).__forceNoPose)
         const requestedGesture = import.meta.env.DEV
-          ? (window as typeof window & { __gestureTestPose?: 'start' | 'pause' | 'none' }).__gestureTestPose
+          ? (window as typeof window & { __gestureTestPose?: DemoGesture }).__gestureTestPose
           : undefined
         const autoStartGesture = syntheticFixture && courseEnabled && !manualGestureFixture
           && courseRef.current.getSnapshot().state === 'PREPARING'
@@ -650,7 +661,10 @@ export function useTrainingRuntime() {
           : undefined
         const frame = forceNoPose ? null : syntheticFixture
           ? requestedGesture
-            ? createGestureDemoPoseFrame(timestamp, requestedGesture, exerciseFixtureFrame)
+            ? createGestureDemoPoseFrame(timestamp, requestedGesture, requestedGesture === 'confused' || requestedGesture === 'tired'
+              // 反馈手势要求站定：用这个动作的静止起始姿势
+              ? { ...createExerciseDemoPoseFrame(runtimeRef.current.definition.id, 0, coachFixture), timestamp }
+              : exerciseFixtureFrame)
             : autoStartGesture
               ? createGestureDemoPoseFrame(timestamp, 'start', exerciseFixtureFrame)
               : exerciseFixtureFrame
@@ -855,7 +869,11 @@ export function useTrainingRuntime() {
     ? '双手在胸前合拢并保持，继续训练'
     : courseEnabled && courseSnapshot.state === 'PREPARING' && currentFramingValid
       ? '双手在胸前合拢并保持，开始训练'
-      : undefined
+      : courseEnabled && courseSnapshot.state === 'ACTIVE' && gestureStatus.action === 'confused' && gestureStatus.progress > 0
+        ? '举手站定保持，告诉教练“没看懂”'
+        : courseEnabled && courseSnapshot.state === 'ACTIVE' && gestureStatus.action === 'tired' && gestureStatus.progress > 0
+          ? '双手叉腰站定保持，告诉教练“累了”'
+          : undefined
 
   return {
     debug,
@@ -885,6 +903,8 @@ export function useTrainingRuntime() {
     voiceAvailable,
     voicePlayback,
     gesturePrompt,
+    feedbackGestureRef,
+    feedbackGestures: FEEDBACK_GESTURES_ENABLED && courseEnabled,
     gestureProgress: gesturePrompt ? gestureStatus.progress : 0,
     gestureHolding: Boolean(gesturePrompt && gestureStatus.progress > 0),
     preparationMessage: courseEnabled && courseSnapshot.state === 'PAUSED' ? undefined

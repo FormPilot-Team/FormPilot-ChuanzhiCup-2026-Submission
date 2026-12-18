@@ -81,3 +81,48 @@ export function detectPauseGesture(pose: NormalizedPoseFrame): boolean {
     && wristsNearChest && elbowsNearChest
     && wristSeparationRatio <= 0.95
 }
+
+/**
+ * 没看懂：举起一只手。一侧手腕高过头顶附近（肩线以上半个躯干），肘也在肩以上；另一侧手臂放下（手腕低于胸口中部）。
+ * 训练里的六个动作都是双臂对称，这个姿势只在一只手单独举着时成立。
+ */
+export function detectRaisedHandGesture(pose: NormalizedPoseFrame): boolean {
+  if (!requiredLandmarksAreVisible(pose)) return false
+  const torso = pose.body.torsoLength
+  const width = pose.body.shoulderWidth
+  const shoulderY = pose.body.shoulderMid.y
+  const arm = (shoulder: PoseLandmark, elbow: PoseLandmark, wrist: PoseLandmark) => ({
+    up: wrist.y <= shoulderY - torso * 0.5 && elbow.y <= shoulder.y - torso * 0.05 && Math.abs(wrist.x - shoulder.x) <= width * 1.2,
+    down: wrist.y >= shoulder.y + torso * 0.45 && elbow.y >= shoulder.y + torso * 0.15,
+  })
+  const m = pose.metricLandmarks
+  const left = arm(m[LANDMARK_INDEX.leftShoulder], m[LANDMARK_INDEX.leftElbow], m[LANDMARK_INDEX.leftWrist])
+  const right = arm(m[LANDMARK_INDEX.rightShoulder], m[LANDMARK_INDEX.rightElbow], m[LANDMARK_INDEX.rightWrist])
+  return (left.up && right.down) || (right.up && left.down)
+}
+
+/**
+ * 累了：双手叉腰。两侧手腕都在自己一侧的腰胯附近，肘向外张开并弯曲（自然垂手时肘是直的、贴着身体）。
+ * 是否站定由 GestureRuntimeController 判断。
+ */
+export function detectHandsOnHipsGesture(pose: NormalizedPoseFrame): boolean {
+  if (!requiredLandmarksAreVisible(pose)) return false
+  const torso = pose.body.torsoLength
+  const width = pose.body.shoulderWidth
+  const centerX = pose.body.shoulderMid.x
+  const hipY = pose.body.hipMid.y
+  const m = pose.metricLandmarks
+  const arm = (shoulder: PoseLandmark, elbow: PoseLandmark, wrist: PoseLandmark, hip: PoseLandmark) => {
+    const side = Math.sign(shoulder.x - centerX)
+    if (!side) return false
+    const angle = angleDegrees(shoulder, elbow, wrist)
+    return wrist.y >= hipY - torso * 0.4 && wrist.y <= hipY + torso * 0.2
+      && Math.abs(wrist.x - hip.x) <= width * 0.45
+      && (wrist.x - centerX) * side >= width * 0.2
+      && (elbow.x - shoulder.x) * side >= width * 0.15
+      && elbow.y >= shoulder.y + torso * 0.2 && elbow.y <= hipY
+      && angle >= 50 && angle <= 140
+  }
+  return arm(m[LANDMARK_INDEX.leftShoulder], m[LANDMARK_INDEX.leftElbow], m[LANDMARK_INDEX.leftWrist], m[LANDMARK_INDEX.leftHip])
+    && arm(m[LANDMARK_INDEX.rightShoulder], m[LANDMARK_INDEX.rightElbow], m[LANDMARK_INDEX.rightWrist], m[LANDMARK_INDEX.rightHip])
+}

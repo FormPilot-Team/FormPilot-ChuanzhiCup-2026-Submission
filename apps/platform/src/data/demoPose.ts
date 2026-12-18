@@ -60,7 +60,9 @@ export function createExerciseDemoPoseFrame(exerciseId: ExerciseId, timestamp: n
   return { ...frame, landmarks }
 }
 
-export function createGestureDemoPoseFrame(timestamp: number, gesture: 'start' | 'pause' | 'none', baseFrame?: PoseFrame): PoseFrame {
+export type DemoGesture = 'start' | 'pause' | 'none' | 'confused' | 'tired'
+
+export function createGestureDemoPoseFrame(timestamp: number, gesture: DemoGesture, baseFrame?: PoseFrame): PoseFrame {
   const base = baseFrame ?? createArmDemoPoseFrame(0, 165, 2400)
   if (gesture === 'none') return { ...base, timestamp }
   const landmarks = [...base.landmarks]
@@ -77,7 +79,23 @@ export function createGestureDemoPoseFrame(timestamp: number, gesture: 'start' |
   const rightSide = Math.sign(rightShoulder.x - centerX) || 1
   const elbowY = shoulderY + torsoLength * 0.38
   const wristY = shoulderY + torsoLength * 0.52
-  if (gesture === 'start') {
+  if (gesture === 'confused') {
+    // 举起左手（画面上 landmark 11 一侧），右手自然放下
+    Object.assign(landmarks, {
+      13: point(leftShoulder.x + leftSide * shoulderWidth * 0.1, shoulderY - torsoLength * 0.45),
+      15: point(leftShoulder.x + leftSide * shoulderWidth * 0.05, shoulderY - torsoLength * 0.95),
+      14: point(rightShoulder.x + rightSide * shoulderWidth * 0.05, shoulderY + torsoLength * 0.5),
+      16: point(rightShoulder.x + rightSide * shoulderWidth * 0.05, shoulderY + torsoLength * 1.0),
+    })
+  } else if (gesture === 'tired') {
+    // 双手叉腰：肘向外张开，手腕在腰胯处
+    Object.assign(landmarks, {
+      13: point(leftShoulder.x + leftSide * shoulderWidth * 0.4, shoulderY + torsoLength * 0.6),
+      14: point(rightShoulder.x + rightSide * shoulderWidth * 0.4, shoulderY + torsoLength * 0.6),
+      15: point(leftHip.x + leftSide * shoulderWidth * 0.1, hipY - torsoLength * 0.2),
+      16: point(rightHip.x + rightSide * shoulderWidth * 0.1, hipY - torsoLength * 0.2),
+    })
+  } else if (gesture === 'start') {
     Object.assign(landmarks, {
       13: point(leftShoulder.x + leftSide * shoulderWidth * 0.3, elbowY),
       14: point(rightShoulder.x + rightSide * shoulderWidth * 0.3, elbowY),

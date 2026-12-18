@@ -32,3 +32,26 @@ test('没看懂 answers at once, 累了 pauses the training', async ({ page }) =
   await expect(tired).toBeDisabled()
   await panel.screenshot({ path: 'test-results/feedback/feedback-tired.png' })
 })
+
+test('far from the screen: raise a hand = 没看懂, hands on hips = 累了', async ({ page }) => {
+  const pose = (next: 'none' | 'confused' | 'tired') => page.evaluate(value => {
+    (window as typeof window & { __gestureTestPose?: string }).__gestureTestPose = value
+  }, next)
+  await page.goto(training)
+  const panel = page.getByTestId('adaptive-decision')
+  await expect(panel.getByTestId('decision-feedback-gestures')).toContainText('举起一只手')
+  await expect(panel.getByTestId('decision-feedback-confused')).toBeEnabled({ timeout: 15000 })
+
+  await pose('confused')
+  await expect(page.getByText('举手站定保持，告诉教练“没看懂”')).toBeVisible()
+  await page.screenshot({ path: 'test-results/feedback/gesture-hold.png' })
+  await expect(panel.getByText(/你点了“没看懂”|没关系，先按这几步来/).first()).toBeVisible({ timeout: 5000 })
+  await panel.screenshot({ path: 'test-results/feedback/gesture-confused.png' })
+
+  await pose('none')
+  await pose('tired')
+  await expect(panel.getByTestId('decision-feedback-ack')).toContainText('已暂停', { timeout: 6000 })
+  await expect(page.getByRole('button', { name: '继续训练' })).toBeVisible()
+  await pose('none')
+  await panel.screenshot({ path: 'test-results/feedback/gesture-tired.png' })
+})
