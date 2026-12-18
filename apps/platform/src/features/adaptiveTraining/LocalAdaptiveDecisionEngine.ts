@@ -34,9 +34,10 @@ export const PRODUCT_PERSONALIZES: boolean = true
 /**
  * 训练中一键反馈“没看懂 / 累了”：用户点了就立刻回应（没看懂 → 换说法或分解，由模型判断哪种；累了 → 由训练页直接暂停），
  * 同时作为用户状态模型的证据。用哪种处理方式见 feedbackSettings.ts（开发集选定）；测试集门槛 F1–F6 都通过才打开
- * （docs/adaptive-training/feedback-plan.json）。不点时与不加反馈完全相同。
+ * （docs/adaptive-training/feedback-plan.json）。2026-12-18 一次性测试 F1–F6 全部通过（feedback-test.json），打开。
+ * 不点时与不加反馈完全相同。仍是模拟评测，未经真人验证。
  */
-export const PRODUCT_USER_FEEDBACK: boolean = false
+export const PRODUCT_USER_FEEDBACK: boolean = true
 /** escalate = 固定顺序（常规 → 换说法 → 分解），不进模型；model = 作为证据进模型，由概率选换说法还是分解 */
 export type FeedbackHandling = 'escalate' | 'model'
 /** 点一下的回应在这段时间内有效（等到这一秒有已确认的问题、不在安全回退中） */

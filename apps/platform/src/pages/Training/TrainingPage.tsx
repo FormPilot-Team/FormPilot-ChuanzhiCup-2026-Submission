@@ -181,7 +181,12 @@ export function TrainingPage() {
           <div className="imm-warmup-dock min-h-0 min-w-0">
             <AICoachFeedbackDock
               state={adaptiveDockState}
-              adaptive={<AdaptiveDecisionPanel decision={adaptive.decision} input={adaptive.input} definition={definition} onPause={runtime.togglePause} canPause={canPause} />}
+              adaptive={<AdaptiveDecisionPanel decision={adaptive.decision} input={adaptive.input} definition={definition} onPause={runtime.togglePause} canPause={canPause}
+                feedback={adaptive.feedbackEnabled ? {
+                  confused: () => adaptive.signal('confused'),
+                  // 累了：告诉引擎，并直接暂停（与底部暂停键、空格键同一个暂停控制）
+                  tired: () => { adaptive.signal('tired'); if (runtime.session.status === 'active') runtime.togglePause() },
+                } : undefined} />}
               metrics={(
                 <MetricsPanel result={runtime.result} presentation={definition.presentation} advice={runtime.feedback?.message} guidanceOnly={runtime.courseEnabled && definition.id === 'shoulder_rotation'} trackingState={runtime.session.status === 'paused' ? 'paused' : runtime.poseUnavailable ? 'adjust' : capturing && runtime.features ? 'normal' : 'preparing'} />
               )}

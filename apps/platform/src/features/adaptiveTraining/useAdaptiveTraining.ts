@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_USER_FEEDBACK, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
 import { loadPersonalProfile, mergeEvidence, savePersonalProfile } from './personalProfile'
 import { PERSONAL_STRENGTH } from './personalSettings'
+import { FEEDBACK_HANDLING } from './feedbackSettings'
+import type { UserSignal } from './userStateModel'
 import { STUDENT_WEIGHTS } from './studentWeights'
 import { STUDENT_FUSION } from './studentFusion'
 import { ruleBaseline } from './decisionPolicy'
@@ -13,6 +15,8 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   latest.current = observation
   const [decision, setDecision] = useState(() => ruleBaseline())
   const [input, setInput] = useState<TrainingDecisionInput>()
+  /** 一键反馈：点了就交给引擎，并立刻重新判断一次（不等下一秒） */
+  const signalRef = useRef<(kind: UserSignal) => void>(() => {})
   useEffect(() => {
     const observer = new TrainingDecisionObserver()
     // 因人而异：开始时读本机画像，训练结束（离开页面或关闭标签页）时把本次的问题段记录合并回去，只记一次
@@ -21,6 +25,7 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
       engine: PRODUCT_LOCAL_ENGINE,
       ...(PRODUCT_USES_STUDENT ? { student: { model: STUDENT_WEIGHTS, ...STUDENT_FUSION } } : {}),
       ...(personalStrength !== null ? { personal: { profile: loadPersonalProfile(), strength: personalStrength } } : {}),
+      ...(PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING ? { feedback: FEEDBACK_HANDLING } : {}),
     })
     let saved = false
     const savePersonal = () => {
@@ -37,8 +42,10 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
     }
     sample()
     const timer = setInterval(sample, 1000)
-    return () => { clearInterval(timer); window.removeEventListener('pagehide', savePersonal); savePersonal(); engine.reset() }
+    signalRef.current = kind => { engine.signal(kind); sample() }
+    return () => { signalRef.current = () => {}; clearInterval(timer); window.removeEventListener('pagehide', savePersonal); savePersonal(); engine.reset() }
   }, [])
+  const signal = useCallback((kind: UserSignal) => signalRef.current(kind), [])
   // Render-time guard also removes old interventions immediately on pose loss/pause, before the next 1 Hz sample.
   const currentInput = input ? {
     ...input, exerciseId: observation.exerciseId, phase: observation.phase, poseValid: observation.poseValid,
@@ -49,6 +56,9 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
   const sameIssue = input?.errors[0]?.code === observation.errors[0]?.code
   const strategy = currentInput && sameExercise && sameIssue ? guardLocalStrategy(currentInput, decision.strategy) : 'CONTINUE_STANDARD'
   return {
+    /** 是否显示“没看懂 / 累了”按钮 */
+    feedbackEnabled: PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING !== null && PRODUCT_LOCAL_ENGINE === 'v2',
+    signal,
     input: currentInput,
     decision: strategy === decision.strategy && sameExercise && sameIssue && currentInput && !localSafetyReason(currentInput) ? decision : {
       ...decision, strategy: 'CONTINUE_STANDARD' as const, source: 'local' as const, reason: 'local' as const, safetyFallback: true,
