@@ -10,6 +10,7 @@ if (!process.env.VITEST && process.env.FORMPILOT_PACKAGE_PUBLIC !== 'manual') {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  optimizeDeps: { include: ['three'] },
   build: { copyPublicDir: process.env.FORMPILOT_PACKAGE_PUBLIC !== 'manual' },
   test: {
     environment: 'node',

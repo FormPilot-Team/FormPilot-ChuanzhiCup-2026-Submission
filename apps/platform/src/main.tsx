@@ -6,6 +6,7 @@ import './styles/web-v1.css'
 import './styles/web-v1-platform.css'
 import './styles/immersive.css'
 import './styles/xray.css'
+import './styles/air-ui.css'
 import { recoverInterruptedImport } from './features/migration/storage'
 
 let recoveryError: string | undefined
