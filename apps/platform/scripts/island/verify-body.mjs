@@ -76,9 +76,8 @@ try {
   if (!neon) await skin.selectOption('original')
   await page.getByTestId('game-launch').click()
   const f = page.frameLocator('iframe')
-  for (const sel of ['#preflight-stage1-next','[data-control="upper-body"]','#preflight-stage2-next','#preflight-calibrate']) {
-    await f.locator(sel).click({ timeout: 30000 })
-  }
+  // The island race opens straight on the upper-body action test.
+  await f.locator('#preflight-calibrate').click({ timeout: 30000 })
   const child = page.frames().find(frame => frame.url().includes('/island/racing/'))
   let passed = false
   for (let i = 0; i < 24; i++) {
@@ -89,7 +88,6 @@ try {
   }
   expect(passed).toBe(true)
   await screenshot('preflight')
-  await f.locator('#preflight-calibrate').click()
   const cdp = capture ? await context.newCDPSession(page) : null
   if (cdp) {
     cdp.on('Page.screencastFrame', ({data, metadata, sessionId}) => {
@@ -100,7 +98,8 @@ try {
     })
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 91, everyNthFrame: 1 })
   }
-  await f.locator('#preflight-launch').click()
+  // After a passed test the same button starts the race.
+  await f.locator('#preflight-calibrate').click()
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 60000 })
   const started = Date.now()
   let captured = false

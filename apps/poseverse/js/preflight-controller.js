@@ -31,6 +31,8 @@ export class PreflightController {
     this.onCancel = onCancel;
     this.onLaunch = onLaunch;
     this.onExit = onExit;
+    // On the island the race is one game, not the PoseVerse product: no day check-in, no control picker, no agent page.
+    this.island = window.island?.launch?.gameId === 'racing';
     this.stage = 1;
     this.game = GAME_PROFILES[0];
     this.controlMode = this.game.controls[0];
@@ -56,16 +58,16 @@ export class PreflightController {
   bind() {
     if (this.bound || !this.root) return;
     this.bound = true;
-    this.root.querySelector('#preflight-exit')?.addEventListener('click', () => {
-      this.stopCameraTest({ release: true });
-      this.avatar?.stop();
-      this.onExit?.();
-    });
+    this.root.querySelector('#preflight-exit')?.addEventListener('click', () => this.exit());
     this.root.querySelector('#preflight-matrix-open')?.addEventListener('click', () => this.setMatrixOpen(true));
     this.root.querySelector('#preflight-matrix-close')?.addEventListener('click', () => this.setMatrixOpen(false));
     this.root.querySelector('.preflight-matrix-backdrop')?.addEventListener('click', () => this.setMatrixOpen(false));
     this.root.querySelectorAll('[data-preflight-back]').forEach((button) => {
-      button.addEventListener('click', () => this.goToStage(Number(button.dataset.preflightBack)));
+      button.addEventListener('click', () => {
+        const target = Number(button.dataset.preflightBack);
+        if (this.island && target < 3) this.exit();
+        else this.goToStage(target);
+      });
     });
     this.root.querySelector('#preflight-stage1-next')?.addEventListener('click', () => this.goToStage(2));
     this.root.querySelector('#preflight-stage2-next')?.addEventListener('click', () => this.goToStage(3));
@@ -97,6 +99,7 @@ export class PreflightController {
       if (event.key === 'Escape' && this.root.classList.contains('active')) {
         const drawer = this.root.querySelector('#preflight-matrix');
         if (drawer?.dataset.open === 'true') this.setMatrixOpen(false);
+        else if (this.island) this.exit();
         else if (this.stage > 1) this.goToStage(this.stage - 1);
       }
     });
@@ -115,8 +118,34 @@ export class PreflightController {
     this.preparing = false;
     this.testing = false;
     this.stage = 1;
+    if (this.island) {
+      // Upper body is the island control; ?control=keyboard stays as a no-camera fallback for demos and tests.
+      const requested = new URLSearchParams(window.location.search).get('control');
+      this.controlMode = this.game.controls.includes(requested) ? requested : 'upper-body';
+      this.renderAll();
+      this.applyIslandFrame();
+      this.goToStage(3);
+      return;
+    }
     this.renderAll();
     this.goToStage(1);
+  }
+
+  exit() {
+    this.stopCameraTest({ release: true });
+    this.avatar?.stop();
+    this.onExit?.();
+  }
+
+  applyIslandFrame() {
+    this.root.classList.add('island-race');
+    this.setText('.preflight-brand b', '海边赛车道');
+    this.setText('.preflight-brand em', '动作测试');
+    this.setText('[data-preflight-panel="3"] .preflight-section-head p', '开赛前 · 动作测试');
+    this.setText('#preflight-calibration-title', '肩线左右平移转向 · 双手抬过肩冲刺');
+    const back = this.root.querySelector('[data-preflight-panel="3"] [data-preflight-back]');
+    if (back) back.innerHTML = '<i data-lucide="arrow-left" aria-hidden="true"></i>返回地图';
+    window.lucide?.createIcons?.({ attrs: { 'stroke-width': 1.8 } });
   }
 
   setAgentSource(label) {
@@ -483,6 +512,10 @@ export class PreflightController {
   async prepare() {
     if (this.ready) {
       if (this.controlMode !== 'keyboard') this.stopCameraTest({ release: true });
+      if (this.island) {
+        this.launch();
+        return;
+      }
       this.goToStage(4);
       return;
     }
@@ -503,7 +536,8 @@ export class PreflightController {
           if (state) state.textContent = '已确认';
         });
         if (status) { status.textContent = '按键映射可用'; status.dataset.tone = 'success'; }
-        this.goToStage(4);
+        if (this.island) this.launch();
+        else this.goToStage(4);
         return;
       }
       if (source?.stream) this.setCameraStream(source.stream);
@@ -615,7 +649,9 @@ export class PreflightController {
     const button = this.root.querySelector('#preflight-calibrate');
     if (button) {
       button.disabled = false;
-      button.innerHTML = '<i data-lucide="circle-check" aria-hidden="true"></i>测试完成，进入准备';
+      button.innerHTML = this.island
+        ? '<i data-lucide="flag" aria-hidden="true"></i>测试完成，开始比赛'
+        : '<i data-lucide="circle-check" aria-hidden="true"></i>测试完成，进入准备';
     }
     this.updateCameraTestUI(this.testSession.snapshot({
       completed: true,

@@ -93,7 +93,7 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
   page.on('pageerror', error => errors.push(error.message))
   await page.route('https://**', route => route.abort())
   await page.addInitScript(() => {
-    if (window !== parent) history.replaceState(null, '', '?debugScene=1')
+    if (window !== parent) history.replaceState(null, '', '?debugScene=1&control=keyboard')
   })
   await page.goto('/games?game=racing')
   await expect(page.getByTestId('game-dialog')).toContainText('海边赛车道')
@@ -102,9 +102,8 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
   await skin.selectOption('original')
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
-  for (const selector of ['#preflight-stage1-next', '[data-control="keyboard"]', '#preflight-stage2-next', '#preflight-calibrate', '#preflight-launch']) {
-    await game.locator(selector).click({ timeout: 20000 })
-  }
+  // The island race opens on the action test; keyboard is the hidden no-camera fallback.
+  await game.locator('#preflight-calibrate').click({ timeout: 20000 })
   const child = page.frames().find(f => f.url().includes('/racing/'))!
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 45000 })
   expect(await child.evaluate('window.__racingDebug.game.scene.getVehicleDebugState().activeVehicleType')).toBe('glb')
@@ -190,15 +189,14 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
     return route.fulfill({ contentType: 'image/png', body: Buffer.from(pixels[index], 'base64') })
   })
   await page.addInitScript(() => {
-    if (window !== parent) history.replaceState(null, '', location.search + '&debugScene=1')
+    if (window !== parent) history.replaceState(null, '', location.search + '&debugScene=1&control=keyboard')
   })
   await page.goto('/games?game=racing')
   await page.getByTestId('game-dialog').locator('select').selectOption('neon')
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
-  for (const selector of ['#preflight-stage1-next', '[data-control="keyboard"]', '#preflight-stage2-next', '#preflight-calibrate', '#preflight-launch']) {
-    await game.locator(selector).click({ timeout: 30000 })
-  }
+  // The island race opens on the action test; keyboard is the hidden no-camera fallback.
+  await game.locator('#preflight-calibrate').click({ timeout: 30000 })
   const child = page.frames().find(frame => frame.url().includes('/racing/'))!
   await child.waitForFunction('window.__racingDebug?.game.running', null, { timeout: 60000 })
   const state = await child.evaluate<{ hidden: boolean; player: string[][]; rivals: number[][][] }>(`(() => {
@@ -227,4 +225,49 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
     ])))
   expect(vehicles).toEqual([])
   await page.getByTestId('game-return').click()
+})
+
+test('lion formation runs locally from the map and reports its native result', async ({ page, request, baseURL }) => {
+  test.setTimeout(90000)
+  test.skip(!existsSync('public/island/lion/index.html'), 'Build requires ISLEWARD_ROOT')
+  const external: string[] = []
+  const failures: string[] = []
+  page.on('request', r => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== baseURL) external.push(r.url()) })
+  page.on('pageerror', err => failures.push(err.message))
+  await page.route('https://**', route => route.abort())
+  // Recognition ships with the platform: the same Tasks Vision bundle and lite pose model, no CDN.
+  for (const [path, source] of [
+    ['/island/lion/vendor/mediapipe/vision_bundle.mjs', 'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs'],
+    ['/island/lion/vendor/mediapipe/wasm/vision_wasm_internal.wasm', 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm'],
+    ['/island/lion/models/pose_landmarker_lite.task', 'public/models/pose_landmarker_lite.task'],
+  ]) {
+    const res = await request.get(path)
+    expect(res.ok()).toBe(true)
+    expect((await res.body()).equals(readFileSync(source))).toBe(true)
+  }
+  const config = await (await request.get('/island/lion/src/config.js')).text()
+  expect(config).not.toMatch(/https?:\/\//)
+  await page.goto('/games?game=lion')
+  await expect(page.getByTestId('game-dialog')).toContainText('体感狮阵')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  await game.locator('#opening-skip').click({ timeout: 20000 })
+  await expect(game.locator('#btnStart')).toBeVisible()
+  const frame = page.frames().find(f => f.url().includes('/island/lion/'))!
+  // Drive the game's own performance and scoring functions; only the song length is shortened.
+  await frame.evaluate(`(async () => {
+    const { runtime: game } = await import('./src/runtime.js')
+    for (let i = 0; i < 100 && !game.ASSETS_READY; i++) await new Promise(r => setTimeout(r, 100))
+    game.startPerformance()
+    game.G.P.points = 400
+    game.G.P.stats = { perfect: 6, good: 2, miss: 2 }
+    game.finishPerf()
+  })()`)
+  await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 20000 })
+  const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+  expect(rows[0]).toMatchObject({ gameId: 'lion', actionType: 'lion-dance', accuracy: 0.8 })
+  expect(rows[0].score).toBeGreaterThan(400)
+  await page.getByTestId('game-return').click()
+  expect(external).toEqual([])
+  expect(failures).toEqual([])
 })

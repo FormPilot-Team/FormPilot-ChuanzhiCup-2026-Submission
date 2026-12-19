@@ -95,10 +95,41 @@ function trio() {
   }
 }
 
+// 体感狮阵 (Isleward #77). Native ES modules with its own opening, tutorial, stage select and result.
+function lion() {
+  const revision = '83e7c109857b9e9e96f9ef30e41735bd47cadabd'
+  const id = 'lion'
+  const dest = join(output, id)
+  extract(revision, 'h5/games/lion-formation', dest, ['index.html', 'opening.css', 'src', 'assets', 'LICENSES', 'THIRD_PARTY.md'])
+  // Recognition stays on this machine: the platform's own Tasks Vision bundle, its paired WASM and the lite pose model.
+  const vision = join(platform, 'node_modules/@mediapipe/tasks-vision')
+  const runtime = join(dest, 'vendor/mediapipe')
+  mkdirSync(join(runtime, 'wasm'), { recursive: true })
+  copyFileSync(join(vision, 'vision_bundle.mjs'), join(runtime, 'vision_bundle.mjs'))
+  for (const variant of ['vision_wasm_internal', 'vision_wasm_nosimd_internal', 'vision_wasm_module_internal']) {
+    for (const ext of ['js', 'wasm']) {
+      const source = join(vision, 'wasm', variant + '.' + ext)
+      if (existsSync(source)) copyFileSync(source, join(runtime, 'wasm', variant + '.' + ext))
+    }
+  }
+  mkdirSync(join(dest, 'models'), { recursive: true })
+  copyFileSync(join(platform, 'public/models/pose_landmarker_lite.task'), join(dest, 'models/pose_landmarker_lite.task'))
+  const config = join(dest, 'src/config.js')
+  patch(config, "'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + $game.MP_VER", "new URL('vendor/mediapipe', location.href).href")
+  patch(config, "'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'",
+    "'models/pose_landmarker_lite.task'")
+  patch(join(dest, 'src/camera.js'), "'https://unpkg.com/@mediapipe/tasks-vision@' + $game.MP_VER", '$game.MP_LOCAL_BASE')
+  patch(join(dest, 'src/ui.js'), '；首次连接可能需要下载识别组件', '；识别组件已在本机')
+  patch(join(dest, 'src/flow.js'), "$game.setFlow('PERFORMANCE');", "window.island?.begin(); $game.setFlow('PERFORMANCE');")
+  patch(join(dest, 'src/scoring.js'), 'P.grade = g;', 'P.grade = g; window.island?.finish({ score: P.score, accuracy: P.rate });')
+  bridge(id)
+}
+
 mkdirSync(output, { recursive: true })
 if (isleward) {
   handGames()
   trio()
+  lion()
 } else {
   console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
 }

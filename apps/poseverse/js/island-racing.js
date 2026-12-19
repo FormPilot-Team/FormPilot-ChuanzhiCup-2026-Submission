@@ -17,8 +17,13 @@ export async function loadIslandArt(files) {
   style.rel = 'stylesheet';
   style.href = './css/island-racing.css';
   document.head.appendChild(style);
-  document.querySelector('#screen-report .decision-evidence-panel').open = false;
+  // The island keeps the race and its score card only; the PoseVerse agent, history and privacy pages stay out.
+  for (const selector of ['#screen-report .decision-evidence-panel', '#screen-report .history-panel', '#agent-game-bubble']) {
+    document.querySelector(selector)?.remove();
+  }
   document.querySelector('#btn-home').textContent = '返回地图';
+  const pauseExit = document.querySelector('#btn-pause-exit');
+  if (pauseExit) pauseExit.textContent = '返回地图';
   return { hud, countdown, target, update, paper: ui.hud_card_frame, lettering };
 }
 

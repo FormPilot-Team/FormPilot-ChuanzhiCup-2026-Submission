@@ -477,3 +477,17 @@
 @media (prefers-reduced-motion: reduce) {
   .preflight-screen *, .preflight-screen *::before, .preflight-screen *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Island race: one game, so the four-step progress row and the product chrome are gone. */
+.preflight-screen.island-race .preflight-progress,
+.preflight-screen.island-race #preflight-matrix-open,
+.preflight-screen.island-race .preflight-local-status { display: none; }
+@media (min-width: 821px) {
+  .preflight-screen.island-race .preflight-shell { grid-template-rows: 68px minmax(0, 1fr); }
+}
+@media (min-width: 821px) and (max-width: 1180px) {
+  .preflight-screen.island-race .preflight-shell { grid-template-rows: 62px minmax(0, 1fr); }
+}
+@media (min-width: 821px) and (max-height: 820px) {
+  .preflight-screen.island-race .preflight-shell { grid-template-rows: 56px minmax(0, 1fr); }
+}

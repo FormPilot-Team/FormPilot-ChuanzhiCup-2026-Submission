@@ -203,7 +203,7 @@ function GamesMapView({
     else dialog.current?.close()
   }, [selected])
 
-  // Subscribe to Air UI hover + gentle parallax follow (zero React re-renders for parallax movement).
+  // Subscribe to Air UI hover. The map itself never follows the pointer: only its own elements move.
   useEffect(() => {
     if (!airUi || airUi.status !== 'active') {
       setAirHoveredId(null)
@@ -220,14 +220,8 @@ function GamesMapView({
         lastMatch = matched
         setAirHoveredId(matched)
       }
-      if (!reducedMotion && frame.present && frame.click.pointer && rigRef.current) {
-        const px = (frame.click.pointer.x - 0.5) * -18
-        const py = (frame.click.pointer.y - 0.5) * -12
-        rigRef.current.style.setProperty('--map-pan-x', `${px.toFixed(1)}px`)
-        rigRef.current.style.setProperty('--map-pan-y', `${py.toFixed(1)}px`)
-      }
     })
-  }, [airUi, reducedMotion])
+  }, [airUi])
 
   // Warm the six small start-screen previews once the map is up, so the first hover shows at once.
   useEffect(() => {
@@ -238,34 +232,19 @@ function GamesMapView({
   }, [])
 
   const activeHoverId = hoveredId ?? airHoveredId
-  const focusGame = selected ?? ISLAND_GAMES.find(g => g.id === activeHoverId)
   const previewGame = selected ? undefined : ISLAND_GAMES.find(g => g.id === activeHoverId)
   const visited = new Set(history.map(r => r.gameId))
   const visitedIds = [...visited]
   const last = history[0]
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || !rigRef.current || !stageRef.current) return
-    const rect = stageRef.current.getBoundingClientRect()
-    const nx = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5
-    const ny = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5
-    rigRef.current.style.setProperty('--map-pan-x', `${(-nx * 16).toFixed(1)}px`)
-    rigRef.current.style.setProperty('--map-pan-y', `${(-ny * 10).toFixed(1)}px`)
-  }
+  const onPointerLeave = () => setHoveredId(null)
 
-  const onPointerLeave = () => {
-    setHoveredId(null)
-    if (rigRef.current) {
-      rigRef.current.style.setProperty('--map-pan-x', '0px')
-      rigRef.current.style.setProperty('--map-pan-y', '0px')
-    }
-  }
-
-  const cameraStyle: CSSProperties = focusGame && !reducedMotion
+  // Only a chosen place (dialog open) gets a gentle push-in; hovering or moving the pointer never moves the map.
+  const cameraStyle: CSSProperties = selected && !reducedMotion
     ? {
-        '--map-origin-x': `${focusGame.x}%`,
-        '--map-origin-y': `${focusGame.y}%`,
-        '--map-zoom': selected ? '1.11' : '1.045',
+        '--map-origin-x': `${selected.x}%`,
+        '--map-origin-y': `${selected.y}%`,
+        '--map-zoom': '1.06',
       } as CSSProperties
     : {
         '--map-origin-x': '50%',
@@ -277,7 +256,6 @@ function GamesMapView({
     <div
       ref={stageRef}
       className={`island-living-stage${reducedMotion ? ' is-reduced-motion' : ''}`}
-      onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       data-testid="island-living-stage"
     >
@@ -298,7 +276,7 @@ function GamesMapView({
       <section className="island-map" aria-label="选择岛上的地点">
         <div
           ref={rigRef}
-          className={`island-camera-rig${focusGame ? ' is-focusing' : ''}`}
+          className={`island-camera-rig${selected ? ' is-focusing' : ''}`}
           style={cameraStyle}
         >
           <div className="island-canvas-frame">

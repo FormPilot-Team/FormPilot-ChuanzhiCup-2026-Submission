@@ -41,6 +41,7 @@ export const ISLAND_GAMES = [
   { id: 'apple', title: '摘苹果', place: '果园', action: 'reach', x: 34.69, y: 35, points: '1155,535 1565,555 1620,745 1310,920 1045,775 1055,620' },
   { id: 'boating', title: '林间划船', place: '划船码头', action: 'row', x: 53.33, y: 86, points: '1935,1605 2145,1615 2330,1860 2295,2065 1955,2110 1855,2020 1765,1825' },
   { id: 'archery', title: '林间射箭', place: '射箭场', action: 'aim', x: 14.06, y: 32, points: '390,570 560,520 695,525 695,745 385,755' },
+  { id: 'lion', title: '体感狮阵', place: '狮阵戏台', action: 'lion-dance', x: 80.2, y: 46.5, points: '2650,1150 2900,980 3500,1000 3560,1250 3200,1420 2950,1380 2650,1280' },
 ]
 
 export type IslandGame = typeof ISLAND_GAMES[number]
