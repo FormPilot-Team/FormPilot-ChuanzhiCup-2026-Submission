@@ -74,5 +74,13 @@ export function buildRace() {
     .replaceAll('城市赛车', '海边赛车道')
     .replace('https://unpkg.com/lucide@0.468.0/', './vendor/lucide/')
     .replaceAll('https://cdn.jsdelivr.net/npm/three@0.160.0/', './vendor/three/')
+    // Until the action test is up, show only a plain background in the skin's colour: never the PoseVerse
+    // dashboard that the page marks as its default screen. The preflight reveals the page; 8 s is a fallback.
+    .replace('<head>', '<head>\n  <style>html.island-boot,html.island-boot body{background:#fff1cf}' +
+      'html.island-boot.skin-original,html.island-boot.skin-original body{background:#050816}' +
+      'html.island-boot #app{visibility:hidden}</style>\n' +
+      '  <script>{const h=document.documentElement;h.classList.add("island-boot");' +
+      'if(new URLSearchParams(location.search).get("skin")!=="neon")h.classList.add("skin-original");' +
+      'setTimeout(()=>h.classList.remove("island-boot"),8000)}</script>')
   writeFileSync(join(race, 'index.html'), html)
 }

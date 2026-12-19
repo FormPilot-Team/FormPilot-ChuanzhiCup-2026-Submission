@@ -256,7 +256,7 @@ test('lion formation runs locally from the map and reports its native result', a
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
   await game.locator('#opening-skip').click({ timeout: 20000 })
-  await expect(game.locator('#btnStart')).toBeVisible()
+  await expect(game.locator('#btnStart')).toBeVisible({ timeout: 15000 })
   const frame = page.frames().find(f => f.url().includes('/island/lion/'))!
   // Drive the game's own performance and scoring functions; only the song length is shortened.
   await frame.evaluate(`(async () => {

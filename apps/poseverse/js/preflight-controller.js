@@ -125,6 +125,7 @@ export class PreflightController {
       this.renderAll();
       this.applyIslandFrame();
       this.goToStage(3);
+      document.documentElement.classList.remove('island-boot');
       return;
     }
     this.renderAll();

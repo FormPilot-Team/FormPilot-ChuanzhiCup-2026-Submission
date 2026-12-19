@@ -550,3 +550,31 @@
   transform: translateY(2px);
   box-shadow: 0 2px 0 #05423c;
 }
+
+/* Loading between the action test and the race: the same watercolor paper as the title and test pages. */
+#screen-loading {
+  background:
+    linear-gradient(rgba(255, 246, 227, .74), rgba(255, 246, 227, .74)),
+    url("../title/bg.webp") center / cover no-repeat,
+    #fff1cf !important;
+}
+#screen-loading .loading-card {
+  background: #fffaf0 !important;
+  border: 3px solid #8c4c1c !important;
+  border-radius: 26px !important;
+  box-shadow: 0 6px 0 #8c4c1c33, 0 18px 40px #5b341622 !important;
+  backdrop-filter: none !important;
+  color: #3f2a17 !important;
+}
+#screen-loading .spinner {
+  border-color: #f0dcb8 !important;
+  border-top-color: #0f6b5a !important;
+}
+#screen-loading #loading-title { color: #4a2c14 !important; }
+#screen-loading #loading-sub { color: #7a5636 !important; }
+#screen-loading .loading-steps span {
+  background: #e3f1ea !important;
+  border: 1.5px solid #0f6b5a55 !important;
+  color: #0f6b5a !important;
+}
+#screen-loading .error-text { color: #ae4034 !important; }
