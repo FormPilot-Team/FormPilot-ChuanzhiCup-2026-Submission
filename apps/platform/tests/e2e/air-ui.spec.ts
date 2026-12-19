@@ -384,3 +384,37 @@ test('Air UI 7: Living Island Map supports topbar toggle, nav proximity magnific
   await expect(page.getByTestId('web-air-toggle')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('air-particle-stage')).toHaveCount(0)
 })
+
+test('Air UI 8: hovering a landmark (mouse or air pointer) previews that game\'s first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route('**/island/games.json', (route) => route.fulfill({ json: ['apple', 'boating', 'archery', 'racing', 'color-match', 'english-touch'] }))
+  await page.goto('/games')
+  const preview = page.getByTestId('island-preview')
+  await expect(preview).toHaveCount(0)
+
+  // Mouse hover: the preview opens for that game, with its still loaded, and closes when the pointer leaves.
+  await page.getByTestId('game-start-color-match').hover()
+  await expect(preview).toBeVisible()
+  await expect(preview).toHaveAttribute('data-game', 'color-match')
+  await expect(preview).toContainText('同色出击')
+  await expect.poll(() => preview.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(960)
+  await expect(preview).toHaveCSS('pointer-events', 'none')
+  await page.mouse.move(5, 895)
+  await expect(preview).toHaveCount(0)
+
+  // Air pointer hover shows the same preview; opening the dialog hides it.
+  await page.addInitScript(() => {
+    localStorage.setItem('formpilot.air-ui.enabled:v1', '1')
+    localStorage.setItem('formpilot.air-ui.guide-seen:v1', '1')
+    ;(window as AirTestWindow).__airUiTestHand = { present: false }
+  })
+  await page.reload()
+  const boat = page.getByTestId('game-start-boating')
+  const box = await boat.boundingBox()
+  expect(box).not.toBeNull()
+  await setTestHand(page, { present: true, gesture: 'point', x: (box!.x + box!.width / 2) / 1440, y: (box!.y + box!.height / 2) / 900 })
+  await expect(preview).toHaveAttribute('data-game', 'boating', { timeout: 3000 })
+  await setTestHand(page, { present: true, gesture: 'pinch', x: (box!.x + box!.width / 2) / 1440, y: (box!.y + box!.height / 2) / 900 })
+  await expect(page.getByTestId('game-dialog')).toHaveAttribute('open', '', { timeout: 4000 })
+  await expect(preview).toHaveCount(0)
+})

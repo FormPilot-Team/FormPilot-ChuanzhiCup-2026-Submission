@@ -89,26 +89,101 @@
   transition: fill 0.25s ease, stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
 }
 
+/* Zones stay invisible until lit or hovered; then a soft, blurred glow (no hard polygon outline). */
 .fpw .island-zone.is-unlit {
-  fill: rgba(20, 38, 56, 0.14);
-  stroke: rgba(255, 255, 255, 0.22);
-  stroke-width: 5;
-  stroke-dasharray: 18 14;
+  fill: transparent;
+  stroke: none;
 }
 
 .fpw .island-zone.is-lit {
-  fill: rgba(251, 191, 36, 0.17);
-  stroke: rgba(254, 240, 138, 0.78);
-  stroke-width: 8;
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.45));
+  fill: rgba(253, 214, 99, 0.22);
+  stroke: none;
+  filter: url(#island-zone-soft);
 }
 
 .fpw .island-zone.is-hovered {
-  fill: rgba(255, 251, 214, 0.28);
-  stroke: #fef08a;
-  stroke-width: 12;
-  stroke-dasharray: none;
-  filter: drop-shadow(0 0 26px rgba(254, 240, 138, 0.78));
+  fill: rgba(255, 249, 214, 0.4);
+  stroke: none;
+  filter: url(#island-zone-soft);
+}
+
+/* Hover preview: a small window showing the game's first screen, anchored to the place label. */
+.fpw .island-preview {
+  position: absolute;
+  z-index: 7;
+  width: clamp(240px, 22vw, 380px);
+  pointer-events: none;
+}
+
+.fpw .island-preview.is-below { margin-top: 14px; }
+.fpw .island-preview.is-above { margin-top: -72px; }
+.fpw .island-preview.is-below.is-center { transform: translate(-50%, 0); }
+.fpw .island-preview.is-below.is-start { transform: translate(-18%, 0); }
+.fpw .island-preview.is-below.is-end { transform: translate(-82%, 0); }
+.fpw .island-preview.is-above.is-center { transform: translate(-50%, -100%); }
+.fpw .island-preview.is-above.is-start { transform: translate(-18%, -100%); }
+.fpw .island-preview.is-above.is-end { transform: translate(-82%, -100%); }
+
+.fpw .island-preview-card {
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 22px 48px rgba(10, 34, 48, 0.36), 0 0 0 6px rgba(254, 240, 138, 0.28);
+  animation: island-preview-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fpw .island-preview.is-below .island-preview-card { transform-origin: 50% 0; }
+.fpw .island-preview.is-above .island-preview-card { transform-origin: 50% 100%; }
+
+.fpw .island-preview-shot {
+  overflow: hidden;
+  aspect-ratio: 960 / 542;
+  background: #d9ecef;
+}
+
+.fpw .island-preview-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: island-preview-drift 7s ease-in-out infinite alternate;
+}
+
+.fpw .island-preview-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px 10px;
+  color: #163342;
+}
+
+.fpw .island-preview-caption strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fpw .island-preview-caption span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4b6676;
+  white-space: nowrap;
+}
+
+@keyframes island-preview-in {
+  from { opacity: 0; transform: scale(0.9) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes island-preview-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.fpw .island-living-stage.is-reduced-motion .island-preview-card,
+.fpw .island-living-stage.is-reduced-motion .island-preview-shot img {
+  animation: none;
 }
 
 .fpw .island-sea-blend {
@@ -288,7 +363,8 @@
 
   .fpw .island-ambient-canvas,
   .fpw .island-polygon-layer,
-  .fpw .island-sea-blend {
+  .fpw .island-sea-blend,
+  .fpw .island-preview {
     display: none;
   }
 

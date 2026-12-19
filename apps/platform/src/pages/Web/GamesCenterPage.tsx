@@ -19,6 +19,18 @@ function recent() {
   try { return readGames(recordReader, Date.now()) } catch { return [] }
 }
 
+/** Still of the screen a player first sees after entering the game from this map (captured from the packaged game). */
+function islandPreviewSrc(gameId: string): string {
+  return '/web-v1/game/previews/' + gameId + '.webp'
+}
+
+/** Open the preview on the side of the label that has room: below for places near the top, above otherwise, and inward near the edges. */
+function previewPlacement(game: IslandGame): string {
+  const vertical = game.y < 45 ? 'is-below' : 'is-above'
+  const horizontal = game.x < 26 ? 'is-start' : game.x > 74 ? 'is-end' : 'is-center'
+  return vertical + ' ' + horizontal
+}
+
 function prefersReducedMotion(): boolean {
   try {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -217,8 +229,17 @@ function GamesMapView({
     })
   }, [airUi, reducedMotion])
 
+  // Warm the six small start-screen previews once the map is up, so the first hover shows at once.
+  useEffect(() => {
+    for (const game of ISLAND_GAMES) {
+      const image = new Image()
+      image.src = islandPreviewSrc(game.id)
+    }
+  }, [])
+
   const activeHoverId = hoveredId ?? airHoveredId
   const focusGame = selected ?? ISLAND_GAMES.find(g => g.id === activeHoverId)
+  const previewGame = selected ? undefined : ISLAND_GAMES.find(g => g.id === activeHoverId)
   const visited = new Set(history.map(r => r.gameId))
   const visitedIds = [...visited]
   const last = history[0]
@@ -296,6 +317,11 @@ function GamesMapView({
               reducedMotion={reducedMotion}
             />
             <svg aria-hidden="true" className="island-polygon-layer" viewBox="0 0 3840 2160">
+              <defs>
+                <filter id="island-zone-soft" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="34" />
+                </filter>
+              </defs>
               {ISLAND_GAMES.map(game => {
                 const isLit = visited.has(game.id)
                 const isHov = activeHoverId === game.id || selected?.id === game.id
@@ -335,6 +361,27 @@ function GamesMapView({
                 </button>
               )
             })}
+
+            {previewGame ? (
+              <div
+                key={previewGame.id}
+                className={`island-preview ${previewPlacement(previewGame)}`}
+                style={{ left: previewGame.x + '%', top: previewGame.y + '%' }}
+                aria-hidden="true"
+                data-testid="island-preview"
+                data-game={previewGame.id}
+              >
+                <div className="island-preview-card">
+                  <div className="island-preview-shot">
+                    <img src={islandPreviewSrc(previewGame.id)} alt="" width="960" height="542" decoding="async" />
+                  </div>
+                  <div className="island-preview-caption">
+                    <strong>{previewGame.title}</strong>
+                    <span>{visited.has(previewGame.id) ? '已点亮 · 再玩一局' : (previewGame.place === previewGame.title ? '' : previewGame.place + ' · ') + '点击进入'}</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
