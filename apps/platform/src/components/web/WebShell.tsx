@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { COACH_PATH, GAMES_PATH, HOME_PATH, ME_PATH, ME_SETTINGS_PATH, ROUTINES_PATH, TRAINING_CENTER_PATH, webBoardOf, type WebBoard } from '../../app/routes'
+import { AirCursorOverlay } from '../airUi/AirCursorOverlay'
+import { AirParticleStage } from '../airUi/AirParticleStage'
+import { AirTopbarToggle } from '../airUi/AirUiControl'
+import { AirUiProvider } from '../../features/airUi/AirUiProvider'
+import { isAirUiEligiblePath } from '../../features/airUi/airUiRoutes'
 import { OnboardingDialog } from '../onboarding/OnboardingDialog'
 import { FormPilotMark } from '../layout/FormPilotMark'
 import { recordOnboarding, shouldAutoOpenOnboarding } from '../../features/onboarding/onboarding'
@@ -21,6 +26,11 @@ export const WEB_NAV: ReadonlyArray<{ id: WebBoard; label: string; icon: string;
 function currentBoard(): WebBoard | undefined {
   if (typeof window === 'undefined') return undefined
   return webBoardOf(window.location.pathname, window.location.search)
+}
+
+function isCurrentPageAirEligible(): boolean {
+  if (typeof window === 'undefined') return false
+  return isAirUiEligiblePath(window.location.pathname, window.location.search)
 }
 
 type CameraPermission = 'granted' | 'denied' | 'prompt' | 'unknown'
@@ -82,10 +92,21 @@ export function WebTopbar({ active = currentBoard(), onToast, autoOpenGuide = fa
       </a>
       <nav className="nav" aria-label="主导航">
         {WEB_NAV.map((item) => (
-          <a key={item.id} className={`nav-btn${active === item.id ? ' active' : ''}`} href={item.href} aria-current={active === item.id ? 'page' : undefined} data-testid={`web-nav-${item.id}`}>{item.label}</a>
+          <a
+            key={item.id}
+            className={`nav-btn${active === item.id ? ' active' : ''}`}
+            href={item.href}
+            aria-current={active === item.id ? 'page' : undefined}
+            data-testid={`web-nav-${item.id}`}
+            data-air-target={`web-nav-${item.id}`}
+            data-air-nav="true"
+          >
+            {item.label}
+          </a>
         ))}
       </nav>
       <div className="global-actions">
+        <AirTopbarToggle />
         <button className="icon-btn" type="button" aria-label="摄像头状态" title="摄像头状态" onClick={() => { void queryCameraPermission().then((state) => onToast(CAMERA_TEXT[state])) }} data-testid="web-camera-status">{ICONS.camera}</button>
         <button className="icon-btn" type="button" aria-label="语音提示" title="语音提示" onClick={() => onToast('语音提示：在训练页右上角开关，使用浏览器本地语音合成')}>{ICONS.voice}</button>
         <button className="icon-btn" type="button" aria-label="帮助" title="使用说明" onClick={() => setGuideOpen(true)} data-testid="web-help">{ICONS.help}</button>
@@ -116,22 +137,34 @@ interface WebShellProps {
   bare?: boolean
   /** Home only: open the 使用说明 guide on the first visit. */
   autoOpenGuide?: boolean
+  /** Explicitly opt out of site-wide Air UI (e.g. pages with their own recognition pipeline). */
+  disableAirUi?: boolean
   testId?: string
 }
 
-/** AppShell of the six Web V1 boards: design topbar, the page, mobile bottom tabs and the shared toast. */
-export function WebShell({ children, active, pageClassName, bare = false, autoOpenGuide = false, testId }: WebShellProps) {
+/** AppShell of the six Web V1 boards: design topbar, the page, mobile bottom tabs, shared toast, and site-wide Air UI on eligible browsing pages. */
+export function WebShell({ children, active, pageClassName, bare = false, autoOpenGuide = false, disableAirUi = false, testId }: WebShellProps) {
   const toast = useToast()
-  return (
+  const airEligible = !disableAirUi && isCurrentPageAirEligible()
+
+  const shellContent = (
     <div className="fpw">
       <div className="app-shell">
         <WebTopbar active={active} onToast={toast.show} autoOpenGuide={autoOpenGuide} />
         <main data-testid={bare ? testId : undefined}>{bare ? children : <div className={`page${pageClassName ? ` ${pageClassName}` : ''}`} data-testid={testId}>{children}</div>}</main>
         <WebBottomTabs active={active} />
       </div>
+      {airEligible ? (
+        <>
+          <AirParticleStage />
+          <AirCursorOverlay />
+        </>
+      ) : null}
       <WebToast message={toast.message} />
     </div>
   )
+
+  return airEligible ? <AirUiProvider>{shellContent}</AirUiProvider> : shellContent
 }
 
 /** The design's status pill. */

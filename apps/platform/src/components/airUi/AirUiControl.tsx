@@ -2,7 +2,7 @@ import { Hand, Sparkles, X } from 'lucide-react'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
 
 export interface AirUiControlProps {
-  /** `home`: centered pill under/beside the Home hero orb; `coach`: pill beside AI Coach stage orb; `sidebar`: compact toggle inside AI Coach workspace. */
+  /** `home`: centered pill under Home CTA; `coach`: pill below AI Coach stage orb; `sidebar`: compact toggle inside AI Coach workspace. */
   placement: 'home' | 'coach' | 'sidebar'
 }
 
@@ -20,7 +20,7 @@ export function AirUiControl({ placement }: AirUiControlProps) {
   const isStarting = airUi.enabled && airUi.status === 'starting'
 
   const label = isStarting
-    ? '正在开启体感…'
+    ? '正在连接体感…'
     : isOn
       ? '关闭体感互动'
       : '开启体感互动'
@@ -57,8 +57,8 @@ export function AirUiControl({ placement }: AirUiControlProps) {
           data-testid="air-ui-guide"
         >
           <div className="fp-air-guide-body">
-            <strong>体感互动已开启</strong>
-            <span>张开手掌试试 · 捏一下手指 = 点击</span>
+            <strong>体感互动已开启 · 画面只在本机处理</strong>
+            <span>张开手掌试试 · 捏一下手指 = 点击 · 掌心移到上下边缘可滚动</span>
           </div>
           <button
             type="button"
@@ -71,5 +71,32 @@ export function AirUiControl({ placement }: AirUiControlProps) {
         </div>
       ) : null}
     </div>
+  )
+}
+
+/** Compact topbar icon toggle so Air UI can be turned on or off from any browsing page. */
+export function AirTopbarToggle() {
+  const airUi = useAirUi()
+  if (!airUi) return null
+
+  const isOn = airUi.enabled && (airUi.status === 'active' || airUi.status === 'starting')
+  const title = isOn
+    ? '关闭体感互动（画面只在本机处理，不上传）'
+    : '开启体感互动（画面只在本机处理，不上传）'
+
+  return (
+    <button
+      type="button"
+      className={`icon-btn fp-air-topbar-btn${isOn ? ' is-active' : ''}`}
+      onClick={airUi.toggle}
+      aria-pressed={isOn}
+      aria-label={isOn ? '关闭体感互动' : '开启体感互动'}
+      title={title}
+      data-testid="web-air-toggle"
+      data-air-status={airUi.status}
+    >
+      {isOn ? <Sparkles size={17} strokeWidth={1.9} aria-hidden="true" /> : <Hand size={17} strokeWidth={1.8} aria-hidden="true" />}
+      {isOn ? <span className="fp-air-topbar-dot" aria-hidden="true" /> : null}
+    </button>
   )
 }

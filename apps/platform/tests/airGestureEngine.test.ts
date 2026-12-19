@@ -190,3 +190,87 @@ describe('airGestureEngine: click confirmation and anti-mistouch', () => {
     expect(lost.pinchProgress).toBe(0)
   })
 })
+
+import {
+  AIR_SCROLL_HOLD_MS,
+  AirScrollController,
+} from '../src/features/airUi/airGestureEngine'
+
+describe('airGestureEngine: open-palm edge scrolling with deadzone', () => {
+  it('stays completely idle inside the center deadzone and never scrolls on point/pinch/fist or while hovering a target', () => {
+    const scroll = new AirScrollController()
+
+    // Center deadzone with open palm -> zero scroll
+    for (let t = 0; t <= 800; t += 80) {
+      const s = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.5 }, hoveringTarget: false })
+      expect(s.zone).toBe('none')
+      expect(s.active).toBe(false)
+      expect(s.deltaY).toBe(0)
+    }
+
+    // Edge zone with normal pointing, pinching, or fist -> never scrolls
+    for (const gesture of ['point', 'pinch', 'fist'] as const) {
+      scroll.reset()
+      for (let t = 0; t <= 800; t += 80) {
+        const s = scroll.step({ now: t, present: true, gesture, pointer: { x: 0.5, y: 0.95 }, hoveringTarget: false })
+        expect(s.active).toBe(false)
+        expect(s.deltaY).toBe(0)
+      }
+    }
+
+    // Open palm in edge zone while hovering an interactive target -> suppressed
+    scroll.reset()
+    for (let t = 0; t <= 800; t += 80) {
+      const s = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.95 }, hoveringTarget: true })
+      expect(s.active).toBe(false)
+      expect(s.deltaY).toBe(0)
+    }
+  })
+
+  it('requires holding open palm at top/bottom edge past AIR_SCROLL_HOLD_MS before scrolling continuously', () => {
+    const scroll = new AirScrollController()
+    let t = 0
+
+    // Brief wave into bottom edge (< holdMs) does not scroll
+    const s0 = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.92 }, hoveringTarget: false })
+    expect(s0.zone).toBe('down')
+    expect(s0.active).toBe(false)
+    expect(s0.deltaY).toBe(0)
+
+    t += 120
+    const s1 = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.92 }, hoveringTarget: false })
+    expect(s1.active).toBe(false)
+    expect(s1.holdProgress).toBeGreaterThan(0)
+    expect(s1.deltaY).toBe(0)
+
+    // Hold past AIR_SCROLL_HOLD_MS -> starts scrolling down
+    while (t < AIR_SCROLL_HOLD_MS + 100) {
+      t += 80
+      scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.92 }, hoveringTarget: false })
+    }
+    t += 100
+    const down = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.95 }, hoveringTarget: false })
+    expect(down.zone).toBe('down')
+    expect(down.active).toBe(true)
+    expect(down.deltaY).toBeGreaterThan(20)
+
+    // Return to deadzone -> stops immediately
+    t += 80
+    const stop = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.5 }, hoveringTarget: false })
+    expect(stop.active).toBe(false)
+    expect(stop.deltaY).toBe(0)
+
+    // Hold at top edge -> scrolls up (negative deltaY)
+    t += 80
+    scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.08 }, hoveringTarget: false })
+    for (let i = 0; i < 6; i += 1) {
+      t += 80
+      scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.08 }, hoveringTarget: false })
+    }
+    t += 100
+    const up = scroll.step({ now: t, present: true, gesture: 'open', pointer: { x: 0.5, y: 0.06 }, hoveringTarget: false })
+    expect(up.zone).toBe('up')
+    expect(up.active).toBe(true)
+    expect(up.deltaY).toBeLessThan(-20)
+  })
+})

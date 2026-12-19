@@ -68,10 +68,11 @@ function buildParticleBuffers(variant: 'home' | 'coach'): ParticleBuffers {
   const colors = new Float32Array(PARTICLE_COUNT * 3)
 
   const goldenAngle = Math.PI * (3 - Math.sqrt(5))
-  const coreRadius = variant === 'home' ? 1.52 : 1.24
-  const scatterScaleX = variant === 'home' ? 3.45 : 2.35
-  const scatterScaleY = variant === 'home' ? 2.25 : 2.15
-  const scatterScaleZ = variant === 'home' ? 1.35 : 1.35
+  const coreRadius = variant === 'home' ? 1.52 : 0.96
+  const scatterScaleX = variant === 'home' ? 3.45 : 1.54
+  const scatterScaleY = variant === 'home' ? 2.25 : 1.52
+  const scatterScaleZ = variant === 'home' ? 1.35 : 1.05
+  const maxCoachScatterRadius = 1.66
 
   for (let i = 0; i < PARTICLE_COUNT; i += 1) {
     const i3 = i * 3
@@ -125,11 +126,23 @@ function buildParticleBuffers(variant: 'home' | 'coach'): ParticleBuffers {
     const ny = by / baseLen
     const nz = bz / baseLen
     const swirl = (rand() - 0.5) * 1.65 + Math.atan2(bz, bx)
-    const expand = 1.45 + rand() * 1.45
+    const expand = variant === 'home' ? 1.45 + rand() * 1.45 : 1.15 + rand() * 0.72
     const radial = Math.hypot(nx, nz) * expand
-    scatterPos[i3] = Math.cos(swirl) * radial * scatterScaleX + (rand() - 0.5) * 0.65
-    scatterPos[i3 + 1] = ny * expand * scatterScaleY + (rand() - 0.5) * 0.55
-    scatterPos[i3 + 2] = Math.sin(swirl) * radial * scatterScaleZ + (rand() - 0.5) * 0.5
+    let sx = Math.cos(swirl) * radial * scatterScaleX + (rand() - 0.5) * (variant === 'home' ? 0.65 : 0.28)
+    let sy = ny * expand * scatterScaleY + (rand() - 0.5) * (variant === 'home' ? 0.55 : 0.28)
+    let sz = Math.sin(swirl) * radial * scatterScaleZ + (rand() - 0.5) * (variant === 'home' ? 0.5 : 0.24)
+    if (variant === 'coach') {
+      const dist = Math.hypot(sx, sy, sz)
+      if (dist > maxCoachScatterRadius) {
+        const k = maxCoachScatterRadius / dist
+        sx *= k
+        sy *= k
+        sz *= k
+      }
+    }
+    scatterPos[i3] = sx
+    scatterPos[i3 + 1] = sy
+    scatterPos[i3 + 2] = sz
 
     phases[i] = rand() * Math.PI * 2
     speeds[i] = 0.65 + rand() * 1.15
@@ -173,7 +186,7 @@ export function ParticleOrbCanvas({ variant, className, testId, onWebGlError }: 
 
       const scene = new THREE.Scene()
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100)
-      camera.position.set(0, 0, variant === 'home' ? 6.1 : 6.1)
+      camera.position.set(0, 0, variant === 'home' ? 6.1 : 5.45)
       camera.lookAt(0, 0, 0)
 
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -279,10 +292,10 @@ export function ParticleOrbCanvas({ variant, className, testId, onWebGlError }: 
         group.rotation.x = handOffsetY * 0.45 + Math.sin(t * 0.6) * 0.08
         group.rotation.z = -handOffsetX * 0.18
 
-        // Lateral & vertical follow: stronger shift when cloud is dispersed so sweeping feels magical.
-        const shiftGain = variant === 'home' ? 0.55 + dispersion * 0.95 : 0.32 + dispersion * 0.55
+        // Lateral & vertical follow: bounded on Coach so cloud never clips into side cards or toggle button.
+        const shiftGain = variant === 'home' ? 0.55 + dispersion * 0.95 : 0.16 + dispersion * 0.18
         group.position.x = handOffsetX * shiftGain
-        group.position.y = -handOffsetY * (0.22 + dispersion * 0.32)
+        group.position.y = -handOffsetY * (variant === 'home' ? 0.22 + dispersion * 0.32 : 0.12 + dispersion * 0.14)
 
         const { basePos, scatterPos, phases, speeds, positions } = buffers
         const breath = 1 + Math.sin(t * 1.7) * 0.032 * (1 - dispersion * 0.6)

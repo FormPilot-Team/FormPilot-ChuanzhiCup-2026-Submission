@@ -57,6 +57,36 @@ export const AIR_CLICK_COOLDOWN_MS = 850
 /** Grace window before hiding cursor when a hand leaves the frame. */
 export const AIR_HAND_LOST_MS = 350
 
+/** Top edge threshold (normalized Y) for open-palm scroll up; [TOP..BOTTOM] is the center deadzone. */
+export const AIR_SCROLL_TOP_ZONE = 0.2
+/** Bottom edge threshold (normalized Y) for open-palm scroll down. */
+export const AIR_SCROLL_BOTTOM_ZONE = 0.8
+/** Hold duration inside an edge zone before scrolling engages (prevents accidental wave scrolls). */
+export const AIR_SCROLL_HOLD_MS = 320
+/** Scroll speed bounds in px/sec once engaged. */
+export const AIR_SCROLL_MIN_SPEED_PX = 240
+export const AIR_SCROLL_MAX_SPEED_PX = 580
+
+export type AirScrollZone = 'up' | 'down' | 'none'
+
+export interface AirScrollStepInput {
+  now: number
+  present: boolean
+  gesture: AirGestureKind
+  pointer: AirPoint | null
+  /** Suppresses scroll while the user is hovering an interactive target. */
+  hoveringTarget: boolean
+}
+
+export interface AirScrollSnapshot {
+  zone: AirScrollZone
+  active: boolean
+  /** Hold progress in [0, 1] before scroll engages. */
+  holdProgress: number
+  /** Signed vertical scroll delta in CSS pixels for this frame (+ down, - up). */
+  deltaY: number
+}
+
 /** Comfortable inner camera box mapped to full screen [0, 1] so corners are easy to reach. */
 export const AIR_CAMERA_MARGIN_X = 0.1
 export const AIR_CAMERA_MARGIN_Y = 0.1
@@ -491,5 +521,90 @@ export class AirClickController {
       confirmedTargetId,
       confirmedBy,
     }
+  }
+}
+
+export interface AirScrollControllerOptions {
+  topZone?: number
+  bottomZone?: number
+  holdMs?: number
+  minSpeedPx?: number
+  maxSpeedPx?: number
+}
+
+/**
+ * Pure open-palm edge scroll state machine with a generous center deadzone.
+ * - Only reacts when the user holds an OPEN palm in the top or bottom edge strip.
+ * - Normal pointing, pinching, fist, or hovering an interactive target never scrolls.
+ * - Requires holding for `holdMs` (~320 ms) before scrolling begins to avoid accidental waves.
+ */
+export class AirScrollController {
+  private readonly topZone: number
+  private readonly bottomZone: number
+  private readonly holdMs: number
+  private readonly minSpeedPx: number
+  private readonly maxSpeedPx: number
+
+  private lastNow: number | null = null
+  private currentZone: AirScrollZone = 'none'
+  private holdAccum = 0
+
+  constructor(options: AirScrollControllerOptions = {}) {
+    this.topZone = options.topZone ?? AIR_SCROLL_TOP_ZONE
+    this.bottomZone = options.bottomZone ?? AIR_SCROLL_BOTTOM_ZONE
+    this.holdMs = options.holdMs ?? AIR_SCROLL_HOLD_MS
+    this.minSpeedPx = options.minSpeedPx ?? AIR_SCROLL_MIN_SPEED_PX
+    this.maxSpeedPx = options.maxSpeedPx ?? AIR_SCROLL_MAX_SPEED_PX
+  }
+
+  reset(): void {
+    this.lastNow = null
+    this.currentZone = 'none'
+    this.holdAccum = 0
+  }
+
+  step(input: AirScrollStepInput): AirScrollSnapshot {
+    const { now, present, gesture, pointer, hoveringTarget } = input
+    const dt = this.lastNow === null ? 0 : Math.max(0, Math.min(120, now - this.lastNow))
+    this.lastNow = now
+
+    if (!present || !pointer || gesture !== 'open' || hoveringTarget) {
+      this.currentZone = 'none'
+      this.holdAccum = 0
+      return { zone: 'none', active: false, holdProgress: 0, deltaY: 0 }
+    }
+
+    let zone: AirScrollZone = 'none'
+    let depth = 0
+    if (pointer.y < this.topZone) {
+      zone = 'up'
+      depth = clamp01((this.topZone - pointer.y) / Math.max(0.01, this.topZone))
+    } else if (pointer.y > this.bottomZone) {
+      zone = 'down'
+      depth = clamp01((pointer.y - this.bottomZone) / Math.max(0.01, 1 - this.bottomZone))
+    }
+
+    if (zone === 'none') {
+      this.currentZone = 'none'
+      this.holdAccum = 0
+      return { zone: 'none', active: false, holdProgress: 0, deltaY: 0 }
+    }
+
+    if (zone !== this.currentZone) {
+      this.currentZone = zone
+      this.holdAccum = 0
+    } else {
+      this.holdAccum += dt
+    }
+
+    const holdProgress = clamp01(this.holdAccum / this.holdMs)
+    if (this.holdAccum < this.holdMs) {
+      return { zone, active: false, holdProgress, deltaY: 0 }
+    }
+
+    const speed = this.minSpeedPx + (this.maxSpeedPx - this.minSpeedPx) * depth
+    const magnitude = speed * (dt / 1000)
+    const deltaY = zone === 'down' ? magnitude : -magnitude
+    return { zone, active: true, holdProgress: 1, deltaY }
   }
 }

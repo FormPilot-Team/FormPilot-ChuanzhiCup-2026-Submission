@@ -1,10 +1,8 @@
 import { Pause, Play } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ROUTINES_PATH, SMART_TRAINING_PATH, TRAINING_CENTER_PATH } from '../../app/routes'
-import { AirCursorOverlay } from '../../components/airUi/AirCursorOverlay'
 import { AirUiControl } from '../../components/airUi/AirUiControl'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
-import { AirUiProvider } from '../../features/airUi/AirUiProvider'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
 import {
   entryDurationMs, entryReportPath, entryRetrainPath, formatDuration, formatEntryDate, historyEntryHeadline, historyEntryTitle,
@@ -25,9 +23,9 @@ interface HomeV1PageProps {
  */
 export function HomeV1Page({ repositories, now }: HomeV1PageProps) {
   return (
-    <AirUiProvider>
+    <WebShell active="home" bare testId="web-home">
       <HomeV1Content repositories={repositories} now={now} />
-    </AirUiProvider>
+    </WebShell>
   )
 }
 
@@ -68,7 +66,7 @@ function HomeV1Content({ repositories, now }: HomeV1PageProps) {
   }
 
   return (
-    <WebShell active="home" bare testId="web-home">
+    <>
       <div className={`fh-home fh-page fh-landing${showParticles ? ' is-air-particles' : ''}`} id="fh-landing" data-orb-mode={showParticles ? 'particles' : 'video'}>
         <video
           ref={orbVideo}
@@ -176,7 +174,6 @@ function HomeV1Content({ repositories, now }: HomeV1PageProps) {
           )}
         </section>
       </div>
-      <AirCursorOverlay />
-    </WebShell>
+    </>
   )
 }

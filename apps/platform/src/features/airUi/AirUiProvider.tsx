@@ -1,33 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { COACH_PATH, HOME_PATH } from '../../app/routes'
-import { AirClickController, classifyHandLandmarks } from './airGestureEngine'
+import { AirClickController, AirScrollController, classifyHandLandmarks } from './airGestureEngine'
 import { releaseAllAirUiCameras, startAirHandTracker, type AirHandTrackerHandle } from './airHandTracker'
 import {
   AirUiContext,
   IDLE_LIVE_FRAME,
+  type AirTargetRect,
   type AirUiContextValue,
   type AirUiLiveFrame,
   type AirUiStatus,
 } from './airUiContextCore'
+import { isAirUiEligibleHref } from './airUiRoutes'
 import { hasSeenAirUiGuide, markAirUiGuideSeen, readAirUiPreference, writeAirUiPreference } from './airUiStorage'
 
-const GUIDE_DURATION_MS = 3200
+const GUIDE_DURATION_MS = 3800
 const MIN_TARGET_DIMENSION_PX = 56
+const TOPBAR_PROXIMITY_PX = 112
 
 function prefersReducedMotion(): boolean {
   try {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
-}
-
-function isAirUiEligibleHref(href: string): boolean {
-  try {
-    const url = new URL(href, window.location.origin)
-    if (url.origin !== window.location.origin) return false
-    const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname
-    return path === HOME_PATH || path === '/index.html' || path === COACH_PATH
   } catch {
     return false
   }
@@ -39,8 +30,23 @@ function isInteractiveAirTarget(el: HTMLElement): boolean {
   if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return false
   const rect = el.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return false
+  if (el.hasAttribute('data-air-nav')) return true
   if (Math.max(rect.width, rect.height) < MIN_TARGET_DIMENSION_PX) return false
   return true
+}
+
+function readTargetRect(el: HTMLElement): AirTargetRect {
+  const rect = el.getBoundingClientRect()
+  let radius = 16
+  try {
+    const parsed = Number.parseFloat(window.getComputedStyle(el).borderRadius)
+    if (Number.isFinite(parsed)) {
+      radius = Math.min(parsed, Math.min(rect.width, rect.height) / 2)
+    }
+  } catch {
+    /* keep fallback radius */
+  }
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height, radius }
 }
 
 function hitTestAirTarget(clientX: number, clientY: number): HTMLElement | null {
@@ -69,8 +75,10 @@ function targetIdOf(el: HTMLElement, fallbackCounter: { next: number }): string 
 }
 
 export function AirUiProvider({ children }: { children: ReactNode }) {
-  const [enabled, setEnabled] = useState<boolean>(() => readAirUiPreference())
-  const [status, setStatus] = useState<AirUiStatus>(() => (readAirUiPreference() ? 'starting' : 'off'))
+  const initialEnabled = useMemo(() => readAirUiPreference(), [])
+  const [enabled, setEnabled] = useState<boolean>(initialEnabled)
+  const [status, setStatus] = useState<AirUiStatus>(() => (initialEnabled ? 'starting' : 'off'))
+  const [reconnecting, setReconnecting] = useState<boolean>(initialEnabled)
   const [reducedMotion, setReducedMotion] = useState<boolean>(prefersReducedMotion)
   const [guideVisible, setGuideVisible] = useState<boolean>(false)
 
@@ -78,6 +86,7 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
   const latestFrameRef = useRef<AirUiLiveFrame>(IDLE_LIVE_FRAME)
   const trackerRef = useRef<AirHandTrackerHandle | null>(null)
   const clickControllerRef = useRef<AirClickController>(new AirClickController())
+  const scrollControllerRef = useRef<AirScrollController>(new AirScrollController())
   const hoveredElRef = useRef<HTMLElement | null>(null)
   const wasPinchingRef = useRef<boolean>(false)
   const uidCounterRef = useRef<{ next: number }>({ next: 1 })
@@ -95,12 +104,16 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
       hoveredElRef.current.removeAttribute('data-air-hovered')
       hoveredElRef.current = null
     }
+    if (typeof document !== 'undefined') {
+      document.documentElement.removeAttribute('data-air-nav-near')
+    }
   }, [])
 
   const stopTracker = useCallback(() => {
     trackerRef.current?.stop()
     trackerRef.current = null
     clickControllerRef.current.reset()
+    scrollControllerRef.current.reset()
     wasPinchingRef.current = false
     clearHover()
     emitFrame(IDLE_LIVE_FRAME)
@@ -123,7 +136,8 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
     return () => query.removeEventListener?.('change', onChange)
   }, [])
 
-  // Synchronously release camera BEFORE navigating away from Home or AI Coach (e.g. Training, Routines, Games).
+  // Synchronously release camera BEFORE navigating to any page with its own recognition pipeline
+  // (Training, Routines detail/train, Workshop, or external links).
   useEffect(() => {
     const onCaptureClick = (event: MouseEvent) => {
       const target = event.target
@@ -154,6 +168,7 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
     if (!enabled) {
       stopTracker()
       setStatus('off')
+      setReconnecting(false)
       dismissGuide()
       return
     }
@@ -168,6 +183,7 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
         onReady: () => {
           if (cancelled) return
           setStatus('active')
+          setReconnecting(false)
           if (!hasSeenAirUiGuide()) {
             markAirUiGuideSeen()
             setGuideVisible(true)
@@ -180,9 +196,9 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
         },
         onFallback: () => {
           if (cancelled) return
-          // Quietly fall back to the original orb without error dialogs or toasts.
           stopTracker()
           setStatus('fallback')
+          setReconnecting(false)
           setEnabled(false)
           writeAirUiPreference(false)
           dismissGuide()
@@ -200,13 +216,23 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
 
           let hoveredEl: HTMLElement | null = null
           let hoveredId: string | null = null
+          let hoveredRect: AirTargetRect | null = null
+          let navNear = false
+
           if (classified.valid && smoothed) {
             const clientX = smoothed.x * window.innerWidth
             const clientY = smoothed.y * window.innerHeight
+            navNear = clientY <= TOPBAR_PROXIMITY_PX
+            if (navNear) document.documentElement.setAttribute('data-air-nav-near', 'true')
+            else document.documentElement.removeAttribute('data-air-nav-near')
+
             hoveredEl = hitTestAirTarget(clientX, clientY)
             if (hoveredEl) {
               hoveredId = targetIdOf(hoveredEl, uidCounterRef.current)
+              hoveredRect = readTargetRect(hoveredEl)
             }
+          } else {
+            document.documentElement.removeAttribute('data-air-nav-near')
           }
 
           if (hoveredEl !== hoveredElRef.current) {
@@ -223,17 +249,34 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
             hoveredTargetId: hoveredId,
           })
 
+          // Open-palm edge scrolling (suppressed while hovering any interactive target).
+          const scroll = scrollControllerRef.current.step({
+            now,
+            present: classified.valid,
+            gesture: classified.gesture,
+            pointer: click.pointer,
+            hoveringTarget: Boolean(hoveredEl),
+          })
+          if (scroll.active && scroll.deltaY !== 0 && typeof window.scrollBy === 'function') {
+            window.scrollBy({ top: scroll.deltaY, left: 0, behavior: 'auto' })
+          }
+
           let lastConfirmedAt = latestFrameRef.current.lastConfirmedAt
           let lastConfirmedBy = latestFrameRef.current.lastConfirmedBy
+          let lastConfirmedRect = latestFrameRef.current.lastConfirmedRect
+          let lastConfirmedPoint = latestFrameRef.current.lastConfirmedPoint
 
           if (click.confirmedTargetId && hoveredEl) {
             lastConfirmedAt = now
             lastConfirmedBy = click.confirmedBy
+            lastConfirmedRect = hoveredRect
+            lastConfirmedPoint = click.pointer
             const anchor = hoveredEl.closest<HTMLAnchorElement>('a[href]')
             if (anchor && !isAirUiEligibleHref(anchor.href)) {
               releaseAllAirUiCameras()
               stopTracker()
             }
+            hoveredEl.dispatchEvent(new CustomEvent('air:click', { bubbles: true }))
             hoveredEl.click()
           }
 
@@ -244,8 +287,15 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
             rawDispersion: classified.rawDispersion,
             handCenter: classified.palmCenter,
             click,
+            hoveredRect,
+            navNear,
+            scrollZone: scroll.zone,
+            scrollActive: scroll.active,
+            scrollHoldProgress: scroll.holdProgress,
             lastConfirmedAt,
             lastConfirmedBy,
+            lastConfirmedRect,
+            lastConfirmedPoint,
           })
         },
       })
@@ -256,6 +306,7 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
         stopTracker()
         setStatus('off')
       } else {
+        setReconnecting(true)
         startIfVisible()
       }
     }
@@ -274,12 +325,14 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     setEnabled((prev) => {
       const next = !prev
+      setReconnecting(false)
       writeAirUiPreference(next)
       return next
     })
   }, [])
 
   const disable = useCallback(() => {
+    setReconnecting(false)
     writeAirUiPreference(false)
     setEnabled(false)
   }, [])
@@ -299,13 +352,14 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
       status,
       reducedMotion,
       guideVisible,
+      reconnecting,
       dismissGuide,
       toggle,
       disable,
       subscribeFrame,
       getLatestFrame,
     }),
-    [disable, dismissGuide, enabled, getLatestFrame, guideVisible, reducedMotion, status, subscribeFrame, toggle],
+    [disable, dismissGuide, enabled, getLatestFrame, guideVisible, reconnecting, reducedMotion, status, subscribeFrame, toggle],
   )
 
   return <AirUiContext.Provider value={value}>{children}</AirUiContext.Provider>

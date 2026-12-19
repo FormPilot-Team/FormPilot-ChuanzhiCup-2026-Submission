@@ -230,14 +230,157 @@ test('Air UI 4: reduced-motion disables particle animation; real tracker uses lo
   await expect(page.locator('html')).toHaveAttribute('data-air-hand-assets', '/wasm /island/hands/hand.task', { timeout: 10000 })
   expect(external).toEqual([])
 
-  // Navigating away stops camera track synchronously before entering Training Center.
+  // Navigating to a training page (/smart-training) stops camera track synchronously before leaving Home.
   const stoppedBeforeNav = await page.evaluate(() => {
-    const startLink = document.querySelector<HTMLAnchorElement>('[data-testid="home-get-started"]')
+    const startLink = document.querySelector<HTMLAnchorElement>('[data-testid="home-first-training"]')
     if (!startLink) return -1
+    const before = (window as AirTestWindow).__stoppedTracks ?? 0
     const onNav = (e: MouseEvent) => e.preventDefault()
     startLink.addEventListener('click', onNav, false)
     startLink.click()
-    return (window as AirTestWindow).__stoppedTracks ?? 0
+    return ((window as AirTestWindow).__stoppedTracks ?? 0) - before
   })
   expect(stoppedBeforeNav).toBeGreaterThanOrEqual(1)
+})
+
+test('Air UI 5: AI Coach orb has zero occlusion across 1920x1080, 1440x900, 1280x720 and cursor stays inside viewport edges', async ({ page }) => {
+  const viewports = [
+    { width: 1920, height: 1080 },
+    { width: 1440, height: 900 },
+    { width: 1280, height: 720 },
+  ]
+
+  for (const vp of viewports) {
+    await page.setViewportSize(vp)
+    await page.goto('/coach')
+    await setTestHand(page, { present: true, gesture: 'open', x: 0.5, y: 0.5 })
+    const toggle = page.getByTestId('air-ui-toggle')
+    if ((await toggle.getAttribute('aria-pressed')) !== 'true') {
+      await toggle.click()
+    }
+    const orbStage = page.getByTestId('coach-orb-stage')
+    await expect(orbStage).toHaveAttribute('data-orb-state', 'particles', { timeout: 5000 })
+    const particleOrb = page.getByTestId('coach-particle-orb')
+    await expect.poll(async () => Number(await particleOrb.getAttribute('data-dispersion')), { timeout: 5000 }).toBeGreaterThan(0.7)
+
+    const [stageBox, copyBox, findingsBox, btnBox] = await Promise.all([
+      orbStage.boundingBox(),
+      page.locator('.signals-copy').boundingBox(),
+      page.locator('.signals-findings').boundingBox(),
+      toggle.boundingBox(),
+    ])
+    expect(stageBox && copyBox && findingsBox && btnBox, `${vp.width}x${vp.height}`).toBeTruthy()
+    // Orb stage sits strictly between left copy and right card, and strictly above the toggle button.
+    expect(stageBox!.x, `${vp.width} left clearance`).toBeGreaterThanOrEqual(copyBox!.x + copyBox!.width - 2)
+    expect(stageBox!.x + stageBox!.width, `${vp.width} right clearance`).toBeLessThanOrEqual(findingsBox!.x + 2)
+    expect(stageBox!.y + stageBox!.height, `${vp.width} button clearance`).toBeLessThanOrEqual(btnBox!.y + 2)
+
+    // Bottom-edge cursor clamping: pointing to y = 0.99 keeps the entire cursor ring inside the viewport and flips label above.
+    await setTestHand(page, { present: true, gesture: 'point', x: 0.5, y: 0.99 })
+    const cursor = page.getByTestId('air-cursor')
+    await expect(cursor).toHaveAttribute('data-visible', 'true')
+    await expect(cursor).toHaveAttribute('data-label-pos', 'top')
+    const cursorBox = await cursor.boundingBox()
+    expect(cursorBox).not.toBeNull()
+    expect(cursorBox!.y + cursorBox!.height).toBeLessThanOrEqual(vp.height + 1)
+    expect(cursorBox!.y).toBeGreaterThanOrEqual(0)
+  }
+})
+
+test('Air UI 6: Routines page supports air scrolling, silhouette card hover, air-click entry, and camera release before training', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript(() => {
+    localStorage.setItem('formpilot.air-ui.enabled:v1', '1')
+    localStorage.setItem('formpilot.air-ui.guide-seen:v1', '1')
+    ;(window as AirTestWindow).__airUiTestHand = { present: true, gesture: 'point', x: 0.5, y: 0.5 }
+  })
+  await page.goto('/routines')
+  await expect(page.getByTestId('air-particle-stage')).toBeVisible()
+
+  // Center deadzone must NOT scroll.
+  await setTestHand(page, { present: true, gesture: 'open', x: 0.5, y: 0.5 })
+  await page.waitForTimeout(500)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+
+  // Holding open palm near bottom edge engages smooth downward air scrolling.
+  await setTestHand(page, { present: true, gesture: 'open', x: 0.5, y: 0.95 })
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 4000 }).toBeGreaterThan(60)
+
+  // Return to top, hover a routine card, verify silhouette particle activation, and air-click into routine.
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const openBtn = page.getByTestId('routine-open-baduanjin')
+  const box = await openBtn.boundingBox()
+  expect(box).not.toBeNull()
+  const tx = (box!.x + box!.width / 2) / 1440
+  const ty = (box!.y + box!.height / 2) / 900
+  await setTestHand(page, { present: true, gesture: 'point', x: tx, y: ty })
+  await expect(page.getByTestId('routine-card-baduanjin')).toHaveAttribute('data-air-card-active', 'true', { timeout: 3000 })
+  await setTestHand(page, { present: true, gesture: 'pinch', x: tx, y: ty })
+  await expect(page).toHaveURL(/\/routines\/baduanjin$/, { timeout: 5000 })
+
+  // Verify real camera tracks are synchronously released when clicking 智能跟练 → from /routines.
+  await installMockCamera(page, 'ok')
+  await page.route('**/island/hands/vision.mjs', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `
+        export const FilesetResolver = { forVisionTasks: async (wasm) => wasm }
+        export const HandLandmarker = {
+          createFromOptions: async () => ({ detectForVideo: () => ({ landmarks: [] }), close: () => {} })
+        }
+      `,
+    }),
+  )
+  await page.addInitScript(() => {
+    ;(window as AirTestWindow).__airUiTestHand = null
+    localStorage.setItem('formpilot.air-ui.enabled:v1', '1')
+  })
+  await page.goto('/routines')
+  await expect.poll(() => page.evaluate(() => (window as AirTestWindow).__cameraCalls ?? 0), { timeout: 10000 }).toBeGreaterThanOrEqual(1)
+  await expect(page.getByTestId('web-air-toggle')).toHaveAttribute('data-air-status', 'active', { timeout: 10000 })
+
+  const stoppedOnRoutineEnter = await page.evaluate(() => {
+    const link = document.querySelector<HTMLAnchorElement>('[data-testid="routine-open-baduanjin"]')
+    if (!link) return -1
+    const before = (window as AirTestWindow).__stoppedTracks ?? 0
+    link.addEventListener('click', (e) => e.preventDefault(), false)
+    link.click()
+    return ((window as AirTestWindow).__stoppedTracks ?? 0) - before
+  })
+  expect(stoppedOnRoutineEnter).toBeGreaterThanOrEqual(1)
+})
+
+test('Air UI 7: Living Island Map supports topbar toggle, nav proximity magnification, and air-click opening a landmark dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.route('**/island/games.json', (route) => route.fulfill({ json: ['apple', 'boating', 'archery', 'racing', 'color-match', 'english-touch'] }))
+  await page.addInitScript(() => {
+    localStorage.setItem('formpilot.air-ui.enabled:v1', '1')
+    localStorage.setItem('formpilot.air-ui.guide-seen:v1', '1')
+    ;(window as AirTestWindow).__airUiTestHand = { present: true, gesture: 'point', x: 0.5, y: 0.04 }
+  })
+  await page.goto('/games')
+  await expect(page.getByTestId('island-living-stage')).toBeVisible()
+  await expect(page.getByTestId('island-ambient-canvas')).toBeVisible()
+  await expect(page.getByTestId('web-air-toggle')).toHaveAttribute('aria-pressed', 'true')
+
+  // Pointer near topbar activates nav proximity magnification.
+  await expect(page.locator('html')).toHaveAttribute('data-air-nav-near', 'true', { timeout: 3000 })
+
+  // Air-click the Apple Orchard landmark to open the game launch dialog.
+  const applePin = page.getByTestId('game-start-apple')
+  const box = await applePin.boundingBox()
+  expect(box).not.toBeNull()
+  const ax = (box!.x + box!.width / 2) / 1440
+  const ay = (box!.y + box!.height / 2) / 900
+  await setTestHand(page, { present: true, gesture: 'point', x: ax, y: ay })
+  await expect(applePin).toHaveAttribute('data-air-hovered', 'true', { timeout: 3000 })
+  await setTestHand(page, { present: true, gesture: 'pinch', x: ax, y: ay })
+  await expect(page.getByTestId('game-dialog')).toHaveAttribute('open', '', { timeout: 4000 })
+  await expect(page.locator('#game-dialog-title')).toHaveText('摘苹果')
+
+  // Topbar toggle disables Air UI cleanly.
+  await page.getByTestId('game-return').click()
+  await page.getByTestId('web-air-toggle').click()
+  await expect(page.getByTestId('web-air-toggle')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByTestId('air-particle-stage')).toHaveCount(0)
 })

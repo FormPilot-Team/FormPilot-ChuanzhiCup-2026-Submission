@@ -1,16 +1,307 @@
-.fpw .island-wrap { width:min(100%, calc((100dvh - 220px) * 16 / 9)); min-width:min(100%, 720px); margin:auto; color:var(--ink); }
-.island-map { position:relative; }
-.island-map img { display:block; width:100%; height:auto; border-radius:20px; }
-.fpw .island-place {
-  position:absolute; transform:translate(-50%,-100%); display:flex; gap:6px; align-items:center;
-  min-height:44px; padding:8px 14px; border-radius:24px; background:#fff; color:#124339;
-  font-size:clamp(14px, 1.1vw, 18px); font-weight:700; white-space:nowrap; border:2px solid #106955;
-  box-shadow:0 4px 6px -1px rgb(0 0 0 / .18);
+/* Full-bleed Living Island Map — seamless ocean edge blending, parallax camera rig, lit/unlit landmarks */
+.fpw .island-living-stage {
+  position: relative;
+  width: 100%;
+  min-height: calc(100svh - 78px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(92, 146, 179, 0.72), transparent 52%),
+    radial-gradient(ellipse at 86% 18%, rgba(122, 178, 198, 0.72), transparent 52%),
+    radial-gradient(ellipse at 82% 88%, rgba(86, 158, 179, 0.76), transparent 52%),
+    linear-gradient(155deg, #5284a6 0%, #6ba3ba 40%, #569ab0 74%, #478da3 100%);
 }
-.island-place::after { content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:8px solid transparent; border-top-color:#106955; }
-.fpw .island-place:is(:hover,:focus-visible) { background:#106955; color:white; outline:3px solid white; }
+
+.fpw .island-map {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - 78px);
+  min-height: 540px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.fpw .island-camera-rig {
+  --map-pan-x: 0px;
+  --map-pan-y: 0px;
+  --map-zoom: 1;
+  --map-origin-x: 50%;
+  --map-origin-y: 50%;
+  position: relative;
+  width: min(100%, calc((100svh - 78px) * 16 / 9));
+  min-width: min(100%, 960px);
+  transform-origin: var(--map-origin-x) var(--map-origin-y);
+  transform: translate3d(var(--map-pan-x), var(--map-pan-y), 0) scale(var(--map-zoom));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.fpw .island-living-stage.is-reduced-motion .island-camera-rig {
+  transform: none;
+  transition: none;
+}
+
+.fpw .island-canvas-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.fpw .island-base-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* Softly feather outer sea borders so the painted ocean merges seamlessly into the stage backdrop */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.fpw .island-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fpw .island-polygon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+
+.fpw .island-zone {
+  cursor: pointer;
+  transition: fill 0.25s ease, stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+}
+
+.fpw .island-zone.is-unlit {
+  fill: rgba(20, 38, 56, 0.14);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 5;
+  stroke-dasharray: 18 14;
+}
+
+.fpw .island-zone.is-lit {
+  fill: rgba(251, 191, 36, 0.17);
+  stroke: rgba(254, 240, 138, 0.78);
+  stroke-width: 8;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.45));
+}
+
+.fpw .island-zone.is-hovered {
+  fill: rgba(255, 251, 214, 0.28);
+  stroke: #fef08a;
+  stroke-width: 12;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 26px rgba(254, 240, 138, 0.78));
+}
+
+.fpw .island-sea-blend {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at 50% 50%, transparent 66%, rgba(49, 108, 136, 0.34) 100%);
+}
+
+/* Landmark pins: unlit = muted glass slate, lit = warm golden star aura, hover = elevated highlight */
+.fpw .island-place {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -100%);
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: clamp(13px, 1.05vw, 17px);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.fpw .island-place.is-unlit {
+  background: rgba(244, 249, 252, 0.88);
+  color: #274452;
+  border: 2px solid rgba(35, 92, 108, 0.45);
+  box-shadow: 0 8px 20px rgba(15, 38, 52, 0.22);
+}
+
+.fpw .island-place.is-lit {
+  background: linear-gradient(135deg, rgba(255, 251, 235, 0.96), rgba(254, 243, 199, 0.94));
+  color: #854d0e;
+  border: 2px solid #f59e0b;
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.36), 0 0 0 4px rgba(254, 240, 138, 0.32);
+}
+
+.fpw .island-place::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: currentColor;
+  opacity: 0.72;
+}
+
+.fpw .island-place:is(:hover, :focus-visible, .is-hovered, [data-air-hovered="true"]) {
+  transform: translate(-50%, -118%) scale(1.06);
+  background: #0f6b58;
+  color: #ffffff;
+  border-color: #fef08a;
+  box-shadow: 0 16px 34px rgba(15, 38, 52, 0.34), 0 0 0 5px rgba(254, 240, 138, 0.45);
+}
+
+.fpw .island-place.is-lit:is(:hover, :focus-visible, .is-hovered, [data-air-hovered="true"]) {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #ffffff;
+}
+
+/* Lightweight floating HUD layers over the ocean */
+.fpw .island-hud-top {
+  position: absolute;
+  top: 16px;
+  left: 22px;
+  right: 22px;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.fpw .island-hud-bottom {
+  position: absolute;
+  bottom: 16px;
+  left: 22px;
+  right: 22px;
+  z-index: 8;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fpw .island-hud-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #163342;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 26px rgba(16, 46, 66, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.fpw .island-hud-title h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.fpw .island-hud-status {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.fpw .island-hud-footer {
+  font-size: 13px;
+  font-weight: 600;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fpw .island-hud-sep {
+  opacity: 0.45;
+}
+
 @media (max-width: 790px) {
-  .island-map { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
-  .fpw .island-place { position:static; transform:none; justify-content:center; font-size:14px; padding:6px; }
-  .island-place::after { display:none; }
+  .fpw .island-living-stage {
+    min-height: calc(100svh - 70px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 12px 12px 92px;
+    gap: 12px;
+  }
+
+  .fpw .island-hud-top,
+  .fpw .island-hud-bottom {
+    position: static;
+    width: 100%;
+    padding: 0;
+  }
+
+  .fpw .island-map {
+    height: auto;
+    min-height: 0;
+    display: block;
+    overflow: visible;
+  }
+
+  .fpw .island-camera-rig {
+    width: 100%;
+    min-width: 0;
+    transform: none !important;
+  }
+
+  .fpw .island-canvas-frame {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    aspect-ratio: auto;
+  }
+
+  .fpw .island-base-img {
+    grid-column: 1 / -1;
+    height: auto;
+    border-radius: 16px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .fpw .island-ambient-canvas,
+  .fpw .island-polygon-layer,
+  .fpw .island-sea-blend {
+    display: none;
+  }
+
+  .fpw .island-place {
+    position: static;
+    transform: none !important;
+    justify-content: center;
+    font-size: 14px;
+    padding: 8px 10px;
+    width: 100%;
+  }
+
+  .fpw .island-place::after {
+    display: none;
+  }
 }
