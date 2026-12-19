@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>海边赛车道 · 环岛公路</title>
+  <script src="/island-bridge.js"></script>
+  <link rel="stylesheet" href="./title.css" />
+</head>
+<body>
+  <main class="scene" data-game-title="racing">
+    <header class="sign-wrap">
+      <div class="ropes" aria-hidden="true"></div>
+      <div class="signboard">
+        <div class="sign-kicker">海边赛车道 · 上肢转向与冲刺</div>
+        <h1 class="sign-title">海边赛车道</h1>
+        <p class="sign-sub">COASTAL ISLAND RACING</p>
+      </div>
+    </header>
+
+    <section class="dock" aria-label="玩法说明与开始入口">
+      <div class="guide-col">
+        <p class="guide-summary">
+          <span class="guide-pill">怎么玩</span>
+          <span>左右平移双肩控制方向，双手抬过肩触发加速，沿海岸线一路飞驰。</span>
+        </p>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="16" cy="10" r="3" />
+                <path d="M10 17h12M16 13v10" />
+                <path d="M6.5 17H4m0 0 2.5-2.5M4 17l2.5 2.5" stroke="#c2410c" />
+                <path d="M25.5 17H28m0 0-2.5-2.5M28 17l-2.5 2.5" stroke="#c2410c" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>1. 肩线转向</b>
+              <span>左右平移双肩灵巧转向</span>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="16" cy="11" r="2.8" />
+                <path d="M16 14v9M16 16l-6.5-6M16 16l6.5-6" />
+                <path d="M9.5 6.5v3.5M22.5 6.5v3.5" stroke="#c2410c" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>2. 抬手冲刺</b>
+              <span>双手抬过肩启动加速</span>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 26V7h14l-3 5.5 3 5.5H9" fill="#f6d899" stroke="#8a4b1d" />
+                <path d="M13 10h3v3h-3zM16 13h3v3h-3z" fill="#4b2a12" stroke="none" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>3. 畅跑海岸</b>
+              <span>避障收金币冲过终点</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-col">
+        <button id="title-start" class="btn btn-start" type="button" data-testid="title-start" data-air-target="title-start">
+          <span>开始游戏</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+        <button id="title-back" class="btn btn-back" type="button" data-testid="title-back" data-air-target="title-back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          <span>返回地图</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('title-start').addEventListener('click', function () {
+      window.location.href = '../index.html' + window.location.search;
+    });
+    document.getElementById('title-back').addEventListener('click', function () {
+      if (window.island && typeof window.island.back === 'function') window.island.back();
+      else window.history.back();
+    });
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        if (window.island && typeof window.island.back === 'function') window.island.back();
+      }
+    });
+  </script>
+</body>
+</html>

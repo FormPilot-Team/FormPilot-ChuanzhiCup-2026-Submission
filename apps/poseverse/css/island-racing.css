@@ -107,3 +107,446 @@
 #screen-report .metric:first-child .m-label { display: none; }
 #screen-report .metric:first-child { text-align: center; }
 #screen-report .report-card { animation: none !important; }
+
+/* ============================================================================
+ * Island hand-drawn watercolor & wood-parchment skin for Racing Preflight
+ * ("摄像头与动作测试" screen, CSS-only override when island skin is active)
+ * ============================================================================ */
+#screen-preflight.island-race {
+  --pf-bg: #efe3c8;
+  --pf-surface: #fff9ea;
+  --pf-raised: #f8e8c6;
+  --pf-border: rgba(143, 74, 28, 0.34);
+  --pf-border-soft: rgba(143, 74, 28, 0.22);
+  --pf-ice: #0f7d72;
+  --pf-violet: #118073;
+  --pf-success: #0d826c;
+  --pf-text: #4b2a12;
+  --pf-muted: #764e2e;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 236, 0.74) 0%, rgba(248, 235, 204, 0.84) 100%),
+    url("../title/bg.webp") center center / cover no-repeat;
+  color: #4b2a12;
+}
+
+#screen-preflight.island-race .preflight-shell {
+  background: transparent;
+}
+
+#screen-preflight.island-race .preflight-topbar {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(102, 224, 206, 0.26) 0%, rgba(18, 131, 121, 0) 68%),
+    linear-gradient(180deg, #169085 0%, #096964 60%, #034b50 100%);
+  border-bottom: 4px solid #894317;
+  box-shadow:
+    inset 0 -2px 0 rgba(255, 232, 164, 0.65),
+    0 6px 18px rgba(42, 22, 8, 0.22);
+  color: #fff6d9;
+}
+
+#screen-preflight.island-race .preflight-brand > span {
+  background: linear-gradient(180deg, #ffe7a1 0%, #e5a94c 100%);
+  color: #5b2c0d;
+  border: 2px solid #894317;
+  box-shadow: 0 3px 0 rgba(74, 34, 9, 0.36);
+}
+
+#screen-preflight.island-race .preflight-brand b {
+  color: #ffe9a8;
+  text-shadow: 0 2px 0 #5b2a0b;
+  letter-spacing: 0.04em;
+}
+
+#screen-preflight.island-race .preflight-brand em {
+  color: #d9f6ef;
+  border-left-color: rgba(255, 232, 164, 0.45);
+  font-weight: 700;
+}
+
+#screen-preflight.island-race .preflight-top-actions button {
+  background: linear-gradient(180deg, #fffaf0 0%, #f4dcac 100%);
+  color: #5b2f10;
+  border: 2px solid #894317;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(91, 47, 16, 0.35);
+}
+
+#screen-preflight.island-race .preflight-top-actions button:hover {
+  background: #ffffff;
+  border-color: #ffe7a1;
+}
+
+#screen-preflight.island-race .preflight-section-head p {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #178d80 0%, #0b6862 100%);
+  color: #fff8de;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 0 #06453f;
+}
+
+#screen-preflight.island-race .preflight-section-head h1,
+#screen-preflight.island-race .preflight-section-head h2 {
+  color: #4b2a12;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+#screen-preflight.island-race .preflight-section-head > div > span {
+  color: #724a2b;
+  font-weight: 600;
+}
+
+#screen-preflight.island-race .preflight-section-head > aside {
+  border-radius: 16px;
+  border: 2.5px solid #8f4a1c;
+  border-left-width: 6px;
+  border-left-color: #128378;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff1cf 100%);
+  box-shadow: 0 4px 0 rgba(105, 51, 16, 0.2);
+}
+
+#screen-preflight.island-race .preflight-section-head aside small {
+  color: #7c5230;
+  font-weight: 700;
+}
+
+#screen-preflight.island-race .preflight-section-head aside b {
+  color: #4b2a12;
+  font-weight: 800;
+}
+
+/* Avatar demo & live camera frames: carved wooden window frames */
+#screen-preflight.island-race .preflight-avatar-frame,
+#screen-preflight.island-race .preflight-camera-frame {
+  border: 4px solid #8f4a1c;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 38%, #f8f2e2 0%, #e5d4b1 100%);
+  box-shadow:
+    0 7px 0 rgba(105, 51, 16, 0.3),
+    0 16px 32px rgba(42, 22, 8, 0.18);
+}
+
+#screen-preflight.island-race .preflight-camera-frame {
+  background: radial-gradient(circle at 50% 42%, #2b453f 0%, #1d312d 100%);
+}
+
+#screen-preflight.island-race .preflight-hand-guide {
+  background: radial-gradient(circle at 50% 44%, rgba(20, 139, 126, 0.14), transparent 44%), #f9f0dc;
+}
+
+#screen-preflight.island-race .preflight-hand-focus {
+  border-color: rgba(18, 131, 120, 0.45);
+}
+
+#screen-preflight.island-race .preflight-hand-focus > svg {
+  color: #0e746a;
+  filter: none;
+}
+
+#screen-preflight.island-race .preflight-hand-steps > div {
+  background: linear-gradient(180deg, #fffdf7 0%, #faebc8 100%);
+  border: 2px solid rgba(143, 74, 28, 0.26);
+  border-radius: 12px;
+  color: #4b2a12;
+}
+
+#screen-preflight.island-race .preflight-hand-steps > div small {
+  color: #754e2e;
+}
+
+#screen-preflight.island-race .preflight-hand-steps > div.active {
+  border-color: #128378;
+  background: #e2f5f0;
+}
+
+#screen-preflight.island-race .preflight-avatar-frame > header span,
+#screen-preflight.island-race .preflight-camera-frame > header > span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.94);
+  border: 1.5px solid rgba(143, 74, 28, 0.32);
+  color: #0e6f66;
+  font-family: inherit;
+  font-weight: 800;
+}
+
+#screen-preflight.island-race .preflight-avatar-frame > header b {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.92);
+  color: #5b3416;
+  border: 1.5px solid rgba(143, 74, 28, 0.26);
+}
+
+#screen-preflight.island-race .preflight-avatar-frame > footer > span {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.9);
+  color: #6b4222;
+}
+
+#screen-preflight.island-race .preflight-avatar-frame > footer button {
+  background: linear-gradient(180deg, #fffaf0 0%, #f4dcac 100%);
+  color: #5b2f10;
+  border: 2px solid #965222;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(105, 51, 16, 0.25);
+}
+
+#screen-preflight.island-race .preflight-avatar-frame > footer button:hover {
+  background: #ffffff;
+  color: #4b2a12;
+  border-color: #0e7a6f;
+}
+
+#screen-preflight.island-race .preflight-demo-caption {
+  border-radius: 14px;
+  border: 2px solid rgba(143, 74, 28, 0.34);
+  border-left: 5px solid #128378;
+  background: rgba(255, 251, 240, 0.94);
+  color: #4b2a12;
+  box-shadow: 0 6px 16px rgba(48, 26, 10, 0.14);
+}
+
+#screen-preflight.island-race .preflight-demo-caption small,
+#screen-preflight.island-race .preflight-demo-caption span {
+  color: #754e2e;
+}
+
+#screen-preflight.island-race .preflight-demo-caption em {
+  background: #e3f5f0;
+  border-color: #84c5b8;
+  color: #0c6a61;
+}
+
+#screen-preflight.island-race .preflight-camera-idle {
+  color: #f3e4c5;
+}
+
+#screen-preflight.island-race .preflight-camera-idle svg {
+  color: #ffe59e;
+  opacity: 0.92;
+}
+
+#screen-preflight.island-race .preflight-camera-idle b {
+  color: #fff8e6;
+}
+
+#screen-preflight.island-race .preflight-camera-frame > header b {
+  border-radius: 999px;
+  border: 2px solid #88c5b9;
+  background: rgba(255, 250, 236, 0.95);
+  color: #0b6d63;
+}
+
+#screen-preflight.island-race .preflight-camera-frame > footer > span {
+  border-radius: 999px;
+  background: rgba(255, 250, 236, 0.92);
+  color: #5b3416;
+  font-weight: 700;
+}
+
+#screen-preflight.island-race .preflight-camera-feedback {
+  border-radius: 14px;
+  border: 2px solid #965222;
+  background: rgba(255, 251, 240, 0.94);
+  color: #4b2a12;
+  box-shadow: 0 6px 16px rgba(34, 18, 7, 0.22);
+}
+
+#screen-preflight.island-race .preflight-camera-feedback b {
+  color: #4b2a12;
+}
+
+#screen-preflight.island-race .preflight-camera-feedback span {
+  color: #754e2e;
+}
+
+#screen-preflight.island-race .preflight-camera-feedback > div {
+  height: 6px;
+  border-radius: 999px;
+  background: #ead7b3;
+}
+
+#screen-preflight.island-race .preflight-keyboard-preview {
+  background: linear-gradient(180deg, #fffdf7 0%, #f9e9c5 100%);
+  color: #4b2a12;
+}
+
+#screen-preflight.island-race .preflight-keyboard-preview svg {
+  color: #0f7d72;
+}
+
+/* Right action checklist card */
+#screen-preflight.island-race .preflight-practice {
+  border: 4px solid #8f4a1c;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.97) 0%, rgba(255, 242, 211, 0.97) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    0 7px 0 rgba(105, 51, 16, 0.3),
+    0 16px 32px rgba(42, 22, 8, 0.18);
+}
+
+#screen-preflight.island-race .preflight-block-title > span {
+  color: #4b2a12;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#screen-preflight.island-race .preflight-block-title > small {
+  color: #0f7a6f;
+  font-weight: 800;
+}
+
+#screen-preflight.island-race .preflight-action-card {
+  border-radius: 16px;
+  border: 2px solid rgba(143, 74, 28, 0.26);
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  color: #4b2a12;
+  box-shadow: 0 3px 0 rgba(143, 74, 28, 0.14);
+}
+
+#screen-preflight.island-race .preflight-action-card:hover {
+  border-color: #128378;
+}
+
+#screen-preflight.island-race .preflight-action-card.active {
+  border-color: #128378;
+  background: linear-gradient(180deg, #f2fbf8 0%, #ddf3ec 100%);
+  box-shadow: inset 4px 0 #128378, 0 3px 0 rgba(12, 102, 92, 0.2);
+}
+
+#screen-preflight.island-race .preflight-action-card > span {
+  border: 2px solid rgba(18, 131, 120, 0.45);
+  background: #e6f6f2;
+  color: #0e7268;
+}
+
+#screen-preflight.island-race .preflight-action-card small,
+#screen-preflight.island-race .preflight-action-card > em {
+  color: #775030;
+}
+
+#screen-preflight.island-race .preflight-action-card.complete {
+  border-color: #158f78;
+  background: linear-gradient(180deg, #effbf6 0%, #d8f3e9 100%);
+}
+
+#screen-preflight.island-race .preflight-action-card.complete > span {
+  background: #148b7e;
+  border-color: #ffe7a1;
+  color: #fffdf4;
+}
+
+#screen-preflight.island-race .preflight-confidence {
+  height: 5px;
+  border-radius: 999px;
+  background: #ead7b3;
+}
+
+#screen-preflight.island-race .preflight-confidence i {
+  border-radius: 999px;
+  background: #148b7e;
+}
+
+#screen-preflight.island-race .preflight-safety-note {
+  border-radius: 14px;
+  border: 2px solid #88c5b9;
+  background: #e6f6f1;
+  color: #0c655c;
+}
+
+#screen-preflight.island-race .preflight-safety-note small {
+  color: #2c6d64;
+}
+
+/* Stage 4 ready cards (if reached) */
+#screen-preflight.island-race .preflight-launch-card,
+#screen-preflight.island-race .preflight-agent-card {
+  border: 4px solid #8f4a1c;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff2d3 100%);
+  color: #4b2a12;
+  box-shadow: 0 7px 0 rgba(105, 51, 16, 0.3);
+}
+
+#screen-preflight.island-race .preflight-racing-scene-modes button {
+  border: 2.5px solid rgba(143, 74, 28, 0.28);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffef9 0%, #fae9c4 100%);
+  color: #4b2a12;
+}
+
+#screen-preflight.island-race .preflight-racing-scene-modes button.active {
+  border-color: #128378;
+  background: linear-gradient(180deg, #eefaf6 0%, #d8f2ea 100%);
+  box-shadow: inset 4px 0 #128378;
+}
+
+#screen-preflight.island-race .preflight-racing-scene-modes span,
+#screen-preflight.island-race .preflight-agent-card > p,
+#screen-preflight.island-race .preflight-agent-card > div {
+  color: #6f4929;
+}
+
+#screen-preflight.island-race .preflight-launch-card dl div {
+  border-radius: 12px;
+  border: 2px solid rgba(143, 74, 28, 0.22);
+  background: #fffdf7;
+}
+
+/* Footer bar and large tactile island buttons */
+#screen-preflight.island-race .preflight-footer {
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.96) 0%, rgba(247, 229, 190, 0.96) 100%);
+  border-top: 3px solid #965222;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+#screen-preflight.island-race .preflight-footer button {
+  min-height: 58px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#screen-preflight.island-race .preflight-back {
+  padding: 0 26px;
+  border: 2.5px solid #9c5725;
+  background: linear-gradient(180deg, #fffaf0 0%, #f4dcac 100%);
+  color: #5b2f10 !important;
+  box-shadow: 0 4px 0 #7b4018;
+}
+
+#screen-preflight.island-race .preflight-back:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f9e4bc 100%);
+  border-color: #894317;
+  transform: translateY(-1px);
+}
+
+#screen-preflight.island-race .preflight-primary {
+  min-width: 264px;
+  padding: 0 32px;
+  border: 3px solid #ffe7a1;
+  background: linear-gradient(180deg, #1ea390 0%, #0e7d6e 56%, #065a52 100%);
+  color: #fffdf5;
+  text-shadow: 0 2px 4px rgba(3, 46, 41, 0.5);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 5px 0 #05423c,
+    0 12px 22px rgba(4, 56, 50, 0.28);
+}
+
+#screen-preflight.island-race .preflight-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #23b09c 0%, #118979 56%, #07665d 100%);
+  transform: translateY(-1.5px);
+}
+
+#screen-preflight.island-race .preflight-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #05423c;
+}

@@ -106,6 +106,96 @@
 
   .fp-air-control--home {
     margin-top: 18px;
+    gap: 10px;
+  }
+
+  .fp-air-control--home .fp-air-toggle {
+    position: relative;
+    overflow: hidden;
+    min-height: 64px;
+    min-width: 244px;
+    padding: 16px 34px;
+    gap: 11px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border: 1.5px solid rgba(56, 122, 238, 0.32);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(235, 244, 255, 0.84) 100%);
+    color: #162447;
+    box-shadow:
+      0 14px 32px rgba(35, 95, 195, 0.14),
+      0 3px 8px rgba(15, 23, 42, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -2px 6px rgba(59, 130, 246, 0.1);
+    transition:
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease,
+      background 0.22s ease,
+      border-color 0.22s ease,
+      color 0.2s ease;
+  }
+
+  .fp-air-control--home .fp-air-toggle .fp-air-toggle-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fp-air-control--home .fp-air-toggle:hover {
+    transform: translateY(-2px) scale(1.018);
+    border-color: rgba(37, 99, 235, 0.56);
+    background: linear-gradient(180deg, #ffffff 0%, rgba(226, 239, 255, 0.96) 100%);
+    color: #12338a;
+    box-shadow:
+      0 18px 38px rgba(37, 99, 235, 0.22),
+      0 0 22px rgba(96, 195, 255, 0.24),
+      inset 0 1.5px 0 #ffffff,
+      inset 0 -2px 5px rgba(59, 130, 246, 0.14);
+  }
+
+  .fp-air-control--home .fp-air-toggle[data-air-hovered="true"] {
+    transform: translateY(-3px) scale(1.04);
+    border-color: rgba(56, 189, 248, 0.92);
+    background: linear-gradient(180deg, #ffffff 0%, rgba(219, 238, 255, 0.98) 100%);
+    color: #0f389c;
+    outline: 3px solid rgba(56, 189, 248, 0.95) !important;
+    outline-offset: 5px;
+    box-shadow:
+      0 0 0 9px rgba(56, 189, 248, 0.24),
+      0 20px 42px rgba(37, 99, 235, 0.28),
+      inset 0 2px 0 #ffffff !important;
+  }
+
+  .fp-air-control--home .fp-air-toggle:active {
+    transform: translateY(1px) scale(0.975);
+    background: linear-gradient(180deg, rgba(229, 240, 255, 0.96) 0%, rgba(213, 230, 255, 0.95) 100%);
+    box-shadow:
+      0 6px 14px rgba(35, 95, 195, 0.16),
+      inset 0 2px 6px rgba(30, 64, 175, 0.16);
+  }
+
+  .fp-air-control--home .fp-air-toggle.is-active {
+    background: linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #1d4ed8 100%);
+    border-color: rgba(165, 243, 252, 0.78);
+    color: #ffffff;
+    box-shadow:
+      0 18px 36px rgba(2, 132, 199, 0.32),
+      0 0 24px rgba(56, 189, 248, 0.28),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .fp-air-control--home .fp-air-toggle.is-active:hover {
+    background: linear-gradient(135deg, #0d9488 0%, #0396df 52%, #2563eb 100%);
+    border-color: rgba(207, 250, 254, 0.92);
+    color: #ffffff;
+  }
+
+  .fp-air-control--home .fp-air-toggle.is-active[data-air-hovered="true"] {
+    background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 52%, #2563eb 100%);
+    color: #ffffff;
+  }
+
+  .fp-air-control--home .fp-air-toggle.is-active:active {
+    background: linear-gradient(135deg, #0f766e 0%, #0369a1 52%, #1e40af 100%);
   }
 
   .fp-air-control--coach {

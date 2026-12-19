@@ -91,7 +91,24 @@ function trio() {
       'window.island?.finish({score:l.score,durationMs:l.activeMs,accuracy:l.successRate,stability:l.motionQuality,' +
       'islandItems:l.gameId==="apple"?{apple:l.completed}:l.gameId==="boating"?{lantern:l.completed}:undefined}),' +
       'this.emit({type:"end",result:l})')
+    copyFileSync(join(import.meta.dirname, 'trio-skin.css'), join(dest, 'trio-skin.css'))
+    patch(page, '</head>', '<link rel="stylesheet" href="./trio-skin.css"></head>')
     bridge(id)
+  }
+}
+
+function titles() {
+  const root = join(import.meta.dirname, 'titles')
+  const css = join(root, 'title.css')
+  for (const id of ['apple', 'boating', 'archery', 'racing']) {
+    const src = join(root, id)
+    if (!existsSync(src)) continue
+    const dest = join(output, id, 'title')
+    mkdirSync(dest, { recursive: true })
+    copyFileSync(css, join(dest, 'title.css'))
+    for (const file of ['index.html', 'bg.webp']) {
+      if (existsSync(join(src, file))) copyFileSync(join(src, file), join(dest, file))
+    }
   }
 }
 
@@ -135,5 +152,8 @@ if (isleward) {
 }
 buildRace()
 bridge('racing')
+patch(join(output, 'racing', 'index.html'), '</head>',
+  '<script>if(new URLSearchParams(location.search).get("skin")==="neon"){const l=document.createElement("link");l.rel="stylesheet";l.href="./css/island-racing.css";document.head.appendChild(l);}</script></head>')
+titles()
 writeFileSync(join(output, 'games.json'), JSON.stringify(games))
 console.log('Island games:', games.join(', '))

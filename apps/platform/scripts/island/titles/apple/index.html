@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>摘苹果 · 海岛果园</title>
+  <script src="/island-bridge.js"></script>
+  <link rel="stylesheet" href="./title.css" />
+</head>
+<body>
+  <main class="scene" data-game-title="apple">
+    <header class="sign-wrap">
+      <div class="ropes" aria-hidden="true"></div>
+      <div class="signboard">
+        <div class="sign-kicker">海岛果园 · 上肢举臂训练</div>
+        <h1 class="sign-title">摘苹果</h1>
+        <p class="sign-sub">APPLE ORCHARD</p>
+      </div>
+    </header>
+
+    <section class="dock" aria-label="玩法说明与开始入口">
+      <div class="guide-col">
+        <p class="guide-summary">
+          <span class="guide-pill">怎么玩</span>
+          <span>自然站立，左右交替高举手臂，把熟透的红苹果收进竹篮。</span>
+        </p>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="16" cy="18" r="8" fill="#f9d5c6" stroke="#b93824" />
+                <path d="M16 10c0-3 2-5 4.5-5.5" stroke="#5b3416" />
+                <path d="M16 10c-2.5-2.5-5.5-2.5-7-.8 1.5 2 4.2 2.4 7 .8Z" fill="#77b887" stroke="#0f6b5a" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>1. 看准果位</b>
+              <span>留意树梢亮起的红苹果</span>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="15" cy="9.5" r="3" />
+                <path d="M15 13v8M15 21l-3.5 6M15 21l3.5 6" />
+                <path d="M15 15l-5 4M15 15l7.5-7" />
+                <path d="M22.5 5.5v4.5M20 7.5l2.5-2.5 2.5 2.5" stroke="#c2410c" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>2. 举臂采摘</b>
+              <span>顺着方向抬臂过肩摘果</span>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 16h20l-2.5 9.5a2 2 0 0 1-1.9 1.5H10.4a2 2 0 0 1-1.9-1.5L6 16Z" fill="#f4d8a8" stroke="#8c4c1c" />
+                <path d="M10 16c0-5 2.7-8.5 6-8.5s6 3.5 6 8.5" stroke="#8c4c1c" />
+                <circle cx="13" cy="14" r="2.2" fill="#d94832" stroke="none" />
+                <circle cx="19" cy="14" r="2.2" fill="#d94832" stroke="none" />
+              </svg>
+            </div>
+            <div class="step-copy">
+              <b>3. 稳稳回落</b>
+              <span>放下手臂换另一侧继续</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-col">
+        <button id="title-start" class="btn btn-start" type="button" data-testid="title-start" data-air-target="title-start">
+          <span>开始游戏</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+        <button id="title-back" class="btn btn-back" type="button" data-testid="title-back" data-air-target="title-back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          <span>返回地图</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById('title-start').addEventListener('click', function () {
+      window.location.href = '../index.html' + window.location.search;
+    });
+    document.getElementById('title-back').addEventListener('click', function () {
+      if (window.island && typeof window.island.back === 'function') window.island.back();
+      else window.history.back();
+    });
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        if (window.island && typeof window.island.back === 'function') window.island.back();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -280,7 +280,7 @@ test('Web V1 K: unavailable island games cannot start', async ({ page }) => {
 
 test('Web V1 L: one round saves once, then returning releases the camera', async ({ page }) => {
   await page.route('**/island/games.json', route => route.fulfill({ json: ['apple'] }))
-  await page.route('**/island/apple/index.html', route => route.fulfill({ contentType: 'text/html', body: `
+  await page.route('**/island/apple/title/index.html', route => route.fulfill({ contentType: 'text/html', body: `
     <script>Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia: async () => ({
       getTracks: () => [{stop: () => parent.document.title='released'}]
     })}})</script><script src="/island-bridge.js"></script>

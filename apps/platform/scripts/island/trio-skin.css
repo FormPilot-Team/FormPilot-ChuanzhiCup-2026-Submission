@@ -1,0 +1,364 @@
+/* Island hand-drawn watercolor & wood-parchment skin for Isleward trio onboarding (appearance only).
+ * Scoped with `#root` (ID specificity) so it cleanly overrides per-game `art/*.css` theme sheets
+ * (`.orchard-theme`, etc.) on onboarding/result screens without affecting live gameplay `.play`.
+ */
+
+:root,
+html.orchard-theme,
+html[class] {
+  --leaf: #148b7e;
+  --leaf-deep: #0a635b;
+  --leaf-light: #35b4a2;
+  --wood: #8f4a1c;
+  --wood-dark: #66310e;
+  --gold: #ffe59e;
+  --ink: #4b2a12;
+  --ink-soft: #754e2e;
+  --cream: #fffaf0;
+  --card: linear-gradient(180deg, #fffdf7 0%, #fff2d4 100%);
+  --line: rgba(143, 74, 28, 0.24);
+  --ok: #138a72;
+  --shadow: 0 18px 40px rgba(48, 26, 10, 0.22);
+  --shadow-soft: 0 8px 20px rgba(48, 26, 10, 0.16);
+}
+
+html body,
+html[class] body {
+  color: #4b2a12;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 236, 0.72) 0%, rgba(248, 236, 206, 0.8) 100%),
+    url("./title/bg.webp") center center / cover no-repeat fixed !important;
+}
+
+#root .stage {
+  background: transparent;
+}
+
+/* 5-step onboarding stepper styled as a warm hanging island wooden rail */
+#root .stepper {
+  margin: 14px auto 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 3px solid #965222;
+  background: linear-gradient(180deg, rgba(255, 252, 242, 0.96) 0%, rgba(252, 238, 204, 0.96) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 5px 0 rgba(105, 51, 16, 0.3),
+    0 12px 24px rgba(42, 22, 8, 0.18);
+  gap: 8px;
+}
+
+#root .stepper span {
+  font-size: 17px;
+  font-weight: 700;
+  color: #7c5433;
+  padding: 7px 16px;
+  border-radius: 999px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+#root .stepper span.on {
+  background: linear-gradient(180deg, #1a9788 0%, #0a6d64 60%, #05524c 100%);
+  color: #fff9e3;
+  border: 2px solid #ffe7a1;
+  box-shadow: 0 3px 0 #043e39;
+}
+
+#root .stepper span.done {
+  color: #0b6d63;
+  background: rgba(20, 139, 126, 0.12);
+}
+
+#root .page {
+  padding: 16px clamp(16px, 3.6vw, 44px) 26px;
+}
+
+/* Main wood-framed parchment onboarding & result panels */
+#root .panel,
+#root .overlay-card,
+#root .result-card,
+#root .dialog {
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.97) 0%, rgba(255, 242, 211, 0.97) 100%);
+  border: 4px solid #8f4a1c;
+  border-radius: 30px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 2px rgba(255, 232, 174, 0.8),
+    0 9px 0 rgba(105, 51, 16, 0.34),
+    0 22px 44px rgba(42, 22, 8, 0.24);
+}
+
+#root .panel {
+  padding: 28px clamp(20px, 3vw, 44px) 30px;
+}
+
+#root .panel h2,
+#root .overlay-card h2,
+#root .dialog h2 {
+  color: #4b2a12;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+#root .panel .lead,
+#root .overlay-card p {
+  color: #774f2f;
+}
+
+/* Step 1: illustrated gameplay cards */
+#root .how-item {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  border: 2.5px solid rgba(143, 74, 28, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 rgba(143, 74, 28, 0.16);
+}
+
+#root .how-item b {
+  color: #4b2a12;
+}
+
+#root .how-item span {
+  color: #754e2e;
+}
+
+/* Step 1: larger, clearer option pills */
+#root .option-label {
+  color: #5b3416;
+  font-weight: 800;
+}
+
+#root .seg {
+  gap: 10px;
+}
+
+#root .seg button {
+  min-height: 62px;
+  padding: 8px 18px;
+  border-radius: 18px;
+  border: 2.5px solid rgba(143, 74, 28, 0.3);
+  background: linear-gradient(180deg, #fffef9 0%, #f9e9c4 100%);
+  color: #4b2a12;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 rgba(143, 74, 28, 0.2);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+#root .seg button:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ffffff 0%, #fcf0d2 100%);
+  border-color: #9c5725;
+}
+
+#root .seg button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #1b9b8b 0%, #0d7469 58%, #06574f 100%);
+  color: #fffdf4;
+  border: 2.5px solid #ffe7a1;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    0 4px 0 #04403a;
+  font-weight: 800;
+}
+
+#root .seg-note,
+#root .note {
+  color: #774f2f;
+}
+
+/* Step 2: positioning checklist */
+#root .positioning svg {
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffef9 0%, #faeccb 100%);
+  border: 2.5px solid rgba(143, 74, 28, 0.24);
+  padding: 8px;
+}
+
+#root .check-list li {
+  color: #4b2a12;
+  font-weight: 600;
+}
+
+#root .check-list li .dot {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(180deg, #1a9788 0%, #0a6b62 100%);
+  color: #fff9e3;
+  border: 2px solid #ffe7a1;
+  box-shadow: 0 3px 0 #05443e;
+}
+
+/* Steps 3-5: camera recognition & calibration */
+#root .camera-view {
+  border-radius: 26px;
+  border: 5px solid #8f4a1c;
+  background: #243832;
+  box-shadow:
+    0 8px 0 rgba(105, 51, 16, 0.34),
+    0 18px 36px rgba(42, 22, 8, 0.24);
+}
+
+#root .status-list li {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  border: 2.5px solid rgba(143, 74, 28, 0.28);
+  border-radius: 18px;
+  color: #4b2a12;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(143, 74, 28, 0.14);
+}
+
+#root .status-list .mark {
+  background: #f0dfc0;
+  color: #6b4222;
+  border: 2px solid rgba(143, 74, 28, 0.22);
+}
+
+#root .status-list li.ok .mark {
+  background: linear-gradient(180deg, #1b9c8b, #0c7469);
+  color: #fffdf5;
+  border-color: #ffe7a1;
+}
+
+#root .big-hint {
+  background: linear-gradient(180deg, #168f83 0%, #08635c 100%);
+  color: #fff8e2;
+  border: 3px solid #894317;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 232, 164, 0.55),
+    0 5px 0 rgba(105, 51, 16, 0.32);
+}
+
+#root .big-hint.calm {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  color: #4b2a12;
+  border: 2.5px solid rgba(143, 74, 28, 0.3);
+  box-shadow: 0 4px 0 rgba(143, 74, 28, 0.16);
+}
+
+#root .calib {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  border: 2.5px solid rgba(143, 74, 28, 0.28);
+  box-shadow: 0 4px 0 rgba(143, 74, 28, 0.16);
+}
+
+#root .calib h3 {
+  color: #4b2a12;
+}
+
+#root .bar {
+  height: 18px;
+  background: #ebd7b3;
+  border: 2px solid rgba(143, 74, 28, 0.24);
+}
+
+#root .bar > i {
+  background: linear-gradient(90deg, #27b09d 0%, #117c70 100%);
+}
+
+#root .error-card {
+  background: linear-gradient(180deg, #fff6ec 0%, #fde6cf 100%);
+  border: 2.5px solid #c96c2d;
+  box-shadow: 0 4px 0 rgba(143, 74, 28, 0.18);
+  color: #5b2a10;
+}
+
+/* Tactile island buttons on onboarding & result screens */
+#root .stage .btn,
+#root .result .btn,
+#root .dialog .btn {
+  min-height: 66px;
+  padding: 0 36px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+#root .stage .btn-primary,
+#root .result .btn-primary,
+#root .dialog .btn-primary {
+  border: 3px solid #ffe7a1;
+  background: linear-gradient(180deg, #1ea390 0%, #0e7d6e 56%, #065a52 100%);
+  color: #fffdf5;
+  text-shadow: 0 2px 4px rgba(3, 46, 41, 0.5);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 5px 0 #05423c,
+    0 12px 24px rgba(4, 56, 50, 0.3);
+}
+
+#root .stage .btn-primary:hover:not(:disabled),
+#root .result .btn-primary:hover:not(:disabled),
+#root .dialog .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 7px 0 #05423c,
+    0 16px 28px rgba(4, 56, 50, 0.36);
+}
+
+#root .stage .btn-primary:active:not(:disabled),
+#root .result .btn-primary:active:not(:disabled),
+#root .dialog .btn-primary:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: 0 2px 0 #05423c;
+}
+
+#root .stage .btn-secondary,
+#root .result .btn-secondary,
+#root .dialog .btn-secondary {
+  border: 2.5px solid #9c5725;
+  background: linear-gradient(180deg, #fffaf0 0%, #f4dcac 100%);
+  color: #5b2f10;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 #7b4018,
+    0 8px 18px rgba(68, 34, 10, 0.16);
+}
+
+#root .stage .btn-secondary:hover:not(:disabled),
+#root .result .btn-secondary:hover:not(:disabled),
+#root .dialog .btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ffffff 0%, #f9e4bc 100%);
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    0 5px 0 #7b4018,
+    0 12px 22px rgba(68, 34, 10, 0.22);
+}
+
+#root .stage .btn-ghost,
+#root .result .btn-ghost,
+#root .dialog .btn-ghost {
+  color: #6b4222;
+  background: rgba(255, 250, 236, 0.65);
+  border: 2px solid rgba(143, 74, 28, 0.24);
+}
+
+#root .stage .btn-ghost:hover,
+#root .result .btn-ghost:hover,
+#root .dialog .btn-ghost:hover {
+  color: #4b2a12;
+  background: rgba(255, 250, 236, 0.95);
+  border-color: rgba(143, 74, 28, 0.44);
+}
+
+/* Harmonize result card accents with island palette */
+#root .result-game,
+#root .score-big {
+  color: #0b6b62;
+}
+
+#root .feedback {
+  background: linear-gradient(180deg, #fffef9 0%, #fdf1d4 100%);
+  border: 2px solid rgba(143, 74, 28, 0.24);
+  box-shadow: none;
+}
+
+#root .rest-card {
+  background: #e5f5f0;
+  border: 2px solid #88c5b9;
+  color: #0d5850;
+}

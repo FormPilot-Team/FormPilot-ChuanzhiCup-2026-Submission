@@ -418,3 +418,45 @@ test('Air UI 8: hovering a landmark (mouse or air pointer) previews that game\'s
   await expect(page.getByTestId('game-dialog')).toHaveAttribute('open', '', { timeout: 4000 })
   await expect(preview).toHaveCount(0)
 })
+
+test('Air UI 9: Home CTA buttons meet >=64px target size with air hover, and 4 island title pages load & return', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript(() => {
+    localStorage.setItem('formpilot.air-ui.enabled:v1', '1')
+    localStorage.setItem('formpilot.air-ui.guide-seen:v1', '1')
+    ;(window as AirTestWindow).__airUiTestHand = { present: false }
+  })
+  await page.goto('/')
+  const startBtn = page.getByTestId('home-get-started')
+  const airBtn = page.getByTestId('air-ui-toggle')
+  await expect(startBtn).toBeVisible()
+  await expect(airBtn).toBeVisible()
+
+  const startBox = await startBtn.boundingBox()
+  const airBox = await airBtn.boundingBox()
+  expect(startBox).not.toBeNull()
+  expect(airBox).not.toBeNull()
+  expect(startBox!.height).toBeGreaterThanOrEqual(64)
+  expect(airBox!.height).toBeGreaterThanOrEqual(64)
+
+  // Air hover works on both primary CTA and secondary Air UI toggle.
+  await setTestHand(page, { present: true, gesture: 'point', x: (startBox!.x + startBox!.width / 2) / 1440, y: (startBox!.y + startBox!.height / 2) / 900 })
+  await expect(startBtn).toHaveAttribute('data-air-hovered', 'true', { timeout: 3000 })
+  await setTestHand(page, { present: true, gesture: 'point', x: (airBox!.x + airBox!.width / 2) / 1440, y: (airBox!.y + airBox!.height / 2) / 900 })
+  await expect(airBtn).toHaveAttribute('data-air-hovered', 'true', { timeout: 3000 })
+
+  // Each of the 4 island games opens its watercolor title page first and returns cleanly to the map.
+  for (const id of ['apple', 'boating', 'archery', 'racing']) {
+    await page.goto('/games?game=' + id)
+    await page.getByTestId('game-launch').click()
+    const frame = page.frameLocator('iframe')
+    const titleStart = frame.getByTestId('title-start')
+    const titleBack = frame.getByTestId('title-back')
+    await expect(titleStart).toBeVisible({ timeout: 10000 })
+    const btnBox = await titleStart.boundingBox()
+    expect(btnBox).not.toBeNull()
+    expect(btnBox!.height).toBeGreaterThanOrEqual(64)
+    await titleBack.click()
+    await expect(page.getByTestId('game-start-' + id)).toBeVisible({ timeout: 8000 })
+  }
+})

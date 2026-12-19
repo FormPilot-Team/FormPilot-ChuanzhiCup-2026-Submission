@@ -37,6 +37,7 @@ export function AirUiControl({ placement }: AirUiControlProps) {
         onClick={airUi.toggle}
         aria-pressed={isOn}
         data-testid="air-ui-toggle"
+        data-air-target={`air-ui-toggle-${placement}`}
       >
         <span className="fp-air-toggle-icon" aria-hidden="true">
           {isOn ? <Sparkles size={16} strokeWidth={2} /> : <Hand size={16} strokeWidth={1.9} />}

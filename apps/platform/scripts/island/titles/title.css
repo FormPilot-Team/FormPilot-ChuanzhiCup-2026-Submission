@@ -1,0 +1,403 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  color: #4b2a12;
+  background: #d8e9e4;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(14px, 2.2vh, 26px) clamp(18px, 3vw, 44px) clamp(16px, 2.6vh, 30px);
+  background: url("./bg.webp") center center / cover no-repeat;
+  isolation: isolate;
+}
+
+/* Soft sunlit vignette to frame typography without obscuring the watercolor painting */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 236, 0.14) 0%, rgba(255, 250, 236, 0) 28%, rgba(44, 24, 9, 0) 64%, rgba(44, 24, 9, 0.28) 100%),
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0) 56%, rgba(62, 34, 14, 0.16) 100%);
+}
+
+/* Hanging wooden signboard (matching color-match island visual system) */
+.sign-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(6px, 1.4vh, 18px);
+}
+
+.ropes {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 52px;
+  pointer-events: none;
+}
+
+.ropes::before,
+.ropes::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 11px;
+  height: 56px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    130deg,
+    #d49552 0 5px,
+    #92531f 5px 10px
+  );
+  border: 2px solid #663410;
+  box-shadow: 0 4px 10px rgba(48, 22, 6, 0.28);
+}
+
+.ropes::before {
+  left: 10%;
+}
+
+.ropes::after {
+  right: 10%;
+}
+
+.signboard {
+  position: relative;
+  min-width: clamp(320px, 38vw, 560px);
+  padding: clamp(12px, 1.6vh, 18px) clamp(28px, 3.6vw, 52px) clamp(14px, 1.8vh, 20px);
+  border-radius: 28px;
+  border: 6px solid #894317;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(89, 214, 198, 0.34) 0%, rgba(18, 131, 121, 0) 64%),
+    linear-gradient(180deg, #169186 0%, #0a6c68 56%, #024950 100%);
+  box-shadow:
+    inset 0 0 0 3px #ffe8a4,
+    inset 0 6px 14px rgba(255, 250, 220, 0.22),
+    0 10px 0 #662e0d,
+    0 20px 38px rgba(34, 19, 7, 0.34);
+  text-align: center;
+}
+
+.signboard::before,
+.signboard::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff5c8 0%, #dca049 62%, #8e5218 100%);
+  border: 1.5px solid #5f310c;
+}
+
+.signboard::before {
+  left: 14px;
+}
+
+.signboard::after {
+  right: 14px;
+}
+
+.sign-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgba(255, 238, 180, 0.16);
+  border: 1px solid rgba(255, 232, 164, 0.45);
+  color: #fff2c2;
+  font-size: clamp(12px, 1.1vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.sign-title {
+  margin: 6px 0 2px;
+  color: #ffe9a8;
+  font-size: clamp(32px, 3.8vw, 54px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 3px 0 #5b2a0b,
+    0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.sign-sub {
+  margin: 0;
+  color: #d7f5ee;
+  font-size: clamp(13px, 1.15vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* Bottom wooden-framed parchment gameplay dock */
+.dock {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 94vw);
+  padding: clamp(14px, 1.8vh, 20px) clamp(18px, 2.4vw, 28px);
+  border-radius: 26px;
+  border: 4px solid #8f4a1c;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 242, 0.96) 0%, rgba(255, 242, 210, 0.95) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 2px rgba(255, 233, 179, 0.72),
+    0 8px 0 rgba(105, 51, 16, 0.44),
+    0 20px 40px rgba(32, 18, 7, 0.34);
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 30px);
+}
+
+.guide-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.3vh, 14px);
+}
+
+.guide-summary {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #4d2a12;
+  font-size: clamp(15px, 1.35vw, 19px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.guide-pill {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #178d80 0%, #0b6862 100%);
+  color: #fff9e6;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 0 #074641;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 12px);
+}
+
+.step-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  border: 2px solid rgba(154, 92, 40, 0.28);
+  background: linear-gradient(180deg, #fffdf7 0%, #fdf1d4 100%);
+  box-shadow: 0 3px 0 rgba(143, 74, 28, 0.14);
+}
+
+.step-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #e7f6f2 0%, #ccebe4 100%);
+  border: 2px solid #88c5b9;
+  color: #0b645c;
+}
+
+.step-icon svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+
+.step-copy {
+  min-width: 0;
+}
+
+.step-copy b {
+  display: block;
+  color: #46250f;
+  font-size: clamp(13px, 1.05vw, 15px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.step-copy span {
+  display: block;
+  margin-top: 2px;
+  color: #775133;
+  font-size: clamp(11px, 0.9vw, 13px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Action CTA cluster: large >= 64px targets for effortless mouse & air clicking */
+.cta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  min-width: clamp(220px, 18vw, 272px);
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+
+.btn:focus-visible {
+  outline: 4px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+.btn-start {
+  min-height: 68px;
+  padding: 14px 32px;
+  border: 3px solid #ffe7a1;
+  background:
+    linear-gradient(180deg, #1ea390 0%, #0e7d6e 56%, #065a52 100%);
+  color: #fffdf5;
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 4px rgba(3, 46, 41, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 6px 0 #05423c,
+    0 14px 26px rgba(4, 56, 50, 0.34);
+}
+
+.btn-start:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.48),
+    0 8px 0 #05423c,
+    0 18px 32px rgba(4, 56, 50, 0.42);
+}
+
+.btn-start:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow:
+    inset 0 2px 4px rgba(3, 40, 36, 0.4),
+    0 3px 0 #05423c,
+    0 6px 14px rgba(4, 56, 50, 0.28);
+}
+
+.btn-back {
+  min-height: 54px;
+  padding: 11px 24px;
+  border: 2.5px solid #9c5725;
+  background: linear-gradient(180deg, #fffaf0 0%, #f4dcac 100%);
+  color: #5b2f10;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 #7b4018,
+    0 8px 18px rgba(68, 34, 10, 0.18);
+}
+
+.btn-back:hover {
+  transform: translateY(-1.5px) scale(1.015);
+  background: linear-gradient(180deg, #ffffff 0%, #f9e4bc 100%);
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    0 5.5px 0 #7b4018,
+    0 12px 22px rgba(68, 34, 10, 0.24);
+}
+
+.btn-back:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    inset 0 2px 4px rgba(91, 47, 16, 0.18),
+    0 2px 0 #7b4018;
+}
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* Compact desktop & tablet responsiveness */
+@media (max-width: 980px) {
+  .dock {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cta-col {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .btn-start {
+    min-width: 240px;
+  }
+
+  .btn-back {
+    min-width: 170px;
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 680px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-col {
+    flex-direction: column;
+  }
+
+  .signboard {
+    min-width: 0;
+    width: 92vw;
+  }
+}

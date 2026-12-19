@@ -71,6 +71,7 @@ for (const id of ['apple', 'boating', 'archery']) {
     await page.getByTestId('game-start-' + id).click()
     await page.getByTestId('game-launch').click()
     const game = page.frameLocator('iframe')
+    await game.getByTestId('title-start').click({ timeout: 20000 })
     await game.getByText('下一步', { exact: true }).click({ timeout: 20000 })
     await game.getByText('打开摄像头', { exact: true }).click()
     await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 58000 })
@@ -102,6 +103,7 @@ test('racing starts the original keyboard scene, finishes a shortened round and 
   await skin.selectOption('original')
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
+  await game.getByTestId('title-start').click({ timeout: 20000 })
   // The island race opens on the action test; keyboard is the hidden no-camera fallback.
   await game.locator('#preflight-calibrate').click({ timeout: 20000 })
   const child = page.frames().find(f => f.url().includes('/racing/'))!
@@ -130,6 +132,7 @@ for (const id of ['boating', 'archery']) {
     await page.getByTestId('island-action').selectOption(islandAction.id)
     await page.getByTestId('game-launch').click()
     const game = page.frameLocator('iframe')
+    await game.getByTestId('title-start').click({ timeout: 20000 })
     await game.getByText('下一步', { exact: true }).click()
     const child = page.frames().find(f => f.url().includes('/island/' + id))!
     await child.waitForFunction('!!window.island?.control')
@@ -195,6 +198,7 @@ test('island skin uses 2.5D steering views and recolors only the paint on all th
   await page.getByTestId('game-dialog').locator('select').selectOption('neon')
   await page.getByTestId('game-launch').click()
   const game = page.frameLocator('iframe')
+  await game.getByTestId('title-start').click({ timeout: 20000 })
   // The island race opens on the action test; keyboard is the hidden no-camera fallback.
   await game.locator('#preflight-calibrate').click({ timeout: 30000 })
   const child = page.frames().find(frame => frame.url().includes('/racing/'))!

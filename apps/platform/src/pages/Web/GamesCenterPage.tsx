@@ -118,7 +118,7 @@ export function GamesCenterPage() {
         <span role="status" className="truncate text-sm tabular-nums">{notice || (action ? playing.title + ' · 工坊动作「' + action.name + '」' : playing.title)}</span>
       </header>
       <iframe className="min-h-0 w-full flex-1 border-0" ref={player} onLoad={connectAction} title={playing.title} allow="camera; fullscreen"
-        data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + '/index.html' + (neon && playing.id === 'racing' ? '?skin=neon' : '')} />
+        data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + (['apple', 'boating', 'archery', 'racing'].includes(playing.id) ? '/title/index.html' : '/index.html') + (neon && playing.id === 'racing' ? '?skin=neon' : '')} />
     </main>
   )
 
