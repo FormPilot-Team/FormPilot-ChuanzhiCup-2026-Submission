@@ -362,3 +362,10 @@ html[class] body {
   border: 2px solid #88c5b9;
   color: #0d5850;
 }
+
+/* No camera mini-window during play, the same as the other island games (owner, 12-20).
+ * The window is only a mirror of the feed: recognition keeps running from the game's own source. */
+#root .mirror,
+#root .hud-right .btn-secondary.btn-small {
+  display: none !important;
+}
