@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   AIR_CLICK_COOLDOWN_MS,
   AIR_DWELL_MS,
+  AIR_BRIDGE_MS,
   AIR_HAND_LOST_MS,
   AIR_PINCH_HOLD_MS,
   AirClickController,
@@ -188,6 +189,26 @@ describe('airGestureEngine: click confirmation and anti-mistouch', () => {
     expect(lost.pointer).toBeNull()
     expect(lost.dwellProgress).toBe(0)
     expect(lost.pinchProgress).toBe(0)
+  })
+
+  it('carries a briefly hidden hand on, holds the dwell progress and never confirms unseen', () => {
+    const ctrl = new AirClickController()
+    const at = (now: number, x: number) => ctrl.step({ now, present: true, gesture: 'point', pointerRaw: { x, y: 0.5 }, hoveredTargetId: 'a' })
+    let seen = at(0, 0.4)
+    for (let i = 1; i <= 10; i += 1) seen = at(i * 50, 0.4 + i * 0.01)
+    const lost = (now: number) => ctrl.step({ now, present: false, gesture: 'none', pointerRaw: null, hoveredTargetId: null })
+    const early = lost(550)
+    const late = lost(500 + AIR_BRIDGE_MS)
+    for (const snap of [early, late]) {
+      expect(snap).toMatchObject({ visible: true, hoveredTargetId: 'a', confirmedTargetId: null, dwellProgress: seen.dwellProgress })
+    }
+    expect(early.pointer!.x).toBeGreaterThan(seen.pointer!.x)
+    expect(late.pointer!.x - seen.pointer!.x).toBeLessThan(0.03)
+    const back = at(500 + AIR_BRIDGE_MS + 20, 0.52)
+    expect(back.dwellProgress).toBeGreaterThan(seen.dwellProgress)
+    expect(back.dwellProgress).toBeLessThan(seen.dwellProgress + 0.1)
+    expect(back.confirmedTargetId).toBeNull()
+    expect(lost(500 + 2 * AIR_BRIDGE_MS + 100).visible).toBe(false)
   })
 })
 

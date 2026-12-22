@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 import { createLabSyntheticFixture } from '../../src/features/coachAgent/lab/fixtures'
 import { SESSION_STORAGE_KEY } from '../../src/features/training/LocalStorageTrainingSessionRepository'
+import { historyKey } from '../../src/features/island/session'
 import { ROUTINE_SESSION_STORAGE_KEY } from '../../src/features/routines/session/RoutineSessionRepository'
 
 const sprintUrl = process.env.COACH_SPRINT_BASE_URL ?? 'http://127.0.0.1:4173/coach-agent-sprint.html'
@@ -98,7 +99,8 @@ test('does not access storage before an explicit authorized read and never write
   await page.getByRole('button', { name: '读取授权记录', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('读取结束')
   const audit = await storageAudit(page)
-  expect([...new Set(audit.reads)].sort()).toEqual([...historyKeys].sort())
+  // The consent text names warm-ups, routines and island results; nothing else may be read.
+  expect([...new Set(audit.reads)].sort()).toEqual([...historyKeys, historyKey()].sort())
   expect(audit.writes).toEqual([])
   await page.getByRole('button', { name: '最近主要问题是什么？', exact: true }).click()
   await expect(page.getByTestId('coach-sprint-answer')).toContainText('证据不足')

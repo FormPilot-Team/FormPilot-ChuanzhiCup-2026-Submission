@@ -159,7 +159,8 @@ test('Air UI 3: AI Coach stage particle orb reacts to gestures and dwell (~0.8 s
   const errors = collectRuntimeErrors(page)
   await page.goto('/coach')
 
-  await setTestHand(page, { present: true, gesture: 'open', x: 0.72, y: 0.48 })
+  // Over the orb itself: a hand resting on one of the question buttons would click it.
+  await setTestHand(page, { present: true, gesture: 'open', x: 0.5, y: 0.3 })
   await page.getByTestId('air-ui-toggle').click()
 
   const coachOrb = page.getByTestId('coach-particle-orb')

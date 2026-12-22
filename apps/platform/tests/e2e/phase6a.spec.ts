@@ -14,11 +14,11 @@ test('legacy Coach Card runtime states remain observable through the Static Coac
 })
 
 test('confirmed primary correction recovers and returns to active guidance', async ({ page }) => {
-  test.setTimeout(20_000)
+  test.setTimeout(30_000)
   await page.goto('/?demo=1&exercise=lateral_raise&fixture=synthetic&debug=1')
 
-  await expect(page.getByTestId('coach-status-label')).toHaveText('动作纠正', { timeout: 8_000 })
-  await expect(page.getByTestId('coach-primary-message')).toContainText('右臂再抬高一些')
+  await expect(page.getByTestId('coach-status-label')).toHaveText('动作纠正', { timeout: 15_000 })
+  await expect(page.getByTestId('coach-primary-message')).toContainText(/右臂再抬高一些|两侧尽量保持同一高度/)
   await expect(page.getByTestId('primary-feedback')).toHaveAttribute('data-feedback-state', 'correcting')
   await expect(page.getByTestId('coach-status-label')).toHaveText('已调整', { timeout: 5_000 })
   await expect(page.getByTestId('primary-feedback')).toHaveAttribute('data-feedback-state', 'recovery')

@@ -56,6 +56,10 @@ export const AIR_PINCH_HOLD_MS = 180
 export const AIR_CLICK_COOLDOWN_MS = 850
 /** Grace window before hiding cursor when a hand leaves the frame. */
 export const AIR_HAND_LOST_MS = 350
+/** A hand hidden for a moment (blur, a finger in front, one dropped frame) keeps its cursor this long. */
+export const AIR_BRIDGE_MS = 300
+/** The carried-on movement slows down with this time constant, so a bridged cursor never shoots away. */
+const AIR_BRIDGE_DECAY_MS = 90
 
 /** Top edge threshold (normalized Y) for open-palm scroll up; [TOP..BOTTOM] is the center deadzone. */
 export const AIR_SCROLL_TOP_ZONE = 0.2
@@ -365,7 +369,8 @@ export interface AirClickControllerOptions {
 /**
  * Stateful anti-mistouch pointer smoother & click confirmation state machine.
  * - Adaptive EMA smoothing (inspired by Isleward color-match) with micro-jitter deadzone.
- * - Hides cursor promptly when no hand is detected.
+ * - Bridges a short loss: the cursor carries on for up to AIR_BRIDGE_MS and dwell progress waits; nothing is ever
+ *   confirmed while the hand is not seen. After that the cursor hides and progress is cleared.
  * - Confirms click via pinch hold (~180 ms) OR steady hover dwell (~800 ms) on opted-in targets.
  * - Enforces post-click cooldown and prevents repeated dwell firing without leaving the target.
  */
@@ -376,6 +381,7 @@ export class AirClickController {
   private readonly handLostMs: number
 
   private smoothed: AirPoint | null = null
+  private velocity: AirPoint = { x: 0, y: 0 }
   private lastSeenAt = -Infinity
   private lastStepAt: number | null = null
   private currentTargetId: string | null = null
@@ -394,6 +400,7 @@ export class AirClickController {
 
   reset(): void {
     this.smoothed = null
+    this.velocity = { x: 0, y: 0 }
     this.lastSeenAt = -Infinity
     this.lastStepAt = null
     this.currentTargetId = null
@@ -404,19 +411,32 @@ export class AirClickController {
     this.pinchConsumed = false
   }
 
+  /** True while a briefly hidden hand is still being carried on. */
+  bridging(now: number): boolean {
+    return this.smoothed !== null && now - this.lastSeenAt <= AIR_BRIDGE_MS
+  }
+
+  private bridged(now: number): AirPoint | null {
+    if (!this.smoothed) return null
+    const travel = AIR_BRIDGE_DECAY_MS * (1 - Math.exp(-(now - this.lastSeenAt) / AIR_BRIDGE_DECAY_MS))
+    return { x: clamp01(this.smoothed.x + this.velocity.x * travel), y: clamp01(this.smoothed.y + this.velocity.y * travel) }
+  }
+
   /** Smooths raw pointer without advancing click confirmation timers (used before DOM hit-test). */
   smoothPointer(now: number, present: boolean, raw: AirPoint | null): AirPoint | null {
     if (!present || !raw) {
       if (now - this.lastSeenAt > this.handLostMs) {
         this.smoothed = null
       }
-      return this.smoothed
+      return this.bridging(now) ? this.bridged(now) : this.smoothed
     }
     if (now - this.lastSeenAt > this.handLostMs) {
       this.smoothed = null
     }
+    const since = now - this.lastSeenAt
     this.lastSeenAt = now
     if (!this.smoothed) {
+      this.velocity = { x: 0, y: 0 }
       this.smoothed = { x: clamp01(raw.x), y: clamp01(raw.y) }
       return this.smoothed
     }
@@ -424,10 +444,12 @@ export class AirClickController {
     const dy = raw.y - this.smoothed.y
     const delta = Math.hypot(dx, dy)
     if (delta < 0.0025) {
+      if (since > 0) this.velocity = { x: 0, y: 0 }
       return this.smoothed
     }
     // Fast response on deliberate hand travel, calm damping while holding over a button.
     const alpha = delta > 0.045 ? 0.72 : 0.34
+    if (since > 0) this.velocity = { x: alpha * dx / Math.max(since, 16), y: alpha * dy / Math.max(since, 16) }
     this.smoothed = {
       x: clamp01(this.smoothed.x + alpha * dx),
       y: clamp01(this.smoothed.y + alpha * dy),
@@ -439,6 +461,20 @@ export class AirClickController {
     const { now, present, gesture, pointerRaw, hoveredTargetId } = input
     const dt = this.lastStepAt === null ? 0 : Math.max(0, Math.min(200, now - this.lastStepAt))
     this.lastStepAt = now
+
+    if ((!present || !pointerRaw) && this.bridging(now)) {
+      const waiting = this.currentTargetId !== null && now >= this.cooldownUntil
+      return {
+        visible: true,
+        pointer: this.bridged(now),
+        hoveredTargetId: this.currentTargetId,
+        dwellProgress: waiting ? clamp01(this.dwellAccum / this.dwellMs) : 0,
+        pinchProgress: waiting ? clamp01(this.pinchAccum / this.pinchHoldMs) : 0,
+        cooldownActive: now < this.cooldownUntil,
+        confirmedTargetId: null,
+        confirmedBy: null,
+      }
+    }
 
     if (!present || !pointerRaw) {
       this.currentTargetId = null

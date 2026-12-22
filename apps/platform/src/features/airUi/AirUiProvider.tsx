@@ -231,6 +231,11 @@ export function AirUiProvider({ children }: { children: ReactNode }) {
               hoveredId = targetIdOf(hoveredEl, uidCounterRef.current)
               hoveredRect = readTargetRect(hoveredEl)
             }
+          } else if (clickControllerRef.current.bridging(now) && hoveredElRef.current?.isConnected) {
+            // The hand is hidden for a moment: keep the button it was on; its progress waits.
+            hoveredEl = hoveredElRef.current
+            hoveredId = targetIdOf(hoveredEl, uidCounterRef.current)
+            hoveredRect = readTargetRect(hoveredEl)
           } else {
             document.documentElement.removeAttribute('data-air-nav-near')
           }
