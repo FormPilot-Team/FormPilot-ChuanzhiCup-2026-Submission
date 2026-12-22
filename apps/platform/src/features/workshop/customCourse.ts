@@ -1,7 +1,7 @@
 import type { CourseSnapshot, CourseTimeline } from '../course/CourseController'
 import type { VoiceGuideEvent } from '../voice/VoiceGuidePolicy'
+import { say } from '../voice/companion/pack'
 import { PROFILE_OPTIONS } from './catalog'
-import { goalText } from './definition'
 import type { CustomActionDefinition } from './types'
 
 /**
@@ -20,7 +20,7 @@ export function createCustomCourse(action: CustomActionDefinition, fast = false)
 }
 
 export function customPreparationVoice(action: CustomActionDefinition): string {
-  return `接下来练习${action.name}，目标${goalText(action.goal)}。请让${PROFILE_OPTIONS[action.recognition.profile].framing}完整入镜，然后双手在胸前合拢，开始训练。`
+  return say('prog_custom', PROFILE_OPTIONS[action.recognition.profile].framing.startsWith('上半身') ? 'frame_upper' : 'frame_full', 'start_gesture')
 }
 
 const COUNTDOWN_TEXT: Readonly<Record<number, string>> = { 3: '三', 2: '二', 1: '一' }
@@ -35,7 +35,7 @@ export function deriveCustomVoiceEvents(before: CourseSnapshot | undefined, afte
     events.push({ kind: 'start', text: action.goal.type === 'duration' ? '开始，做到完成姿势并保持住。' : '开始，做到完成姿势再回来。', at })
   }
   if (after.state === 'COURSE_COMPLETE' && before?.state !== 'COURSE_COMPLETE') {
-    events.push({ kind: 'course_complete', text: `${action.name}完成，可以查看训练报告。`, at })
+    events.push({ kind: 'course_complete', text: say('done_custom', 'cool'), at })
   }
   return events
 }

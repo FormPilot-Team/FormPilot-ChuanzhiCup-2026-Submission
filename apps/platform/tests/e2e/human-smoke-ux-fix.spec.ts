@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 async function installSpeechStub(page: Page) {
+  // These specs watch the browser-voice fallback; the recorded voice has its own spec.
+  await page.addInitScript(() => localStorage.setItem('formpilot.voice.companion', 'off'))
   await page.addInitScript(() => {
     const speechEvents: Array<{ kind: 'speak' | 'cancel'; text?: string; at: number }> = []
     class FakeUtterance {
@@ -64,7 +66,8 @@ test('mocked speech follows course events, emits Pose Lost once, and mute cancel
   test.setTimeout(45_000)
   await installSpeechStub(page)
   await page.goto('/?demo=1&course=1&fast=1&fixture=synthetic&voice=1')
-  await expect.poll(() => spoken(page)).toContain('接下来进行肩部环绕，请确保上半身和髋部完整入镜。')
+  // The greeting changes from day to day; what follows it does not.
+  await expect.poll(async () => (await spoken(page))[0]).toMatch(/^.+。接下来进行肩部环绕，请确保上半身和髋部完整入镜。$/)
   await expect.poll(() => spoken(page)).toContain('开始。')
 
   await page.evaluate(() => {
@@ -91,6 +94,8 @@ test('mocked speech follows course events, emits Pose Lost once, and mute cancel
 })
 
 test('speech API unavailable leaves the visual training path operational', async ({ page }) => {
+  // These specs watch the browser-voice fallback; the recorded voice has its own spec.
+  await page.addInitScript(() => localStorage.setItem('formpilot.voice.companion', 'off'))
   await page.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined })
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: undefined })
@@ -106,9 +111,9 @@ test('mocked speech receives preparation, transition, start, and course-complete
   await page.goto('/?demo=1&course=1&fast=1&fixture=synthetic&voice=1')
   await expect(page.getByRole('heading', { name: '本次训练已保存' })).toBeVisible({ timeout: 35_000 })
   const texts = await spoken(page)
-  expect(texts).toContain('接下来进行肩部环绕，请确保上半身和髋部完整入镜。')
+  expect(texts[0]).toMatch(/^.+。接下来进行肩部环绕，请确保上半身和髋部完整入镜。$/)
   expect(texts).toContain('开始。')
   expect(texts).toContain('侧平举完成，下一项侧步开合。')
-  expect(texts).toContain('下一项侧步开合，请后退一些，确保全身完整入镜。')
-  expect(texts.filter((text) => text === '本次训练完成，可以查看训练报告。')).toHaveLength(1)
+  expect(texts).toContain('请后退一些，确保全身完整入镜。')
+  expect(texts.filter((text) => text === '本次训练完成，可以查看训练报告。慢慢走几步，喝点水。')).toHaveLength(1)
 })

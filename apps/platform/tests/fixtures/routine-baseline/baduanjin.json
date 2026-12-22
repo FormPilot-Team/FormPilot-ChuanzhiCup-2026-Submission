@@ -23145,8 +23145,14 @@
     "text": "注意手臂位置，对照示范调整"
    },
    {
+    "tick": 402,
+    "id": "routine-RECOVERED-2",
+    "text": "很好，已经跟上示范",
+    "recovered": true
+   },
+   {
     "tick": 444,
-    "id": "routine-MISMATCH_ARMS-2",
+    "id": "routine-MISMATCH_ARMS-3",
     "text": "注意手臂位置，对照示范调整"
    }
   ],

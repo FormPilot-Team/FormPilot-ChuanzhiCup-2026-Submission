@@ -1,14 +1,14 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { PoseLandmark } from '../src/features/pose/types'
 import type { FollowAlongMatch } from '../src/features/routines/followAlong/matcher'
 import type { ReferenceFrame, ReferenceTrack } from '../src/features/routines/followAlong/referenceTrack'
 import { DEMO_PACER_CONFIG, DemoPacer } from '../src/features/worldModel/demoPacer'
 import { FutureSelf } from '../src/features/worldModel/futureSelf'
 import { PaceLog } from '../src/features/worldModel/paceLog'
-import { resolveWorldModelFlags } from '../src/features/worldModel/preferences'
+import { isFutureSelfPreferred, resolveWorldModelFlags } from '../src/features/worldModel/preferences'
 import { buildRoutineReport } from '../src/features/routines/report/routineReport'
 import { isRoutineSessionRecord } from '../src/features/routines/session/types'
 import { routineRecord } from './helpers/routineFixtures'
@@ -221,8 +221,12 @@ describe('siMLPe port', () => {
 describe('world model switches', () => {
   const base = { search: '', fast: false, synthetic: false, futurePreferred: false }
 
-  it('keeps 示范等你 on and 未来的我 off by default', () => {
+  it('keeps both on by default, and 未来的我 off once it is switched off', () => {
+    expect(isFutureSelfPreferred()).toBe(true)
     expect(resolveWorldModelFlags(base)).toEqual({ pace: true, future: false })
+    vi.stubGlobal('window', { localStorage: { getItem: () => '0' } })
+    expect(isFutureSelfPreferred()).toBe(false)
+    vi.unstubAllGlobals()
   })
 
   it('turns 未来的我 on from settings, and lets the link override both ways', () => {

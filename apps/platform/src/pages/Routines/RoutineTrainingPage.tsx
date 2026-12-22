@@ -194,7 +194,7 @@ export function RoutineTrainingPage({ program, scope }: { program: RoutineProgra
                   <span className="imm-chip imm-chip-warn imm-hide-sm" data-testid="future-risk" data-future-risks={runtime.futureRisks.join(',')} title="照现在的做法继续，约 1 秒后这里可能对不上；虚影上已标出">
                     预判 · {runtime.futureRisks.map((region) => REGION_LABEL[region]).join('、')}
                   </span>
-                ) : null}
+                ) : following && runtime.futureEnabled ? <span className="imm-chip imm-hide-md" data-testid="future-legend">淡影 = 1 秒后的你</span> : null}
                 <span className="imm-chip tabular-nums" data-testid="routine-hud" data-match-status={measured.status}>
                   相似度 <b className="text-white">{Math.round(measured.similarity * 100)}%</b><span className="imm-hide-sm text-slate-400">· 节奏{rhythmShort(measured)}</span>
                 </span>

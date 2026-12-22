@@ -125,6 +125,7 @@ export function useCustomActionRuntime(action: CustomActionDefinition) {
     available: speechRef.current.isAvailable(),
     paused: sessionStatusRef.current === 'paused',
     currentPriority: speechRef.current.currentPriority(),
+    currentEvent: speechRef.current.currentEvent(),
   }), [])
 
   const dispatchVoiceEvent = useCallback((event: VoiceGuideEvent) => {

@@ -35,8 +35,9 @@ import { FutureSelf } from '../../features/worldModel/futureSelf'
 import { WM2_FORECASTER_WEIGHTS } from '../../features/worldModel/forecasterWeights'
 import { PaceLog } from '../../features/worldModel/paceLog'
 import { isFutureSelfPreferred, resolveWorldModelFlags } from '../../features/worldModel/preferences'
-import { createRoutineCourse, deriveRoutineVoiceEvents, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
-import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock, WUQINXI_RELAXATION_CUE } from '../../features/routines/playback'
+import { buildRoutineReport } from '../../features/routines/report/routineReport'
+import { createRoutineCourse, deriveRoutineVoiceEvents, routineClosingVoice, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
+import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock } from '../../features/routines/playback'
 import { chapterAt, playbackScopeChapters } from '../../features/routines/scope'
 import { RoutineProgressRecorder } from '../../features/routines/session/RoutineProgressRecorder'
 import { LocalStorageRoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
@@ -46,6 +47,8 @@ import { RoutineTechniqueEvaluator } from '../../features/scoring/routine/Routin
 import type { RoutineTechniqueRecord } from '../../features/scoring/routine/techniqueRecord'
 import { LocalStorageTrainingSessionRepository } from '../../features/training/LocalStorageTrainingSessionRepository'
 import { resolveTrainingMode } from '../../features/training/trainingMode'
+import { CompanionDirector } from '../../features/voice/companion/director'
+import { say } from '../../features/voice/companion/pack'
 import { VoiceGuidePolicy, type VoiceGuideCommand, type VoiceGuideEvent } from '../../features/voice/VoiceGuidePolicy'
 
 export type RoutineCameraMode = 'idle' | 'requesting_permission' | 'model_loading' | 'live' | 'demo' | 'error'
@@ -85,7 +88,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const fixtureMirror = synthetic && params.get('mirror') === '1'
   const voiceFlowEnabled = !synthetic || (import.meta.env.DEV && params.get('voice') === '1')
   const playbackRate = fast ? 8 : 1
-  // 世界模型 v1：示范等你（视频倍速跟随用户，默认开）与未来的我（约 1 秒后的身影，默认关，在设置里打开）。
+  // 世界模型 v1：示范等你（视频倍速跟随用户，默认开）与未来的我（约 1 秒后的身影，默认开，可在设置里关掉）。
   // 快速模式不启用；synthetic 测试的“用户”追不上放慢的视频，两项都只按 ?pace=1 / ?future=1 打开。
   const [worldModelFlags] = useState(() => resolveWorldModelFlags({
     search: window.location.search, fast, synthetic, futurePreferred: isFutureSelfPreferred(),
@@ -128,8 +131,15 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   recorderRef.current ??= new RoutineProgressRecorder(program, scope, chapters)
   const feedbackPolicyRef = useRef(null as unknown as RoutineFeedbackPolicy)
   feedbackPolicyRef.current ??= new RoutineFeedbackPolicy()
+  const visitRef = useRef(-1)
+  const companionRef = useRef(null as unknown as CompanionDirector)
+  const companionPartRef = useRef('')
   const repositoryRef = useRef(null as unknown as LocalStorageRoutineSessionRepository)
   repositoryRef.current ??= new LocalStorageRoutineSessionRepository()
+  if (visitRef.current < 0) {
+    visitRef.current = repositoryRef.current.list().length
+    companionRef.current = new CompanionDirector(step, visitRef.current, futureEnabled && visitRef.current < 2 ? 'future_hint' : undefined)
+  }
   const recordRef = useRef<RoutineSessionRecord | undefined>(undefined)
   const speechRef = useRef(null as unknown as BrowserSpeechAdapter)
   speechRef.current ??= new BrowserSpeechAdapter()
@@ -270,6 +280,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     available: speechRef.current.isAvailable(),
     paused: sessionStatusRef.current === 'paused',
     currentPriority: speechRef.current.currentPriority(),
+    currentEvent: speechRef.current.currentEvent(),
   }), [])
 
   const dispatchVoiceEvent = useCallback((event: VoiceGuideEvent) => {
@@ -278,7 +289,11 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   }, [applyVoiceCommand, voiceContext, voiceFlowEnabled])
 
   const dispatchCourseVoice = useCallback((before: CourseSnapshot | undefined, after: CourseSnapshot, at: number) => {
-    for (const event of deriveRoutineVoiceEvents(before, after, program, scope, at)) dispatchVoiceEvent(event)
+    const options = {
+      visit: visitRef.current,
+      closing: after.state === 'COURSE_COMPLETE' ? routineClosingVoice(recordRef.current ? buildRoutineReport(recordRef.current) : undefined) : undefined,
+    }
+    for (const event of deriveRoutineVoiceEvents(before, after, program, scope, at, options)) dispatchVoiceEvent(event)
   }, [dispatchVoiceEvent, program, scope])
 
   const dispatchPoseAvailability = useCallback((available: boolean, at: number) => {
@@ -371,10 +386,11 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         futureSelfRef.current.reset()
       }
     }
+    if (after.state === 'COURSE_COMPLETE') persist()
     dispatchCourseVoice(before, after, now)
     if (after.state !== before.state || after.countdown !== before.countdown) setCourseSnapshot(after)
     if (after.state === 'COURSE_COMPLETE') finishCompleted()
-  }, [beginRecord, dispatchCourseVoice, finishCompleted, showGesture])
+  }, [beginRecord, dispatchCourseVoice, finishCompleted, persist, showGesture])
 
   /** 采集期间每帧运行：覆盖进度、课程进度与节流后的界面状态 */
   const tick = useCallback((now: number) => {
@@ -426,7 +442,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     }
     if (guiding && following && !relaxationAnnouncedRef.current) {
       relaxationAnnouncedRef.current = true
-      dispatchVoiceEvent({ kind: 'transition', text: '进入收势放松。' + WUQINXI_RELAXATION_CUE, at: now })
+      dispatchVoiceEvent({ kind: 'transition', text: say('wqx_relax'), at: now })
     }
     if (following || before.state === 'TRANSITION') {
       if (following && stageTimeNow >= step.endSeconds) {
@@ -445,6 +461,20 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
       setChapterId(chapter.id)
       if (recordRef.current) persist()
     }
+    const spokenPart = guiding ? 'wqx_relax' : chapter.id
+    if (companionPartRef.current !== spokenPart) {
+      companionPartRef.current = spokenPart
+      if (!guiding) companionRef.current.enter(chapter)
+    }
+    // 陪伴：每一式开头提示要点，跟得稳时夸一句，安静久了提醒呼吸和放松；只读比对结果
+    if (!fast && !guiding) {
+      const prompt = companionRef.current.update({
+        now, seconds: stageTimeNow, rate: effectiveRate, following,
+        inSync: matchRef.current?.status === 'in_sync',
+        speaking: speechRef.current.currentPriority() !== undefined,
+      })
+      if (prompt) dispatchVoiceEvent({ ...prompt, at: now })
+    }
     if (recordRef.current && following && now - lastPersistAtRef.current >= PERSIST_INTERVAL_MS) persist()
     if (now - lastUiAtRef.current >= UI_INTERVAL_MS) {
       lastUiAtRef.current = now
@@ -456,7 +486,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         setPace(shownPace)
       }
     }
-  }, [applyCourse, chapters, clock, dispatchVoiceEvent, paceEnabled, persist, playbackRate, program, step])
+  }, [applyCourse, chapters, clock, dispatchVoiceEvent, fast, paceEnabled, persist, playbackRate, program, step])
   tickRef.current = tick
 
   const processFrame = useCallback((rawFrame: PoseFrame, options: PoseOverlayDrawOptions & { aspect: number }) => {
@@ -557,7 +587,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
         const update = feedbackPolicyRef.current.update(result, now, chapter.cue)
         setMatch(result)
         setFeedback(update.feedback)
-        if (update.speak) dispatchVoiceEvent({ kind: 'confirmed_correction', text: update.speak.text, id: update.speak.id, at: now })
+        if (update.speak) dispatchVoiceEvent({ kind: update.speak.recovered ? 'recovery_positive' : 'confirmed_correction', text: update.speak.text, id: update.speak.id, at: now })
       }
     }
     const following = courseRef.current.getSnapshot().state === 'ACTIVE'
@@ -904,6 +934,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     pace,
     /** 未来的我：已确认的提前提醒部位 */
     futureRisks,
+    futureEnabled,
     relaxation,
     presenter,
     trackStatus,

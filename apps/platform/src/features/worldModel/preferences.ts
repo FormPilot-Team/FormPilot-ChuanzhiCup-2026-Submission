@@ -1,5 +1,5 @@
-// 世界模型的用户开关。「示范等你」默认开；「未来的我」默认关，在 我的 → 设备与设置 里打开，
-// 真人试过后再决定是否默认开。链接参数优先于设置：?future=1 / ?future=0、?pace=0。
+// 世界模型的用户开关。「示范等你」和「未来的我」都默认开；「未来的我」可在 我的 → 设备与设置 里关掉。
+// 链接参数优先于设置：?future=1 / ?future=0、?pace=0。
 
 export const FUTURE_SELF_STORAGE_KEY = 'formpilot.worldModel.futureSelf'
 
@@ -15,9 +15,9 @@ function readStored(): string | null {
   }
 }
 
-/** 设置里的「未来的我」开关，未设置时为关 */
+/** 设置里的「未来的我」开关，未设置时为开 */
 export function isFutureSelfPreferred(): boolean {
-  return readStored() === '1'
+  return readStored() !== '0'
 }
 
 export function setFutureSelfPreferred(enabled: boolean): void {

@@ -7,6 +7,8 @@ async function setGesture(page: Page, gesture: 'start' | 'pause' | 'none') {
 }
 
 async function installSpeechStub(page: Page) {
+  // These specs watch the browser-voice fallback; the recorded voice has its own spec.
+  await page.addInitScript(() => localStorage.setItem('formpilot.voice.companion', 'off'))
   await page.addInitScript(() => {
     class FakeUtterance {
       lang = ''

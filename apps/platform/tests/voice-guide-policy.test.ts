@@ -52,12 +52,31 @@ describe('VoiceGuidePolicy', () => {
     const transition = deriveCourseVoiceEvents(snapshot({ state: 'ACTIVE', stepIndex: 2 }), snapshot({ state: 'TRANSITION', stepIndex: 2 }), exercises, 10)
     const preparation = deriveCourseVoiceEvents(snapshot({ state: 'TRANSITION', stepIndex: 2 }), snapshot({ state: 'PREPARING', stepIndex: 3 }), exercises, 20)
     expect(transition).toContainEqual(expect.objectContaining({ kind: 'transition', text: '侧平举完成，下一项侧步开合。' }))
-    expect(preparation).toContainEqual(expect.objectContaining({ kind: 'preparation', text: '下一项侧步开合，请后退一些，确保全身完整入镜。' }))
+    expect(preparation).toContainEqual(expect.objectContaining({ kind: 'preparation', text: '请后退一些，确保全身完整入镜。' }))
+  })
+
+  it('does not announce an exercise twice when the framing stays the same', () => {
+    expect(deriveCourseVoiceEvents(snapshot({ state: 'TRANSITION', stepIndex: 1 }), snapshot({ state: 'PREPARING', stepIndex: 2 }), exercises, 20)).toEqual([])
+  })
+
+  it('lets the introduction finish before calling someone who is not in the picture yet', () => {
+    const policy = new VoiceGuidePolicy()
+    expect(policy.onPoseAvailability(false, 600, context({ currentPriority: 2, currentEvent: 'preparation' }))).toEqual({ kind: 'drop' })
+    expect(policy.onPoseAvailability(false, 9000, context())).toMatchObject({ kind: 'speak', event: 'pose_lost' })
+    expect(policy.onPoseAvailability(false, 9100, context())).toEqual({ kind: 'drop' })
+    expect(policy.handle(event('countdown', { text: '三' }), context({ currentPriority: 1, currentEvent: 'pose_lost' }))).toMatchObject({ kind: 'speak', interrupt: true })
+  })
+
+  it('says every number of the countdown, even while the one before is still sounding', () => {
+    const policy = new VoiceGuidePolicy()
+    for (const text of ['三', '二', '一']) {
+      expect(policy.handle(event('countdown', { text }), context({ currentPriority: 4, currentEvent: 'countdown' }))).toMatchObject({ kind: 'speak', text, interrupt: true })
+    }
   })
 
   it('derives course completion', () => {
     expect(deriveCourseVoiceEvents(snapshot({ state: 'TRANSITION', stepIndex: 5 }), snapshot({ state: 'COURSE_COMPLETE', stepIndex: 5 }), exercises, 10))
-      .toContainEqual(expect.objectContaining({ kind: 'course_complete', text: '本次训练完成，可以查看训练报告。' }))
+      .toContainEqual(expect.objectContaining({ kind: 'course_complete', text: '本次训练完成，可以查看训练报告。慢慢走几步，喝点水。' }))
   })
 
   it('forwards a confirmed correction once by FeedbackPolicy event id', () => {
@@ -160,12 +179,16 @@ describe('EncouragementPolicy', () => {
     ...changes,
   })
 
-  it('speaks once after six continuously stable seconds per exercise', () => {
+  it('praises after six stable seconds, then keeps company at a slower pace', () => {
     const policy = new EncouragementPolicy()
     expect(policy.update(input())).toBeUndefined()
     expect(policy.update(input({ at: 5999 }))).toBeUndefined()
     expect(policy.update(input({ at: 6000 }))).toBe('很好，保持这个节奏。')
     expect(policy.update(input({ at: 12000 }))).toBeUndefined()
+    expect(policy.update(input({ at: 19_900 }))).toBeUndefined()
+    expect(policy.update(input({ at: 20_000 }))).toBe('记得呼吸，别憋气。')
+    expect(policy.update(input({ at: 27_000 }))).toBeUndefined()
+    expect(policy.update(input({ at: 34_000 }))).toBe('跟得很稳，真不错。')
   })
 
   it('resets the stable window for corrections, recovery, pose loss, or higher-priority speech', () => {

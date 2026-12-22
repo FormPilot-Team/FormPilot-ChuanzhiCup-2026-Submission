@@ -29,8 +29,9 @@ import { CoachCardStateResolver } from '../../features/coach/CoachCardStateResol
 import type { CoachCardResolverInput, CoachExerciseInput } from '../../features/coach/types'
 import { getFramingProfile } from '../../features/framing/framingProfiles'
 import { FramingAssistController, initialFramingAssistState } from '../../features/framing/FramingAssist'
-import { deriveCourseVoiceEvents, VoiceGuidePolicy, type VoiceGuideCommand, type VoiceGuideEvent } from '../../features/voice/VoiceGuidePolicy'
+import { deriveCourseVoiceEvents, INTRODUCTION_WAIT_MS, isIntroducing, VoiceGuidePolicy, type VoiceGuideCommand, type VoiceGuideEvent } from '../../features/voice/VoiceGuidePolicy'
 import { EncouragementPolicy } from '../../features/voice/EncouragementPolicy'
+import { companionGreeting, say } from '../../features/voice/companion/pack'
 import { GestureRuntimeController, type FeedbackGesture, type GestureAction } from '../../features/gesture/GestureRuntimeController'
 import { DEFAULT_GESTURE_HOLD_CONFIG } from '../../features/gesture/GestureHoldController'
 import { FEEDBACK_GESTURES_ENABLED } from '../../features/adaptiveTraining/feedbackAvailability'
@@ -273,6 +274,7 @@ export function useTrainingRuntime() {
       available: speech.isAvailable(),
       paused: sessionRef.current.status() === 'paused',
       currentPriority: speech.currentPriority(),
+      currentEvent: speech.currentEvent(),
     }))
   }, [applyVoiceCommand, voiceFlowEnabled])
 
@@ -284,13 +286,22 @@ export function useTrainingRuntime() {
       available: speech.isAvailable(),
       paused: sessionRef.current.status() === 'paused',
       currentPriority: speech.currentPriority(),
+      currentEvent: speech.currentEvent(),
     }))
   }, [applyVoiceCommand, voiceFlowEnabled])
 
   const dispatchCourseVoice = useCallback((before: CourseSnapshot | undefined, after: CourseSnapshot, at: number) => {
     if (!courseEnabled || !voiceFlowEnabled) return
-    for (const event of deriveCourseVoiceEvents(before, after, courseVoiceExercises, at)) dispatchVoiceEvent(event)
+    for (const event of deriveCourseVoiceEvents(before, after, courseVoiceExercises, at, before ? undefined : say(companionGreeting(new LocalStorageTrainingSessionRepository().list().length)))) dispatchVoiceEvent(event)
   }, [courseEnabled, courseVoiceExercises, dispatchVoiceEvent, voiceFlowEnabled])
+
+  /** The first exercise starts on the person's own signal; every later one lets the coach finish introducing it. */
+  const introductionSinceRef = useRef<number | undefined>(undefined)
+  const introductionHolds = useCallback((current: CourseSnapshot, at: number) => {
+    if (fast || current.state !== 'PREPARING' || current.stepIndex === 0) { introductionSinceRef.current = undefined; return false }
+    introductionSinceRef.current ??= at
+    return isIntroducing(speechRef.current.currentEvent()) && at - introductionSinceRef.current < INTRODUCTION_WAIT_MS
+  }, [fast])
 
   const activateExercise = useCallback((exerciseId: ExerciseId) => {
     const next = getExerciseDefinition(exerciseId)
@@ -456,7 +467,7 @@ export function useTrainingRuntime() {
       coachTargetValue = target
       coachProgress = progress
       courseAfter = courseRef.current.update(rawFrame.timestamp, {
-        ready: framingValid && startGestureConfirmedRef.current,
+        ready: framingValid && startGestureConfirmedRef.current && !introductionHolds(courseBefore, rawFrame.timestamp),
         progress, target,
       })
       if (courseAfter.state !== courseBefore.state) {
@@ -593,7 +604,7 @@ export function useTrainingRuntime() {
     setSession(sessionRef.current.finish())
     setPersistFailed(!sessionRef.current.didPersist())
     setCameraMode('idle')
-  }, [activateExercise, applyCourseLifecycle, course, courseEnabled, dispatchCourseVoice, dispatchPoseAvailability, dispatchVoiceEvent, fast, standaloneOrder, targetReps])
+  }, [activateExercise, applyCourseLifecycle, course, courseEnabled, dispatchCourseVoice, dispatchPoseAvailability, dispatchVoiceEvent, fast, introductionHolds, standaloneOrder, targetReps])
 
   processFrameRef.current = processFrame
 

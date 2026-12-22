@@ -1,6 +1,8 @@
 import type { CourseSnapshot, CourseTimeline } from '../course/CourseController'
 import type { VoiceGuideEvent } from '../voice/VoiceGuidePolicy'
-import { scopeBounds, scopeChapters, chapterDisplayName, type ScopeBounds } from './scope'
+import { companionGreeting, say } from '../voice/companion/pack'
+import type { FollowAlongRegion } from './followAlong/matcher'
+import { scopeBounds, type ScopeBounds } from './scope'
 import { routinePlaybackEnd } from './playback'
 import type { RoutineProgram, RoutineScope } from './types'
 
@@ -25,9 +27,9 @@ export function routineCourseProgress(step: RoutineCourseStep, videoSeconds: num
 
 const COUNTDOWN_TEXT: Readonly<Record<number, string>> = { 3: '三', 2: '二', 1: '一' }
 
-export function routinePreparationVoice(program: RoutineProgram, scope: RoutineScope): string {
-  const what = scope.kind === 'full' ? `${program.title}整套跟练` : `${program.title}，${chapterDisplayName(scopeChapters(program, scope)[0])}`
-  return `接下来是${what}。请后退一些，确保全身完整入镜，然后双手在胸前合拢，开始跟练。`
+/** `visit`: how many sessions this browser already holds; the greeting changes with it. */
+export function routinePreparationVoice(program: RoutineProgram, scope: RoutineScope, visit = 0): string {
+  return say(companionGreeting(visit), `prog_${program.id}`, scope.kind === 'form' ? 'prog_one' : undefined, 'frame_full', 'start_gesture')
 }
 
 /** 课程状态变化的语音事件。 */
@@ -37,17 +39,26 @@ export function deriveRoutineVoiceEvents(
   program: RoutineProgram,
   scope: RoutineScope,
   at: number,
+  options: { visit?: number; closing?: string } = {},
 ): VoiceGuideEvent[] {
   const events: VoiceGuideEvent[] = []
-  if (!before && after.state === 'PREPARING') events.push({ kind: 'preparation', text: routinePreparationVoice(program, scope), at })
+  if (!before && after.state === 'PREPARING') events.push({ kind: 'preparation', text: routinePreparationVoice(program, scope, options.visit), at })
   if (after.state === 'COUNTDOWN' && (before?.state !== 'COUNTDOWN' || before.countdown !== after.countdown) && COUNTDOWN_TEXT[after.countdown]) {
     events.push({ kind: 'countdown', text: COUNTDOWN_TEXT[after.countdown], at })
   }
   if (after.state === 'ACTIVE' && before?.state !== 'ACTIVE' && before?.state !== 'PAUSED') {
-    events.push({ kind: 'start', text: '开始跟练。', at })
+    events.push({ kind: 'start', text: say('start_follow'), at })
   }
   if (after.state === 'COURSE_COMPLETE' && before?.state !== 'COURSE_COMPLETE') {
-    events.push({ kind: 'course_complete', text: '本次跟练完成，可以查看跟练报告。', at })
+    events.push({ kind: 'course_complete', text: options.closing ?? say('done_follow', 'cool'), at })
   }
   return events
+}
+
+/** What the coach says when the last movement ends, read from the same report the person is about to open. */
+export function routineClosingVoice(report?: { similarity: number | null; band: string | null; weakestRegion: FollowAlongRegion | null; regions: Record<FollowAlongRegion, number | null> }): string {
+  if (!report || report.similarity === null) return say('done_follow', 'cool')
+  const weakest = report.weakestRegion
+  const focus = weakest && report.regions[weakest] !== null && (report.regions[weakest] as number) <= report.similarity - 5 ? `focus_${weakest}` : undefined
+  return say(report.band === 'high' ? 'sum_high' : report.band === 'fair' ? 'sum_mid' : 'sum_low', focus, 'done_follow', 'cool')
 }

@@ -5,6 +5,7 @@ import { productName, productVersion } from '../../app/product'
 import { StatusPill, WebShell } from '../../components/web/WebShell'
 import { disableDemoData, enableDemoData, isDemoDataEnabled, subscribeDemoData } from '../../features/demoData/demoData'
 import { OfflineTransferPanel } from '../../components/settings/OfflineTransferPanel'
+import { isCompanionVoiceEnabled } from '../../features/voice/companion/pack'
 import { isFutureSelfPreferred, setFutureSelfPreferred, subscribeFutureSelfPreference } from '../../features/worldModel/preferences'
 
 type Permission = 'granted' | 'denied' | 'prompt' | 'unknown' | 'checking'
@@ -34,6 +35,7 @@ function usePermission(name: string): Permission {
 /** 我的 → 设备与设置: real device / data status + isolated demo data and offline history transfer. */
 export function SettingsPage() {
   const camera = usePermission('camera')
+  const companion = isCompanionVoiceEnabled()
   const speech = typeof window !== 'undefined' && 'speechSynthesis' in window
   const mode = resolveCoachDecisionMode()
   const [demoOn, setDemoOn] = useState(isDemoDataEnabled)
@@ -69,7 +71,7 @@ export function SettingsPage() {
           <div className="panel-title"><div><h3>摄像头与语音</h3><p>只在训练准备页开启摄像头</p></div></div>
           <div className="fpw-setting-row" data-testid="settings-camera">摄像头权限<span>{PERMISSION_TEXT[camera]}</span></div>
           <div className="fpw-setting-row">姿态识别<span>MediaPipe Pose Landmarker · 浏览器本地运行</span></div>
-          <div className="fpw-setting-row">语音提示<span>{speech ? '浏览器支持本地语音合成 · 在训练页开关' : '此浏览器不支持语音合成'}</span></div>
+          <div className="fpw-setting-row" data-testid="settings-voice">教练声音<span>{companion ? '全程陪练 · 声音随应用自带，断网也能用 · 在训练页开关' : speech ? '浏览器语音合成 · 在训练页开关' : '此浏览器不支持语音'}</span></div>
           <div className="fpw-setting-row">站位建议<span>距屏幕 2.5–3 米，头到脚完整入镜，光线充足</span></div>
         </div>
         <div className="panel glass card" id="privacy">
@@ -93,7 +95,7 @@ export function SettingsPage() {
         <div className="fpw-setting-row" data-testid="settings-future-self">
           未来的我
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <span>{futureOn ? '已开启' : '已关闭'} · 在你身上叠一个约 1 秒后的半透明身影（实验中，尚未经过真人测试）</span>
+            <span>{futureOn ? '已开启' : '已关闭'} · 跟练时画面里的淡影，就是约 1 秒后的你；哪里快对不上会提前标出来（实验功能）</span>
             <button
               type="button"
               className={futureOn ? 'btn btn-secondary' : 'btn btn-dark'}

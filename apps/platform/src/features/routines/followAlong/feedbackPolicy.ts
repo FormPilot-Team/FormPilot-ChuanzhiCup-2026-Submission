@@ -23,7 +23,7 @@ export interface RoutineFeedback {
 export interface RoutineFeedbackUpdate {
   feedback: RoutineFeedback
   /** Present only when a confirmed problem should also be spoken (rate limited). */
-  speak?: { id: string; text: string }
+  speak?: { id: string; text: string; recovered?: boolean }
 }
 
 export const ROUTINE_FEEDBACK_CONFIG = Object.freeze({
@@ -83,6 +83,7 @@ export class RoutineFeedbackPolicy {
   private clearSince?: number
   private recoveredUntil = -Infinity
   private lastSpokenAt = -Infinity
+  private spoken = false
   private sequence = 0
 
   reset(): void {
@@ -90,6 +91,7 @@ export class RoutineFeedbackPolicy {
     this.confirmed = undefined
     this.clearSince = undefined
     this.recoveredUntil = -Infinity
+    this.spoken = false
   }
 
   update(match: FollowAlongMatch | undefined, now: number, cue: string): RoutineFeedbackUpdate {
@@ -112,6 +114,7 @@ export class RoutineFeedbackPolicy {
         const feedback: RoutineFeedback = { code: problem, tone: 'warning', message: MESSAGES[problem] }
         if (newlyConfirmed && now - this.lastSpokenAt >= ROUTINE_FEEDBACK_CONFIG.voiceCooldownMs) {
           this.lastSpokenAt = now
+          this.spoken = true
           this.sequence += 1
           return { feedback, speak: { id: `routine-${problem}-${this.sequence}`, text: MESSAGES[problem] } }
         }
@@ -126,6 +129,15 @@ export class RoutineFeedbackPolicy {
       if (now - this.clearSince >= ROUTINE_FEEDBACK_CONFIG.recoverySustainMs) {
         this.confirmed = undefined
         this.recoveredUntil = now + ROUTINE_FEEDBACK_CONFIG.recoveryVisibleMs
+        if (this.spoken) {
+          // A correction that was said out loud also gets its "well done" out loud.
+          this.spoken = false
+          this.sequence += 1
+          return {
+            feedback: { code: 'RECOVERED', tone: 'success', message: MESSAGES.RECOVERED },
+            speak: { id: `routine-RECOVERED-${this.sequence}`, text: MESSAGES.RECOVERED, recovered: true },
+          }
+        }
       } else {
         return { feedback: { code: this.confirmed, tone: 'warning', message: MESSAGES[this.confirmed] } }
       }

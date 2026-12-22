@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 type SpeechEvent = { kind: 'speak' | 'cancel' | 'end'; text?: string; at: number }
 
 async function installControllableSpeech(page: Page) {
+  // These specs watch the browser-voice fallback; the recorded voice has its own spec.
+  await page.addInitScript(() => localStorage.setItem('formpilot.voice.companion', 'off'))
   await page.addInitScript(() => {
     type TestWindow = typeof window & {
       __speechEvents: Array<{ kind: 'speak' | 'cancel' | 'end'; text?: string; at: number }>
@@ -53,6 +55,7 @@ const events = (page: Page) => page.evaluate(() => (window as typeof window & { 
 test('real utterance lifecycle drives the Dock without replacing primary feedback', async ({ page }) => {
   await installControllableSpeech(page)
   await page.goto('/?demo=1&course=1&fixture=synthetic&voice=1')
+  await page.getByTestId('details-toggle').click()
 
   const spoken = page.getByTestId('coach-spoken-message')
   await expect(spoken).toContainText('接下来进行肩部环绕')
@@ -67,6 +70,7 @@ test('pause and resume speak once, while mute cancels and clears the Dock immedi
   test.setTimeout(30_000)
   await installControllableSpeech(page)
   await page.goto('/?demo=1&course=1&fast=1&fixture=synthetic&voice=1')
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 8_000 })
 
   await page.getByRole('button', { name: '暂停训练' }).click()
@@ -87,6 +91,7 @@ test('stable-action encouragement occurs once and pose-lost interrupts it with s
   test.setTimeout(30_000)
   await installControllableSpeech(page)
   await page.goto('/?demo=1&course=1&fixture=synthetic&voice=1')
+  await page.getByTestId('details-toggle').click()
 
   await expect(page.getByTestId('coach-spoken-message')).toContainText(/很好，保持/ , { timeout: 14_000 })
   const encouragementEvents = (await events(page)).filter((item) => item.kind === 'speak' && item.text?.includes('很好，保持'))

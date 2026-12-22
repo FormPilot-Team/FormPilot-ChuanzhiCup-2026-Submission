@@ -86,16 +86,17 @@ test('World model B: the future self is drawn while following, and only when ena
   expect(errors).toEqual([])
 })
 
-test('World model C: 未来的我 is off by default and turned on in settings', async ({ page }) => {
+test('World model C: 未来的我 is on by default and can be turned off in settings', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/me/settings')
   const toggle = page.getByTestId('settings-future-self-toggle')
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await toggle.click()
   await expect(page.getByTestId('settings-future-self')).toContainText('已关闭')
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  await page.reload()
-  await expect(page.getByTestId('settings-future-self-toggle')).toHaveAttribute('aria-pressed', 'true')
 
   // 真实识别管线：用标准视频充当摄像头（视频不随仓库分发时跳过）
   const standard = await page.request.get('/assets/routines/baduanjin-standard.mp4')
