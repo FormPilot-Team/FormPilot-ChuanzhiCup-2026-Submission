@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { WORKSHOP_PATH } from '../../app/routes'
 import { downloadJson } from '../../features/workshop/download'
 import { buildTransfer, canonical, KINDS, LABELS, MAX_TRANSFER_BYTES, summarize, type RecordKind, type TransferPackage } from '../../features/migration/format'
+import { memberTransferStorage } from '../../features/migration/memberStorage'
 import { applyImport, LIMITS, previewImport, readTransferRecords, selectKinds, type ImportPreview, type TransferStorage } from '../../features/migration/storage'
 
 export interface AndroidTransferBridge { chooseImport(): void; exportJson(text: string): void }
@@ -29,7 +30,7 @@ export function OfflineTransferPanel({ producer = 'web', storage: storageProp, a
   const [reading, setReading] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const readGeneration = useRef(0)
-  const storage = () => storageProp ?? window.localStorage
+  const storage = () => storageProp ?? memberTransferStorage(window.localStorage)
 
   const acceptText = (text: string) => {
     setImportPreview(null); setExportPreview(null); setSkipConflicts(false); setNotice(null)
@@ -52,7 +53,7 @@ export function OfflineTransferPanel({ producer = 'web', storage: storageProp, a
       const detail: unknown = (event as CustomEvent).detail
       if (typeof detail === 'string') {
         setImportPreview(null); setExportPreview(null); setSkipConflicts(false); setNotice(null)
-        try { setImportPreview(previewImport(detail, storageProp ?? window.localStorage)) }
+        try { setImportPreview(previewImport(detail, storageProp ?? memberTransferStorage(window.localStorage))) }
         catch (error) { setNotice({ error: true, text: message(error) }) }
       }
     }

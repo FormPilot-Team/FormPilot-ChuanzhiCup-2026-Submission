@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { COACH_PATH, GAMES_PATH, HOME_PATH, ME_PATH, ME_SETTINGS_PATH, ROUTINES_PATH, TRAINING_CENTER_PATH, webBoardOf, type WebBoard } from '../../app/routes'
+import { COACH_PATH, GAMES_PATH, HOME_PATH, ME_PATH, ROUTINES_PATH, TRAINING_CENTER_PATH, webBoardOf, type WebBoard } from '../../app/routes'
 import { AirCursorOverlay } from '../airUi/AirCursorOverlay'
 import { AirParticleStage } from '../airUi/AirParticleStage'
 import { AirTopbarToggle } from '../airUi/AirUiControl'
 import { AirUiProvider } from '../../features/airUi/AirUiProvider'
 import { isAirUiEligiblePath } from '../../features/airUi/airUiRoutes'
+import { FamilySwitcher } from '../family/FamilySwitcher'
 import { OnboardingDialog } from '../onboarding/OnboardingDialog'
 import { FormPilotMark } from '../layout/FormPilotMark'
 import { recordOnboarding, shouldAutoOpenOnboarding } from '../../features/onboarding/onboarding'
@@ -72,7 +73,6 @@ const ICONS = {
   camera: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5h-5l-1.3 2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.2L14.5 5Z" /><circle cx="12" cy="12.5" r="3.2" /></svg>,
   voice: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z" /><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /></svg>,
   help: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.7 9a2.4 2.4 0 1 1 3.8 1.9c-.9.6-1.5 1-1.5 2.1" /><path d="M12 16.5h.01" /></svg>,
-  avatar: <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 19.2a6.8 6.8 0 0 1 13 0" /></svg>,
 }
 
 /** Desktop top navigation of the #52 design. The global actions report real state only. */
@@ -108,9 +108,9 @@ export function WebTopbar({ active = currentBoard(), onToast, autoOpenGuide = fa
       <div className="global-actions">
         <AirTopbarToggle />
         <button className="icon-btn" type="button" aria-label="摄像头状态" title="摄像头状态" onClick={() => { void queryCameraPermission().then((state) => onToast(CAMERA_TEXT[state])) }} data-testid="web-camera-status">{ICONS.camera}</button>
-        <button className="icon-btn" type="button" aria-label="语音提示" title="语音提示" onClick={() => onToast('语音提示：在训练页右上角开关，使用浏览器本地语音合成')}>{ICONS.voice}</button>
+        <button className="icon-btn" type="button" aria-label="语音提示" title="语音提示" onClick={() => onToast('语音陪伴：在训练页右上角随时开关，声音存在本机，不联网也能播')}>{ICONS.voice}</button>
         <button className="icon-btn" type="button" aria-label="帮助" title="使用说明" onClick={() => setGuideOpen(true)} data-testid="web-help">{ICONS.help}</button>
-        <a className="avatar" href={ME_SETTINGS_PATH} aria-label="我的设置" title="设备与设置">{ICONS.avatar}</a>
+        <FamilySwitcher />
       </div>
       <OnboardingDialog open={guideOpen} onClose={(outcome) => { recordOnboarding(outcome); setGuideOpen(false) }} />
     </header>

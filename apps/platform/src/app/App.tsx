@@ -1,6 +1,9 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { isDemoDataEnabled, subscribeDemoData } from '../features/demoData/demoData'
 import { recordReader } from '../features/demoData/recordStorage'
+import { reloadFamily } from '../features/family/familyStore'
+import { FAMILY_KEY } from '../features/family/memberScope'
+import { useFamily } from '../features/family/useFamily'
 import { HomeV1Page } from '../pages/Web/HomeV1Page'
 import { TrainingCenterPage } from '../pages/Web/TrainingCenterPage'
 import { MePage } from '../pages/Web/MePage'
@@ -61,12 +64,20 @@ export default function App() {
   return <ProductApp />
 }
 
-/** Turning demo data on or off remounts the page, so it reads the other set of records. */
+/** Turning demo data on or off, or switching to another person, remounts the page, so it reads the other records. */
 function ProductApp() {
   const demo = useSyncExternalStore(subscribeDemoData, isDemoDataEnabled, () => false)
+  const { activeId } = useFamily()
+  useEffect(() => {
+    // Someone else was chosen in another tab. A camera page keeps the person who started it.
+    if (isDarkRoute(window.location.pathname, window.location.search)) return
+    const changed = (event: StorageEvent) => { if (event.key === FAMILY_KEY) reloadFamily() }
+    window.addEventListener('storage', changed)
+    return () => window.removeEventListener('storage', changed)
+  }, [])
   return (
     <>
-      <RoutedPage key={demo ? 'demo' : 'real'} />
+      <RoutedPage key={`${demo ? 'demo' : 'real'}:${activeId}`} />
       {demo ? <div role="note" data-testid="demo-data-note" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 9999, pointerEvents: 'none', padding: '6px 12px', borderRadius: 999, background: '#7c2d12', color: '#fff', fontSize: 12, fontWeight: 600 }}>演示模式 · 历史记录为合成示例，非真人数据</div> : null}
     </>
   )

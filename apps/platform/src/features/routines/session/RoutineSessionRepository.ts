@@ -28,9 +28,12 @@ export function retainRoutineSessions(records: readonly RoutineSessionRecord[], 
   return records.filter((_record, index) => !removals.has(index))
 }
 
+/** The records of whoever is active, or of one named person. */
 export class LocalStorageRoutineSessionRepository implements RoutineSessionRepository {
+  constructor(private readonly memberId?: string) {}
+
   save(record: RoutineSessionRecord): boolean {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return false
     try {
       const records = this.list()
@@ -49,7 +52,7 @@ export class LocalStorageRoutineSessionRepository implements RoutineSessionRepos
   }
 
   list(): RoutineSessionRecord[] {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return []
     try {
       const raw = storage.getItem(ROUTINE_SESSION_STORAGE_KEY)

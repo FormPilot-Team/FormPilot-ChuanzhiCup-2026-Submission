@@ -2,8 +2,11 @@ import { Pause, Play } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ROUTINES_PATH, SMART_TRAINING_PATH, TRAINING_CENTER_PATH } from '../../app/routes'
 import { AirUiControl } from '../../components/airUi/AirUiControl'
+import { FamilyDoor } from '../../components/family/FamilyDoor'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
+import { familyActivities, movedToday } from '../../features/family/activity'
+import { useFamily } from '../../features/family/useFamily'
 import { ISLAND_GAMES } from '../../features/island/session'
 import {
   entryDurationMs, entryReportPath, entryRetrainPath, formatDuration, formatEntryDate, historyEntryHeadline, historyEntryTitle,
@@ -31,7 +34,10 @@ export function HomeV1Page({ repositories, now }: HomeV1PageProps) {
 }
 
 function HomeV1Content({ repositories, now }: HomeV1PageProps) {
-  const clock = now ?? Date.now()
+  const [openedAt] = useState(() => Date.now())
+  const clock = now ?? openedAt
+  const { members } = useFamily()
+  const moved = useMemo(() => movedToday(familyActivities(members, clock), clock), [members, clock])
   const history = useMemo(() => loadWebHistory(repositories, clock), [repositories, clock])
   const { summary, finished } = history
   const latest = finished[0]
@@ -102,6 +108,7 @@ function HomeV1Content({ repositories, now }: HomeV1PageProps) {
             <div>
               <AirUiControl placement="home" />
             </div>
+            <FamilyDoor movedToday={moved} />
           </div>
           <div className="fh-trust" data-testid="home-trust">{summary.finishedCount > 0 ? <>本机已完成 <b>{summary.finishedCount} 次训练</b> · 每天坚持一点，身体就会回应</> : <>完成第一次训练后，这里会出现你的变化 · 每天坚持一点，身体就会回应</>}</div>
         </section>

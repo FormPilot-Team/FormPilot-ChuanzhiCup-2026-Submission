@@ -23,12 +23,23 @@ export const COACH_PATH = '/coach'
 export const ME_PATH = '/me'
 export const ME_SETTINGS_PATH = '/me/settings'
 
+/** 今日: walk in with a face, two-minute check, three cards. The check and the short lessons run the camera. */
+export const TODAY_PATH = '/today'
+export const TODAY_CHECK_PATH = `${TODAY_PATH}/check`
+export const LESSONS_PATH = '/lessons'
+export function lessonPath(lessonId: string): string { return `${LESSONS_PATH}/${encodeURIComponent(lessonId)}` }
+export function parseLessonRoute(pathname: string): string | undefined {
+  const match = /^\/lessons\/([a-z0-9-]+)\/?$/.exec(pathname)
+  return match?.[1]
+}
+
 export type WebBoard = 'home' | 'training' | 'routines' | 'games' | 'coach' | 'me'
 
 /** Which first-level board a path belongs to; undefined for paths outside the product (e.g. lab pages). */
 export function webBoardOf(pathname: string, search = ''): WebBoard | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  if (path === TRAINING_CENTER_PATH || path === SMART_TRAINING_PATH || isTrainingRoute(path, search)) return 'training'
+  if (path === TODAY_PATH || path === TODAY_CHECK_PATH) return 'home'
+  if (path === TRAINING_CENTER_PATH || path === SMART_TRAINING_PATH || parseLessonRoute(path) || isTrainingRoute(path, search)) return 'training'
   if (path === ROUTINES_PATH || path.startsWith(`${ROUTINES_PATH}/`)) return 'routines'
   if (path === GAMES_PATH) return 'games'
   if (path === COACH_PATH) return 'coach'
@@ -124,5 +135,6 @@ export function isTrainingRoute(pathname: string, search: string): boolean {
 /** Training pages run the camera on a dark immersive shell; their loading placeholder (and public/boot-theme.js) is dark too. */
 export function isDarkRoute(pathname: string, search: string): boolean {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
-  return isTrainingRoute(path, search) || ['entry', 'train'].includes(parseRoutineRoute(path)?.kind ?? '') || parseWorkshopRoute(path)?.kind === 'train'
+  return isTrainingRoute(path, search) || path === TODAY_CHECK_PATH || Boolean(parseLessonRoute(path))
+    || ['entry', 'train'].includes(parseRoutineRoute(path)?.kind ?? '') || parseWorkshopRoute(path)?.kind === 'train'
 }

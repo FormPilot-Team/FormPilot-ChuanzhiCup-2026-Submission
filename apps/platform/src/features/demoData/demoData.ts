@@ -1,9 +1,11 @@
+import { reloadFamily } from '../family/familyStore'
 import { DEMO_KEY_PREFIX, isDemoDataEnabled, tabStorage, writeDemoFlag } from './recordStorage'
 
 /**
  * Demo data switch: `enableDemoData` / `disableDemoData` / `isDemoDataEnabled`. While on, every page reads a small
  * synthetic history (demoRecords.ts) from a tab-only area instead of the real records, which stay untouched.
  * Training done while it is on is kept in the demo area and is removed with it. Not for use during a training session.
+ * It brings a family of its own; the real family shows again when it is turned off.
  */
 
 export { isDemoDataEnabled } from './recordStorage'
@@ -19,7 +21,10 @@ export function subscribeDemoData(listener: () => void): () => void {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
 }
-function notify() { for (const listener of [...listeners]) listener() }
+function notify() {
+  reloadFamily()
+  for (const listener of [...listeners]) listener()
+}
 
 function clearDemoArea() {
   const storage = tabStorage()
@@ -34,10 +39,10 @@ export async function enableDemoData(now = Date.now()): Promise<boolean> {
   if (isDemoDataEnabled()) return true
   const storage = tabStorage()
   if (!storage) return false
-  const { buildDemoRecords } = await import('./demoRecords')
+  const [{ buildDemoRecords }, { buildDemoFamily }] = await Promise.all([import('./demoRecords'), import('./demoFamily')])
   try {
     clearDemoArea()
-    for (const [key, value] of Object.entries(buildDemoRecords(now))) storage.setItem(`${DEMO_KEY_PREFIX}${key}`, JSON.stringify(value))
+    for (const [key, value] of Object.entries({ ...buildDemoRecords(now), ...buildDemoFamily(now) })) storage.setItem(`${DEMO_KEY_PREFIX}${key}`, JSON.stringify(value))
     writeDemoFlag(true)
   } catch {
     clearDemoArea()

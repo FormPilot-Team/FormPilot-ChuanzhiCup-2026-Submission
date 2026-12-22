@@ -135,9 +135,12 @@ export function retainCustomSessions(records: readonly CustomActionSessionRecord
   return sorted.filter((item, index) => !(index > 0 && item.outcome === 'in_progress' && item.reps === 0 && item.holdMs === 0)).slice(0, MAX_CUSTOM_SESSIONS)
 }
 
+/** 当前这位家人（或指定某一位）的记录 */
 export class LocalStorageCustomSessionRepository implements CustomSessionRepository {
+  constructor(private readonly memberId?: string) {}
+
   save(record: CustomActionSessionRecord): boolean {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return false
     try {
       const records = this.list()
@@ -156,7 +159,7 @@ export class LocalStorageCustomSessionRepository implements CustomSessionReposit
   }
 
   list(): CustomActionSessionRecord[] {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return []
     try {
       const raw = storage.getItem(CUSTOM_SESSION_STORAGE_KEY)

@@ -39,9 +39,12 @@ export function retainTrainingSessions(sessions: readonly TrainingSessionState[]
   return sessions.filter((_session, index) => !indexes.has(index))
 }
 
+/** The records of whoever is active, or of one named person. */
 export class LocalStorageTrainingSessionRepository implements TrainingSessionRepository {
+  constructor(private readonly memberId?: string) {}
+
   save(session: TrainingSessionState): boolean {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return false
     try {
       const sessions = this.list().filter((item) => item.id === session.id || !isStaleActiveSession(item))
@@ -60,7 +63,7 @@ export class LocalStorageTrainingSessionRepository implements TrainingSessionRep
   }
 
   list(): TrainingSessionState[] {
-    const storage = recordStorage()
+    const storage = recordStorage(this.memberId)
     if (!storage) return []
     try {
       const raw = storage.getItem(SESSION_STORAGE_KEY)

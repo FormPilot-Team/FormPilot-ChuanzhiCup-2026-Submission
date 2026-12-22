@@ -1,8 +1,9 @@
 import { USER_STATE_PARAMS, estimatePersonalShares, personalFatigueAfter, personalOnsetPrior, type PersonalEpisode, type PersonalEvidence, type PersonalShares, type UserStateParams } from './userStateModel.ts'
 import { PERSONAL_COUNT_REFERENCE, PERSONAL_TIRED_REFERENCE_SECONDS } from './personalReference.ts'
+import { memberKey } from '../family/memberScope.ts'
 
 /**
- * 因人而异：这台设备上的“个人问题画像”。
+ * 因人而异：这台设备上每位家人各自的“个人问题画像”。
  *
  * 只保存最近 PERSONAL_MAX_EPISODES 段问题各自的 4 个数（三类问题对这段经历的相对似然、不是疲劳的权重），
  * 以及最近 PERSONAL_MAX_TIRED 次点“累了”时已有效训练的秒数；不保存画面、关键点、分数、动作名或日期时间。每次训练结束时把本次的记录加进来；下次训练开始时，
@@ -103,7 +104,7 @@ function isProfile(value: unknown): value is PersonalProfile {
 
 export function loadPersonalProfile(): PersonalProfile | null {
   try {
-    const raw = store()?.getItem(PERSONAL_PROFILE_STORAGE_KEY)
+    const raw = store()?.getItem(memberKey(PERSONAL_PROFILE_STORAGE_KEY))
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     return isProfile(parsed) ? parsed : null
@@ -114,7 +115,7 @@ export function loadPersonalProfile(): PersonalProfile | null {
 
 export function savePersonalProfile(profile: PersonalProfile): void {
   try {
-    store()?.setItem(PERSONAL_PROFILE_STORAGE_KEY, JSON.stringify(profile))
+    store()?.setItem(memberKey(PERSONAL_PROFILE_STORAGE_KEY), JSON.stringify(profile))
   } catch {
     // 存储不可用：本次训练照常进行，只是不记住
   }
@@ -122,7 +123,7 @@ export function savePersonalProfile(profile: PersonalProfile): void {
 
 export function clearPersonalProfile(): void {
   try {
-    store()?.removeItem(PERSONAL_PROFILE_STORAGE_KEY)
+    store()?.removeItem(memberKey(PERSONAL_PROFILE_STORAGE_KEY))
   } catch {
     // 同上
   }

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { GAMES_PATH, HISTORY_PATH, ME_SETTINGS_PATH, TRAINING_CENTER_PATH, WORKSHOP_PATH } from '../../app/routes'
+import { FamilyAvatar } from '../../components/family/FamilyAvatar'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
+import { useFamily } from '../../features/family/useFamily'
 import { isReliableFullCourse } from '../../features/history/TrainingHistory'
 import type { HistoryEntry } from '../../features/history/historyEntries'
 import { recordReader } from '../../features/demoData/recordStorage'
@@ -80,6 +82,7 @@ function GameHistory({ now }: { now: number }) {
 /** 我的: personal data assets. Everything shown is read from this browser's local records. */
 export function MePage({ repositories, now }: { repositories?: WebHistoryRepositories; now?: number }) {
   const [filter, setFilter] = useState<MeFilter>('all')
+  const { active, members } = useFamily()
   const history = useMemo(() => loadWebHistory(repositories, now ?? Date.now()), [repositories, now])
   const filtered = filter === 'game' ? [] : history.entries.filter((entry) => filter === 'all' || entrySource(entry) === filter)
   const trend = useMemo(() => formalTrend(history.entries), [history.entries])
@@ -88,8 +91,8 @@ export function MePage({ repositories, now }: { repositories?: WebHistoryReposit
     <WebShell active="me" testId="web-me">
       <div className="me-head glass card">
         <div className="profile-block">
-          <div className="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 19.2a6.8 6.8 0 0 1 13 0" /></svg></div>
-          <div><div className="eyebrow">MY SPACE · 本机数据</div><h1 className="profile-title">我的训练空间</h1><p className="tiny" style={{ marginTop: 6 }}>连续训练 {history.streakDays} 天 · 数据只保存在此浏览器，不上传</p></div>
+          <div className="profile-avatar fpf-profile" aria-hidden="true"><FamilyAvatar role={active.role} /></div>
+          <div><div className="eyebrow">MY SPACE · 本机数据</div><h1 className="profile-title" data-testid="me-name">{active.role === 'self' && members.length === 1 ? '我的训练空间' : `${active.name}的训练空间`}</h1><p className="tiny" style={{ marginTop: 6 }}>连续训练 {history.streakDays} 天 · 数据只保存在此浏览器，不上传</p></div>
         </div>
         <div className="profile-stats" data-testid="me-stats">
           <div className="profile-stat"><strong>{history.summary.finishedCount}</strong><span>累计训练</span></div>
