@@ -276,6 +276,23 @@ test('lion formation runs locally from the map and reports its native result', a
   expect(failures).toEqual([])
 })
 
+// Both pages show their first button before their scripts have run: seconds when the package is read from a USB stick.
+for (const [id, button, script] of [['wanwu', '#enter-game', 'game.js'], ['lion', '#opening-skip', 'src/main.js']] as const) {
+  test(id + ': a press made while the game is still loading is kept, not lost', async ({ page }) => {
+    test.skip(!existsSync('public/island/' + id + '/index.html'), 'Build requires ISLEWARD_ROOT')
+    let release = () => {}
+    const loaded = new Promise<void>(resolve => { release = resolve })
+    await page.route('**/island/' + id + '/' + script, async route => { await loaded; await route.continue() })
+    await page.goto('/games?game=' + id)
+    await page.getByTestId('game-launch').click()
+    const first = page.frameLocator('iframe').locator(button)
+    await first.click()
+    await expect(first).toBeVisible()
+    release()
+    await expect(first).toBeHidden({ timeout: 15000 })
+  })
+}
+
 /** Every request must stay on this machine, and the page must not throw. */
 function watch(page: import('@playwright/test').Page, baseURL?: string) {
   const external: string[] = []
