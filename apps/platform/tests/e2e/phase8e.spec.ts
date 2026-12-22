@@ -34,7 +34,7 @@ async function installControllableSpeech(page: Page) {
         active = utterance
         speechEvents.push({ kind: 'speak', text: utterance.text, at: performance.now() })
         utterance.onstart?.()
-        if (!utterance.text.includes('保持') && !utterance.text.includes('回到画面') && utterance.text !== '继续训练。') window.setTimeout(finish, 250)
+        if (!utterance.text.includes('保持') && !utterance.text.includes('回到画面') && !['训练已暂停。', '继续训练。'].includes(utterance.text)) window.setTimeout(finish, 250)
       },
       cancel() {
         active = undefined
