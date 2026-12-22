@@ -1,0 +1,64 @@
+/* 万物归匣 on the island: played from two metres away, so the painting fills the screen and only the task,
+   the progress and one large hint stay on it. Phones keep the game's own layout. */
+@media (min-width: 900px) and (min-height: 560px) {
+  html, body { margin: 0; padding: 0; overflow: hidden }
+  .game { max-width: none; min-height: 0; height: 100dvh; margin: 0; border: 0; border-radius: 0; position: relative }
+  .play-layout { position: absolute; inset: 0; min-height: 0 }
+  .stage { height: 100%; min-height: 0; padding: 0 }
+
+  .topbar { position: absolute; inset: 20px 20px auto; z-index: 8; min-height: 0; padding: 0; border: 0; background: none; pointer-events: none }
+  .topbar button { pointer-events: auto }
+  .topbar-main { justify-content: center }
+  .topbar .brand, .topbar .chapter, .topbar .combo-card, .topbar .clock { display: none }
+  .topbar .gesture-hint { gap: 16px; padding: 12px 22px; border-radius: 22px; background: #fffaf0f2; box-shadow: 0 10px 30px #1c241d55 }
+  .topbar .gesture-hint b { font-size: 30px }
+  .topbar .gesture-hint small { font-size: 20px }
+  .topbar .gesture-hint .hand-icon { width: 52px; height: 52px }
+  .topbar .gesture-hint .hand-icon svg { width: 42px; height: 42px }
+  .topbar .hint-shortcut { width: 48px; height: 48px; border-radius: 14px; font-size: 24px }
+  .topbar .top-actions { position: absolute; right: 0; top: 0; gap: 12px }
+  .topbar .icon-btn { width: 60px; height: 60px; font-size: 24px; background: #fffaf0f2 }
+
+  .task-hud { position: absolute; left: 20px; top: 20px; display: block; width: 250px; padding: 14px 20px; border-radius: 22px }
+  .task-hud .panel-heading, .task-hud .priority-note, .stage-topline, .footer { display: none }
+  .task-hud .progress-copy { font-size: 20px; align-items: baseline }
+  .task-hud .progress-copy b { font-size: 34px }
+  .task-hud .progress-track { height: 12px }
+  .tutorial-guide { display: none }
+
+  .stage .object-area { left: 14%; right: 26%; top: 38%; height: 46% }
+  .stage .object-area::before { display: none }
+  .stage .item { width: 230px; height: auto }
+  .stage .item-art, .stage.wardrobe-scene .item-art { height: clamp(90px, 15vh, 160px); max-width: 230px }
+  .stage .item-name { margin-top: 4px; padding: 4px 16px; border-radius: 12px; font-size: 26px }
+  .stage:not(.wardrobe-scene) .storage::after { display: block; opacity: 1; inset: auto auto 3% 50%; z-index: 2; transform: translateX(-50%); padding: 4px 26px; border: 0;
+    border-radius: 16px; background: #fffaf0f2; box-shadow: 0 6px 16px #1c241d44; color: #4a3521; font-size: 36px; font-weight: 800; white-space: nowrap }
+  .stage .storage::before { display: none }
+  .storage-paint::after { content: '画家' }
+  .storage-wood::after { content: '木工' }
+  .storage-sew::after { content: '裁缝' }
+  .hand-cursors i { width: 84px; height: 84px; border-width: 5px }
+
+  .topbar .camera-dock { position: absolute; right: 0; top: 76px; width: 260px }
+  .camera-dock > span { font-size: 16px }
+  .toast { bottom: 28px; padding: 16px 30px; border-radius: 34px; font-size: 28px }
+
+  .tutorial-card, .modal-card { zoom: 1.45 }
+  /* The title: the workshop itself, with the name on the pegboard. */
+  .flow-screen:has(#entry-screen:not(.hidden))::before { background: linear-gradient(180deg, #2b1c1000 55%, #2b1c1080), url('assets/workshop-bg.png') center/100% 100% }
+  .entry-card { position: absolute; left: 13%; top: 7%; display: grid; justify-items: center; align-content: center; gap: 1.6vh; width: 65%; max-width: none; height: 55%;
+    margin: 0; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none }
+  .entry-card .flow-mark, .entry-card .flow-kicker, .entry-card .flow-note { display: none }
+  .entry-card h1 { margin: 0; color: #fff6df; font: 400 clamp(84px, 16vh, 176px)/1 STKaiti, KaiTi, 'Kaiti SC', serif; letter-spacing: .14em; text-indent: .14em;
+    text-shadow: 0 6px 0 #6b3d18, 0 14px 34px #3b1f0a99 }
+  .entry-card p { margin: 0; padding: 8px 28px; border-radius: 22px; background: #4a2c14c9; color: #fff1d6; font-size: clamp(22px, 3vh, 30px); line-height: 1.4 }
+  .entry-card .entry-scene { display: none }
+  .entry-card > #enter-game { min-width: 320px; min-height: 76px; margin: 1vh 0 0; border-radius: 38px; font-size: 32px }
+  .calibration-card { width: min(1180px, 92vw) }
+  .calibration-card .camera-frame { max-height: 54vh }
+  .calibration-card h2 { font-size: 34px }
+  .calibration-card .flow-step, .calibration-card .flow-copy, .calibration-card .camera-guide b { font-size: 20px }
+  .calibration-card .camera-state { font-size: 26px; padding: 12px 22px }
+  .calibration-card .check-list > div { font-size: 20px; padding: 10px 16px }
+  .calibration-card .flow-actions button { min-height: 60px; padding: 0 28px; font-size: 22px }
+}

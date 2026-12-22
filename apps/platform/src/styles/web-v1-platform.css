@@ -102,7 +102,7 @@
   .fpw .gc-page-foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--gc-line); color: var(--gc-muted); font-size: 12.5px; }
   .fpw .gc-safety-note { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(255, 255, 255, .64); border: 1px solid var(--gc-line); line-height: 1.5; }
   .fpw .gc-labels { margin: 0; text-align: right; white-space: nowrap; font-size: 12px; color: var(--muted, #8190a2); letter-spacing: .04em; }
-  .fpw .gc-dialog { width: min(460px, calc(100vw - 36px)); padding: 0; border: 1px solid rgba(255, 255, 255, .9); border-radius: 24px; background: rgba(255, 255, 255, .94); color: var(--gc-ink); backdrop-filter: blur(20px); box-shadow: 0 28px 80px rgba(22, 32, 51, .22); }
+  .fpw .gc-dialog { margin: auto; width: min(460px, calc(100vw - 36px)); padding: 0; border: 1px solid rgba(255, 255, 255, .9); border-radius: 24px; background: rgba(255, 255, 255, .94); color: var(--gc-ink); backdrop-filter: blur(20px); box-shadow: 0 28px 80px rgba(22, 32, 51, .22); }
   .fpw .gc-dialog::backdrop { background: rgba(22, 32, 51, .38); backdrop-filter: blur(6px); }
   .fpw .gc-dialog-inner { padding: 26px; display: grid; gap: 12px; }
   .fpw .gc-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }

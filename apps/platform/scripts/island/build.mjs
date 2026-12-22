@@ -142,11 +142,75 @@ function lion() {
   bridge(id)
 }
 
+// 万物归匣 (Isleward #80). Two scenes of ten things to sort by hand; a camera or a finger both work.
+function wanwu() {
+  const id = 'wanwu'
+  const dest = join(output, id)
+  extract('52dbd9e6af334ad69e57700ef20b34046fb7c9d7', 'h5/games/wanwu', dest,
+    ['index.html', 'style.css', 'content.js', 'hand-motion.js', 'camera.js', 'game.js', 'licenses', 'THIRD_PARTY.md',
+      'assets/audio', 'assets/tools', 'assets/wardrobe', 'assets/wardrobe-bg.png', 'assets/workshop-bg.png'])
+  const camera = join(dest, 'camera.js')
+  patch(camera, '"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2"', '"/wasm"')
+  patch(camera, 'import(`${root}/+esm`)', 'import("/island/hands/vision.mjs")')
+  patch(camera, 'forVisionTasks(`${root}/wasm`)', 'forVisionTasks(root)')
+  patch(camera, '"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"',
+    '"/island/hands/hand.task"')
+  patch(camera, '"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"',
+    '"/models/pose_landmarker_lite.task"')
+  patch(camera, 'Pose + Hand Landmarker 已就绪', '手部识别已就绪')
+  // The game counts no points of its own: ten for every thing that went into the right box at the first try.
+  const game = join(dest, 'game.js')
+  patch(game, 'let sceneKey = "workshop",', 'const missed = new Set();\nlet misses = 0;\nlet sceneKey = "workshop",')
+  patch(game, 'if (item.bin !== bin) {', 'if (item.bin !== bin) {\n    if (!tutorialActive) { missed.add(item.id); misses++; }')
+  for (const round of ['function startMission() {', 'function restartRound() {']) {
+    patch(game, round, round + '\n  missed.clear();\n  misses = 0;\n  window.island?.begin();')
+  }
+  patch(game, 'function settlement() {', 'function settlement() {\n  const score = 10 * (items.length - missed.size);\n' +
+    '  window.island?.finish({ score, accuracy: items.length / (items.length + misses) });')
+  patch(game, '<b>3</b><span>分类类别</span>', '<b>${score}</b><span>得分</span>')
+  copyFileSync(join(import.meta.dirname, 'wanwu-skin.css'), join(dest, 'wanwu-skin.css'))
+  patch(join(dest, 'index.html'), '</head>', '<link rel="stylesheet" href="wanwu-skin.css" /><link rel="prefetch" as="image" href="assets/wardrobe-bg.png" /></head>')
+  bridge(id)
+}
+
+// 节奏同行 (Isleward #76). Steps or hands on the beat, with its own framing check, warm-up, play and result.
+function rhythm() {
+  const revision = '680a4dd88673407d64b6262877a5aa8a36500f8c'
+  const folder = 'h5/games/rhythm-companions'
+  const id = 'rhythm'
+  const dest = join(output, id)
+  const unused = /^(tests|evidence)\/|^audio\/minzheng-|^build-delivery|^serve-rhythm|\.bat$|\.gitignore$|^(README|TESTING|MOVES|MOBILE-STEP-FIX|REAL-DEVICE-TEST-VIDEOS)\.md$/
+  const files = execFileSync('git', ['-C', isleward, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', revision + ':' + folder], { encoding: 'utf8' })
+    .split('\n').filter(file => file && !unused.test(file))
+  extract(revision, folder, dest, files)
+  const vision = join(dest, 'vision-runtime.js')
+  patch(vision, "'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35'", "''")
+  patch(vision, "'https://storage.googleapis.com/mediapipe-models/'", "''")
+  patch(vision, "new URL('./vision/', document.baseURI)", "new URL('/wasm/', document.baseURI)")
+  patch(vision, "dir + 'vision_bundle.js'", "'/island/hands/vision.mjs'")
+  patch(vision, "dir + kind + '.bin'", "(kind === 'hand' ? '/island/hands/hand.task' : '/models/pose_landmarker_lite.task')")
+  patch(vision, 'for (const remote of [false, true])', 'for (const remote of [false])')
+  patch(vision, 'if (signal?.aborted || remote) throw error;\n      onFallback?.();', 'throw error;')
+  patch(join(dest, 'v2-flow.js'), '需要摄像头；首次加载识别模型时请保持联网', '需要摄像头，识别只在这台电脑上进行')
+  patch(join(dest, 'hand-camera.js'), '请检查网络或游戏文件，点击', '请点击')
+  const game = join(dest, 'game.js')
+  patch(game, '请检查网络或游戏文件，点击', '请点击')
+  patch(game, '  started = true;\n  paused = true;', '  started = true;\n  window.island?.begin();\n  paused = true;')
+  patch(game, '  resultOpen = true;\n  document.dispatchEvent',
+    '  resultOpen = true;\n  window.island?.finish({ score, durationMs: elapsedMs, accuracy: lastResult.completion / 100 });\n  document.dispatchEvent')
+  copyFileSync(join(import.meta.dirname, 'rhythm-skin.css'), join(dest, 'rhythm-skin.css'))
+  patch(join(dest, 'index.html'), '<link rel="stylesheet" href="./island.css" />',
+    '<link rel="stylesheet" href="./island.css" /><link rel="stylesheet" href="./rhythm-skin.css" />')
+  bridge(id)
+}
+
 mkdirSync(output, { recursive: true })
 if (isleward) {
   handGames()
   trio()
   lion()
+  wanwu()
+  rhythm()
 } else {
   console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
 }

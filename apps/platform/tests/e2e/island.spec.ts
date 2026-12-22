@@ -275,3 +275,118 @@ test('lion formation runs locally from the map and reports its native result', a
   expect(external).toEqual([])
   expect(failures).toEqual([])
 })
+
+/** Every request must stay on this machine, and the page must not throw. */
+function watch(page: import('@playwright/test').Page, baseURL?: string) {
+  const external: string[] = []
+  const failures: string[] = []
+  page.on('request', r => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== baseURL) external.push(r.url()) })
+  page.on('pageerror', err => failures.push(err.message))
+  return () => { expect(external).toEqual([]); expect(failures).toEqual([]) }
+}
+
+test('wanwu loads local recognition, sorts ten things by touch and saves the first-try score', async ({ page, baseURL }) => {
+  test.setTimeout(90000)
+  test.skip(!existsSync('public/island/wanwu/index.html'), 'Build requires ISLEWARD_ROOT')
+  const quiet = watch(page, baseURL)
+  await page.route('**/island/hands/vision.mjs*', route => route.fulfill({ contentType: 'text/javascript', body: `
+    export const FilesetResolver = { forVisionTasks: async path => path }
+    const make = async (wasm, options) => {
+      document.body.dataset.assets = (document.body.dataset.assets ?? '') + ' ' + wasm + ' ' + options.baseOptions.modelAssetPath
+      return { detectForVideo: () => ({ landmarks: [] }), close() {} }
+    }
+    export const HandLandmarker = { createFromOptions: make }
+    export const PoseLandmarker = { createFromOptions: make }
+  ` }))
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas')
+      const stream = canvas.captureStream(5)
+      canvas.getContext('2d')?.fillRect(0, 0, 100, 100)
+      return stream
+    }
+  })
+  await page.goto('/games?game=wanwu')
+  await expect(page.getByTestId('game-dialog')).toContainText('万物归匣')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  await game.locator('#enter-game').click()
+  await expect(game.locator('body')).toHaveAttribute('data-assets', / \/wasm \/island\/hands\/hand\.task \/wasm \/models\/pose_landmarker_lite\.task/, { timeout: 10000 })
+  await game.locator('#skip-camera').click()
+  const frame = page.frames().find(f => f.url().includes('/island/wanwu/'))!
+  // The game's own rules decide; the test only names the box each thing goes to. One thing goes wrong once.
+  await frame.evaluate(`(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms))
+    const put = async bin => {
+      const item = slots.find(Boolean)
+      selectItem(item.id)
+      await deposit(bin === 'wrong' ? bins.find(b => b.id !== item.bin).id : item.bin)
+    }
+    await put(); while (tutorialActive || !canInteract()) await wait(50)
+    await put('wrong')
+    while (done.size < items.length) { await put(); await wait(30) }
+  })()`)
+  await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 20000 })
+  await expect(game.locator('.score-grid')).toContainText('90')
+  const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+  expect(rows[0]).toMatchObject({ gameId: 'wanwu', actionType: 'sort', score: 90 })
+  expect(rows[0].accuracy).toBeCloseTo(10 / 11)
+  quiet()
+})
+
+test('rhythm runs framing, warm-up and play on local recognition, and saves the result of a marching stand-in', async ({ page, baseURL }) => {
+  test.setTimeout(120000)
+  test.skip(!existsSync('public/island/rhythm/index.html'), 'Build requires ISLEWARD_ROOT')
+  const quiet = watch(page, baseURL)
+  await page.route('**/island/hands/vision.mjs*', route => route.fulfill({ contentType: 'text/javascript', body: `
+    export const FilesetResolver = { forVisionTasks: async path => path }
+    // Like a person: stands still, lifts the foot the screen asks for and puts it down again, then marches with the song.
+    let foot = -1, step = -1
+    function pose() {
+      const beat = performance.now() / 750
+      const playing = document.body.dataset.v2Stage === 'play'
+      if (Math.floor(beat) !== step) {
+        step = Math.floor(beat)
+        const asked = document.querySelector('.v2-guide-copy h3')?.textContent
+        foot = playing ? step % 2 : step % 2 ? -1 : ['抬起左脚', '抬起右脚'].indexOf(asked)
+      }
+      const points = Array.from({ length: 33 }, () => ({ x: .5, y: .3, z: 0, visibility: .99, presence: .99 }))
+      const set = (i, x, y) => Object.assign(points[i], { x, y })
+      const lift = [0, 1].map(side => side === foot ? Math.sin(Math.PI * (beat % 1)) * .09 : 0)
+      set(11, .56, .32); set(12, .44, .32); set(23, .535, .55); set(24, .465, .55)
+      for (const [side, x] of [[0, .54], [1, .46]]) {
+        set(25 + side, x, .7 - lift[side] * .8); set(27 + side, x, .86 - lift[side])
+        set(29 + side, x, .88 - lift[side]); set(31 + side, x + (side ? -.01 : .01), .9 - lift[side])
+      }
+      return points
+    }
+    export const PoseLandmarker = { createFromOptions: async () => ({ detectForVideo: () => ({ landmarks: [pose()] }), close() {} }) }
+    export const HandLandmarker = { createFromOptions: async () => ({ detectForVideo: () => ({ landmarks: [] }), close() {} }) }
+  ` }))
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 480 })
+      const context = canvas.getContext('2d')!
+      let frame = 0
+      setInterval(() => { context.fillStyle = frame++ % 2 ? '#345' : '#346'; context.fillRect(0, 0, 640, 480) }, 33)
+      return canvas.captureStream(30)
+    }
+  })
+  await page.goto('/games?game=rhythm')
+  await expect(page.getByTestId('game-dialog')).toContainText('节奏同行')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  await expect(game.locator('body')).toContainText('识别只在这台电脑上进行', { timeout: 20000 })
+  await game.locator('.v2-entry.step').click()
+  await game.locator('#start').click()
+  await expect(game.locator('body')).toHaveAttribute('data-v2-stage', 'play', { timeout: 40000 })
+  await expect(game.locator('#scoreFeedback')).toContainText('连击 3', { timeout: 30000 })
+  // Only the song is cut short; the settle that follows is the game's own.
+  const frame = page.frames().find(f => f.url().includes('/island/rhythm/index.html'))!
+  await frame.evaluate(() => { const music = document.querySelector('audio')!; music.currentTime = music.duration - 0.5 })
+  await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 20000 })
+  const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+  expect(rows[0]).toMatchObject({ gameId: 'rhythm', actionType: 'step-beat' })
+  expect(rows[0].score).toBeGreaterThan(0)
+  quiet()
+})

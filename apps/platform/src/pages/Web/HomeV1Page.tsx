@@ -4,6 +4,7 @@ import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ROUTINES_PATH, SMART_TRAINING_PAT
 import { AirUiControl } from '../../components/airUi/AirUiControl'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
+import { ISLAND_GAMES } from '../../features/island/session'
 import {
   entryDurationMs, entryReportPath, entryRetrainPath, formatDuration, formatEntryDate, historyEntryHeadline, historyEntryTitle,
   loadWebHistory, type WebHistoryRepositories,
@@ -116,7 +117,7 @@ function HomeV1Content({ repositories, now }: HomeV1PageProps) {
         <section className="quick-grid" aria-label="快捷入口">
           <a className="quick-card glass card accent-blue" href={TRAINING_CENTER_PATH} data-testid="home-quick-training" data-air-target="home-quick-training"><div className="mini-icon" aria-hidden="true">✦</div><h3>训练中心</h3><p>智能训练、自由训练和<span data-testid="home-card-actions">我的动作</span>。</p><span className="arrow" aria-hidden="true">→</span></a>
           <a className="quick-card glass card accent-violet" href={ROUTINES_PATH} data-testid="home-quick-routines" data-air-target="home-quick-routines"><div className="mini-icon" aria-hidden="true">◒</div><h3>功法训练</h3><p>八段锦、太极拳、五禽戏、易筋经。</p><span className="arrow" aria-hidden="true">→</span></a>
-          <a className="quick-card glass card accent-coral" href={GAMES_PATH} data-testid="home-quick-games" data-air-target="home-quick-games"><div className="mini-icon" aria-hidden="true">◈</div><h3>游戏中心</h3><p>摘苹果、林间划船、林间射箭。</p><span className="arrow" aria-hidden="true">→</span></a>
+          <a className="quick-card glass card accent-coral" href={GAMES_PATH} data-testid="home-quick-games" data-air-target="home-quick-games"><div className="mini-icon" aria-hidden="true">◈</div><h3>游戏中心</h3><p>一座小岛，{ISLAND_GAMES.length} 个地点，全身都能玩。</p><span className="arrow" aria-hidden="true">→</span></a>
           <a className="quick-card glass card accent-lime" href={COACH_PATH} data-testid="home-quick-coach" data-air-target="home-quick-coach"><div className="mini-icon" aria-hidden="true">✧</div><h3>智能教练</h3><p>填写画像，获得功法、章节和游戏建议。</p><span className="arrow" aria-hidden="true">→</span></a>
         </section>
 

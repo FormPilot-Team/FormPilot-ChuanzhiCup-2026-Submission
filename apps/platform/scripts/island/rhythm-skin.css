@@ -1,0 +1,18 @@
+/* 节奏同行 on the island: the same screens, with words that can be read from two metres away. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .v2-entry p, .v2-entry span, .v2-entry small { font-size: 18px }
+  .v2-stage-head h2 { font-size: 34px }
+  #v2CalibrationHint { font-size: 22px }
+  .v2-guide-copy h3 { font-size: 40px }
+  .v2-guide-copy p { font-size: 24px }
+  #v2WarmProgress { font-size: 28px }
+  .v2-warmup-discs i { width: 84px; height: 84px; font-size: 26px }
+  #v2AutoStart { font-size: 24px }
+  #label, #state { font-size: 20px }
+  .stage small { font-size: 18px }
+  .stage #score, .stage #accuracy { font-size: 38px }
+  .pads #left, .pads #right { font-size: 48px }
+  .pads #left small, .pads #right small { font-size: 32px !important }
+  .stage #status { font-size: 22px }
+  .stage #scoreFeedback { font-size: 28px !important; font-weight: 700 }
+}
