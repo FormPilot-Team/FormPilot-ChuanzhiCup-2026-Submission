@@ -14,7 +14,7 @@ import type { EvaluationCriterion, ScoringSource, SourceVerification } from '../
  *   correction cue, what the camera can and cannot check, and limitations;
  * - the scoring source registry itself (title, publisher, verification status, what it is used for);
  * - course chapters (cue and length) and warm-up exercise guidance;
- * - the product's safety rules.
+ * - the product's safety rules, and a few everyday exercise-safety entries paraphrased from two public health pages.
  * Nothing is scraped, invented or written by a model. Sources still PENDING verification are labelled as such.
  */
 
@@ -55,6 +55,12 @@ const RULE_CITATIONS = {
   warmup: { sourceId: 'formpilot-warmup-rules', label: 'FormPilot 热身动作识别规则（exercise-rules-v1.0）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
   safety: { sourceId: 'formpilot-safety', label: 'FormPilot 训练安全提示', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
   scoring: { sourceId: 'formpilot-scoring-v2', label: 'FormPilot 评分说明（scoring-v2.1，阈值为工程标定，非官方数值）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
+} as const satisfies Record<string, KnowledgeCitation>
+
+/** General exercise guidance read on the publishers' own pages on 2026-12-22 and paraphrased (GUIDE_TEXTS). */
+const GUIDE_CITATIONS = {
+  aha: { sourceId: 'aha-warm-up-cool-down', label: 'Warm Up, Cool Down', organization: 'American Heart Association', verification: 'VERIFIED_FULL_TEXT', url: 'https://www.heart.org/en/healthy-living/fitness/fitness-basics/warm-up-cool-down' },
+  aaos: { sourceId: 'aaos-sprains-strains', label: 'Sprains, Strains, and Other Soft-Tissue Injuries', organization: 'American Academy of Orthopaedic Surgeons', verification: 'VERIFIED_FULL_TEXT', url: 'https://www.orthoinfo.org/en/diseases--conditions/sprains-strains-and-other-soft-tissue-injuries/' },
 } as const satisfies Record<string, KnowledgeCitation>
 
 function citationOf(source: ScoringSource): KnowledgeCitation {
@@ -176,9 +182,43 @@ function safetyChunks(): KnowledgeChunk[] {
   }))
 }
 
+/** Everyday questions the movement standards do not answer. Lines starting with 「FormPilot 建议」 are the product's own advice, not the source's. */
+const GUIDE_TEXTS: ReadonlyArray<{ id: string; title: string; text: string; keywords: string[]; citations: KnowledgeCitation[] }> = [
+  { id: 'guide:warm-up', title: '训练常识 · 热身', citations: [GUIDE_CITATIONS.aha], keywords: ['热身', '开练前', '准备活动', '省事'],
+    text: '正式练之前先热身 5 到 10 分钟：用慢一点、轻一点的方式活动全身，例如慢走或把要做的动作放慢做。强度越高，热身越长。\nFormPilot 建议：在家只练十来分钟的轻动作，也先慢慢活动一两分钟再开始。' },
+  { id: 'guide:stretch', title: '训练常识 · 压腿与拉伸', citations: [GUIDE_CITATIONS.aha, GUIDE_CITATIONS.aaos], keywords: ['压腿', '拉伸', '拉筋', '疼', '弹振', '拉开'],
+    text: '拉伸应当有明显的牵拉感，但不能疼，也不要来回弹振；疼不代表拉开了。先热身再拉伸，慢慢拉到位后保持 10 到 30 秒，保持自然呼吸，不要憋气。' },
+  { id: 'guide:cool-down', title: '训练常识 · 放松收尾', citations: [GUIDE_CITATIONS.aha], keywords: ['放松', '收尾', '练完', '结束'],
+    text: '练完不要马上停下：放慢动作或慢走 5 到 10 分钟，让心跳慢慢降下来；这时肌肉还是热的，适合做轻柔的拉伸。' },
+  { id: 'guide:gradual', title: '训练常识 · 停练后恢复与漏练', citations: [GUIDE_CITATIONS.aaos, RULE_CITATIONS.safety], keywords: ['停练', '漏练', '恢复', '补', '循序渐进', '加量'],
+    text: '活动量突然加大时最容易受伤，新动作一次只加一两个。\nFormPilot 建议：停练一段时间后，先从平时一半以下的时长和较小的幅度开始，连续几次都舒服再慢慢加；漏练的不用集中补，照常练下一次就好。' },
+  { id: 'guide:prevent-sprain', title: '训练常识 · 预防扭伤', citations: [GUIDE_CITATIONS.aaos, RULE_CITATIONS.safety], keywords: ['预防', '扭伤', '崴脚', '脚踝', '鞋'],
+    text: '先热身再拉伸，鞋底磨损了就换，活动量慢慢加，不要突然加大。\nFormPilot 建议：在平整、防滑、没有杂物的地面上练；转身和单脚动作放慢，站不稳就扶稳固的支撑物；脚踝反复扭伤或总觉得不稳，先请医生或康复治疗师评估。' },
+  { id: 'guide:balance', title: '训练常识 · 站不稳时', citations: [RULE_CITATIONS.safety], keywords: ['站不稳', '站不住', '平衡', '晃', '扶稳', '椅子'],
+    text: 'FormPilot 建议：站不稳时扶住墙或稳固、不带轮子的椅背，脚抬低一点，保持时间短一点，稳了再慢慢减少扶的力气；不要闭眼硬撑。' },
+  { id: 'guide:knee', title: '训练常识 · 膝盖不好怎么练', citations: [RULE_CITATIONS.safety], keywords: ['膝盖', '膝关节', '关节炎', '练轻一点'],
+    text: 'FormPilot 建议：膝盖有旧伤、关节炎或容易不舒服时，在医生允许的范围里练。架子站高，膝盖只微微弯，不下蹲；步子小一点，转身慢一点，脚尖和膝盖朝同一个方向；单脚动作扶着椅背做或跳过；练几分钟就歇一会儿。练的时候或练完以后膝盖疼、肿，就停下来问医生。' },
+  { id: 'guide:reach', title: '训练常识 · 做不到示范的幅度', citations: [RULE_CITATIONS.safety], keywords: ['够不着', '摸不到', '弯不下', '抬不高', '幅度'],
+    text: 'FormPilot 建议：够不着不算做错，幅度不用和示范一样，做到自己舒服的位置就停，不硬压、不弹、也不让别人帮忙按。弯腰够不着脚时，手到小腿或膝盖就可以，膝盖微微弯也行；练得久了会慢慢够得更低。' },
+  { id: 'guide:animal-sound', title: '训练常识 · 五禽戏学的是动作', citations: [RULE_CITATIONS.safety], keywords: ['叫声', '学动物叫'],
+    text: '五禽戏学的是虎、鹿、熊、猿、鸟五种动物的动作和神态。FormPilot 的课程里没有学动物叫的要求，学叫声不能代替练动作。' },
+  { id: 'guide:claims', title: '训练常识 · 网上的功效说法', citations: [RULE_CITATIONS.safety], keywords: ['长高', '拉长', '减肥', '功效', '真的假的'],
+    text: 'FormPilot 建议：跟练能让你多活动身体，把动作练稳、练顺，但没有依据说能把筋拉长、让人长高几厘米或瘦多少斤。网上说的具体数字不要当真，练得舒服、能坚持更重要。' },
+  { id: 'guide:breath', title: '训练常识 · 呼吸', citations: [RULE_CITATIONS.safety], keywords: ['呼吸', '憋气', '吸气', '呼气', '喘气'],
+    text: 'FormPilot 建议：任何动作都不憋气，憋气不会让动作更有劲。刚开始先自然呼吸，把动作做顺、肩膀放松；动作熟了，再慢慢配合“抬起时吸、落下时呼”，配合不上就回到自然呼吸。' },
+  { id: 'guide:tired', title: '训练常识 · 没睡好或很累', citations: [RULE_CITATIONS.safety], keywords: ['没睡', '困', '疲劳', '累', '休息', '改天'],
+    text: 'FormPilot 建议：没睡好或很困时可以改天再练；想动一动就缩短到几分钟、减小幅度，不做单脚站立和转身动作。休息一天不会让之前的练习白费。' },
+  { id: 'guide:small-space', title: '训练常识 · 地方小、要安静', citations: [RULE_CITATIONS.safety], keywords: ['小空间', '安静', '酒店', '宿舍', '楼下', '床边'],
+    text: 'FormPilot 建议：地方小就选站在原地、脚不离地的动作，不做跳跃、跺脚和大步移动；先挪开脚边的杂物，确认地面不滑。' },
+]
+
+function guideChunks(): KnowledgeChunk[] {
+  return GUIDE_TEXTS.map((item) => ({ id: item.id, kind: 'safety', topic: 'general', subject: null, title: item.title, text: item.text, keywords: item.keywords, citations: item.citations }))
+}
+
 let cached: ReadonlyArray<KnowledgeChunk> | null = null
 
 export function buildKnowledgeBase(): ReadonlyArray<KnowledgeChunk> {
-  if (!cached) cached = Object.freeze([...CRITERIA.map(criterionChunk), ...routineChunks(), ...exerciseChunks(), ...sourceChunks(), ...safetyChunks()])
+  if (!cached) cached = Object.freeze([...CRITERIA.map(criterionChunk), ...routineChunks(), ...exerciseChunks(), ...sourceChunks(), ...safetyChunks(), ...guideChunks()])
   return cached
 }

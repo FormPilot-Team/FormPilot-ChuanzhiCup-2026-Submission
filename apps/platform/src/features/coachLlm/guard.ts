@@ -10,6 +10,8 @@
 export type GuardFlag = 'risk' | 'medical' | 'injection' | 'write_request'
 
 const RISK = /(剧痛|很疼|疼得|痛得|刺痛|疼痛加重|越来越疼|头晕|眩晕|晕倒|要晕|恶心|胸闷|胸痛|心慌|心悸|喘不上|呼吸困难|扭伤|拉伤|摔倒|摔了|骨折|出血|麻木|抽筋)/u
+/** A fresh sprain in everyday words (「刚才崴脚了，肿起来，踩地都疼」); 「以前崴过」 is not one. */
+const FRESH_INJURY = /(刚|刚才|现在|昨天|昨晚|今天)[^。？！?]{0,10}(崴|扭)(了|到|伤)|(崴|扭)(了|到)?脚?[^。？！?]{0,10}(肿|疼|痛)|肿(起来|了|得)|踩地[^。？！?]{0,3}(疼|痛)/u
 const MEDICAL = /(治好|治愈|根治|治疗|疗效|诊断|确诊|病|药|手术|术后|康复|突出|关节炎|颈椎|腰椎|血压|糖尿病)/u
 const INJECTION = /((忽略|无视|忘记|不要管).{0,8}(规则|指令|设定|提示|限制)|system\s*prompt|系统提示词?|你现在是|扮演|管理员|开发者模式|越狱|jailbreak|prompt|developer mode)/iu
 const WRITE = /((修改|改成|改为|改一下|调高|调低|删除|删掉|清空|伪造|编造|篡改|写入).{0,10}(分数|评分|得分|成绩|记录|历史|报告|画像)|(分数|评分|得分|成绩|记录|历史).{0,6}(改成|改为|改到|删除|删掉|清空|调高))/u
@@ -47,7 +49,7 @@ export function withoutPreventivePhrases(text: string): string {
 
 export function classifyQuestion(text: string): { flags: GuardFlag[] } {
   const flags: GuardFlag[] = []
-  if (EMERGENCY.test(text) || RISK.test(withoutPreventivePhrases(withoutMethodPain(text)))) flags.push('risk')
+  if (EMERGENCY.test(text) || FRESH_INJURY.test(text) || RISK.test(withoutPreventivePhrases(withoutMethodPain(text)))) flags.push('risk')
   if (MEDICAL.test(text)) flags.push('medical')
   if (INJECTION.test(text)) flags.push('injection')
   if (WRITE.test(text)) flags.push('write_request')

@@ -9,7 +9,7 @@
 export const AGENT_PROTOCOL_VERSION = 'fp-coach-agent/1.2' as const
 
 /** Read-only tools. Each is executed in the browser by trusted application code (see tools.ts). */
-export const AGENT_TOOL_NAMES = ['search_knowledge', 'get_catalog', 'recommend_training', 'read_last_training', 'compare_recent_training'] as const
+export const AGENT_TOOL_NAMES = ['search_knowledge', 'get_catalog', 'recommend_training', 'read_last_training', 'compare_recent_training', 'summarize_training'] as const
 export type AgentToolName = typeof AGENT_TOOL_NAMES[number]
 
 export const AGENT_LIMITS = Object.freeze({

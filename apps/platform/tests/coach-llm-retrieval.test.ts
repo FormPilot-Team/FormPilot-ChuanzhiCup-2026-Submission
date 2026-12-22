@@ -26,6 +26,7 @@ describe('FormPilot knowledge base (V1.2 RAG)', () => {
   })
 
   it('retrieves the named chapter first', () => {
+    retrieveKnowledge('热身') // the index is built once, on the first search; the limit below is for a search
     const result = retrieveKnowledge('八段锦左右开弓似射雕有哪些常见错误')
     expect(result.status).toBe('ok')
     expect(result.hits[0].chunk.subject).toBe('bdj-2')
