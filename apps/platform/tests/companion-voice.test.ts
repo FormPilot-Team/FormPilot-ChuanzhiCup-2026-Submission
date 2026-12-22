@@ -214,6 +214,20 @@ describe('BrowserSpeechAdapter with recorded clips', () => {
     expect(adapter.currentEvent()).toBe('preparation')
   })
 
+  it('says the newest waiting line when it arrives during the breath between two lines', () => {
+    const adapter = new BrowserSpeechAdapter(null, clips)
+    adapter.speak('甲。', 2, false, 'transition')
+    vi.runAllTimers()
+    adapter.speak('乙。', 2, false, 'preparation')
+    vi.runAllTimers()
+    playing()[0].finish()
+    adapter.speak('丙。', 2, false, 'start')
+    vi.advanceTimersByTime(10)
+    expect(playing()).toHaveLength(1)
+    vi.runAllTimers()
+    expect(playing().map((audio) => audio.url)).toEqual(['/甲.mp3', '/丙.mp3'])
+  })
+
   it('falls back to the browser voice for unknown text and for a clip that cannot play', () => {
     const adapter = new BrowserSpeechAdapter(null, clips)
     adapter.speak('没录过的话。', 2, false, 'start')
