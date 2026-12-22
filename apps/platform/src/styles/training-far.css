@@ -65,6 +65,8 @@
   .fp-far [data-testid="gesture-hold-progress"] progress { height: 10px; }
 
   .fp-far .imm-warmup[data-arrangement="side-by-side"] { grid-template-columns: minmax(0, 1fr) clamp(380px, 27vw, 520px); height: clamp(480px, calc(100dvh - 204px), 1100px); }
+  /* A notice above the picture takes its room from the picture, not from the bottom bar. */
+  .fp-far p[role] + .imm-warmup[data-arrangement="side-by-side"] { height: clamp(480px, calc(100dvh - 262px), 1100px); }
   .fp-far .imm-warmup-side [data-testid="demonstration-panel"] { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 236px; }
   .fp-far .imm-warmup-side [data-testid="demonstration-panel"] > div:last-child { flex: 1; aspect-ratio: auto; min-height: 0; }
   .fp-far .imm-ring { width: clamp(150px, 10.6vw, 204px); }
