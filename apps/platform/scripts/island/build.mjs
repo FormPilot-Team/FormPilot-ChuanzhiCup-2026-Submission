@@ -175,7 +175,7 @@ function wanwu() {
 
 // 节奏同行 (Isleward #76). Steps or hands on the beat, with its own framing check, warm-up, play and result.
 function rhythm() {
-  const revision = '680a4dd88673407d64b6262877a5aa8a36500f8c'
+  const revision = '8d0bb52dc9307b97af699601db4fde316ea3ee26'
   const folder = 'h5/games/rhythm-companions'
   const id = 'rhythm'
   const dest = join(output, id)
