@@ -17,6 +17,7 @@ test.beforeEach(async ({ page }) => {
 async function openDetails(page: import('@playwright/test').Page) {
   const panel = page.getByTestId('adaptive-decision')
   await expect(panel).toHaveAttribute('data-engine', 'select', { timeout: 15000 })
+  await page.getByTestId('details-toggle').click()
   await panel.getByText('查看决策依据与策略分').click()
   return panel
 }

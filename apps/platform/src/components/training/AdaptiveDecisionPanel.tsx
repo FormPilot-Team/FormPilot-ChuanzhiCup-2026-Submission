@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ExerciseDefinition } from '../../features/exercises/contract'
 import type { TrainingDecision, TrainingDecisionInput } from '../../features/adaptiveTraining/protocol'
 import { ACTION_STEPS, ISSUE_LABELS, STRATEGY_LABELS, switchedCue } from '../../features/adaptiveTraining/localGuidance'
@@ -14,26 +14,14 @@ interface Props {
   definition: ExerciseDefinition
   onPause: () => void
   canPause: boolean
-  /** 一键反馈“没看懂 / 累了”；不给就不显示按钮 */
-  /** 没看懂 / 累了：按钮和远距离手势走同一个入口；last = 最近一次反馈（按钮或手势） */
-  feedback?: { confused: () => void; tired: () => void; last?: { kind: 'confused' | 'tired'; at: number }; gestures?: boolean }
 }
-/** 点了“没看懂”但当前没有已确认的问题时，显示动作步骤的时长 */
-const CONFUSED_STEPS_MS = 20000
 const TREND_COPY = { improving: '正在改善', steady: '近期平稳', worsening: '质量下降', insufficient: '样本尚不足' }
 
-export function AdaptiveDecisionPanel({ decision, input, definition, onPause, canPause, feedback }: Props) {
+export function AdaptiveDecisionPanel({ decision, input, definition, onPause, canPause }: Props) {
   const params = new URLSearchParams(window.location.search)
   const demoEnabled = import.meta.env.DEV && (params.get('adaptiveDemo') === '1' || params.get('jevDemo') === '1')
   const [demoId, setDemoId] = useState('')
   const [personalCleared, setPersonalCleared] = useState(false)
-  const tapped = feedback?.last
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!tapped) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [tapped])
   const replay = useMemo(() => demoEnabled && demoId ? replayLocalScenario(demoId, { engine: PRODUCT_LOCAL_ENGINE }) : undefined, [demoEnabled, demoId])
   const shown = replay?.decision ?? decision
   const shownInput = replay?.input ?? input
@@ -44,16 +32,6 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
   const steps = ACTION_STEPS[shownInput?.exerciseId ?? definition.id]
   const model = shown.local?.model
   const percent = (v: number) => `${Math.round(v * 100)}%`
-  const training = shownInput?.trainingState === 'ACTIVE'
-  const paused = shownInput?.trainingState === 'PAUSED'
-  // 没看懂但引擎没有换指导（当前没有已确认的问题）：先显示这个动作的步骤
-  const confusedSteps = tapped?.kind === 'confused' && now - tapped.at < CONFUSED_STEPS_MS && strategy === 'CONTINUE_STANDARD'
-  const restingAfterTired = tapped?.kind === 'tired' && paused
-  const tap = (kind: 'confused' | 'tired') => {
-    setNow(Date.now())
-    if (kind === 'confused') feedback?.confused()
-    else feedback?.tired()
-  }
 
   return (
     <section className="mb-3.5 border-b border-white/10 pb-3.5 text-[#eef3fb]" aria-labelledby="adaptive-decision-title" data-testid="adaptive-decision" data-strategy={strategy} data-source={shown.source} data-engine={model ? model.mode : 'rules'}>
@@ -80,27 +58,6 @@ export function AdaptiveDecisionPanel({ decision, input, definition, onPause, ca
             : '继续跟随现有示范和实时纠错；姿态不完整时先调整站位。'}
         </p>
       </div>
-      {feedback && !replay ? (
-        <div className="mt-2.5" data-testid="decision-feedback">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="imm-ghost" data-testid="decision-feedback-confused" disabled={!training} onClick={() => tap('confused')}>没看懂</button>
-            <button type="button" className="imm-ghost" data-testid="decision-feedback-tired" disabled={!training} onClick={() => tap('tired')}>累了</button>
-          </div>
-          {feedback.gestures ? (
-            <p className="mt-1.5 text-pretty text-xs leading-5 text-slate-400" data-testid="decision-feedback-gestures">离屏幕远时：举起一只手站定 = 没看懂；双手叉腰站定 = 累了。</p>
-          ) : null}
-          {restingAfterTired ? (
-            <p className="mt-1.5 text-pretty text-sm leading-6 text-slate-200" role="status" data-testid="decision-feedback-ack">好的，已暂停。先休息一下，准备好了点继续（或按空格、双手胸前合拢）。</p>
-          ) : confusedSteps ? (
-            <div role="status" data-testid="decision-feedback-ack">
-              <p className="mt-1.5 text-pretty text-sm leading-6 text-slate-200">没关系，先按这几步来，每次只关注一处：</p>
-              <ol className="mt-1 list-decimal space-y-1 pl-5 text-pretty text-sm leading-6 text-slate-200">
-                {steps.map(step => <li key={step}>{step}</li>)}
-              </ol>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
       <p className="mt-2 text-pretty text-xs leading-5 text-slate-400" data-testid="decision-reason">{shown.local?.reasons[0] ?? '等待近期可靠训练状态。'}</p>
       {shown.local ? <p className="mt-1 text-xs text-slate-400" data-testid="decision-trend">近期趋势：{TREND_COPY[shown.local.features.trend]}{shown.safetyFallback ? ' · 保留原有反馈' : ''}</p> : null}
       {strategy === 'SHOW_DECOMPOSITION' ? (

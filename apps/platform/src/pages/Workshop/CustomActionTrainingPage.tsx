@@ -15,6 +15,7 @@ import { BODY_AREAS } from '../../features/workshop/catalog'
 import { goalText } from '../../features/workshop/definition'
 import { LocalStorageCustomActionRepository, type CustomActionRepository } from '../../features/workshop/store'
 import type { CustomActionDefinition } from '../../features/workshop/types'
+import { ProgressRing } from '../../components/training/ProgressRing'
 import { cn } from '../../lib/cn'
 import { useCustomActionRuntime, type CustomActionRuntime } from './useCustomActionRuntime'
 
@@ -95,9 +96,8 @@ function Footer({ runtime }: { runtime: CustomActionRuntime }) {
   return (
     <section className="imm-rail" aria-label="训练控制" data-testid="custom-footer">
       <div className="min-w-0">
-        <p className="text-xs text-slate-400">我的动作 · {hold ? '按保持时间' : '按次数'}</p>
-        <p className="mt-1 truncate text-sm font-bold text-white">{runtime.action.name}</p>
-        <p className="mt-0.5 text-xs tabular-nums text-slate-400">{hold ? '已保持' : '完成'} {count} / {step.target} {step.unit}</p>
+        <p className="imm-rail-next truncate text-base font-bold text-white">{runtime.action.name}</p>
+        <p className="imm-rail-note mt-1 text-sm tabular-nums text-slate-400">{hold ? '已保持' : '完成'} {count} / {step.target} {step.unit}</p>
       </div>
       <div className="min-w-0">
         <div className="h-2.5 overflow-hidden rounded-md bg-white/[0.13]" role="progressbar" aria-label="训练进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
@@ -144,6 +144,7 @@ function CustomTrainingView({ action }: { action: CustomActionDefinition }) {
   const reached = step.target > 0 && runtime.count >= step.target
   return (
     <ImmersiveShell
+      className="fp-far"
       testId="custom-training-shell"
       topBar={(
         <ImmersiveTopBar
@@ -194,13 +195,16 @@ function CustomTrainingView({ action }: { action: CustomActionDefinition }) {
             />
           </div>
           <div className="imm-warmup-side min-w-0" data-layout-region="side">
-            <section className="imm-panel imm-count px-4 py-3.5" aria-label={hold ? '保持时间' : '完成次数'} data-testid="custom-count-card" data-goal={hold ? 'hold' : 'reps'}>
-              <p className="text-xs text-slate-400">{hold ? '已保持 · 按保持时间' : '已完成 · 按次数'}</p>
-              <p className="mt-1 flex items-baseline gap-1.5">
-                <strong className={cn('text-6xl font-extrabold leading-none tabular-nums', reached ? 'text-[#91e6d2]' : 'text-white')} data-testid="custom-count">{runtime.count}</strong>
-                <span className="text-xl font-semibold tabular-nums text-slate-400">/ {step.target} {step.unit}</span>
-              </p>
-              <p className="mt-2 text-xs tabular-nums text-slate-400">{hold ? '识别重点都达标的保持' : '识别重点都达标'}：{snapshot?.passedReps ?? 0} {step.unit}</p>
+            <section className="imm-panel imm-count" aria-label={hold ? '保持时间' : '完成次数'} data-testid="custom-count-card" data-goal={hold ? 'hold' : 'reps'}>
+              <ProgressRing value={runtime.count} target={step.target} unit={step.unit} complete={reached}>
+                <strong className="imm-ring-number" data-testid="custom-count">{runtime.count}</strong>
+                <span className="imm-ring-target">/ {step.target} {step.unit}</span>
+              </ProgressRing>
+              <div className="min-w-0 flex-1">
+                <p className="imm-count-name">{hold ? '保持住' : action.name}</p>
+                <p className={cn('imm-count-word', reached && 'is-done')}>{reached ? '完成了' : hold ? '已保持' : '已完成'}</p>
+                <p className="imm-count-note">动作都到位：{snapshot?.passedReps ?? 0} {step.unit}</p>
+              </div>
             </section>
             <section className="min-w-0 rounded-[18px] bg-[rgb(246_249_252/0.97)] p-3 text-slate-900" aria-labelledby="custom-feedback-title" data-testid="custom-feedback">
               <h2 id="custom-feedback-title" className="px-1 text-sm font-bold text-slate-900">{hold ? '保持状态' : '动作进度'}</h2>

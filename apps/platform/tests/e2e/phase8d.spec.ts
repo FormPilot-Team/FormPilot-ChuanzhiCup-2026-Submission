@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function expectNoOverlap(page: Page) {
-  const selectors = ['demonstration-panel', 'camera-panel', 'ai-coach-feedback-dock']
+  const selectors = ['demonstration-panel', 'camera-panel', 'warmup-count']
   const boxes = await Promise.all(selectors.map(async (id) => {
     const box = await page.getByTestId(id).boundingBox()
     if (!box) throw new Error(`${id} has no bounding box`)
@@ -22,6 +22,9 @@ test('training surface uses the Family A static Coach with primary feedback and 
 
   await expect(page.getByTestId('demonstration-panel')).toBeVisible()
   await expect(page.getByTestId('camera-panel')).toBeVisible()
+  // The coach card and the metrics are one tap away, so the training view keeps one sentence and one count.
+  await expect(page.getByTestId('ai-coach-dock')).toBeHidden()
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByTestId('ai-coach-dock')).toBeVisible()
   await expect(page.getByTestId('primary-feedback')).toBeVisible()
   await expect(page.getByRole('heading', { name: '详细指标' })).toBeVisible()

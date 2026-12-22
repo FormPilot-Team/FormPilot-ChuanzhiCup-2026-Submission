@@ -34,7 +34,7 @@ export function CameraCountdown({ course, variant = 'overlay', fallback = null }
       <div className="imm-toast" data-tone={go ? 'success' : 'info'} data-testid="camera-countdown" data-countdown={cue}>
         <span className="imm-toast-bar" aria-hidden="true" />
         <span key={cue} role="status" aria-live="assertive" aria-label={go ? '开始训练' : `倒计时 ${cue}`} className={go ? 'fp-countdown-step text-2xl font-extrabold text-emerald-200' : 'fp-countdown-step text-3xl font-extrabold tabular-nums text-white'}>{cue}</span>
-        <p className="min-w-0 flex-1 text-pretty text-sm font-semibold text-slate-200">{go ? '开始，跟着示范一起动起来' : '准备开始，保持站位'}</p>
+        <p className="min-w-0 flex-1 text-pretty text-sm font-semibold text-slate-200">{go ? '跟着示范一起动起来' : '准备开始，保持站位'}</p>
       </div>
     )
   }

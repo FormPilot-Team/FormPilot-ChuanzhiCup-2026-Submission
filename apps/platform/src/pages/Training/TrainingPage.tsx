@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AICoach } from '../../components/aiCoach/AICoach'
 import { buildWarmUpCoachContext, warmUpGuide } from '../../features/coachContext/liveCoachContexts'
 import { CoachToast, ImmersiveCameraPanel } from '../../components/immersive/ImmersiveCameraPanel'
-import { ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
+import { DetailsDrawer, DetailsToggle, ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
 import { useMediaArrangement } from '../../components/immersive/useMediaArrangement'
 import { WarmupCountCard } from '../../components/training/WarmupCountCard'
 import { DemonstrationVideo } from '../../components/demo/DemonstrationVideo'
@@ -19,6 +19,7 @@ import { warmUpExitPhase } from '../../features/training/trainingExit'
 import { SMART_TRAINING_PATH } from '../../app/routes'
 import { useAdaptiveTraining } from '../../features/adaptiveTraining/useAdaptiveTraining'
 import { AdaptiveDecisionPanel } from '../../components/training/AdaptiveDecisionPanel'
+import { QuickFeedback } from '../../components/training/QuickFeedback'
 import { switchedCue } from '../../features/adaptiveTraining/localGuidance'
 
 type TrainingRuntime = ReturnType<typeof useTrainingRuntime>
@@ -121,9 +122,11 @@ export function TrainingPage() {
     || (runtime.courseTarget > 0 && runtime.courseProgress >= runtime.courseTarget)
   const toastTone = adaptiveDockState.severity === 'warning' ? 'warning' : adaptiveDockState.severity === 'success' ? 'success' : adaptiveDockState.severity === 'info' ? 'info' : 'neutral'
   const arrangement = useMediaArrangement()
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   return (
     <ImmersiveShell
+      className="fp-far"
       testId="warmup-training-shell"
       topBar={(
         <ImmersiveTopBar
@@ -138,12 +141,17 @@ export function TrainingPage() {
           title={`${freeTraining ? '自由训练' : '今日训练'} · ${definition.presentation.subtitle}`}
           subtitle={freeTraining ? `单个动作 · ${definition.displayName}` : `第 ${runtime.exerciseIndex + 1} / ${runtime.exerciseNames.length} 项 · ${definition.displayName}`}
           status={<p className="imm-status max-sm:hidden" data-testid="course-state">{courseStateText(runtime, freeTraining)}</p>}
-          actions={<AICoach context={coachContext} variant="inline" />}
+          actions={(
+            <>
+              <AICoach context={coachContext} variant="inline" />
+              <DetailsToggle open={detailsOpen} onOpenChange={setDetailsOpen} />
+            </>
+          )}
         />
       )}
     >
       {/* 热身 / 单动作 (Web V1.1 C3): the user's own camera is the main picture; the demonstration is a small window
-          beside it with the count, the movement phase and the AI coach. Counting, scoring, phases and the course
+          beside it with the count, the movement phase and what the person can say back. Counting, scoring, phases and the course
           state machine are the runtime's and unchanged. */}
       <div className="imm-warmup" data-testid="hybrid-training-layout" data-layout="camera-primary" data-arrangement={arrangement}>
         <div className="imm-warmup-camera min-w-0" data-layout-region="camera">
@@ -188,23 +196,32 @@ export function TrainingPage() {
             complete={exerciseComplete}
             guidanceOnly={runtime.courseEnabled && definition.id === 'shoulder_rotation'}
           />
-          <div className="imm-warmup-dock min-h-0 min-w-0">
-            <AICoachFeedbackDock
-              state={adaptiveDockState}
-              adaptive={<AdaptiveDecisionPanel decision={adaptive.decision} input={adaptive.input} definition={definition} onPause={runtime.togglePause} canPause={canPause}
-                feedback={adaptive.feedbackEnabled ? {
-                  confused: () => sendFeedback('confused'),
-                  tired: () => sendFeedback('tired'),
-                  last: lastFeedback,
-                  gestures: runtime.feedbackGestures,
-                } : undefined} />}
-              metrics={(
-                <MetricsPanel result={runtime.result} presentation={definition.presentation} advice={runtime.feedback?.message} guidanceOnly={runtime.courseEnabled && definition.id === 'shoulder_rotation'} trackingState={runtime.session.status === 'paused' ? 'paused' : runtime.poseUnavailable ? 'adjust' : capturing && runtime.features ? 'normal' : 'preparing'} />
-              )}
-            />
-          </div>
+          <QuickFeedback
+            decision={adaptive.decision}
+            input={adaptive.input}
+            definition={definition}
+            onPause={runtime.togglePause}
+            canPause={canPause}
+            feedback={adaptive.feedbackEnabled ? {
+              confused: () => sendFeedback('confused'),
+              tired: () => sendFeedback('tired'),
+              last: lastFeedback,
+              gestures: runtime.feedbackGestures,
+            } : undefined}
+          />
         </div>
       </div>
+      <DetailsDrawer open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <div className="imm-warmup-dock min-w-0">
+          <AICoachFeedbackDock
+            state={adaptiveDockState}
+            adaptive={<AdaptiveDecisionPanel decision={adaptive.decision} input={adaptive.input} definition={definition} onPause={runtime.togglePause} canPause={canPause} />}
+            metrics={(
+              <MetricsPanel result={runtime.result} presentation={definition.presentation} advice={runtime.feedback?.message} guidanceOnly={runtime.courseEnabled && definition.id === 'shoulder_rotation'} trackingState={runtime.session.status === 'paused' ? 'paused' : runtime.poseUnavailable ? 'adjust' : capturing && runtime.features ? 'normal' : 'preparing'} />
+            )}
+          />
+        </div>
+      </DetailsDrawer>
       <div className="imm-rail-slot">
         <TrainingFooter
           repCount={runtime.courseProgress}

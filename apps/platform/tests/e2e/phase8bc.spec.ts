@@ -13,6 +13,7 @@ test('Hybrid AI Coach renders demo, camera, and coach-feedback columns without r
   await expect(page.getByRole('heading', { name: /我的画面/ })).toBeVisible()
   await expect(page.getByTestId('warmup-count')).toBeVisible()
   await expect(page.getByRole('img', { name: '演示模式中的侧平举人物' })).toBeVisible()
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByTestId('ai-coach-feedback-dock')).toBeVisible()
   await expect(page.getByTestId('static-ai-coach-slot')).toBeVisible()
   await expect(page.getByTestId('realtime-feedback-slot')).toBeVisible()

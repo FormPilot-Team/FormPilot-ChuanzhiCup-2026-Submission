@@ -18,6 +18,7 @@ test('offline local policy keeps training, corrections and pause operational wit
   let calls = 0
   page.on('request', req => { if (req.url().endsWith('/api/jev/decision')) calls += 1 })
   await page.goto(training)
+  await page.getByTestId('details-toggle').click()
   const panel = page.getByTestId('adaptive-decision')
   await expect(panel).toHaveAttribute('data-source', 'local')
   await expect(panel).toContainText('本地自适应 · 离线')
@@ -35,6 +36,7 @@ test('offline local policy keeps training, corrections and pause operational wit
 test('four strategies use the actual local engine and clearly distinguish constructed comparison from live training', async ({ page }) => {
   test.setTimeout(45000)
   await page.goto(`${training}&adaptiveDemo=1`)
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 15000 })
   const selector = page.getByLabel('策略对比（人工构造情境）')
   const panel = page.getByTestId('adaptive-decision')
@@ -68,6 +70,7 @@ test('four strategies use the actual local engine and clearly distinguish constr
 
 test('live state explanations use local scores, and pose loss immediately preserves the original feedback', async ({ page }) => {
   await page.goto(training)
+  await page.getByTestId('details-toggle').click()
   const panel = page.getByTestId('adaptive-decision')
   await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 15000 })
   await panel.getByText('查看决策依据与策略分').click()
@@ -101,6 +104,7 @@ test('preparing and restored tracking stay usable with no transport', async ({ p
   await expect(page.getByTestId('adaptive-decision')).toHaveAttribute('data-strategy', 'CONTINUE_STANDARD')
   await expect(page.getByTestId('decision-reason')).toContainText('未在有效训练')
   await page.goto(training)
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 15000 })
   await page.evaluate(() => { (window as typeof window & { __forceNoPose?: boolean }).__forceNoPose = true })
   await expect(page.getByTestId('decision-reason')).toContainText(/不可靠|未在有效训练/)
@@ -112,6 +116,7 @@ test('legacy model demo query cannot enable a model or issue any API request', a
   const requests: string[] = []
   page.on('request', req => { if (new URL(req.url()).pathname.startsWith('/api/')) requests.push(req.url()) })
   await page.goto(`${training}&jevDemo=1`)
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByLabel('策略对比（人工构造情境）')).toBeVisible()
   await expect(page.getByTestId('adaptive-decision')).not.toContainText('Jev')
   expect(requests).toEqual([])

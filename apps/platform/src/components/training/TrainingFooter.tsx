@@ -31,12 +31,11 @@ export function TrainingFooter({ repCount, targetReps, targetType = 'reps', exer
   return (
     <section className="imm-rail" aria-label="训练控制" data-testid="training-footer">
       <div className="min-w-0">
-        <p className="text-xs text-slate-400">{freeTraining ? '自由训练 · 单个动作' : `完整训练 · ${exerciseNames.length} 项`} · <span className="tabular-nums">整体 {progress}%</span></p>
-        <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm font-bold text-white">
-          <SkipForward size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
-          <span className="truncate">{freeTraining ? `${currentName} · 达到目标后自动保存` : nextName ? `下一项 · ${nextName}` : '最后一项 · 完成后可结束并保存'}</span>
+        <p className="imm-rail-next flex min-w-0 items-center gap-2 text-base font-bold text-white">
+          <SkipForward size={20} className="shrink-0 text-slate-400" aria-hidden="true" />
+          <span className="truncate">{freeTraining ? currentName : nextName ? `下一项 · ${nextName}` : '最后一项'}</span>
         </p>
-        <p className="mt-0.5 text-xs tabular-nums text-slate-400">当前 {currentName} · 完成 {repCount} / {targetReps} {unit}</p>
+        <p className="imm-rail-note mt-1 text-sm tabular-nums text-slate-400">{freeTraining ? '达到目标后自动保存' : `整体 ${progress}%`}</p>
       </div>
       <div className="min-w-0">
         {freeTraining ? (
@@ -44,7 +43,7 @@ export function TrainingFooter({ repCount, targetReps, targetType = 'reps', exer
             <div className="h-full rounded-md bg-sky-300" style={{ width: `${exerciseProgress * 100}%` }} />
           </div>
         ) : (
-          <ol className="flex min-w-0 gap-1.5" aria-label="训练项目" data-testid="training-steps">
+          <ol className="imm-rail-steps flex min-w-0 gap-1.5" aria-label="训练项目" data-testid="training-steps">
             {exerciseNames.map((label, index) => {
               const complete = index < exerciseIndex
               const active = index === exerciseIndex

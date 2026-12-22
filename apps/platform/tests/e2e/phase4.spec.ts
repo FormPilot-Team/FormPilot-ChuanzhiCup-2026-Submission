@@ -41,6 +41,7 @@ test('Knee Raise runtime keeps the frozen Static Coach identity visible', async 
   await expect(debugValue(page, 'Pose confidence')).not.toHaveText('0.00', { timeout: 30_000 })
   await expect(debugValue(page, 'coachState')).not.toHaveText('')
   await expect(page.getByTestId('coach-identity').locator('img')).toHaveAttribute('src', '/assets/overhead-raise-demo-start.png')
+  await page.getByTestId('details-toggle').click()
   await page.getByTestId('ai-coach-dock').screenshot({ path: 'test-results/regression-screenshots/phase4/knee-raise-static-coach.png' })
 })
 

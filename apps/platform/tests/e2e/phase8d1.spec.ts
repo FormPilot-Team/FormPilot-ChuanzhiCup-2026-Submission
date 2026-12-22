@@ -59,6 +59,7 @@ test('ACTIVE hides the overlay while pose and scoring data continue updating', a
   await expect(value('Pose confidence')).not.toHaveText('0.00', { timeout: 15_000 })
   await expect(value('Phase trace')).toContainText('DESCENDING', { timeout: 15_000 })
   await expect(value('Rep count')).not.toHaveText('0', { timeout: 20_000 })
+  await page.getByTestId('details-toggle').click()
   await expect(page.getByRole('heading', { name: '详细指标' })).toBeVisible()
 })
 
