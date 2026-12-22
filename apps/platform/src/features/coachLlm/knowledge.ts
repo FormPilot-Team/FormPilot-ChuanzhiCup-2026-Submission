@@ -1,5 +1,7 @@
 import { exerciseRegistry } from '../exercises/registry'
 import type { ExerciseId } from '../exercises/types'
+import { ISLAND_HOW_TO_PLAY } from '../island/howToPlay'
+import { ISLAND_GAMES } from '../island/session'
 import { ROUTINE_PROGRAMS } from '../routines/programs'
 import { chapterDisplayName, formatClock } from '../routines/scope'
 import type { RoutineId } from '../routines/types'
@@ -14,11 +16,12 @@ import type { EvaluationCriterion, ScoringSource, SourceVerification } from '../
  *   correction cue, what the camera can and cannot check, and limitations;
  * - the scoring source registry itself (title, publisher, verification status, what it is used for);
  * - course chapters (cue and length) and warm-up exercise guidance;
+ * - how each island game is played, condensed from the game's own instructions;
  * - the product's safety rules, and a few everyday exercise-safety entries paraphrased from two public health pages.
  * Nothing is scraped, invented or written by a model. Sources still PENDING verification are labelled as such.
  */
 
-export type KnowledgeTopic = RoutineId | 'warmup' | 'general'
+export type KnowledgeTopic = RoutineId | 'warmup' | 'games' | 'general'
 
 export interface KnowledgeCitation {
   /** Registered source id, or a FormPilot-internal source key. */
@@ -31,9 +34,9 @@ export interface KnowledgeCitation {
 
 export interface KnowledgeChunk {
   id: string
-  kind: 'criterion' | 'chapter' | 'routine' | 'exercise' | 'source' | 'safety'
+  kind: 'criterion' | 'chapter' | 'routine' | 'exercise' | 'game' | 'source' | 'safety'
   topic: KnowledgeTopic
-  /** Chapter id (routines) or exercise id (warm-up); null for general chunks. */
+  /** Chapter id (routines), exercise id (warm-up) or game id (island); null for general chunks. */
   subject: string | null
   title: string
   text: string
@@ -53,6 +56,7 @@ export const VERIFICATION_LABEL: Readonly<Record<KnowledgeCitation['verification
 const RULE_CITATIONS = {
   course: { sourceId: 'formpilot-course-catalogue', label: 'FormPilot 课程目录（章节时间与要领据标准示范视频字幕整理）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
   warmup: { sourceId: 'formpilot-warmup-rules', label: 'FormPilot 热身动作识别规则（exercise-rules-v1.0）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
+  games: { sourceId: 'formpilot-island-guide', label: 'FormPilot 海岛游戏说明（按各游戏自带的操作说明整理）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
   safety: { sourceId: 'formpilot-safety', label: 'FormPilot 训练安全提示', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
   scoring: { sourceId: 'formpilot-scoring-v2', label: 'FormPilot 评分说明（scoring-v2.1，阈值为工程标定，非官方数值）', organization: 'FormPilot', verification: 'FORMPILOT_RULE', url: null },
 } as const satisfies Record<string, KnowledgeCitation>
@@ -216,9 +220,31 @@ function guideChunks(): KnowledgeChunk[] {
   return GUIDE_TEXTS.map((item) => ({ id: item.id, kind: 'safety', topic: 'general', subject: null, title: item.title, text: item.text, keywords: item.keywords, citations: item.citations }))
 }
 
+function gameChunks(): KnowledgeChunk[] {
+  const titles = (pick: (guide: (typeof ISLAND_HOW_TO_PLAY)[string]) => boolean) => ISLAND_GAMES.filter((game) => pick(ISLAND_HOW_TO_PLAY[game.id])).map((game) => game.title).join('、')
+  const overview: KnowledgeChunk = {
+    id: 'game:overview', kind: 'game', topic: 'games', subject: null, title: '体感游戏 · 岛上有哪些',
+    text: [
+      `有哪些：${titles(() => true)}。`, `可以坐着玩：${titles((guide) => !!guide.seated)}。`, `主要动手：${titles((guide) => guide.uses === 'hands')}。`,
+      `会动到腿：${titles((guide) => guide.uses === 'legs')}。`, '在哪里：打开游戏中心，点海岛上的地点就能玩。',
+    ].join('\n'),
+    keywords: ['体感游戏', '有哪些游戏', '有什么游戏', '海岛', '坐着玩', '活动腿'],
+    citations: [RULE_CITATIONS.games],
+  }
+  return [overview, ...ISLAND_GAMES.map((game): KnowledgeChunk => {
+    const guide = ISLAND_HOW_TO_PLAY[game.id]
+    return {
+      id: `game:${game.id}`, kind: 'game', topic: 'games', subject: game.id, title: `体感游戏 · ${game.title}`,
+      text: [`玩法：${guide.play}`, `活动到：${guide.body}。`, ...(guide.advice ? [`FormPilot 建议：${guide.advice}`] : []), `在哪里：游戏中心，海岛上的“${game.place}”。`].join('\n'),
+      keywords: [game.title, ...(guide.names ?? []), game.place, '体感游戏', '怎么玩', '玩法'],
+      citations: [RULE_CITATIONS.games],
+    }
+  })]
+}
+
 let cached: ReadonlyArray<KnowledgeChunk> | null = null
 
 export function buildKnowledgeBase(): ReadonlyArray<KnowledgeChunk> {
-  if (!cached) cached = Object.freeze([...CRITERIA.map(criterionChunk), ...routineChunks(), ...exerciseChunks(), ...sourceChunks(), ...safetyChunks(), ...guideChunks()])
+  if (!cached) cached = Object.freeze([...CRITERIA.map(criterionChunk), ...routineChunks(), ...exerciseChunks(), ...gameChunks(), ...sourceChunks(), ...safetyChunks(), ...guideChunks()])
   return cached
 }

@@ -1,7 +1,8 @@
+import { ISLAND_GAMES } from '../../island/session'
 import { ruleFallbackText } from '../agent'
 import { classifyQuestion, riskAnswer, validateAnswer, WRITE_ANSWER, type AnswerValidation } from '../guard'
 import { buildKnowledgeBase, type KnowledgeChunk } from '../knowledge'
-import { retrieveKnowledge } from '../retrieval'
+import { linkEntities, retrieveKnowledge } from '../retrieval'
 import { citationSource, type ToolExecution } from '../tools'
 import type { CoachFlowRequest, FlowBranch } from './protocol'
 import { buildSchedule, DEFAULT_MINUTES, minutesAvailable, programItems, programOverview, recommendedItems, scheduleText, TIRED_MINUTES, wantedProgram, type Schedule } from './schedule'
@@ -14,6 +15,8 @@ import { spokenQuery } from './spokenQuery'
 export interface FlowContext {
   knowledge: Array<{ ref: string; chunk: KnowledgeChunk }>
   schedule: Schedule | null
+  /** The user asked for a game: the answer names one instead of a timed plan. */
+  game: boolean
   /** Overview of a routine the user picked themselves, when the recommendation does not contain it. */
   named: string | null
   /** All facts as text: every number in an answer must come from here or from the question. */
@@ -49,14 +52,32 @@ const GUIDES: ReadonlyArray<readonly [RegExp, string]> = [
 const NO_STANDARDS = new Set(['guide:knee', 'guide:claims'])
 const FIRST_TIME = /第一次|没练过|新手|刚开始|零基础|学不会|学不懂|入门/u
 
+/** 「推荐一个游戏」 wants a game, not a timed plan of movements; 「先练八段锦再玩游戏」 still wants the plan. */
+function wantsGame(question: string): boolean {
+  return /游戏|玩(一?会儿?|点|什么|啥|哪)/u.test(question) && !/不(想|要|爱|喜欢)[^，。？！]{0,3}(玩|游戏)|先练|再练|功法|太极|八段锦|五禽|易筋|热身/u.test(question)
+}
+
+/** Games of today's recommendation, in its order. Without a profile: what the island has. */
+function gamesFor(slate: SlateContent, recommendation: CoachFlowRequest['recommendation']): KnowledgeChunk[] {
+  const base = buildKnowledgeBase()
+  if (!recommendation) return base.filter((chunk) => chunk.id === 'game:overview')
+  if (slate.status !== 'ready') return []
+  return (slate.items ?? []).flatMap((item) => (item.kind === '体感游戏' ? base.find((chunk) => chunk.kind === 'game' && chunk.subject && linkEntities(item.title).subjects.has(chunk.subject)) ?? [] : []))
+}
+
 /** Situation entries first, then the best matches of the movement standards. */
-function search(question: string, planning: boolean): FlowContext['knowledge'] {
+function search(question: string, planning: boolean, games: KnowledgeChunk[]): FlowContext['knowledge'] {
   const base = buildKnowledgeBase()
   const guides = GUIDES.filter(([pattern]) => pattern.test(question)).slice(0, 2).flatMap(([, id]) => base.find((chunk) => chunk.id === id) ?? [])
   const spoken = spokenQuery(question)
-  const hits = planning || guides.some((chunk) => NO_STANDARDS.has(chunk.id)) ? [] : retrieveKnowledge(spoken.query, { topK: 6 }).hits.map((hit) => hit.chunk).filter((chunk) => !guides.includes(chunk) && !chunk.id.startsWith('guide:'))
+  const hits = planning ? games : retrieveKnowledge(spoken.query, { topK: 6 }).hits.map((hit) => hit.chunk).filter((chunk) => !guides.includes(chunk) && !chunk.id.startsWith('guide:'))
   // A question about an everyday situation alone needs no movement standards.
-  const picked = [...guides, ...(guides.length && !spoken.programmes.some((name) => name !== '热身') ? [] : hits)].slice(0, guides.length ? 4 : 6)
+  const programme = spoken.programmes.some((name) => name !== '热身')
+  const situation = guides.some((chunk) => NO_STANDARDS.has(chunk.id)) || (guides.length > 0 && !programme)
+  // A named game is answered from its own entry only, also next to a situation (「膝盖不好能玩节奏同行吗」).
+  const { subjects } = linkEntities(question)
+  const named = programme ? [] : hits.filter((chunk) => chunk.kind === 'game' && chunk.subject && subjects.has(chunk.subject))
+  const picked = [...guides, ...(planning ? hits : named.length || situation ? named : hits)].slice(0, guides.length ? 4 : 6)
   return picked.map((chunk, index) => ({ ref: `K${index + 1}`, chunk }))
 }
 
@@ -73,9 +94,10 @@ export function knowledgeText(items: FlowContext['knowledge']): string {
 export function flowContext(request: Pick<CoachFlowRequest, 'question' | 'history' | 'recommendation' | 'records'>, branch: FlowBranch, citations?: ReadonlyArray<{ ref: string; chunkId: string }>): FlowContext {
   const question = questionInContext(request.question, request.history)
   const planning = branch === 'plan'
-  const knowledge = citations ? chunksByRef(citations) : branch === 'knowledge' || planning ? search(question, planning) : []
   const slate = slateOf(request.recommendation?.content)
-  const ready = planning && slate.status === 'ready'
+  const games = planning && wantsGame(request.question) ? gamesFor(slate, request.recommendation) : []
+  const knowledge = citations ? chunksByRef(citations) : branch === 'knowledge' || planning ? search(question, planning, games) : []
+  const ready = planning && slate.status === 'ready' && !games.length
   let schedule: Schedule | null = null
   let named: string | null = null
   if (ready) {
@@ -95,7 +117,7 @@ export function flowContext(request: Pick<CoachFlowRequest, 'question' | 'histor
     ...(request.records ?? []).map((item) => item.content), recordFacts(request.records),
     knowledgeText(knowledge), schedule ? scheduleText(schedule) : '', named ?? '',
   ].filter(Boolean).join('\n')
-  return { knowledge, schedule, named, facts, usesRecommendation: planning && request.recommendation?.ok === true, usesRecords: branch === 'record' && !!request.records?.length }
+  return { knowledge, schedule, game: games.length > 0, named, facts, usesRecommendation: planning && request.recommendation?.ok === true, usesRecords: branch === 'record' && !!request.records?.length }
 }
 
 const DIAGNOSE = /(是不是|是否|会不会是|是什么|得了)[^，。？！]{0,10}(突出|病|炎|损伤|撕裂|骨折)|(开|吃)(点|些|什么|哪种)[^，。？！]{0,3}药/u
@@ -187,9 +209,14 @@ export function planAnswer(lead: string, context: FlowContext): string {
   return `${planLead(lead, schedule)}\n\n${schedule.heading}\n${schedule.lines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n合计约 ${schedule.total} 分钟。`
 }
 
+/** The small model splits unusual names: 「万物归的匣」 is 万物归匣. */
+const SPLIT_TITLES = ISLAND_GAMES.map(({ title }) => [new RegExp([...title].join('的?'), 'gu'), title] as const)
+
 /** Small slips that are not worth a rewrite: 「[ K1 ]」, 「[无编号]」, a space before punctuation. */
 export function tidyAnswer(text: string): string {
-  return text.replace(/[[【]\s*(K\d{1,2})\s*[\]】]/gu, '[$1]').replace(/[[【][^\]】]{0,6}(编号|无)[^\]】]{0,4}[\]】]/gu, '').replace(/[ \t]+([，。；！？])/gu, '$1').replace(/[ \t]+$/gmu, '').replace(/\n{3,}/gu, '\n\n').trim()
+  const tidy = SPLIT_TITLES.reduce((value, [split, title]) => value.replace(split, title), text).replace(/[[【]\s*(K\d{1,2})\s*[\]】]/gu, '[$1]').replace(/[[【][^\]】]{0,6}(编号|无)[^\]】]{0,4}[\]】]/gu, '').replace(/[ \t]+([，。；！？])/gu, '$1').replace(/[ \t]+$/gmu, '').replace(/\n{3,}/gu, '\n\n').trim()
+  // 「这一点我没有可靠依据」 on a last line of its own, after an answer with sources, points at nothing.
+  return tidy.replace(/\n+这一?点，?我?(暂时)?没有可靠依据[。.]?$/u, (line, _word, at: number) => (/\[K\d/u.test(tidy.slice(0, at)) ? '' : line))
 }
 
 /** The answer check, run by the service and again by the page: medical wording, grounded numbers, citations, plan total. */
@@ -215,12 +242,18 @@ export function flowRuleAnswer(request: Pick<CoachFlowRequest, 'question' | 'rec
   const execution = (name: ToolExecution['call']['name'], item: { ok: boolean; summary: string; content: string }): ToolExecution => ({ call: { name, arguments: {} }, ok: item.ok, summary: item.summary, content: item.content, errorCode: null, citations: [], evidence: [], elapsedMs: 0 })
   if (request.records?.length) lines.push(directRecordAnswer(request.records, request.question)?.answer ?? recordFacts(request.records))
   if (branch === 'plan') {
-    if (!request.recommendation) lines.push('还没有你的训练画像。先在左侧“画像”里选好目标、困难和部位并确认，我就能按你的情况排练习。')
+    if (context.game) lines.push(request.recommendation ? '今天可以玩这个：' : '还没有你的训练画像，先看看岛上有什么。选好并确认画像以后，我按你的情况推荐。')
+    else if (!request.recommendation) lines.push('还没有你的训练画像。先在左侧“画像”里选好目标、困难和部位并确认，我就能按你的情况排练习。')
     else if (context.schedule) lines.push(planAnswer('动作放慢，不舒服就停。', context))
     else lines.push(ruleFallbackText([execution('recommend_training', request.recommendation)], request.question))
   }
-  for (const { ref, chunk } of context.knowledge.slice(0, branch === 'plan' ? 1 : 3)) {
-    const first = chunk.text.split('\n').slice(0, chunk.id.startsWith('guide:') ? 2 : 1).join('').replace(/^[^：]{2,5}：/u, '')
+  const [top] = context.game ? context.knowledge.filter(({ chunk }) => chunk.kind === 'game') : context.knowledge
+  // About a game: its own entry in full, without the runners-up.
+  const game = top?.chunk.kind === 'game'
+  if (game) lines.push(`${top.chunk.title.replace(/^体感游戏 · /u, '')} [${top.ref}]`, ...top.chunk.text.split('\n').map((line) => `· ${line}`))
+  for (const { ref, chunk } of game ? context.knowledge.filter(({ chunk }) => chunk.id.startsWith('guide:')) : context.knowledge.slice(0, branch === 'plan' ? 1 : 3)) {
+    const text = chunk.text.split('\n')
+    const first = (chunk.kind === 'game' ? text.filter((line, index) => index === 0 || line.startsWith('FormPilot 建议')) : text.slice(0, chunk.id.startsWith('guide:') ? 2 : 1)).join('').replace(/^[^：]{2,5}：/u, '')
     lines.push(`${branch === 'plan' ? '' : '· '}${chunk.title.replace(/^训练常识 · /u, '')}：${first} [${ref}]`)
   }
   if (!lines.length) lines.push(branch === 'knowledge' ? '知识库里没有和这个问题足够相关的资料，我不能乱猜。可以换个说法，或问具体的动作名称。' : '我是 FormPilot 的训练教练，可以帮你排今天的练习、讲动作要领，或看你最近练得怎么样。')

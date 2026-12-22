@@ -1,9 +1,10 @@
 import { resolveCoachDecisionRuntime } from '../../../app/coachDecisionConfig'
-import { actionsFromProvenance } from '../actions'
+import { actionsForGames, actionsFromProvenance } from '../actions'
 import type { AgentAnswer, AgentProviderInfo, AgentRunEvent, AgentToolTrace } from '../agent'
 import { classifyQuestion, MEDICAL_NOTICE } from '../guard'
 import type { AgentToolName } from '../protocol'
 import { buildRecommendationEnvelope, type DecisionRuntime } from '../recommendationEnvelope'
+import { linkEntities } from '../retrieval'
 import { citationSource, executeAgentTool, toolLabel, type AgentToolContext, type ToolExecution } from '../tools'
 import { cloudDecisionInput } from '../turnInputs'
 import { checkFlowAnswer, flowContext, flowRuleAnswer, flowSafetyAnswer, questionInContext } from './context'
@@ -120,7 +121,8 @@ export async function runCoachFlowTurn(rawQuestion: string, options: CoachFlowTu
   const shared = {
     notice: flags.includes('medical') ? MEDICAL_NOTICE : null, citations, tools,
     evidence: [...executions.flatMap((item) => item.evidence), ...(planned ? envelope.evidence : [])],
-    actions: planned ? actionsFromProvenance(envelope.provenance) : [],
+    actions: context.game ? actionsForGames(context.knowledge, new Set(context.knowledge.flatMap(({ chunk }) => chunk.subject ?? [])))
+      : planned ? actionsFromProvenance(envelope.provenance) : branch === 'knowledge' ? actionsForGames(context.knowledge, linkEntities(question).subjects) : [],
   }
   const provider = (kind: 'flow' | 'flow_rules'): AgentProviderInfo => ({
     kind, label: reply?.model?.label ?? '本机规则与知识库', runtime: null, error, toolOrigins: {}, provenance: planned ? { ...envelope.provenance } : null,

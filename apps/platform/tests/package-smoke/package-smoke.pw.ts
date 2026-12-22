@@ -69,12 +69,16 @@ test('six boards, training center, workshop and history open from the package', 
   results.pages = opened
 })
 
-test('AI Coach without a local model: free-text says so and is disabled; fixed questions and the decision model still work', async ({ page }) => {
+test('AI Coach without a model service: a free question is still answered, by rules and the knowledge base, and says so', async ({ page }) => {
   await page.goto('/coach?view=questions')
   const status = page.getByTestId('coach-agent-status')
-  await expect(status).toHaveAttribute('data-status', 'bridge_unavailable', { timeout: 20_000 })
-  await expect(status).toContainText('本地 AI 模型未连接')
-  await expect(page.getByTestId('coach-agent-input')).toBeDisabled()
-  results.coachWithoutModel = { status: await status.getAttribute('data-status'), text: await status.textContent() }
+  await expect(status).toHaveAttribute('data-status', 'rules', { timeout: 20_000 })
+  await page.getByTestId('coach-agent-input').fill('八段锦第一下托天，手举起来的时候是不是得憋住气才有劲？')
+  await page.getByTestId('coach-agent-send').click()
+  const answer = page.getByTestId('coach-agent-answer').last()
+  await expect(answer).toHaveAttribute('data-source', 'rules_fallback', { timeout: 20_000 })
+  await expect(answer.getByTestId('coach-agent-text')).toContainText('任何动作都不憋气')
+  await expect(page.getByTestId('coach-agent-source')).toHaveText('规则与知识库回答')
+  results.coachWithoutModel = { status: await status.getAttribute('data-status'), text: await status.textContent(), answer: await answer.getByTestId('coach-agent-text').textContent() }
   await page.screenshot({ path: join(OUT, 'coach-no-model.png') })
 })

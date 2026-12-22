@@ -1,6 +1,7 @@
 import { GAMES_PATH } from '../../app/routes'
 import { COACH_KNOWLEDGE } from '../coachAgent/recommendation/catalogue'
-import { findWebGame } from '../web/games'
+import { islandGame } from '../island/session'
+import type { KnowledgeChunk } from './knowledge'
 import type { DecisionProvenance } from './recommendationEnvelope'
 
 /**
@@ -40,12 +41,20 @@ export function parseCoachActions(value: unknown): CoachAction[] {
 export function coachActionLink(action: CoachAction): CoachActionLink | null {
   const base = { kind: action.kind, entryId: action.entryId }
   if (action.kind === 'game') {
-    const game = findWebGame(action.entryId)
-    return game ? { ...base, href: GAMES_PATH, title: game.title, label: '去玩体感游戏' } : null
+    const game = islandGame(action.entryId)
+    return game ? { ...base, href: `${GAMES_PATH}?game=${game.id}`, title: game.title, label: '去玩' } : null
   }
   const entry = COACH_KNOWLEDGE.find((item) => item.kind === action.kind && item.id === action.entryId)
   if (!entry?.href) return null
   return { ...base, href: entry.href, title: entry.title, label: action.kind === 'chapter' ? '开始练这一式' : '查看这套功法' }
+}
+
+/** An answer about a game links to it: the games named in the question, otherwise the one the answer is about. */
+export function actionsForGames(knowledge: ReadonlyArray<{ chunk: KnowledgeChunk }>, named: ReadonlySet<string>): CoachAction[] {
+  const games = knowledge.flatMap(({ chunk }) => (chunk.kind === 'game' && chunk.subject ? [chunk.subject] : []))
+  const chosen = games.filter((id) => named.has(id))
+  const top = knowledge[0]?.chunk
+  return parseCoachActions((chosen.length ? chosen : top?.kind === 'game' && top.subject ? [top.subject] : []).map((entryId) => ({ kind: 'game', entryId })))
 }
 
 /** Actions of a recommendation computed on this device: its first navigable slate entries, in slate order. */

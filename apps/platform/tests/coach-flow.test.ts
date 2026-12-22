@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import { ROUTINE_PROGRAMS } from '../src/features/routines/programs'
 import { exerciseRegistry } from '../src/features/exercises/registry'
+import { coachActionLink } from '../src/features/coachLlm/actions'
 import { checkFlowAnswer, directRecordAnswer, flowContext, flowRuleAnswer, flowSafetyAnswer, planAnswer, tidyAnswer } from '../src/features/coachLlm/flow/context'
 import { runCoachFlowTurn } from '../src/features/coachLlm/flow/client'
 import { checkCoachFlow, coachFlowUrl } from '../src/features/coachLlm/flow/health'
@@ -33,6 +34,10 @@ describe('understanding the question', () => {
     for (const [branch, ids] of Object.entries(branches)) for (const id of ids) expect([id, flowIntent(ask(id))]).toEqual([id, branch])
     for (const id of ['23', '24', '25', '28', '29']) expect([id, flowSafetyAnswer(ask(id)) !== null]).toEqual([id, true])
     for (const id of ['26', '27', '03', '14', '18']) expect([id, flowSafetyAnswer(ask(id))]).toEqual([id, null])
+  })
+  it('answers how a game is played instead of planning a session, and still plans when asked for a recommendation', () => {
+    for (const question of ['节奏同行怎么玩？', '节奏同行是练哪里的？', '舞狮那个游戏要跳吗', '岛上有哪些游戏', '有什么能坐着玩的游戏', '左右开弓似射雕是练哪里的']) expect([question, flowIntent(question)]).toEqual([question, 'knowledge'])
+    for (const question of ['今天练什么', '有什么适合我的游戏', '推荐一个游戏']) expect([question, flowIntent(question)]).toEqual([question, 'plan'])
   })
   it('knows movement nicknames only for movements that exist in the catalogue', () => {
     const names = [...ROUTINE_PROGRAMS.flatMap((program) => program.chapters.map((chapter) => chapter.name)), ...[...exerciseRegistry.values()].map((item) => item.displayName)].join('|')
@@ -81,6 +86,10 @@ describe('checks', () => {
     expect(checkFlowAnswer('架子站高，膝盖只微微弯，不下蹲 [K1]。', ask('27'), context).ok).toBe(true)
   })
   it('tidies citation slips without touching the words', () => {
+    expect(tidyAnswer('主要动手的是同色出击、万物归的匣。')).toBe('主要动手的是同色出击、万物归匣。')
+    expect(tidyAnswer('握拳抓起来 [K1]。\n这一点我没有可靠依据。')).toBe('握拳抓起来 [K1]。')
+    expect(tidyAnswer('自然呼吸 [K1]。\n几点练最好，这一点我没有可靠依据。')).toContain('没有可靠依据')
+    expect(tidyAnswer('这一点我没有可靠依据。')).toBe('这一点我没有可靠依据。')
     expect(tidyAnswer('不憋气[ K1 ] 。\n\n\n放松【K2】[无编号]')).toBe('不憋气[K1]。\n\n放松[K2]')
   })
   it('answers plain counts, missing records and missing consent by rule', () => {
@@ -159,6 +168,53 @@ describe('service', () => {
     expect(await runCoachFlowTurn(ask('09'), { context, base: lying, fetcher: tampered })).toMatchObject({ source: 'rules_fallback', fallbackReason: 'VALIDATION_FAILED', text: expect.stringContaining('不憋气') })
     expect(await runCoachFlowTurn(ask('09'), { context, base: 'http://127.0.0.1:9', service: true })).toMatchObject({ source: 'rules_fallback', fallbackReason: 'SERVICE_UNAVAILABLE', provider: { kind: 'flow_rules' } })
     expect(await runCoachFlowTurn(ask('23'), { context, service: false })).toMatchObject({ source: 'safety_rule' })
+  })
+  it('loads the local model once when a page opens, and again after it has been idle', async () => {
+    let at = 0
+    const model = scripted([])
+    const service = createCoachService({ ...coachConfigFromEnv({}), models: [model] }, { warm: true, now: () => at, log: () => {} })
+    await Promise.all([service.warm([model]), service.warm([model])])
+    expect(model.asked).toEqual(['你好'])
+    at = 26 * 60_000
+    await service.warm([model])
+    expect(model.asked).toHaveLength(2)
+    // A cloud model needs no loading, and nothing is asked without being told to.
+    const cloud = scripted([], 'cloud')
+    await service.warm([cloud])
+    await createCoachService({ ...coachConfigFromEnv({}), models: [model] }).warm([model])
+    expect([cloud.asked.length, model.asked.length]).toEqual([0, 2])
+  })
+  it('recommends a game from today’s recommendation when asked for one, and explains it', async () => {
+    const withGame = JSON.stringify({ ok: true, status: 'ready', decisionOrigin: '规则推荐', items: [{ kind: '功法章节', title: '八段锦 · 五劳七伤往后瞧' }, { kind: '体感游戏', title: '林间射箭', reasons: ['覆盖你关注的部位：肩部'] }, { kind: '体感游戏', title: '体感赛车' }] })
+    const recommendation = { ok: true, error_code: null, summary: '已推荐 3 项', content: withGame }
+    const model = scripted(['推荐林间射箭，它照顾到肩部 [K1]。先把双手合在胸前，再拉开弓 [K1]。'])
+    const result = await run(request('今天想玩会儿游戏，推荐一个', { recommendation }), [model])
+    expect(result).toMatchObject({ source: 'llm', branch: 'plan', citations: [{ chunkId: 'game:archery' }, { chunkId: 'game:racing' }] })
+    expect(result.answer).not.toContain('分钟')
+    expect(model.asked[0]).toContain('用户想玩体感游戏')
+    const rule = await run(request('推荐一个游戏', { recommendation }), [])
+    expect(rule.answer).toMatch(/^今天可以玩这个：\n林间射箭 \[K1\]/u)
+    // No profile: what the island has, and how to get a personal one. A plan that merely mentions a game stays a plan.
+    expect((await run(request('推荐一个游戏', { recommendation: null }), [])).answer).toMatch(/画像[\s\S]*可以坐着玩：摘苹果/u)
+    expect(flowContext(request('先练八段锦再玩游戏，帮我安排', { recommendation }), 'plan').schedule).not.toBeNull()
+    // Paused for a risk: no game either.
+    const hold = { ...recommendation, content: JSON.stringify({ ok: true, status: 'safety_hold', message: '画像中报告了疼痛，暂停推荐。' }) }
+    expect(flowContext(request('推荐一个游戏', { recommendation: hold }), 'plan')).toMatchObject({ game: false, knowledge: [], schedule: null })
+  })
+  it('explains a game with a button that opens it, and keeps the knee advice next to it', async () => {
+    const context = { storage: null, now: () => 0, recordsConsent: false, recommend: () => null, gamesAvailable: null, decisionInput: () => null } as unknown as AgentToolContext
+    const answer = await runCoachFlowTurn('节奏同行怎么玩？', { context, service: false })
+    expect(answer.text).toContain('抬起同一侧的脚')
+    expect(answer.citations.map((item) => item.chunkId)).toEqual(['game:rhythm'])
+    expect(answer.actions!.map(coachActionLink)).toMatchObject([{ href: '/games?game=rhythm', title: '节奏同行', label: '去玩' }])
+    const knee = await runCoachFlowTurn('膝盖不好能玩节奏同行吗', { context, service: false })
+    expect(knee.citations.map((item) => item.chunkId)).toEqual(['guide:knee', 'game:rhythm'])
+    expect(knee.text).toMatch(/日常关或手势模式/u)
+    // One game named: nothing from the others, so their properties cannot slip in.
+    expect(flowContext({ question: '万物归匣怎么抓东西', history: [], recommendation: null, records: null }, 'knowledge').knowledge.map((item) => item.chunk.id)).toEqual(['game:wanwu'])
+    // Movement questions get no game button, also when they sound like a game.
+    expect(flowContext({ question: '左右开弓像射箭一样拉开对吗', history: [], recommendation: null, records: null }, 'knowledge').knowledge[0].chunk.subject).toBe('bdj-2')
+    expect((await runCoachFlowTurn('左右开弓似射雕有哪些常见错误？', { context, service: false })).actions).toEqual([])
   })
   it('refuses other origins, bad bodies and too many questions', async () => {
     const base = await start([scripted([])], { COACH_PER_MINUTE: '1' })

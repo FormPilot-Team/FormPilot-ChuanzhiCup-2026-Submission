@@ -1,10 +1,12 @@
 import { exerciseRegistry } from '../exercises/registry'
+import { ISLAND_HOW_TO_PLAY } from '../island/howToPlay'
+import { ISLAND_GAMES } from '../island/session'
 import { ROUTINE_PROGRAMS } from '../routines/programs'
 import { buildKnowledgeBase, type KnowledgeChunk, type KnowledgeTopic } from './knowledge'
 
 /**
  * Lexical retrieval for the FormPilot knowledge base: BM25 over Chinese unigrams + bigrams (and latin words), with
- * title/keyword field weights and entity linking for routine, chapter and exercise names. The corpus is a few hundred
+ * title/keyword field weights and entity linking for routine, chapter, exercise and game names. The corpus is a few hundred
  * short chunks, so an in-memory inverted index answers in well under a millisecond and needs no vector database,
  * embedding model or network. Retrieval says "insufficient" instead of returning weak matches.
  */
@@ -53,6 +55,7 @@ function entities(): Entity[] {
     }
   }
   for (const definition of exerciseRegistry.values()) list.push({ kind: 'subject', value: definition.id, topic: 'warmup', names: [definition.displayName] })
+  for (const game of ISLAND_GAMES) list.push({ kind: 'subject', value: game.id, topic: 'games', names: [game.title, ...(ISLAND_HOW_TO_PLAY[game.id].names ?? [])] })
   list.push({ kind: 'topic', value: 'warmup', topic: 'warmup', names: ['热身'] })
   return list
 }

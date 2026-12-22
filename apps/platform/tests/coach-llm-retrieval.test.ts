@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildKnowledgeBase } from '../src/features/coachLlm/knowledge'
+import { ISLAND_HOW_TO_PLAY } from '../src/features/island/howToPlay'
+import { ISLAND_GAMES } from '../src/features/island/session'
 import { knowledgeChunkCount, linkEntities, normalizeQuery, retrieveKnowledge, tokenize } from '../src/features/coachLlm/retrieval'
 
 describe('FormPilot knowledge base (V1.2 RAG)', () => {
@@ -42,6 +44,20 @@ describe('FormPilot knowledge base (V1.2 RAG)', () => {
   it('finds safety guidance for medical questions', () => {
     const result = retrieveKnowledge('练八段锦能治好腰椎间盘突出吗')
     expect(result.hits.some((hit) => hit.chunk.id === 'safety:not-medical')).toBe(true)
+  })
+
+  it('explains every game on the island, and finds it by its everyday name', () => {
+    expect(Object.keys(ISLAND_HOW_TO_PLAY).sort()).toEqual(ISLAND_GAMES.map((game) => game.id).sort())
+    const base = buildKnowledgeBase()
+    for (const game of ISLAND_GAMES) {
+      const entry = base.find((chunk) => chunk.id === `game:${game.id}`)!
+      expect(entry.text, game.id).toContain(game.place)
+      expect(entry.text, game.id).not.toMatch(/治|疗效|康复|改善|缓解/u)
+      expect(base.find((chunk) => chunk.id === 'game:overview')!.text).toContain(game.title)
+      for (const name of [game.title, ...(ISLAND_HOW_TO_PLAY[game.id].names ?? [])]) {
+        expect(retrieveKnowledge(`${name}怎么玩`).hits[0].chunk.id, name).toBe(`game:${game.id}`)
+      }
+    }
   })
 
   it('has a stable corpus size', () => {

@@ -23,7 +23,10 @@ function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
-export function createCoachService(config: CoachServiceConfig, options: { now?: () => number; log?: (line: string) => void } = {}) {
+/** Ollama drops an idle model after 30 minutes (`keep_alive`), and loading it again can take a minute. */
+const LOADED_MS = 25 * 60_000
+
+export function createCoachService(config: CoachServiceConfig, options: { now?: () => number; log?: (line: string) => void; /** Load the local model before the first question. */ warm?: boolean } = {}) {
   const now = options.now ?? (() => Date.now())
   const log = options.log ?? ((line: string) => console.log(`[coach] ${line}`))
   const minute: number[] = []
@@ -34,6 +37,19 @@ export function createCoachService(config: CoachServiceConfig, options: { now?: 
   const usable = async (): Promise<FlowModel[]> => {
     const ready = await Promise.all(config.models.map((model) => model.ready(AbortSignal.timeout(1500))))
     return config.models.filter((_, index) => ready[index])
+  }
+
+  /** Loads the local model when the service starts and when a page opens, so no question has to wait for it. */
+  let loadedUntil = 0
+  const warm = async (models: readonly FlowModel[]): Promise<void> => {
+    const [first] = models
+    if (!options.warm || first?.info.location !== 'local' || active || now() < loadedUntil) return
+    loadedUntil = now() + LOADED_MS
+    const at = now()
+    try {
+      await first.complete([{ role: 'user', content: '你好' }], { maxTokens: 1, signal: AbortSignal.timeout(180_000) })
+      log(`本机模型已载入，用时 ${Math.round((now() - at) / 1000)} 秒`)
+    } catch { loadedUntil = 0; log('本机模型没有载入成功，第一次提问会慢一些') }
   }
 
   const server = createServer({ maxHeaderSize: 8192 }, (req, res) => {
@@ -48,7 +64,7 @@ export function createCoachService(config: CoachServiceConfig, options: { now?: 
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' }).end(); return }
     const path = (req.url ?? '/').split('?')[0]
     if (path === '/v1/coach/flow/health' && req.method === 'GET') {
-      void usable().then((models) => json(res, 200, { protocol: COACH_FLOW_PROTOCOL, status: models.length ? 'ready' : 'no_model', models: models.map((model) => model.info) } satisfies CoachFlowHealth))
+      void usable().then((models) => { void warm(models); json(res, 200, { protocol: COACH_FLOW_PROTOCOL, status: models.length ? 'ready' : 'no_model', models: models.map((model) => model.info) } satisfies CoachFlowHealth) })
       return
     }
     if (path !== '/v1/coach/flow/turn' || req.method !== 'POST') { json(res, 404, { error: 'BAD_REQUEST' }); return }
@@ -72,10 +88,11 @@ export function createCoachService(config: CoachServiceConfig, options: { now?: 
       try {
         const result = await runCoachFlow(request, { models: await usable(), onEvent: emit, signal: abort.signal })
         emit({ type: 'final', result })
+        if (result.model?.location === 'local') loadedUntil = now() + LOADED_MS
         log(`${result.source}${result.fallbackReason ? ` ${result.fallbackReason}` : ''} ${result.branch ?? '-'} ${result.elapsedMs} ms`)
       } catch { emit({ type: 'error', code: abort.signal.aborted ? 'CANCELLED' : 'SERVICE_UNAVAILABLE' }) }
       res.end()
     })().catch(() => { if (!res.headersSent) json(res, 400, { error: 'BAD_REQUEST' }); else res.end() }).finally(() => { active = false })
   })
-  return { server, usable }
+  return { server, usable, warm }
 }
