@@ -13,7 +13,12 @@ export interface PoseOverlayHandle {
   observe?(frame: PoseFrame | null, options?: PoseOverlayDrawOptions): void
   /** 未来的我：约 1 秒后的半透明身影，风险部位标为琥珀色；null 清除。只画，不参与任何判断。 */
   drawFuture?(future: FuturePoseView | null, options?: PoseOverlayDrawOptions): void
+  /** A page's own marks on the person (an arc at the shoulder, a ring around the head), under the skeleton. null clears them. */
+  drawGuide?(paint: GuidePainter | null, options?: PoseOverlayDrawOptions): void
 }
+
+/** `at` turns a normalized landmark position into canvas pixels (mirrored like the picture); `unit` is one CSS pixel. */
+export type GuidePainter = (context: CanvasRenderingContext2D, at: (point: { x: number; y: number }) => { x: number; y: number }, unit: number) => void
 
 /** 未来身影：归一化画面坐标（与摄像头帧一致，未镜像），及需要提前提醒的部位 */
 export interface FuturePoseView {
@@ -154,6 +159,22 @@ export const PoseOverlay = forwardRef<PoseOverlayHandle, PoseOverlayProps>(funct
         context.arc(head.x, head.y, radius, 0, Math.PI * 2)
         context.fill()
       }
+    },
+    drawGuide(paint, options = {}) {
+      const canvas = futureRef.current
+      const context = canvas?.getContext('2d')
+      if (!canvas || !context) return
+      const bounds = canvas.getBoundingClientRect()
+      const known = canvas.offsetWidth > 0 ? { width: canvas.offsetWidth, height: canvas.offsetHeight } : bounds
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const width = Math.round(known.width * dpr), height = Math.round(known.height * dpr)
+      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
+      context.clearRect(0, 0, width, height)
+      if (!paint || !width || !height) return
+      const mapping = { destWidth: width, destHeight: height, sourceWidth: options.sourceWidth ?? width, sourceHeight: options.sourceHeight ?? height, fit: options.fit ?? 'cover' as const, mirrored: options.mirrored ?? true }
+      context.save()
+      paint(context, (point) => mapNormalizedLandmarkToCanvas(point.x, point.y, mapping), dpr)
+      context.restore()
     },
     draw(frame, errors, options = {}) {
       const canvas = canvasRef.current

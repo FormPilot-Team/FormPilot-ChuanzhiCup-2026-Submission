@@ -11,7 +11,7 @@ import { SettingsPage } from '../pages/Web/SettingsPage'
 import { GamesCenterPage } from '../pages/Web/GamesCenterPage'
 import { SmartTrainingPage } from '../pages/SmartTraining/SmartTrainingPage'
 import { TrainingPage } from '../pages/Training/TrainingPage'
-import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TRAINING_CENTER_PATH, isDarkRoute, isTrainingRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
+import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TODAY_CHECK_PATH, TODAY_PATH, TRAINING_CENTER_PATH, isDarkRoute, isTrainingRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
 
 const TrainingReportPage = lazy(async () => {
   const module = await import('../pages/Report/TrainingReportPage')
@@ -33,6 +33,16 @@ const WorkshopRoutePage = lazy(async () => {
 const CoachPage = lazy(async () => {
   const module = await import('../pages/Web/CoachPage')
   return { default: module.CoachPage }
+})
+
+/** 今日 deals its cards with the decision engine, and the check brings the camera and the particle coach: own chunks. */
+const TodayPage = lazy(async () => {
+  const module = await import('../pages/Today/TodayPage')
+  return { default: module.TodayPage }
+})
+const VitalityCheckPage = lazy(async () => {
+  const module = await import('../pages/Today/VitalityCheckPage')
+  return { default: module.VitalityCheckPage }
 })
 
 const RoutineRoutePage = lazy(async () => {
@@ -102,6 +112,14 @@ function RoutedPage() {
   if (pathname === COACH_PATH) {
     document.title = 'FormPilot · AI Coach'
     return <Suspense fallback={<WebLoading text="正在打开 AI Coach…" />}><CoachPage storage={recordReader} /></Suspense>
+  }
+  if (pathname === TODAY_PATH) {
+    document.title = 'FormPilot · 今日'
+    return <Suspense fallback={<WebLoading text="正在打开今日…" />}><TodayPage /></Suspense>
+  }
+  if (pathname === TODAY_CHECK_PATH) {
+    document.title = 'FormPilot · 活力快筛'
+    return <Suspense fallback={<WebLoading text="正在打开活力快筛…" />}><VitalityCheckPage /></Suspense>
   }
   if (pathname === ME_PATH) {
     document.title = 'FormPilot · 我的'

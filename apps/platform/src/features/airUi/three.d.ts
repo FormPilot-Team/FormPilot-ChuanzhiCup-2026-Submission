@@ -22,6 +22,21 @@ declare module 'three' {
     x: number
     y: number
     z: number
+    set(x: number, y: number, z: number, order?: 'XYZ' | 'YXZ' | 'ZXY' | 'ZYX' | 'YZX' | 'XZY'): this
+  }
+
+  export class Quaternion {
+    setFromEuler(euler: Euler): this
+  }
+
+  export class Matrix4 {
+    elements: number[]
+    compose(position: Vector3, rotation: Quaternion, scale: Vector3): this
+    makeTranslation(x: number, y: number, z: number): this
+    makeRotationZ(angle: number): this
+    multiply(matrix: Matrix4): this
+    multiplyMatrices(a: Matrix4, b: Matrix4): this
+    copy(source: Matrix4): this
   }
 
   export class Object3D {
@@ -79,10 +94,29 @@ declare module 'three' {
     dispose(): void
   }
 
+  export interface ShaderMaterialParameters {
+    uniforms?: Record<string, { value: unknown }>
+    vertexShader?: string
+    fragmentShader?: string
+    transparent?: boolean
+    depthWrite?: boolean
+    depthTest?: boolean
+    colorWrite?: boolean
+    blending?: number
+  }
+
+  export class ShaderMaterial {
+    uniforms: Record<string, { value: unknown }>
+    constructor(parameters?: ShaderMaterialParameters)
+    dispose(): void
+  }
+
   export class Points extends Object3D {
     geometry: BufferGeometry
-    material: PointsMaterial
-    constructor(geometry?: BufferGeometry, material?: PointsMaterial)
+    material: PointsMaterial | ShaderMaterial
+    frustumCulled: boolean
+    renderOrder: number
+    constructor(geometry?: BufferGeometry, material?: PointsMaterial | ShaderMaterial)
   }
 
   export interface WebGLRendererParameters {
@@ -98,6 +132,7 @@ declare module 'three' {
     setPixelRatio(value: number): void
     setSize(width: number, height: number, updateStyle?: boolean): void
     setClearColor(color: number, alpha?: number): void
+    forceContextLoss(): void
     render(scene: Scene, camera: PerspectiveCamera): void
     dispose(): void
   }

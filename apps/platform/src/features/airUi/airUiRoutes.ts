@@ -4,6 +4,7 @@ import {
   HOME_PATH,
   ME_PATH,
   ROUTINES_PATH,
+  TODAY_PATH,
   TRAINING_CENTER_PATH,
   isTrainingRoute,
 } from '../../app/routes'
@@ -11,6 +12,7 @@ import {
 const ALLOWED_EXACT_PATHS = new Set<string>([
   HOME_PATH,
   '/index.html',
+  TODAY_PATH,
   TRAINING_CENTER_PATH,
   ROUTINES_PATH,
   GAMES_PATH,

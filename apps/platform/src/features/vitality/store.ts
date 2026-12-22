@@ -11,8 +11,8 @@ export interface VitalityMeasures {
   reach: { left: number; right: number } | null
   /** Squats in 20 seconds, how deep (share of the leg length) and how even (0–1). */
   squat: { reps: number; depth: number; evenness: number } | null
-  /** Seconds held, best try, at most 10. */
-  balance: { left: number; right: number; stance: BalanceStance } | null
+  /** Seconds held on each foot, best try, at most 10; null for a side that was not tried. */
+  balance: { left: number | null; right: number | null; stance: BalanceStance } | null
 }
 
 export interface VitalityRecord {
@@ -28,6 +28,8 @@ export interface VitalityRecord {
 
 const LEVELS: ReadonlyArray<VitalityLevel> = ['great', 'steady', 'gentle']
 
+const secondsOrNull = (value: unknown) => value === null || isFiniteNumber(value)
+
 export function isVitalityRecord(value: unknown): value is VitalityRecord {
   const row = value as VitalityRecord | null
   if (!row || typeof row !== 'object' || row.version !== 1 || typeof row.id !== 'string' || !LEVELS.includes(row.level)) return false
@@ -35,7 +37,7 @@ export function isVitalityRecord(value: unknown): value is VitalityRecord {
   const { reach, squat, balance } = row.measures
   return (reach === null || (!!reach && isFiniteNumber(reach.left) && isFiniteNumber(reach.right)))
     && (squat === null || (!!squat && isFiniteNumber(squat.reps) && isFiniteNumber(squat.depth) && isFiniteNumber(squat.evenness)))
-    && (balance === null || (!!balance && isFiniteNumber(balance.left) && isFiniteNumber(balance.right) && (balance.stance === 'one-leg' || balance.stance === 'two-feet')))
+    && (balance === null || (!!balance && secondsOrNull(balance.left) && secondsOrNull(balance.right) && (balance.stance === 'one-leg' || balance.stance === 'two-feet')))
 }
 
 export function createVitalityId(now: number): string { return `check-${now}-${Math.random().toString(36).slice(2, 8)}` }

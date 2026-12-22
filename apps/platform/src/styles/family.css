@@ -72,4 +72,38 @@
     .fpf-role > i { top: 43px; right: calc(50% - 35px); }
   }
   @media (prefers-reduced-motion: reduce) { .fpf-avatar-button svg, .fpf-panel { animation: none; } }
+
+  /* ---- 接力 ---- */
+  .rly-pair { display: inline-flex; align-items: center; gap: 14px; }
+  .rly-pair > span { display: inline-flex; align-items: center; gap: 7px; opacity: .42; transition: opacity .3s ease; }
+  .rly-pair > span[data-active="true"] { opacity: 1; }
+  .rly-pair svg { width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+  .rly-pair b { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .rly-invite { display: grid; gap: 10px; margin: 4px 0 12px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(120deg, #fff4df, #ffe3d3); color: #5a3a22; }
+  .rly-invite .rly-pair svg { width: 52px; height: 52px; }
+  .rly-invite .rly-pair b { font-size: 16px; }
+  .rly-invite p { margin: 0; font-size: 14.5px; }
+  .rly { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(8, 14, 28, .62); backdrop-filter: blur(10px); animation: rly-in .35s ease-out both; }
+  @keyframes rly-in { from { opacity: 0; } }
+  .rly-card { display: grid; justify-items: center; gap: 10px; width: min(560px, 100%); padding: 38px 40px 34px; border-radius: 34px; background: linear-gradient(170deg, #fffdf8, #fff0df); color: #2a2238; text-align: center; box-shadow: 0 40px 90px rgba(3, 8, 22, .5); animation: rly-pop .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  @keyframes rly-pop { from { transform: translateY(24px) scale(.92); opacity: 0; } }
+  .rly-card h2 { margin: 0; font-size: 34px; font-weight: 800; }
+  .rly-card p { margin: 0; color: #6a5648; font-size: 18px; }
+  .rly-card p b { color: #c2571a; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .rly-next { position: relative; display: grid; place-items: center; width: 190px; height: 190px; margin-bottom: 6px; }
+  .rly-next > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .rly-next > svg:first-child circle { fill: none; stroke: rgba(194, 87, 26, .16); stroke-width: 5; }
+  .rly-next > svg:first-child circle + circle { stroke: #f08a3c; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 * (1 - var(--rly-left, 1))); transition: stroke-dashoffset 1s linear; }
+  .rly-next > svg:last-child { width: 160px; height: 160px; }
+  .rly-card button, .rly-card a { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 30px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #ff9d4d, #ea6a1f); color: #fff; font: inherit; font-size: 20px; font-weight: 800; text-decoration: none; box-shadow: 0 14px 30px rgba(234, 106, 31, .35); cursor: pointer; }
+  .rly-next ~ button { margin-top: 12px; }
+  .rly-card button small { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .25); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .rly-scores { display: flex; gap: 46px; }
+  .rly-scores span { display: grid; justify-items: center; gap: 3px; }
+  .rly-scores svg { width: 96px; height: 96px; }
+  .rly-scores b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rly-scores small { color: #7a6656; font-size: 15px; }
+  .rly-card .rly-total { color: #d9591a; font-size: 92px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .rly-actions { display: flex; gap: 14px; margin-top: 14px; }
+  .rly-card .rly-actions button { background: #fff; color: #8a4a1e; box-shadow: inset 0 0 0 2px rgba(194, 87, 26, .28); }
 }

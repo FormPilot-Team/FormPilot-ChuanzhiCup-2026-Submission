@@ -1,19 +1,28 @@
-import { useMemo, useRef, useState, type FormEvent, type ReactElement } from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactElement } from 'react'
+import { ArrowRight, ChevronRight, History, ListChecks, MessageSquare, Sparkles, UserRound } from 'lucide-react'
 import { GAMES_PATH, HISTORY_PATH, ROUTINES_PATH } from '../../app/routes'
 import { resolveCoachDecisionRuntime, type CoachDecisionRuntime, type WebCoachDecisionMode } from '../../app/coachDecisionConfig'
-import { CoachAgentChat } from '../../components/web/CoachAgentChat'
+import { AirUiControl } from '../../components/airUi/AirUiControl'
+import { CoachAgentChat, type FixedPromptItem } from '../../components/web/CoachAgentChat'
 import { useCoachAgentChat } from '../../components/web/useCoachAgentChat'
 import { CoachOrb } from '../../components/web/CoachOrb'
+import { DigitalHumanPoseFrame } from '../../components/web/DigitalHumanPoseFrame'
+import { XrayDecision } from '../../components/web/XrayPanels'
+import { useXrayMode } from '../../app/xrayMode'
 import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
 import {
-  recommendCoachDecision, describeCoachDecisionModel,
-  type CoachDecisionExplanation, type CoachDecisionFallbackReason, type CoachDecisionRankedItem, type CoachDecisionResponse,
+  describeCoachDecisionModel, type CoachDecisionExplanation, type CoachDecisionFallbackReason, type CoachDecisionResponse,
 } from '../../features/coachAgent/decisionModel/engine'
-import { collectLocalDecisionInput } from '../../features/coachAgent/decisionModel/engine/platform'
+import { runCoachDecision, type CoachDataScope as DataScope, type CoachRun } from '../../features/coachAgent/runDecision'
 import { COACH_DECISION_SHADOW_LOG_KEY, COACH_DECISION_SHADOW_LOG_MAX, toShadowLogEntry } from '../../features/coachAgent/decisionModel/engine/shadow'
 import { FOCUS_LABELS, recommendationFocus } from '../../features/coachAgent/recommendation/engine'
 import type { CoachProfile, CoachQuestion, CoachRecommendation } from '../../features/coachAgent/recommendation/types'
+import { loadCoachProfile, saveCoachProfile } from '../../features/coachLlm/profileStore'
+import { parseCoachReportLink } from '../../features/coachLlm/reportLink'
 import type { AgentToolContext } from '../../features/coachLlm/tools'
+import { routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
+import type { RoutineId } from '../../features/routines/types'
+import { islandGame } from '../../features/island/session'
 import { findWebGame } from '../../features/web/games'
 
 /** Option wording reused from the existing AI Coach profile form (CoachProfile v1, coachAgent/sprint). */
@@ -21,8 +30,25 @@ const GOALS = [['mobility', '肩颈活动练习'], ['upper_limb', '上肢动作�
 const DIFFICULTIES = [['stiffness', '肩部僵硬'], ['reach_difficulty', '抬手困难'], ['soreness', '酸痛'], ['sedentary', '久坐肩颈不适'], ['none', '暂无不适']] as const
 const REGIONS = [['shoulders', '肩部'], ['neck', '颈部'], ['arms', '上肢'], ['trunk', '躯干'], ['legs', '下肢']] as const
 const RISKS = [['none', '未报告以下风险'], ['acute_pain', '当前有急性或明显疼痛'], ['dizziness', '当前眩晕或站立不稳'], ['recent_injury', '近期受伤或术后']] as const
-/** The fixed five questions of the Agent Web contract. */
-export const COACH_FIXED_QUESTIONS: ReadonlyArray<[CoachQuestion, string]> = [['suitable', '我适合练什么？'], ['first_game', '先玩哪个游戏？'], ['recent_issues', '最近主要问题是什么？'], ['why', '为什么这样推荐？'], ['next_focus', '下一阶段练什么？']]
+
+/** Exact routine poster gradients matching RoutinesV1Page.tsx */
+const ROUTINE_GRADIENTS: Readonly<Record<RoutineId, { a: string; b: string; label: string }>> = {
+  baduanjin: { a: '#d3e9ff', b: '#e7dcff', label: '八段锦' },
+  taijiquan: { a: '#d4f1e4', b: '#d6e9ff', label: '太极拳' },
+  wuqinxi: { a: '#ffe5d8', b: '#ffeec9', label: '五禽戏' },
+  yijinjing: { a: '#e8dcff', b: '#d7e1ff', label: '易筋经' },
+}
+
+const GAME_GRADIENT = { a: '#d8f4ea', b: '#dcebff', label: '体感游戏' }
+
+/** Fixed five questions (first 3 shown directly in Q&A, remaining 2 inside 「更多问题」). */
+export const COACH_FIXED_QUESTIONS: ReadonlyArray<[CoachQuestion, string]> = [
+  ['suitable', '我适合练什么？'],
+  ['recent_issues', '最近主要问题是什么？'],
+  ['next_focus', '下一阶段练什么？'],
+  ['first_game', '先玩哪个游戏？'],
+  ['why', '为什么这样推荐？'],
+]
 
 const INITIAL_PROFILE: CoachProfile = { version: 1, goals: [], difficulties: [], regions: [], preference: 'mixed', risk: 'none', acknowledged: false }
 /** Model identity wording (matches the engine's tier label; the project owner reviewed the AI labels on 2026-11-09). */
@@ -48,7 +74,6 @@ const FALLBACK_TEXT: Partial<Record<CoachDecisionFallbackReason, string>> = {
 }
 
 type CoachView = 'profile' | 'result' | 'questions' | 'plan'
-type DataScope = 'profile_only' | 'local_records'
 
 function toggle<T>(items: readonly T[], item: T): T[] { return items.includes(item) ? items.filter((value) => value !== item) : [...items, item] }
 
@@ -62,29 +87,11 @@ function appendShadowLog(res: CoachDecisionResponse, elapsedMs: number): void {
   } catch { /* storage unavailable: SHADOW logging is best effort and never blocks the recommendation */ }
 }
 
-export interface CoachRun { response: CoachDecisionResponse | null; elapsedMs: number; failed: boolean }
-
-/**
- * One recommendation: profile (+ consented local records) → `recommendCoachDecision` → rules or model display.
- * A plain mode string never approves the experimental weights; only the competition build's runtime does. Never throws.
- */
-export function runCoachDecision(profile: CoachProfile, scope: DataScope, runtime: WebCoachDecisionMode | CoachDecisionRuntime, storage: Pick<Storage, 'getItem'> | null, now = Date.now()): CoachRun {
-  const { mode, allowExperimentalModel } = typeof runtime === 'string' ? { mode: runtime, allowExperimentalModel: false } : runtime
-  let started = performance.now()
-  try {
-    const input = collectLocalDecisionInput(profile, { storage: storage ?? { getItem: () => null }, now, consent: scope === 'local_records' && storage ? 'granted' : 'denied' })
-    // elapsedMs times the engine call only, as the SHADOW log contract defines it (WEB_INTEGRATION_READY §10 S1).
-    started = performance.now()
-    const response = recommendCoachDecision(input, allowExperimentalModel ? { mode, allowExperimentalModel: true } : { mode })
-    return { response, elapsedMs: performance.now() - started, failed: false }
-  } catch {
-    return { response: null, elapsedMs: performance.now() - started, failed: true }
-  }
-}
+export { runCoachDecision, type CoachRun } from '../../features/coachAgent/runDecision'
 
 function itemHref(item: CoachRecommendation): { href: string | null; note?: string } {
   if (item.entry.kind === 'game') {
-    const game = findWebGame(item.entry.id)
+    const game = islandGame(item.entry.id)
     return game ? { href: `${GAMES_PATH}?game=${game.id}` } : { href: null, note: '尚未接入游戏中心' }
   }
   if (item.entry.href) return { href: item.entry.href }
@@ -92,20 +99,47 @@ function itemHref(item: CoachRecommendation): { href: string | null; note?: stri
   return { href: null }
 }
 
+function itemVisual(item: CoachRecommendation): { kind: 'game' | 'routine'; src: string; alt: string; cover?: boolean; a: string; b: string; tag: string; programId?: RoutineId; chapterId?: string | null } | null {
+  if (item.entry.kind === 'game') {
+    const game = findWebGame(item.entry.id)
+    return game ? { kind: 'game', src: game.image, alt: game.alt, cover: true, a: GAME_GRADIENT.a, b: GAME_GRADIENT.b, tag: '体感游戏' } : null
+  }
+  const programId = (item.entry.programId ?? (item.entry.kind === 'routine' ? item.entry.id : null)) as RoutineId | null
+  if (programId && programId in ROUTINE_GRADIENTS) {
+    const grad = ROUTINE_GRADIENTS[programId]
+    const chapterId = item.entry.kind === 'chapter' ? item.entry.id : null
+    return {
+      kind: 'routine',
+      src: routineDigitalPoster(programId),
+      alt: chapterId ? `${item.entry.title}动作示意` : `${grad.label}人物图`,
+      a: grad.a,
+      b: grad.b,
+      tag: item.entry.kind === 'chapter' ? `${grad.label} · 单式跟练` : `${grad.label} · 整套功法`,
+      programId,
+      chapterId,
+    }
+  }
+  return null
+}
+
 function basisText(item: CoachRecommendation, origin: CoachDecisionResponse['decisionOrigin']): string {
   const data = item.basis === 'live_and_rules' ? '授权本机记录' : item.basis === 'synthetic_and_rules' ? '合成样例' : '自述画像'
   return origin === 'model' ? `${data} + 训练模型排序` : `${data} + 项目规则`
+}
+
+function actionLabel(item: CoachRecommendation): string {
+  return item.entry.kind === 'game' ? '去游戏中心' : item.entry.kind === 'chapter' ? '开始跟练' : '查看功法'
 }
 
 /** Signed contribution bars of the model's top features for one item. */
 function ExplanationBars({ items }: { items: readonly CoachDecisionExplanation[] }) {
   const peak = Math.max(0.01, ...items.map((x) => Math.abs(x.points)))
   return (
-    <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6 }}>
+    <ul style={{ margin: '10px 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
       {items.map((x) => (
-        <li key={x.feature} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) 1fr auto', gap: 8, alignItems: 'center', fontSize: 11 }}>
-          <span>{x.label}<span className="tiny"> · {x.groupLabel}</span></span>
-          <span className="fpw-explain-bar"><span style={{ left: x.points >= 0 ? '50%' : `${50 - (Math.abs(x.points) / peak) * 50}%`, width: `${(Math.abs(x.points) / peak) * 50}%`, background: x.points >= 0 ? 'var(--mint)' : 'var(--coral)' }} /></span>
+        <li key={x.feature} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) 1fr auto', gap: 10, alignItems: 'center', fontSize: 13 }}>
+          <span>{x.label} <span style={{ color: 'var(--ink-soft)' }}>· {x.groupLabel}</span></span>
+          <span className="fpw-explain-bar"><span style={{ left: x.points >= 0 ? '50%' : `${50 - (Math.abs(x.points) / peak) * 50}%`, width: `${(Math.abs(x.points) / peak) * 50}%`, background: x.points >= 0 ? '#16a34a' : '#e11d48' }} /></span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>{x.points >= 0 ? '+' : ''}{x.points.toFixed(2)}</span>
         </li>
       ))}
@@ -113,21 +147,26 @@ function ExplanationBars({ items }: { items: readonly CoachDecisionExplanation[]
   )
 }
 
-function RecommendationItem({ item, rank, origin, showModel }: { item: CoachRecommendation; rank?: CoachDecisionRankedItem; origin: CoachDecisionResponse['decisionOrigin']; showModel: boolean }) {
-  const target = itemHref(item)
-  return (
-    <article className="fpw-rec" data-testid={`coach-rec-${item.entry.id}`}>
-      <div className="panel-title" style={{ marginBottom: 0 }}>
-        <div><h3>{item.entry.title}</h3><p>{item.entry.movement}</p></div>
-        {target.href ? <a className="btn btn-secondary plan-start" href={target.href} data-testid={`coach-go-${item.entry.id}`}>{item.entry.kind === 'game' ? '去游戏中心' : item.entry.kind === 'chapter' ? '开始跟练' : '查看功法'}</a> : <span className="tiny">{target.note ?? '从章节进入'}</span>}
+function RecArtwork({ item, variant }: { item: CoachRecommendation; variant: 'hero' | 'sub' }) {
+  const [failed, setFailed] = useState(false)
+  const vis = itemVisual(item)
+  if (!vis || failed) return null
+  const content = vis.kind === 'routine' && vis.programId ? (
+    <DigitalHumanPoseFrame programId={vis.programId} chapterId={vis.chapterId} formLabel={item.entry.title} />
+  ) : (
+    <img src={vis.src} alt={vis.alt} onError={() => setFailed(true)} />
+  )
+  if (variant === 'hero') {
+    return (
+      <div className={`fpc-rec-hero-art${vis.cover ? ' is-cover' : ''}`}>
+        {content}
       </div>
-      {showModel && rank ? <p className="tiny" style={{ marginTop: 8 }} data-testid={`coach-suitability-${item.entry.id}`}>适配度 {Math.round(rank.suitability * 100)}% · 模型排名第 {rank.rank} 位</p> : null}
-      <ul>{item.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
-      {showModel && rank && rank.explanation.length ? (
-        <details data-testid={`coach-explain-${item.entry.id}`}><summary>模型依据（特征贡献）</summary><ExplanationBars items={rank.explanation} /><p>{SUITABILITY_NOTE}</p></details>
-      ) : null}
-      <details><summary>依据与来源</summary><p>依据：{basisText(item, origin)}</p><p>知识来源：{item.entry.sources.join('、')}</p>{item.evidenceIds.length ? <p>记录：{item.evidenceIds.join('、')}</p> : null}</details>
-    </article>
+    )
+  }
+  return (
+    <div className={`fpc-subrec-thumb${vis.cover ? ' is-cover' : ''}`} style={{ '--card-a': vis.a, '--card-b': vis.b } as CSSProperties}>
+      {content}
+    </div>
   )
 }
 
@@ -146,78 +185,68 @@ function ShadowPanel({ response, elapsedMs }: { response: CoachDecisionResponse;
     } catch { /* nothing to export */ }
   }
   return (
-    <section className="panel glass card fpw-dev-panel" style={{ marginTop: 15 }} aria-label="SHADOW 开发面板" data-testid="coach-shadow-panel">
-      <div className="panel-title"><div><h3>SHADOW 开发面板</h3><p>仅开发 / 验收构建可见。用户看到的仍是规则推荐；模型排序不作为推荐展示。</p></div><StatusPill tone="coral">{EXPERIMENTAL_LABEL}</StatusPill></div>
-      <p className="tiny" data-testid="coach-shadow-meta">mode {response.mode} · execution {response.execution} · fallback {response.fallbackReason ?? 'null'} · abstain {response.abstainReason ?? '—'} · confidence {response.confidence === null ? '—' : response.confidence.toFixed(2)} · {elapsedMs.toFixed(1)} ms · release {card.release} · bundle {String(card.bundleStatus)}</p>
-      {response.outOfDistributionFeatures.length ? <p className="tiny">分布外特征：{response.outOfDistributionFeatures.join('、')}</p> : null}
-      <div className="history-list" style={{ marginTop: 12 }}>
+    <section className="fpc-glass-card fpw-dev-panel" aria-label="SHADOW 开发面板" data-testid="coach-shadow-panel">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+        <div><h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>SHADOW 开发面板</h3><p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-soft)' }}>仅开发 / 验收构建可见。用户看到的仍是规则推荐。</p></div>
+        <StatusPill tone="coral">{EXPERIMENTAL_LABEL}</StatusPill>
+      </div>
+      <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-soft)' }} data-testid="coach-shadow-meta">mode {response.mode} · execution {response.execution} · fallback {response.fallbackReason ?? 'null'} · abstain {response.abstainReason ?? '—'} · confidence {response.confidence === null ? '—' : response.confidence.toFixed(2)} · {elapsedMs.toFixed(1)} ms · release {card.release} · bundle {String(card.bundleStatus)}</p>
+      {response.outOfDistributionFeatures.length ? <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--ink-soft)' }}>分布外特征：{response.outOfDistributionFeatures.join('、')}</p> : null}
+      <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
         {response.ranking.slice(0, 6).map((item) => (
-          <details key={item.id} className="history-item" style={{ display: 'block' }}>
-            <summary><strong>#{item.rank} {item.title}</strong> <span className="tiny">适配度 {Math.round(item.suitability * 100)}%{item.inSlate ? ' · 模型组合内' : ''}</span></summary>
+          <details key={item.id} className="fpc-basis-item">
+            <summary style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}><span>#{item.rank} {item.title}</span><span style={{ color: 'var(--ink-soft)' }}>适配度 {Math.round(item.suitability * 100)}%{item.inSlate ? ' · 模型组合内' : ''}</span></summary>
             <ExplanationBars items={item.explanation} />
           </details>
         ))}
-        {!response.ranking.length ? <p className="tiny">模型本次未运行或未产生排序（{response.execution}）。</p> : null}
+        {!response.ranking.length ? <p style={{ fontSize: 13, color: 'var(--ink-soft)' }}>模型本次未运行或未产生排序（{response.execution}）。</p> : null}
       </div>
-      <div className="report-actions"><button type="button" className="btn btn-secondary" onClick={exportLog}>导出 SHADOW 日志</button><button type="button" className="btn btn-secondary" onClick={() => { try { window.localStorage.removeItem(COACH_DECISION_SHADOW_LOG_KEY); setCleared(true) } catch { /* ignore */ } }}>{cleared ? '已清空' : '清空日志'}</button></div>
-      <p className="tiny" style={{ marginTop: 8 }}>日志只含内容 ID、结果和耗时，不含画像答案，只保存在本机，不上传。</p>
+      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+        <button type="button" className="fpc-btn fpc-btn-glass" onClick={exportLog}>导出 SHADOW 日志</button>
+        <button type="button" className="fpc-btn fpc-btn-glass" onClick={() => { try { window.localStorage.removeItem(COACH_DECISION_SHADOW_LOG_KEY); setCleared(true) } catch { /* ignore */ } }}>{cleared ? '已清空' : '清空日志'}</button>
+      </div>
     </section>
   )
 }
 
-/** Model identity and decision status, shown in the competition build (ACTIVE). */
-function ModelPanel({ response, elapsedMs }: { response: CoachDecisionResponse; elapsedMs: number }) {
-  const card = useMemo(() => describeCoachDecisionModel(), [])
-  const model = response.model ?? card.model
-  const usedModel = response.decisionOrigin === 'model'
-  return (
-    <section className="panel glass card" style={{ marginTop: 15 }} aria-label="决策模型" data-testid="coach-model-panel">
-      <div className="panel-title"><div><h3>决策模型</h3><p>{usedModel ? '本次推荐由训练模型排序，规则只用于安全筛选和回退。' : (response.fallbackReason && FALLBACK_TEXT[response.fallbackReason]) ?? '本次展示规则推荐。'}</p></div><StatusPill tone={usedModel ? 'blue' : 'mint'} testId="coach-model-state">{usedModel ? '模型推荐' : '规则回退'}</StatusPill></div>
-      <div className="fpw-setting-row">模型<span data-testid="coach-model-id">{model ? `${model.id} v${model.version} · 发布 ${model.release}` : '未加载'}</span></div>
-      <div className="fpw-setting-row">模型身份<span>{model?.tierLabel ?? EXPERIMENTAL_LABEL}</span></div>
-      <div className="fpw-setting-row">完整性<span>{String(card.bundleStatus) === 'ok' ? '权重、内容表与目录指纹校验通过' : `校验失败：${String(card.bundleStatus)}`}</span></div>
-      <div className="fpw-setting-row">首选把握<span>{response.confidence === null ? '—' : `首选胜过第二名的校准概率 ${Math.round(response.confidence * 100)}%`}</span></div>
-      <div className="fpw-setting-row">弃权<span data-testid="coach-model-abstain">{response.abstained ? `已弃权（${response.abstainReason === 'OUT_OF_DISTRIBUTION' ? '输入超出训练范围' : response.abstainReason === 'LOW_SUITABILITY' ? '合适候选不足' : '没有候选'}）` : '未弃权'}</span></div>
-      <div className="fpw-setting-row">数据来源<span>画像（自述）· 训练历史 {response.dataSources.trainingHistory === 'live_local_records' ? '已授权本机记录' : '未读取'} · 最近报告 {response.dataSources.latestReport === 'live_local_records' ? '已授权' : '未读取'} · 游戏历史 未接入</span></div>
-      <div className="fpw-setting-row">本次耗时<span>{elapsedMs.toFixed(1)} ms · 浏览器本地运行，不联网</span></div>
-      <p className="tiny" style={{ marginTop: 10 }}>{SUITABILITY_NOTE} 模型与规则在冻结测试集上的差异置信区间跨 0，不能视为显著优于规则。</p>
-    </section>
-  )
-}
-
-/**
- * AI Coach (Web V1). Profile → risk confirmation → data consent → `recommendCoachDecision` (fp-coach-decision/v1).
- * Ordinary builds: OFF (rules). DEV/acceptance: SHADOW with a labelled panel. Competition build: ACTIVE with the
- * owner-approved experimental model, falling back to rules on abstention or any fault. The page never claims to observe
- * the user's posture. V1.2: free-text questions go to the local LLM agent (CoachAgentChat → loopback bridge → local
- * Qwen) only when the bridge reports the pinned model ready; otherwise the input stays disabled and says so.
- */
 /** Public demo only (src/publicDemo): synthetic records + a fictional user's profile, recommendation precomputed. */
 export interface CoachDemoSetup { datasetNote: string; profile: CoachProfile }
 
-export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window === 'undefined' ? null : window.localStorage, startInside = false, demo }: { mode?: WebCoachDecisionMode; runtime?: CoachDecisionRuntime; storage?: Pick<Storage, 'getItem'> | null; startInside?: boolean; demo?: CoachDemoSetup }) {
+export interface CoachPageProps {
+  mode?: WebCoachDecisionMode
+  runtime?: CoachDecisionRuntime
+  storage?: Pick<Storage, 'getItem'> | null
+  startInside?: boolean
+  demo?: CoachDemoSetup
+}
+
+export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window === 'undefined' ? null : window.localStorage, startInside = false, demo }: CoachPageProps) {
   const [runtime] = useState<CoachDecisionRuntime>(() => runtimeProp ?? (mode ? { mode, allowExperimentalModel: false, source: 'default' } : resolveCoachDecisionRuntime()))
-  const [intro, setIntro] = useState(() => !startInside && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('view')))
+  const [report] = useState(() => (typeof window === 'undefined' ? null : parseCoachReportLink(window.location.search)))
+  const [saved] = useState(() => (demo ? null : loadCoachProfile()))
+  const [intro, setIntro] = useState(() => !startInside && !saved && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('view')))
   const [view, setView] = useState<CoachView>(() => {
     const requested = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('view')
-    return requested === 'questions' || requested === 'result' || requested === 'plan' ? requested : demo ? 'questions' : 'profile'
+    if (requested === 'questions' || requested === 'result' || requested === 'plan') return requested
+    return demo ? 'questions' : saved ? 'result' : 'profile'
   })
-  /** Prefill only (never auto-sent): a question handed over from a report page. */
-  const [askDraft] = useState(() => (typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('ask') ?? '').slice(0, 300)))
-  /** Separate, explicit consent for the AI Coach chat to read warm-up and routine records (read-only). */
+  const [askDraft] = useState(() => report?.question ?? (typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('ask') ?? '').slice(0, 300)))
   const [agentRecordsConsent, setAgentRecordsConsent] = useState(false)
-  const [draft, setDraft] = useState<CoachProfile>(() => demo ? { ...demo.profile } : INITIAL_PROFILE)
+  const [draft, setDraft] = useState<CoachProfile>(() => demo ? { ...demo.profile } : saved ?? INITIAL_PROFILE)
   const [scope, setScope] = useState<DataScope>('profile_only')
   const [consent, setConsent] = useState(false)
-  // Demo: the fictional user's profile is already confirmed, so the questions panel works on arrival (profile only).
-  const [run, setRun] = useState<CoachRun | null>(() => demo ? runCoachDecision({ ...demo.profile }, 'profile_only', runtime, storage) : null)
+  const [run, setRun] = useState<CoachRun | null>(() => demo ? runCoachDecision({ ...demo.profile }, 'profile_only', runtime, storage) : saved ? runCoachDecision(saved, 'profile_only', runtime, storage) : null)
   const [asked, setAsked] = useState<Array<{ question: CoachQuestion; at: number }>>([])
   const order = useRef(0)
   const nextOrder = () => { order.current += 1; return order.current }
+  const modelCard = useMemo(() => describeCoachDecisionModel(), [])
+  const xray = useXrayMode()
+
   const agentChat = useCoachAgentChat((): AgentToolContext => ({
     storage, now: () => Date.now(),
     recordsConsent: agentRecordsConsent,
     recommend: () => run?.response ?? null,
+    decisionInput: () => (run?.response && run.response.status !== 'profile_required' ? run.input ?? null : null),
     gamesAvailable: null,
     ...(demo ? { datasetNote: demo.datasetNote } : {}),
   }), nextOrder)
@@ -234,6 +263,7 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
   const edit = (patch: Partial<CoachProfile>) => setDraft((value) => ({ ...value, ...patch }))
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (!demo && draft.acknowledged) saveCoachProfile({ ...draft })
     const effectiveScope: DataScope = scope === 'local_records' && consent ? 'local_records' : 'profile_only'
     const next = runCoachDecision({ ...draft }, effectiveScope, runtime, storage)
     if (runtime.mode === 'shadow' && next.response) appendShadowLog(next.response, next.elapsedMs)
@@ -249,24 +279,25 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
         <div className="signals-landing" data-testid="coach-intro">
           <div className="signals-wash" />
           <section className="signals-copy">
-            <p className="signals-kicker">AI COACH · PERSONAL TRAINING</p>
             <h1><span>FormPilot</span><span>专属智能教练</span></h1>
             <p className="signals-intro">先告诉我你的目标、困难和关注部位，再决定是否授权读取本机训练记录。我会推荐功法章节和体感游戏，并说明依据。</p>
-            <button className="signals-primary" type="button" onClick={() => enter('profile')} data-testid="coach-enter">开始画像 <b>→</b></button>
+            <button className="btn btn-dark signals-cta" type="button" onClick={() => enter('profile')} data-testid="coach-enter" data-air-target="coach-enter">开始画像 →</button>
           </section>
-          <CoachOrb variant="stage" testId="coach-orb-stage" />
-          <aside className="signals-findings glass card" aria-label="可以问 AI Coach 的问题">
-            <div className="signals-findings-head"><h2>固定五问</h2><small>完成画像后回答</small></div>
+          <div className="signals-orb-col">
+            <CoachOrb variant="stage" testId="coach-orb-stage" />
+            <AirUiControl placement="coach" />
+          </div>
+          <aside className="signals-findings" aria-label="可以问 AI Coach 的问题">
+            <div className="signals-findings-head"><h2>常见问题</h2><small>完成画像后回答</small></div>
             <div className="signals-chat-list">
               {([['suitable', '根据你的目标、部位和风险，说明适合的功法章节与体感游戏。'], ['next_focus', '结合本次推荐和已授权的本机记录，说明下一阶段的练习重点。']] as const).map(([id, preview]) => (
-                <button key={id} className="signals-chat-item" type="button" onClick={() => enter('profile')} aria-label={`开始话题：${COACH_FIXED_QUESTIONS.find(([q]) => q === id)?.[1]}`} data-testid={`coach-intro-topic-${id}`}>
-                  <span className="signals-chat-subject"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.5-.7L4 20l1.2-4.5a9 9 0 0 1-.7-3.5 8 8 0 0 1 8-8H13a8 8 0 0 1 7 7.5Z" /><path d="M8 10h8M8 14h5" /></svg><strong>{COACH_FIXED_QUESTIONS.find(([q]) => q === id)?.[1]}</strong><span aria-hidden="true">↗</span></span>
+                <button key={id} className="signals-chat-item" type="button" onClick={() => enter('profile')} aria-label={`开始话题：${COACH_FIXED_QUESTIONS.find(([q]) => q === id)?.[1]}`} data-testid={`coach-intro-topic-${id}`} data-air-target={`coach-intro-topic-${id}`}>
+                  <span className="signals-chat-subject"><strong>{COACH_FIXED_QUESTIONS.find(([q]) => q === id)?.[1]}</strong><ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" /></span>
                   <span className="signals-chat-preview">{preview}</span>
-                  <span className="signals-chat-meta">先完成画像 · 回答来自推荐结果</span>
                 </button>
               ))}
             </div>
-            <button className="signals-chat-all" type="button" onClick={() => enter('profile')}>进入 AI Coach <span aria-hidden="true">→</span></button>
+            <button className="btn btn-secondary" style={{ width: '100%', marginTop: 12 }} type="button" onClick={() => enter('profile')} data-air-target="coach-intro-open">进入 AI Coach →</button>
           </aside>
         </div>
       </WebShell>
@@ -274,128 +305,510 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
   }
 
   const fallbackText = response && response.decisionOrigin === 'rules' && response.fallbackReason ? FALLBACK_TEXT[response.fallbackReason] : undefined
-  const sourcePill = response
+  const originBadge = response
     ? response.decisionOrigin === 'model'
-      ? <StatusPill tone="blue" testId="coach-origin">训练模型推荐</StatusPill>
-      : <StatusPill tone="mint" testId="coach-origin">{showModel && fallbackText ? '规则推荐 · 模型已回退' : '规则推荐'}</StatusPill>
-    : <StatusPill tone="mint">依据已标注 · 不替代专业诊断</StatusPill>
-  const panelHead = (title: string, subtitle: string) => (
-    <div className="chat-head"><div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}><CoachOrb variant="avatar" size="sm" animate={false} /><div><h3>{title}</h3><p className="tiny" style={{ marginTop: 5 }}>{subtitle}</p></div></div>{sourcePill}</div>
-  )
+      ? <span className="fpc-pill fpc-pill-blue" data-testid="coach-origin">训练模型推荐</span>
+      : <span className="fpc-pill fpc-pill-glass" data-testid="coach-origin">{showModel && fallbackText ? '规则推荐 · 模型已回退' : '规则推荐'}</span>
+    : null
+
+  // Ordered deduplicated recommendations: #1 Hero, #2 & #3 side-by-side image sub-cards, #4+ folded below.
+  const allRecs: CoachRecommendation[] = ready
+    ? [...result.chapters, ...result.routines, ...result.games].filter((item, idx, arr) => arr.findIndex((x) => x.entry.id === item.entry.id) === idx)
+    : []
+  const heroRec = firstChapter ?? allRecs[0]
+  const otherRecs = heroRec ? allRecs.filter((item) => item.entry.id !== heroRec.entry.id) : []
+  const subRecs = otherRecs.slice(0, 2)
+  const restRecs = otherRecs.slice(2)
+  const usedModel = response?.decisionOrigin === 'model'
+  const activeModel = response?.model ?? modelCard.model
+  const heroVisual = heroRec ? itemVisual(heroRec) : null
 
   const profilePanel = (
-    <section className="chat glass card" aria-label="用户画像" data-testid="coach-profile">
-      {panelHead('先认识你', '画像只保存在当前页面内存，不上传')}
-      <form onSubmit={submit} style={{ paddingTop: 20 }}>
-        <fieldset className="fpw-fieldset"><legend>1 · 训练目标<small>可多选</small></legend><div className="fpw-chip-group">{GOALS.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.goals.includes(value)} onChange={() => edit({ goals: toggle(draft.goals, value) })} />{label}</label>)}</div></fieldset>
-        <fieldset className="fpw-fieldset"><legend>2 · 目前的困难<small>“暂无不适”不与其他项同选</small></legend><div className="fpw-chip-group">{DIFFICULTIES.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.difficulties.includes(value)} onChange={() => edit({ difficulties: value === 'none' ? (draft.difficulties.includes('none') ? [] : ['none']) : toggle(draft.difficulties.filter((item) => item !== 'none'), value) })} />{label}</label>)}</div></fieldset>
-        <fieldset className="fpw-fieldset"><legend>3 · 关注部位<small>可多选</small></legend><div className="fpw-chip-group">{REGIONS.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.regions.includes(value)} onChange={() => edit({ regions: toggle(draft.regions, value) })} />{label}</label>)}</div></fieldset>
-        <div className="form-grid" style={{ marginTop: 0 }}>
-          <div className="field"><label htmlFor="coach-preference">偏好方式</label><select id="coach-preference" value={draft.preference} onChange={(event) => edit({ preference: event.target.value as CoachProfile['preference'] })}><option value="mixed">功法与游戏结合</option><option value="routine">功法优先</option><option value="game">游戏优先</option></select></div>
-          <div className="field"><label htmlFor="coach-risk">4 · 当前风险情况</label><select id="coach-risk" value={draft.risk} onChange={(event) => edit({ risk: event.target.value as CoachProfile['risk'] })}>{RISKS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+    <div className="fpc-pane" data-testid="coach-profile">
+      <header className="fpc-pane-head">
+        <div className="fpc-pane-head-left">
+          <h2>画像</h2>
+          <span className="fpc-pill fpc-pill-glass">个性化训练基础</span>
         </div>
-        <div className="notice" style={{ marginTop: 16 }}>如有疼痛加重、眩晕、近期受伤或术后情况，请停止训练并咨询专业人员。康复辅助内容需要医生或治疗师确认；传统章节名称不代表医学疗效。</div>
-        <label className="check-chip" style={{ marginTop: 12 }}><input type="checkbox" checked={draft.acknowledged} onChange={(event) => edit({ acknowledged: event.target.checked })} data-testid="coach-ack" />我已了解：这是运动建议，不是诊断或治疗方案。</label>
-        <fieldset className="fpw-fieldset" style={{ marginTop: 20 }}><legend>5 · 数据读取授权</legend>
-          <div className="fpw-chip-group">
-            <label className="check-chip"><input type="radio" name="coach-scope" checked={scope === 'profile_only'} onChange={() => { setScope('profile_only'); setConsent(false) }} />仅按画像</label>
-            <label className="check-chip"><input type="radio" name="coach-scope" checked={scope === 'local_records'} onChange={() => setScope('local_records')} data-testid="coach-scope-local" />使用本机功法记录（需授权）</label>
+        <div className="fpc-pane-head-right"><span className="tiny">本标签页保留，授权每次确认</span></div>
+      </header>
+      <div className="fpc-scroll">
+        <form onSubmit={submit} className="fpc-profile-stack">
+          <div className="fpc-profile-grid">
+            <div className="fpc-glass-card">
+              <fieldset className="fpc-fieldset">
+                <legend><span className="fpc-step-num">01</span>训练目标<small>可多选</small></legend>
+                <div className="fpc-chip-group">{GOALS.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.goals.includes(value)} onChange={() => edit({ goals: toggle(draft.goals, value) })} />{label}</label>)}</div>
+              </fieldset>
+              <fieldset className="fpc-fieldset">
+                <legend><span className="fpc-step-num">02</span>目前的困难<small>“暂无不适”不与其他项同选</small></legend>
+                <div className="fpc-chip-group">{DIFFICULTIES.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.difficulties.includes(value)} onChange={() => edit({ difficulties: value === 'none' ? (draft.difficulties.includes('none') ? [] : ['none']) : toggle(draft.difficulties.filter((item) => item !== 'none'), value) })} />{label}</label>)}</div>
+              </fieldset>
+              <fieldset className="fpc-fieldset">
+                <legend><span className="fpc-step-num">03</span>关注部位<small>可多选</small></legend>
+                <div className="fpc-chip-group">{REGIONS.map(([value, label]) => <label key={value} className="check-chip"><input type="checkbox" checked={draft.regions.includes(value)} onChange={() => edit({ regions: toggle(draft.regions, value) })} />{label}</label>)}</div>
+              </fieldset>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="fpc-glass-card">
+                <div className="fpc-step-head"><span className="fpc-step-num">04</span><strong style={{ fontSize: 14 }}>偏好方式与风险确认</strong></div>
+                <div className="form-grid" style={{ marginTop: 14, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+                  <div className="field"><label htmlFor="coach-preference">偏好方式</label><select id="coach-preference" value={draft.preference} onChange={(event) => edit({ preference: event.target.value as CoachProfile['preference'] })}><option value="mixed">功法与游戏结合</option><option value="routine">功法优先</option><option value="game">游戏优先</option></select></div>
+                  <div className="field"><label htmlFor="coach-risk">当前风险情况</label><select id="coach-risk" value={draft.risk} onChange={(event) => edit({ risk: event.target.value as CoachProfile['risk'] })}>{RISKS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+                </div>
+                <div className="notice" style={{ marginTop: 14 }}>如有疼痛加重、眩晕、近期受伤或术后情况，请停止训练并咨询专业人员。康复辅助内容需要医生或治疗师确认；传统章节名称不代表医学疗效。</div>
+                <label className="check-chip" style={{ marginTop: 12, borderRadius: 14 }}>
+                  <input type="checkbox" checked={draft.acknowledged} onChange={(event) => edit({ acknowledged: event.target.checked })} data-testid="coach-ack" />
+                  我已了解：这是运动建议，不是诊断或治疗方案。
+                </label>
+              </div>
+
+              <div className="fpc-glass-card">
+                <fieldset className="fpc-fieldset" style={{ marginBottom: 0 }}>
+                  <legend><span className="fpc-step-num">05</span>数据读取授权</legend>
+                  <div className="fpc-chip-group">
+                    <label className="check-chip"><input type="radio" name="coach-scope" checked={scope === 'profile_only'} onChange={() => { setScope('profile_only'); setConsent(false) }} />仅按画像</label>
+                    <label className="check-chip"><input type="radio" name="coach-scope" checked={scope === 'local_records'} onChange={() => setScope('local_records')} data-testid="coach-scope-local" />使用本机功法和游戏记录（需授权）</label>
+                  </div>
+                  {scope === 'local_records' ? (
+                    <label className="check-chip" style={{ marginTop: 12, borderRadius: 14 }}>
+                      <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} data-testid="coach-consent" />
+                      {demo ? '允许读取本演示内置的合成示例功法记录（虚构用户）。只读、不修改。' : '允许读取此浏览器中的功法跟练记录、最近报告分项与最近 100 局海岛战绩。战绩只在本机读取，不上传。'}
+                    </label>
+                  ) : null}
+                </fieldset>
+              </div>
+            </div>
           </div>
-          {scope === 'local_records' ? <label className="check-chip" style={{ marginTop: 10 }}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} data-testid="coach-consent" />{demo ? '允许读取本演示内置的合成示例功法记录（虚构用户）。只读、不修改；游戏历史未接入。' : '允许读取此浏览器中的功法跟练记录与最近报告分项。只读、不上传、不修改；游戏历史未接入。'}</label> : null}
-        </fieldset>
-        <div className="wizard-actions"><span className="tiny">修改画像后请重新生成。</span><button className="btn btn-primary" type="submit" data-testid="coach-submit">{run ? '更新我的推荐' : '生成推荐'} →</button></div>
-      </form>
-    </section>
+
+          <div className="fpc-profile-footer">
+            <span className="tiny">修改画像后请重新生成推荐</span>
+            <button className="fpc-btn fpc-btn-dark" type="submit" data-testid="coach-submit">
+              <span>{run ? '更新我的推荐' : '生成推荐'}</span>
+              <ArrowRight size={15} strokeWidth={2} style={{ color: '#d9f54a' }} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   )
 
   const resultPanel = (
-    <section className="chat glass card" aria-label="推荐结果" data-testid="coach-result">
-      {panelHead('你的下一次练习', response ? `数据：画像（自述）· 训练历史 ${response.dataSources.trainingHistory === 'live_local_records' ? '已授权读取本机记录' : '未读取'} · 报告 ${response.dataSources.latestReport === 'live_local_records' ? '已授权读取' : '未读取'} · 游戏历史未接入` : '')}
-      <div className="chat-stream">
-        {run?.failed || !response ? (
-          <div className="fpw-alert" role="alert" data-testid="coach-error">推荐暂时无法生成，旧结果已清除。请检查画像后重试。<br /><button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setView('profile')}>返回画像</button></div>
-        ) : response.status === 'safety_hold' ? (
-          <div className="fpw-alert" role="alert" data-testid="coach-safety-hold"><strong>暂停推荐</strong><br />{display?.result.message}<br />本次不展示任何功法、章节或游戏。请先停止训练，必要时咨询医生或康复治疗师。<br /><button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setView('profile')}>修改画像</button></div>
-        ) : response.status === 'profile_required' ? (
-          <div className="notice" role="alert" data-testid="coach-profile-required">{display?.result.message}<br /><button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setView('profile')}>完善画像</button></div>
-        ) : response.status === 'error' ? (
-          <div className="fpw-alert" role="alert" data-testid="coach-error">{response.error?.message ?? '请求无效'}</div>
-        ) : response.status === 'empty' || !result ? (
-          <WebEmpty title="当前筛选下没有可用内容" testId="coach-empty">{display?.result.message ?? '不会补造或强行替换推荐。'}</WebEmpty>
-        ) : (
-          <>
-            <div className="bubble coach">{result.message}<span className="basis">依据：{response.decisionOrigin === 'rules' ? '自述画像 + 项目规则' : `训练模型 ${response.model?.id ?? ''} 排序 + 规则安全筛选`}{response.dataSources.trainingHistory === 'live_local_records' ? ' + 授权本机功法记录' : ''}</span></div>
-            {fallbackText && (showModel || response.fallbackReason === 'MODEL_ABSTAINED') ? <div className="notice" data-testid={response.fallbackReason === 'MODEL_ABSTAINED' ? 'coach-abstained' : 'coach-fallback'}>{fallbackText}</div> : null}
-            {[['从这一章开始', result.chapters], ['功法方向', result.routines], ['换一种方式练习', result.games]].map(([title, items]) => (items as CoachRecommendation[]).length ? (
-              <div key={title as string}><h3 style={{ marginBottom: 9 }}>{title as string}</h3>{(items as CoachRecommendation[]).map((item) => <RecommendationItem key={item.entry.id} item={item} rank={rankOf(item)} origin={response.decisionOrigin} showModel={showModel && response.decisionOrigin === 'model'} />)}</div>
-            ) : null)}
-            <div className="tip-card card" data-testid="coach-next-step"><strong>下一步训练建议</strong><p>{firstChapter ? `先练「${firstChapter.entry.title}」，在舒适范围内完成。练完后回到这里重新生成，结合新的记录调整。` : '先从推荐的功法方向中选择一章开始。'}</p>{firstChapter && itemHref(firstChapter).href ? <a className="btn btn-dark" style={{ marginTop: 14 }} href={itemHref(firstChapter).href ?? undefined} data-testid="coach-start-first">开始这项训练</a> : null}<div className="tip-source">下一阶段关注：{recommendationFocus(result).map((focus) => FOCUS_LABELS[focus]).join('、') || '完善画像后重新生成推荐'}</div></div>
-            <details className="tiny"><summary>说明与局限</summary><ul>{[...new Set([...response.limitations, ...result.limitations, `决策模型：${runtime.mode === 'active' ? 'ACTIVE（竞赛构建，已批准实验性模型）' : runtime.mode === 'shadow' ? 'SHADOW（开发验收，仅后台运行）' : '默认关闭'} · ${EXPERIMENTAL_LABEL}`])].map((line) => <li key={line}>{line}</li>)}</ul></details>
-          </>
-        )}
+    <div className="fpc-pane" data-testid="coach-result">
+      <header className="fpc-pane-head">
+        <div className="fpc-pane-head-left">
+          <h2>推荐</h2>
+          {originBadge}
+        </div>
+        <div className="fpc-pane-head-right">
+          <button type="button" className="fpc-btn fpc-btn-ghost" onClick={() => setView('questions')}>去问答调整 →</button>
+        </div>
+      </header>
+      <div className="fpc-scroll">
+        <div className="fpc-rec-stack">
+          {xray && response && response.status !== 'error' && response.status !== 'profile_required' ? <XrayDecision response={response} elapsedMs={run?.elapsedMs ?? 0} /> : null}
+          {run?.failed || !response ? (
+            <div className="fpc-glass-card" role="alert" data-testid="coach-error">
+              <p style={{ margin: 0, fontSize: 15 }}>尚未生成推荐，或上次生成未完成。请先完善画像。</p>
+              <button type="button" className="fpc-btn fpc-btn-dark" style={{ marginTop: 16 }} onClick={() => setView('profile')}>前往填写画像</button>
+            </div>
+          ) : response.status === 'safety_hold' ? (
+            <>
+              <div className="fpc-glass-card" style={{ borderColor: 'rgba(255, 115, 92, 0.35)', background: 'linear-gradient(145deg, #fff5f2, #ffffff)' }} role="alert" data-testid="coach-safety-hold">
+                <span className="fpc-pill fpc-pill-coral">暂停推荐</span>
+                <p style={{ margin: '12px 0 0', fontSize: 16, fontWeight: 600, lineHeight: 1.6 }}>{display?.result.message}</p>
+                <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--ink-soft)' }}>本次不展示任何功法、章节或游戏。请先停止训练，必要时咨询医生或康复治疗师。</p>
+                <button type="button" className="fpc-btn fpc-btn-glass" style={{ marginTop: 16 }} onClick={() => setView('profile')}>修改画像</button>
+              </div>
+              {showModel ? (
+                <details className="fpc-inline-fold" data-testid="coach-basis-fold">
+                  <summary>
+                    <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>推荐依据 · 安全护栏已生效</span>
+                  </summary>
+                  <div className="fpc-fold-sheet">
+                    <section aria-label="决策模型" data-testid="coach-model-panel">
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                        <strong style={{ fontSize: 15 }}>决策模型</strong>
+                        <span className="fpc-pill fpc-pill-glass" data-testid="coach-model-state">规则回退</span>
+                      </div>
+                      <div className="fpc-basis-row"><span>模型版本</span><span data-testid="coach-model-id">{activeModel ? `${activeModel.id} v${activeModel.version} · 发布 ${activeModel.release}` : '未加载'}</span></div>
+                      <div className="fpc-basis-row"><span>状态说明</span><span>当前画像触发安全暂停，决策模型未运行。</span></div>
+                    </section>
+                  </div>
+                </details>
+              ) : null}
+            </>
+          ) : response.status === 'profile_required' ? (
+            <div className="fpc-glass-card" role="alert" data-testid="coach-profile-required">
+              <p style={{ margin: 0, fontSize: 15 }}>{display?.result.message}</p>
+              <button type="button" className="fpc-btn fpc-btn-dark" style={{ marginTop: 16 }} onClick={() => setView('profile')}>完善画像</button>
+            </div>
+          ) : response.status === 'error' ? (
+            <div className="fpc-glass-card" role="alert" data-testid="coach-error">{response.error?.message ?? '请求无效'}</div>
+          ) : response.status === 'empty' || !result || !heroRec ? (
+            <WebEmpty title="当前筛选下没有可用内容" testId="coach-empty">{display?.result.message ?? '不会补造或强行替换推荐。'}</WebEmpty>
+          ) : (
+            <>
+              {fallbackText && (showModel || response.fallbackReason === 'MODEL_ABSTAINED') ? (
+                <div className="fpc-pill fpc-pill-amber" style={{ alignSelf: 'flex-start' }} data-testid={response.fallbackReason === 'MODEL_ABSTAINED' ? 'coach-abstained' : 'coach-fallback'}>
+                  {fallbackText}
+                </div>
+              ) : null}
+
+              {/* Hero Card (~360px): routine gradient backdrop, >=42% right full-body artwork */}
+              <article
+                className={`fpc-rec-hero fpw-rec${heroVisual ? '' : ' no-art'}`}
+                style={heroVisual ? ({ '--hero-a': heroVisual.a, '--hero-b': heroVisual.b } as CSSProperties) : undefined}
+                data-testid="coach-next-step"
+              >
+                <div className="fpc-rec-hero-copy" data-testid={`coach-rec-${heroRec.entry.id}`}>
+                  <div className="fpc-rec-hero-tags">
+                    <span className="fpc-pill fpc-pill-glass" style={{ color: '#162033' }}>
+                      <Sparkles size={13} strokeWidth={1.8} style={{ color: '#4f8fdf' }} aria-hidden="true" />
+                      下一步练什么
+                    </span>
+                    {heroVisual ? <span className="fpc-pill fpc-pill-glass">{heroVisual.tag}</span> : null}
+                  </div>
+                  <h3 className="fpc-rec-hero-title">{heroRec.entry.title}</h3>
+                  <p className="fpc-rec-hero-reason">{heroRec.reasons[0] ?? heroRec.entry.movement}</p>
+                  {heroRec.reasons[0] && heroRec.entry.movement ? (
+                    <p className="fpc-rec-hero-cue">动作要点：{heroRec.entry.movement}</p>
+                  ) : null}
+                  <div className="fpc-rec-hero-cta">
+                    {itemHref(heroRec).href ? (
+                      <a className="fpc-btn fpc-btn-dark" href={itemHref(heroRec).href ?? undefined} data-testid="coach-start-first" data-air-target="coach-start-first">
+                        <span>{actionLabel(heroRec)}</span>
+                        <ArrowRight size={15} strokeWidth={2} style={{ color: '#d9f54a' }} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="tiny">{itemHref(heroRec).note ?? '从章节进入'}</span>
+                    )}
+                    <button type="button" className="fpc-btn fpc-btn-glass" onClick={() => setView('profile')} data-air-target="coach-adjust-profile">调整画像</button>
+                  </div>
+                </div>
+                <RecArtwork item={heroRec} variant="hero" />
+              </article>
+
+              <p className="fpc-rec-footnote">实验性推荐，非医学建议</p>
+
+              {/* 2nd & 3rd recommendations: side-by-side image cards */}
+              {subRecs.length ? (
+                <div className="fpc-subrec-grid" aria-label="备选推荐">
+                  {subRecs.map((item, idx) => {
+                    const target = itemHref(item)
+                    const vis = itemVisual(item)
+                    return (
+                      <article key={item.entry.id} className={`fpc-subrec-card fpw-rec${vis ? '' : ' no-art'}`} data-testid={`coach-rec-${item.entry.id}`}>
+                        <RecArtwork item={item} variant="sub" />
+                        <div className="fpc-subrec-body">
+                          <div>
+                            <span className="fpc-subrec-rank">{idx === 0 ? '第二推荐' : '第三推荐'}{vis ? ` · ${vis.tag}` : ''}</span>
+                            <h3>{item.entry.title}</h3>
+                            <p className="fpc-subrec-desc">{item.reasons[0] ?? item.entry.movement}</p>
+                          </div>
+                          <div className="fpc-subrec-foot">
+                            {target.href ? (
+                              <a className="fpc-subrec-link" href={target.href} data-testid={`coach-go-${item.entry.id}`} data-air-target={`coach-go-${item.entry.id}`}>
+                                <span>{actionLabel(item)}</span>
+                                <ArrowRight size={13} strokeWidth={1.8} aria-hidden="true" />
+                              </a>
+                            ) : (
+                              <span className="tiny">{target.note ?? '从章节进入'}</span>
+                            )}
+                          </div>
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              ) : null}
+
+              {/* Remaining recommendations (#4+) folded quietly while preserving .fpw-rec h3 DOM contract */}
+              {restRecs.length ? (
+                <details className="fpc-inline-fold" data-testid="coach-more-recs">
+                  <summary>
+                    <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>展开其余 {restRecs.length} 项可练内容</span>
+                  </summary>
+                  <div className="fpc-fold-sheet">
+                    <div className="fpc-more-mini-grid">
+                      {restRecs.map((item) => {
+                        const t = itemHref(item)
+                        return (
+                          <article key={item.entry.id} className="fpc-more-mini-card fpw-rec" data-testid={`coach-rec-${item.entry.id}`}>
+                            <div style={{ minWidth: 0 }}>
+                              <h3>{item.entry.title}</h3>
+                              <p>{item.entry.movement}</p>
+                            </div>
+                            {t.href ? (
+                              <a className="fpc-subrec-link" href={t.href} data-testid={`coach-go-${item.entry.id}`}>{actionLabel(item)}</a>
+                            ) : (
+                              <span className="tiny">{t.note ?? '从章节进入'}</span>
+                            )}
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </details>
+              ) : null}
+
+              {/* 「推荐依据」 at the very bottom: understated single-line disclosure */}
+              <details className="fpc-inline-fold" data-testid="coach-basis-fold">
+                <summary>
+                  <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <span>推荐依据 · {usedModel ? '模型排序与安全筛选（展开查看版本、适配度与特征贡献）' : '规则与画像依据'}</span>
+                </summary>
+                <div className="fpc-fold-sheet">
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--ink)' }} data-testid="coach-basis-data-summary">
+                    数据：画像（自述）· 训练历史 {response.dataSources.trainingHistory === 'live_local_records' ? '已授权读取本机记录' : '未读取'} · 报告 {response.dataSources.latestReport === 'live_local_records' ? '已授权读取' : '未读取'} · 游戏历史 {run?.recentGames?.length ? '已读取' : '无可用记录'}
+                  </p>
+                  <p style={{ margin: 0, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
+                    {result.message} 下一阶段关注：{recommendationFocus(result).map((focus) => FOCUS_LABELS[focus]).join('、') || '完善画像后生成'}。
+                  </p>
+
+                  {run?.recentGames?.map(g => (
+                    <p key={g.sessionId} className="tabular-nums">
+                      {islandGame(g.gameId)?.title} · {g.score} 分 · {Math.round(g.durationMs / 1000)} 秒
+                      {g.accuracy !== null && ' · 正确率 ' + Math.round(g.accuracy * 100) + '%'}
+                      {g.stability !== null && ' · 稳定度 ' + Math.round(g.stability * 100) + '%'}
+                    </p>
+                  ))}
+                  {showModel ? (
+                    <section aria-label="决策模型" data-testid="coach-model-panel">
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                        <strong style={{ fontSize: 15 }}>决策模型</strong>
+                        <span className={`fpc-pill ${usedModel ? 'fpc-pill-blue' : 'fpc-pill-glass'}`} data-testid="coach-model-state">{usedModel ? '模型推荐' : '规则回退'}</span>
+                      </div>
+                      <div className="fpc-basis-row"><span>模型版本</span><span data-testid="coach-model-id">{activeModel ? `${activeModel.id} v${activeModel.version} · 发布 ${activeModel.release}` : '未加载'}</span></div>
+                      <div className="fpc-basis-row"><span>模型身份</span><span>{activeModel?.tierLabel ?? EXPERIMENTAL_LABEL}</span></div>
+                      <div className="fpc-basis-row"><span>完整性</span><span>{String(modelCard.bundleStatus) === 'ok' ? '权重、内容表与目录指纹校验通过' : `校验失败：${String(modelCard.bundleStatus)}`}</span></div>
+                      <div className="fpc-basis-row"><span>首选把握</span><span>{response.confidence === null ? '—' : `首选胜过第二名的校准概率 ${Math.round(response.confidence * 100)}%`}</span></div>
+                      <div className="fpc-basis-row"><span>弃权状态</span><span data-testid="coach-model-abstain">{response.abstained ? `已弃权（${response.abstainReason === 'OUT_OF_DISTRIBUTION' ? '输入超出训练范围' : response.abstainReason === 'LOW_SUITABILITY' ? '合适候选不足' : '没有候选'}）` : '未弃权'}</span></div>
+                      <div className="fpc-basis-row"><span>数据来源</span><span>画像（自述）· 训练历史 {response.dataSources.trainingHistory === 'live_local_records' ? '已授权本机记录' : '未读取'} · 最近报告 {response.dataSources.latestReport === 'live_local_records' ? '已授权' : '未读取'} · 游戏历史 {run?.recentGames?.length ? '已读取' : '无可用记录'}</span></div>
+                      <div className="fpc-basis-row"><span>计算耗时</span><span>{(run?.elapsedMs ?? 0).toFixed(1)} ms · 浏览器本地运行</span></div>
+                      <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--ink-soft)', lineHeight: 1.6 }}>{SUITABILITY_NOTE} 模型与规则在冻结测试集上的差异置信区间跨 0，不能视为显著优于规则。</p>
+                    </section>
+                  ) : null}
+
+                  {allRecs.map((item) => {
+                    const rank = rankOf(item)
+                    return (
+                      <div key={item.entry.id} className="fpc-basis-item">
+                        <h4>{item.entry.title}</h4>
+                        {showModel && usedModel && rank ? (
+                          <p data-testid={`coach-suitability-${item.entry.id}`}>适配度 {Math.round(rank.suitability * 100)}% · 模型排名第 {rank.rank} 位</p>
+                        ) : null}
+                        <p>理由：{item.reasons.join('；')}</p>
+                        <p>依据：{basisText(item, response.decisionOrigin)} · 知识来源：{item.entry.sources.join('、')}</p>
+                        {showModel && usedModel && rank && rank.explanation.length ? (
+                          <details style={{ marginTop: 8 }} data-testid={`coach-explain-${item.entry.id}`}>
+                            <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--blue-deep)' }}>模型依据（特征贡献）</summary>
+                            <ExplanationBars items={rank.explanation} />
+                            <p>{SUITABILITY_NOTE}</p>
+                          </details>
+                        ) : null}
+                      </div>
+                    )
+                  })}
+
+                  <ul style={{ margin: 0, paddingLeft: 18, color: 'var(--ink-soft)', lineHeight: 1.6 }}>
+                    {[...new Set([...response.limitations, ...result.limitations, `决策模型：${runtime.mode === 'active' ? 'ACTIVE（竞赛构建，已批准实验性模型）' : runtime.mode === 'shadow' ? 'SHADOW（开发验收，仅后台运行）' : '默认关闭'} · ${EXPERIMENTAL_LABEL}`])].map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+
+              {runtime.mode === 'shadow' && response ? <ShadowPanel response={response} elapsedMs={run?.elapsedMs ?? 0} /> : null}
+            </>
+          )}
+        </div>
       </div>
-    </section>
+    </div>
   )
 
-  const fixedTimeline = display ? asked.map(({ question, at }, index) => ({ at, key: `${question}-${index}`, node: (
-    <div style={{ display: 'grid', gap: 18 }}>
-      <div className="bubble user">{COACH_FIXED_QUESTIONS.find(([id]) => id === question)?.[1]}</div>
-      <div className="bubble coach" data-testid={`coach-answer-${question}`}>{display.answers[question]}<span className="basis">依据：{response?.decisionOrigin === 'model' ? '训练模型排序 + 规则安全筛选' : '自述画像 + 项目规则'}{response?.dataSources.trainingHistory === 'live_local_records' ? ' + 授权本机记录' : ''}</span>{(question === 'suitable' || question === 'next_focus') && firstChapter && itemHref(firstChapter).href ? <><br /><a className="btn btn-primary" style={{ marginTop: 12 }} href={itemHref(firstChapter).href ?? undefined}>开始训练 →</a></> : null}{question === 'first_game' && firstGame && itemHref(firstGame).href ? <><br /><a className="btn btn-primary" style={{ marginTop: 12 }} href={itemHref(firstGame).href ?? undefined}>去游戏中心 →</a></> : null}</div>
-    </div>
-  ) })) : []
+  const fixedTimeline = display ? asked.map(({ question, at }, index) => ({
+    at,
+    key: `${question}-${index}`,
+    node: (
+      <div className="fpc-msg-group">
+        <div className="fpc-msg-user">{COACH_FIXED_QUESTIONS.find(([id]) => id === question)?.[1]}</div>
+        <div className="fpc-msg-coach-row">
+          <CoachOrb variant="avatar" size="sm" animate={false} />
+          <div className="fpc-msg-coach" data-testid={`coach-answer-${question}`}>
+            <span>{display.answers[question]}</span>
+            {(question === 'suitable' || question === 'next_focus') && firstChapter && itemHref(firstChapter).href ? (
+              <div className="fpc-action-list">
+                <div className="fpc-action-card">
+                  <span className="fpc-action-title">{firstChapter.entry.title}</span>
+                  <a className="fpc-action-cta" href={itemHref(firstChapter).href ?? undefined}>开始训练 →</a>
+                </div>
+              </div>
+            ) : null}
+            {question === 'first_game' && firstGame && itemHref(firstGame).href ? (
+              <div className="fpc-action-list">
+                <div className="fpc-action-card">
+                  <span className="fpc-action-title">{firstGame.entry.title}</span>
+                  <a className="fpc-action-cta" href={itemHref(firstGame).href ?? undefined}>去游戏中心 →</a>
+                </div>
+              </div>
+            ) : null}
+            <div className="fpc-msg-meta">
+              <span className="fpc-source-pill">
+                {response?.decisionOrigin === 'model' ? '训练模型排序 + 规则安全筛选' : '自述画像 + 项目规则'}{response?.dataSources.trainingHistory === 'live_local_records' ? ' + 授权本机记录' : ''}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+  })) : []
+
+  const fixedPromptItems: FixedPromptItem[] = COACH_FIXED_QUESTIONS.map(([id, label]) => ({
+    id,
+    label,
+    disabled: !display,
+    onSelect: () => setAsked((items) => [...items, { question: id, at: nextOrder() }]),
+  }))
+
   const questionsPanel = (
-    <section className="chat glass card" aria-label="训练问答" data-testid="coach-questions">
-      {panelHead('训练问答', demo ? '固定五问来自本次推荐结果 · 自由提问由在线演示服务上的大模型调用只读工具回答（合成示例数据）' : '固定五问来自本次推荐结果 · 自由提问由本机大模型调用只读工具回答')}
+    <div className="fpc-pane" data-testid="coach-questions">
       <CoachAgentChat
         chat={agentChat}
         initialDraft={askDraft}
+        fromReport={Boolean(report)}
+        hasProfile={Boolean(display)}
         recordsConsent={agentRecordsConsent}
         onRecordsConsent={setAgentRecordsConsent}
-        intro={!display ? <div className="bubble coach">先完成画像并生成推荐，再选择下面的固定问题。<span className="basis">依据：尚未生成推荐</span></div> : asked.length === 0 ? <div className="bubble coach">选择下面任一固定问题，我会根据本次推荐回答。<span className="basis">依据：本次推荐结果</span></div> : null}
         timeline={fixedTimeline}
-        prompts={<div className="chat-prompts" aria-label="固定五问">{COACH_FIXED_QUESTIONS.map(([id, label]) => <button key={id} type="button" className="prompt" disabled={!display} onClick={() => setAsked((items) => [...items, { question: id, at: nextOrder() }])} data-testid={`coach-ask-${id}`}>{label}</button>)}</div>}
+        fixedPrompts={fixedPromptItems}
       />
-    </section>
+    </div>
   )
 
   const planItems = ready ? [...result.chapters, ...result.games].slice(0, 5) : []
+  const planFocusText = result ? recommendationFocus(result).map((focus) => FOCUS_LABELS[focus]).join('、') : ''
   const planPanel = (
-    <section className="chat glass card coach-plan-panel" aria-label="推荐计划" data-testid="coach-plan">
-      {panelHead('推荐计划', '按本次推荐的顺序安排，每项都能直接开始')}
-      {planItems.length ? (
-        <div className="plan-list">{planItems.map((item, index) => { const target = itemHref(item); return (
-          <article key={item.entry.id} className="plan-item"><div className="plan-day">第 {index + 1} 项<span>{index === 0 ? '推荐' : item.entry.kind === 'game' ? '游戏' : '章节'}</span></div><div className="plan-copy"><strong>{item.entry.title}</strong><p>{item.entry.movement}</p></div>{target.href ? <a className="btn btn-secondary plan-start" href={target.href}>开始</a> : <span className="tiny">{target.note ?? '—'}</span>}</article>
-        ) })}</div>
-      ) : <WebEmpty title="还没有计划" testId="coach-plan-empty">生成推荐后，这里会按顺序列出可以直接开始的章节和游戏。</WebEmpty>}
-      <div className="plan-note">计划不会自动记录完成情况。完成训练后，可在“我的”查看真实记录，再回到这里重新生成。</div>
-    </section>
+    <div className="fpc-pane" data-testid="coach-plan">
+      <header className="fpc-pane-head">
+        <div className="fpc-pane-head-left">
+          <h2>计划</h2>
+          {originBadge}
+        </div>
+        <div className="fpc-pane-head-right">
+          <button type="button" className="fpc-btn fpc-btn-ghost" onClick={() => setView('questions')}>去问答微调计划 →</button>
+        </div>
+      </header>
+      <div className="fpc-scroll">
+        <div className="fpc-rec-stack">
+          {planItems.length ? (
+            <>
+              <div className="fpc-plan-banner">
+                <div>
+                  <span className="fpc-pill fpc-pill-glass" style={{ color: 'var(--ink)' }}>
+                    <ListChecks size={13} strokeWidth={1.8} style={{ color: '#4f8fdf' }} aria-hidden="true" />
+                    共 {planItems.length} 项执行顺序
+                  </span>
+                  <h3 style={{ margin: '10px 0 0', fontSize: 19, fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--ink)' }}>
+                    本次推荐训练计划{planFocusText ? ` · 聚焦${planFocusText}` : ''}
+                  </h3>
+                  <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-soft)' }}>
+                    建议从第 1 项开始，结束后查看报告再回来动态调整后续顺序。
+                  </p>
+                </div>
+                {itemHref(planItems[0]).href ? (
+                  <a className="fpc-btn fpc-btn-dark" href={itemHref(planItems[0]).href ?? undefined} data-air-target="coach-plan-first">
+                    <span>立即开始第 1 项</span>
+                    <ArrowRight size={15} strokeWidth={2} style={{ color: '#d9f54a' }} aria-hidden="true" />
+                  </a>
+                ) : null}
+              </div>
+
+              <div className="fpc-plan-list">
+                {planItems.map((item, index) => {
+                  const target = itemHref(item)
+                  const vis = itemVisual(item)
+                  return (
+                    <article key={item.entry.id} className={`fpc-plan-card plan-item${index === 0 ? ' is-first' : ''}`}>
+                      <span className="fpc-plan-step">{String(index + 1).padStart(2, '0')}</span>
+                      {vis ? (
+                        <div className={`fpc-plan-thumb${vis.cover ? ' is-cover' : ''}`} style={{ '--card-a': vis.a, '--card-b': vis.b } as CSSProperties}>
+                          {vis.kind === 'routine' && vis.programId ? (
+                            <DigitalHumanPoseFrame programId={vis.programId} chapterId={vis.chapterId} formLabel={item.entry.title} />
+                          ) : (
+                            <img src={vis.src} alt={vis.alt} />
+                          )}
+                        </div>
+                      ) : <div className="fpc-plan-thumb" />}
+                      <div className="fpc-plan-copy">
+                        <span className="fpc-pill fpc-pill-blue" style={{ padding: '2px 9px', fontSize: 11 }}>{vis?.tag ?? (item.entry.kind === 'game' ? '体感游戏' : '功法训练')}</span>
+                        <h3>{item.entry.title}</h3>
+                        <p title={item.reasons[0] ?? item.entry.movement}>{item.reasons[0] ?? item.entry.movement}</p>
+                      </div>
+                      {target.href ? (
+                        <a className={`fpc-btn ${index === 0 ? 'fpc-btn-dark' : 'fpc-btn-glass'}`} href={target.href}>
+                          <span>{index === 0 ? '开始训练' : actionLabel(item)}</span>
+                          <ArrowRight size={14} strokeWidth={2} style={index === 0 ? { color: '#d9f54a' } : undefined} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="tiny">{target.note ?? '—'}</span>
+                      )}
+                    </article>
+                  )
+                })}
+              </div>
+            </>
+          ) : <WebEmpty title="还没有计划" testId="coach-plan-empty">生成推荐后，这里会按顺序列出可以直接开始的章节和游戏。</WebEmpty>}
+          <p className="fpc-rec-footnote">完成训练后可在「最近报告」查看记录，再回到这里重新生成计划。</p>
+        </div>
+      </div>
+    </div>
   )
 
   const panels: Record<CoachView, ReactElement> = { profile: profilePanel, result: resultPanel, questions: questionsPanel, plan: planPanel }
-  const links: ReadonlyArray<[CoachView, string]> = [['profile', '用户画像'], ['result', '推荐与依据'], ['questions', '训练问答'], ['plan', '推荐计划']]
+  const sidebarLinks: ReadonlyArray<{ id: CoachView; label: string; icon: typeof UserRound }> = [
+    { id: 'profile', label: '画像', icon: UserRound },
+    { id: 'result', label: '推荐', icon: Sparkles },
+    { id: 'questions', label: '问答', icon: MessageSquare },
+    { id: 'plan', label: '计划', icon: ListChecks },
+  ]
 
   return (
-    <WebShell active="coach" testId="web-coach">
-      <div className="page-head"><div><div className="eyebrow">PERSONAL COACH</div><h1 style={{ marginTop: 10 }}>AI Coach</h1><p>解释你的训练，给出下一步，并把建议变成可执行任务。</p></div><span className="status-pill mint">依据已标注 · 不替代专业诊断</span></div>
-      <div className="coach-layout">
-        <aside className="coach-side glass card">
-          <div className="coach-profile"><CoachOrb variant="avatar" testId="coach-orb-avatar" /><div><h3>FormPilot Coach</h3><span className="tiny">陪你把动作练清楚</span></div></div>
-          <div className="coach-links">
-            {links.map(([id, label]) => <button key={id} type="button" className={`coach-link${view === id ? ' active' : ''}`} onClick={() => setView(id)} data-testid={`coach-link-${id}`}>{label}</button>)}
-            <a className="coach-link" href={HISTORY_PATH}>最近报告</a>
-          </div>
-          <div className="section-head" style={{ marginTop: 28 }}><div><h3>今日建议</h3><p>{firstChapter ? '1 项可执行任务' : '完成画像后生成'}</p></div></div>
-          <div className="tip-card card" style={{ padding: 18 }}>
-            <div className="tip-mark coach-tip-icon" aria-hidden="true" style={{ width: 32, height: 32, marginBottom: 13 }}><svg viewBox="0 0 24 24"><path d="M12 3.5v3m0 11v3M3.5 12h3m11 0h3" /><circle cx="12" cy="12" r="5.2" /><path d="m13.8 10.2-1.2 3-3 1.2 1.2-3z" /></svg></div>
-            <strong style={{ fontSize: 13 }}>{firstChapter ? firstChapter.entry.title : '先完成你的画像'}</strong>
-            <p style={{ fontSize: 11, marginTop: 6 }}>{firstChapter ? firstChapter.reasons[0] ?? firstChapter.entry.movement : '目标、困难、部位和风险确认后，AI Coach 才会给出建议。'}</p>
-            {firstChapter && itemHref(firstChapter).href ? <a className="btn btn-dark" style={{ marginTop: 15, width: '100%' }} href={itemHref(firstChapter).href ?? undefined}>开始这项训练</a> : <button type="button" className="btn btn-dark" style={{ marginTop: 15, width: '100%' }} onClick={() => setView('profile')}>填写画像</button>}
-          </div>
-        </aside>
-        <div style={{ minWidth: 0 }}>
+    <WebShell active="coach" bare testId="web-coach">
+      <div className="fpc-shell">
+        <div className="fpc-window">
+          <aside className="fpc-sidebar" aria-label="AI Coach 导航">
+            <div className="fpc-sidebar-brand">
+              <CoachOrb variant="avatar" size="sm" animate={false} testId="coach-orb-avatar" />
+              <div className="fpc-sidebar-brand-copy">
+                <strong>AI Coach</strong>
+                <small>智能运动顾问</small>
+              </div>
+            </div>
+            {sidebarLinks.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`fpc-nav-item${view === id ? ' active' : ''}`}
+                onClick={() => setView(id)}
+                data-testid={`coach-link-${id}`}
+                data-air-target={`coach-link-${id}`}
+              >
+                <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+            <div className="fpc-sidebar-sep" aria-hidden="true" />
+            <a className="fpc-nav-item" href={HISTORY_PATH} data-air-target="coach-link-history">
+              <History size={17} strokeWidth={1.7} aria-hidden="true" />
+              <span>最近报告</span>
+            </a>
+            <AirUiControl placement="sidebar" />
+          </aside>
           {panels[view]}
-          {showModel && response && view === 'result' && response.status !== 'error' ? <ModelPanel response={response} elapsedMs={run?.elapsedMs ?? 0} /> : null}
-          {runtime.mode === 'shadow' && response ? <ShadowPanel response={response} elapsedMs={run?.elapsedMs ?? 0} /> : null}
         </div>
       </div>
     </WebShell>

@@ -47,6 +47,7 @@ import { RoutineTechniqueEvaluator } from '../../features/scoring/routine/Routin
 import type { RoutineTechniqueRecord } from '../../features/scoring/routine/techniqueRecord'
 import { LocalStorageTrainingSessionRepository } from '../../features/training/LocalStorageTrainingSessionRepository'
 import { resolveTrainingMode } from '../../features/training/trainingMode'
+import { checkOfToday } from '../../features/vitality/store'
 import { CompanionDirector } from '../../features/voice/companion/director'
 import { say } from '../../features/voice/companion/pack'
 import { VoiceGuidePolicy, type VoiceGuideCommand, type VoiceGuideEvent } from '../../features/voice/VoiceGuidePolicy'
@@ -72,6 +73,8 @@ const EVALUATION_INTERVAL_MS = 100
 const TECHNIQUE_VIEW_INTERVAL_MS = 500
 const UI_INTERVAL_MS = 100
 const PERSIST_INTERVAL_MS = 10_000
+/** 状态轻的日子，示范的基础倍速 */
+const GENTLE_DAY_RATE = 0.85
 
 type GestureTestWindow = typeof window & { __gestureTestPose?: 'start' | 'pause' | 'none'; __forceNoPose?: boolean }
 
@@ -87,7 +90,9 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const fixtureLagSeconds = synthetic ? Number(params.get('lag') ?? 0) || 0 : 0
   const fixtureMirror = synthetic && params.get('mirror') === '1'
   const voiceFlowEnabled = !synthetic || (import.meta.env.DEV && params.get('voice') === '1')
-  const playbackRate = fast ? 8 : 1
+  // 今天的活力快筛说“轻一点”：示范从一开始就放慢，“示范等你”在这个速度上继续跟着用户走
+  const [gentleDay] = useState(() => !fast && !synthetic && checkOfToday(Date.now())?.level === 'gentle')
+  const playbackRate = fast ? 8 : gentleDay ? GENTLE_DAY_RATE : 1
   // 世界模型 v1：示范等你（视频倍速跟随用户，默认开）与未来的我（约 1 秒后的身影，默认开，可在设置里关掉）。
   // 快速模式不启用；synthetic 测试的“用户”追不上放慢的视频，两项都只按 ?pace=1 / ?future=1 打开。
   const [worldModelFlags] = useState(() => resolveWorldModelFlags({
@@ -930,6 +935,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     mediaEnd,
     stagePlaying: courseSnapshot.state === 'ACTIVE' && sessionStatus === 'active',
     playbackRate,
+    /** 今天的活力快筛是“轻一点”，示范整体放慢 */
+    gentleDay,
     /** 示范等你：偏离原速时的倍速与状态（原速附近为 undefined） */
     pace,
     /** 未来的我：已确认的提前提醒部位 */

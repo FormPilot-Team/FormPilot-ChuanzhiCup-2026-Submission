@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, MapPin, Sparkles, Star } from 'lucide-react'
+import { RelayOverlay, RelayPair } from '../../components/family/RelayOverlay'
 import { LivingIslandCanvas } from '../../components/island/LivingIslandCanvas'
 import { WebShell } from '../../components/web/WebShell'
 import { releaseAllAirUiCameras } from '../../features/airUi/airHandTracker'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
 import { recordReader, recordStorage } from '../../features/demoData/recordStorage'
+import { bestRelay, keepBestRelay, relayFromSearch, relayTotal, withScore, type Relay } from '../../features/family/relay'
 import { ISLAND_GAMES, LOCAL_PROFILE, islandGame, readGames, saveGame, validResult, type GameLaunch, type GameResult, type IslandGame } from '../../features/island/session'
+import { useCoachVoice } from '../../features/voice/useCoachVoice'
 import '../../styles/island.css'
 
 async function packages(): Promise<string[]> {
@@ -39,6 +42,9 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+/** The game shows its own result first; then the relay takes over. */
+const RELAY_PAUSE_MS = 2600
+
 type Workshop = typeof import('../../features/island/workshop')
 type PlayerWindow = Window & { island?: { release(): void; control?: ReturnType<Workshop['workshopController']> } }
 
@@ -52,15 +58,24 @@ export function GamesCenterPage() {
   const [neon, setNeon] = useState(true)
   const [selected, select] = useState(() => typeof window === 'undefined' ? undefined : islandGame(new URLSearchParams(location.search).get('game')))
   const player = useRef<HTMLIFrameElement>(null)
+  const [relay, setRelay] = useState<Relay | undefined>(() => typeof window === 'undefined' ? undefined : relayFromSearch(location.search))
+  const [relayStop, setRelayStop] = useState<{ best: boolean }>()
+  const relayTimer = useRef(0)
+  const { tell, note, hush } = useCoachVoice()
 
   const leave = useCallback(() => {
+    window.clearTimeout(relayTimer.current)
+    setRelayStop(undefined)
+    setRelay(undefined)
+    hush()
     const child = player.current?.contentWindow as PlayerWindow | null
     child?.island?.release()
     if (location.search) window.history.replaceState(null, '', '/games')
     setActionId('')
     setLaunch(undefined)
     select(undefined)
-  }, [])
+  }, [hush])
+  useEffect(() => () => window.clearTimeout(relayTimer.current), [])
 
   useEffect(() => {
     if (!launch) return
@@ -72,17 +87,28 @@ export function GamesCenterPage() {
       const now = Date.now()
       if (!validResult(result, now) || result.gameId !== launch.gameId) return
       try {
-        const storage = recordStorage()
+        // In a relay the round belongs to whoever is in front of the camera.
+        const playing = relay?.players[relay.turn]
+        const storage = recordStorage(playing?.id)
         if (!storage) throw new Error()
         if (saveGame(storage, launch, result, now)) {
           setHistory(recent())
-          setNotice(islandGame(result.gameId)?.title + ' · ' + result.score + ' 分，已保存')
+          setNotice((playing ? playing.name + ' · ' : '') + islandGame(result.gameId)?.title + ' · ' + result.score + ' 分，已保存')
         }
       } catch { setNotice('无法保存战绩，请检查浏览器存储空间。') }
+      if (relay && relay.scores[relay.turn] === null) {
+        const next = withScore(relay, result.score)
+        setRelay(next)
+        relayTimer.current = window.setTimeout(() => {
+          setRelayStop({ best: next.turn === 1 && keepBestRelay(next.gameId, relayTotal(next)) })
+          note(next.turn === 1 ? 'done' : 'stage')
+          tell(next.turn === 1 ? 'relay_sum' : 'relay_next', true)
+        }, RELAY_PAUSE_MS)
+      }
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [launch, leave])
+  }, [launch, leave, note, relay, tell])
 
   useEffect(() => {
     if (selected?.id !== 'boating' && selected?.id !== 'archery') return
@@ -110,15 +136,29 @@ export function GamesCenterPage() {
     setLaunch({ gameId: game.id, mode: 'play', profileId: LOCAL_PROFILE, returnUrl: '/games', binding: workshop?.gameBinding(game.id, actionId) })
   }
 
+  /** Same game, next person: the finished round lets go of the camera before the new one starts. */
+  function nextRound(state: Relay) {
+    (player.current?.contentWindow as PlayerWindow | null)?.island?.release()
+    setRelayStop(undefined)
+    setNotice('')
+    setRelay(state)
+    setLaunch((before) => before && { ...before })
+  }
+
   const playing = islandGame(launch?.gameId)
   if (launch && playing) return (
-    <main className="flex h-dvh flex-col bg-slate-950 text-white" data-testid="game-running">
+    <main className="relative flex h-dvh flex-col bg-slate-950 text-white" data-testid="game-running">
       <header className="flex items-center gap-4 px-4 py-2">
         <button className="flex items-center gap-2 rounded-full bg-white px-4 py-2 font-bold text-slate-900" onClick={leave} data-testid="game-return"><ArrowLeft size={18}/>返回地图</button>
+        {relay ? <RelayPair players={relay.players} active={relay.turn} /> : null}
         <span role="status" className="truncate text-sm tabular-nums">{notice || (action ? playing.title + ' · 工坊动作「' + action.name + '」' : playing.title)}</span>
       </header>
-      <iframe className="min-h-0 w-full flex-1 border-0" ref={player} onLoad={connectAction} title={playing.title} allow="camera; fullscreen"
+      <iframe key={relay ? 'round-' + relay.turn : 'round'} className="min-h-0 w-full flex-1 border-0" ref={player} onLoad={connectAction} title={playing.title} allow="camera; fullscreen"
         data-launch={JSON.stringify(launch)} data-action={playing.action} src={'/island/' + playing.id + (['apple', 'boating', 'archery', 'racing'].includes(playing.id) ? '/title/index.html' : '/index.html') + (neon && playing.id === 'racing' ? '?skin=neon' : '')} />
+      {relay && relayStop ? (
+        <RelayOverlay relay={relay} best={relayStop.best} onLeave={leave}
+          onNext={() => nextRound({ ...relay, turn: 1 })} onAgain={() => nextRound({ ...relay, turn: 0, scores: [null, null] })} />
+      ) : null}
     </main>
   )
 
@@ -138,6 +178,7 @@ export function GamesCenterPage() {
         action={action}
         neon={neon}
         setNeon={setNeon}
+        relay={relay}
       />
     </WebShell>
   )
@@ -157,6 +198,7 @@ interface GamesMapViewProps {
   action: ReturnType<Workshop['playableActions']>[number] | undefined
   neon: boolean
   setNeon: (v: boolean) => void
+  relay: Relay | undefined
 }
 
 function GamesMapView({
@@ -173,6 +215,7 @@ function GamesMapView({
   action,
   neon,
   setNeon,
+  relay,
 }: GamesMapViewProps) {
   const [games, setGames] = useState<string[] | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
@@ -379,6 +422,7 @@ function GamesMapView({
             <div><p className="gc-dialog-kicker">{selected.place}</p><h2 className="gc-dialog-title" id="game-dialog-title">{selected.title}</h2></div>
             <button className="gc-dialog-close" aria-label="关闭" onClick={leave}>×</button>
           </div>
+          {relay ? <div className="rly-invite" data-testid="relay-invite"><RelayPair players={relay.players} /><p>一人一局，分数加在一起{bestRelay(relay.gameId) === null ? '' : `。你们的最好成绩 ${bestRelay(relay.gameId)} 分`}</p></div> : null}
           <p className="gc-dialog-copy">请留出活动空间，量力而行。摄像头画面仅在本机处理。</p>
           {(selected.id === 'boating' || selected.id === 'archery') && workshop && (
             actions.length ? <div className="my-3">
@@ -398,7 +442,7 @@ function GamesMapView({
               <option value="original">原版</option>
             </select>
           </label>}
-          {games?.includes(selected.id) ? <button className="gc-start-button gc-dialog-action" onClick={() => start(selected)} data-testid="game-launch" data-air-target="game-launch">开始游戏</button>
+          {games?.includes(selected.id) ? <button className="gc-start-button gc-dialog-action" onClick={() => start(selected)} data-testid="game-launch" data-air-target="game-launch">{relay ? `${relay.players[0].name}先来` : '开始游戏'}</button>
             : <p role="status" className="gc-dialog-status" data-testid="game-unavailable">{games ? '本机缺少此游戏包，请安装后刷新地图。' : '正在检查游戏包…'}</p>}
           <button className="gc-secondary" onClick={leave} data-testid="game-return" data-air-target="game-return">返回地图</button>
         </div>}

@@ -12,7 +12,7 @@ import { ROUTINE_ACCENT } from '../routines/routineTheme'
 import { DigitalHumanMedia, type DigitalMediaStatus } from './DigitalHumanMedia'
 
 /** A separate player lets users preview the move while the training player stays at the assessment cursor. */
-function PreparationPreview({ media, start, end, mediaEnd }: { media: PresenterAsset; start: number; end: number; mediaEnd: number }) {
+function PreparationPreview({ media, start, end, mediaEnd, rate }: { media: PresenterAsset; start: number; end: number; mediaEnd: number; rate: number }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<DigitalMediaStatus>('loading')
   const getPosition = useCallback(() => start, [start])
@@ -27,6 +27,7 @@ function PreparationPreview({ media, start, end, mediaEnd }: { media: PresenterA
         onStatus={setStatus}
         onFailure={onFailure}
         playing
+        rate={rate}
         playableEnd={mediaEnd}
         previewLoop={{ start, end }}
         visible={status === 'ready'}
@@ -69,7 +70,9 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
           {playing ? <Play size={13} fill="currentColor" aria-hidden="true" /> : <Pause size={13} fill="currentColor" aria-hidden="true" />}
           {playing && runtime.pace ? (
             // 示范等你：视频倍速跟着用户走
-            <span className="tabular-nums">{runtime.pace.state === 'waiting' ? '示范在等你' : '示范跟上你'} · {runtime.pace.rate.toFixed(1)}×</span>
+            <span className="tabular-nums">{runtime.pace.state === 'waiting' ? '示范在等你' : '示范跟上你'} · {(runtime.pace.rate * runtime.playbackRate).toFixed(1)}×</span>
+          ) : runtime.gentleDay && (playing || previewing) ? (
+            <span className="tabular-nums" data-testid="gentle-day">今天轻一点 · {runtime.playbackRate}×</span>
           ) : (
             <span className="imm-hide-sm">{playing ? '进行中' : paused ? '已暂停' : '课程示范'}</span>
           )}
@@ -92,7 +95,7 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
           />
         ) : null}
         {previewing && presenter.media ? (
-          <PreparationPreview key={presenter.media.src} media={presenter.media} start={chapter.startSeconds} end={previewEnd} mediaEnd={runtime.mediaEnd} />
+          <PreparationPreview key={presenter.media.src} media={presenter.media} start={chapter.startSeconds} end={previewEnd} mediaEnd={runtime.mediaEnd} rate={runtime.gentleDay ? runtime.playbackRate : 1} />
         ) : null}
         {relaxation ? (
           <div className="imm-relaxation" data-testid="routine-relaxation" data-relaxation-start={WUQINXI_RELAXATION_START}>

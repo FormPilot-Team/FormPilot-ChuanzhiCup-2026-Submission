@@ -20,7 +20,14 @@ export type ActivityKind = 'training' | 'routine' | 'custom' | 'lesson' | 'check
 /** 颈肩 lets the orchard bloom, 腿和平衡 makes the lighthouse grow. */
 export type ActivityFocus = 'neck' | 'balance'
 
-export interface FamilyActivity { memberId: string; at: number; kind: ActivityKind; focus: readonly ActivityFocus[] }
+export interface FamilyActivity {
+  memberId: string
+  at: number
+  kind: ActivityKind
+  focus: readonly ActivityFocus[]
+  /** Which game, routine, lesson or own action it was. */
+  contentId?: string
+}
 
 const EXERCISE_FOCUS: Readonly<Record<ExerciseId, ActivityFocus>> = {
   shoulder_rotation: 'neck', overhead_raise: 'neck', lateral_raise: 'neck', step_jack: 'balance', squat: 'balance', knee_raise: 'balance',
@@ -33,20 +40,20 @@ function safely<T>(read: () => T[]): T[] { try { return read() } catch { return 
 
 export function memberActivities(memberId: string, now = Date.now()): FamilyActivity[] {
   const rows: FamilyActivity[] = []
-  const add = (at: number, kind: ActivityKind, focus: Iterable<ActivityFocus>) => { if (at <= now) rows.push({ memberId, at, kind, focus: [...new Set(focus)] }) }
+  const add = (at: number, kind: ActivityKind, focus: Iterable<ActivityFocus>, contentId?: string) => { if (at <= now) rows.push({ memberId, at, kind, focus: [...new Set(focus)], ...(contentId ? { contentId } : {}) }) }
   for (const session of safely(() => new LocalStorageTrainingSessionRepository(memberId).list())) {
     if (isPrimaryHistorySession(session) && session.courseStatus === 'completed') add(session.startedAt, 'training', session.exercises.map((exercise) => EXERCISE_FOCUS[exercise.exerciseId]).filter(Boolean))
   }
   for (const record of safely(() => new LocalStorageRoutineSessionRepository(memberId).list())) {
-    if (isPrimaryRoutineRecord(record) && record.outcome === 'completed') add(record.startedAt, 'routine', [ROUTINE_FOCUS[record.programId]])
+    if (isPrimaryRoutineRecord(record) && record.outcome === 'completed') add(record.startedAt, 'routine', [ROUTINE_FOCUS[record.programId]], record.programId)
   }
   for (const record of safely(() => new LocalStorageCustomSessionRepository(memberId).list())) {
-    if (isPrimaryCustomRecord(record) && record.outcome === 'completed') add(record.startedAt, 'custom', record.bodyArea === 'upper' ? ['neck'] : record.bodyArea === 'lower' ? ['balance'] : ['neck', 'balance'])
+    if (isPrimaryCustomRecord(record) && record.outcome === 'completed') add(record.startedAt, 'custom', record.bodyArea === 'upper' ? ['neck'] : record.bodyArea === 'lower' ? ['balance'] : ['neck', 'balance'], record.actionId)
   }
-  for (const record of lessonSessions.list(memberId)) if (record.outcome === 'completed') add(record.startedAt, 'lesson', [LESSON_FOCUS[record.lessonId] ?? 'neck'])
+  for (const record of lessonSessions.list(memberId)) if (record.outcome === 'completed') add(record.startedAt, 'lesson', [LESSON_FOCUS[record.lessonId] ?? 'neck'], record.lessonId)
   for (const record of vitalityRecords.list(memberId)) if (!record.rested) add(record.startedAt, 'check', ['balance'])
   const storage = recordStorage(memberId)
-  if (storage) for (const row of safely(() => readGames(storage, now))) add(Date.parse(row.playedAt), 'game', [LEG_GAMES.has(row.gameId) ? 'balance' : 'neck'])
+  if (storage) for (const row of safely(() => readGames(storage, now))) add(Date.parse(row.playedAt), 'game', [LEG_GAMES.has(row.gameId) ? 'balance' : 'neck'], row.gameId)
   return rows
 }
 

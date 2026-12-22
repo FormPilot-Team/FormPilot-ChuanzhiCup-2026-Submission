@@ -134,6 +134,9 @@ export function useBodyFraming({ overlayRef, enabled, ready, skeletonVisible, hi
     drawFuture(future, options) {
       innerRef.current?.drawFuture?.(future, options)
     },
+    drawGuide(paint, options) {
+      innerRef.current?.drawGuide?.(paint, options)
+    },
   }), [track])
 
   return { innerRef, stageRef, layerRef }

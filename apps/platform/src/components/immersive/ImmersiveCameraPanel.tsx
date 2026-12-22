@@ -169,7 +169,7 @@ export function CoachToast({ message, detail, tone, label, testId = 'coach-toast
       <span className="imm-toast-bar" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="text-pretty font-bold" role="status" aria-live="polite" aria-atomic="true">{message}</p>
-        {detail ? <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">{detail}</p> : null}
+        {detail ? <p className="mt-0.5 line-clamp-1 text-xs text-slate-300" data-toast-detail>{detail}</p> : null}
       </div>
       {label ? <span className="shrink-0 text-xs font-semibold text-slate-400">{label}</span> : null}
     </div>

@@ -1,0 +1,155 @@
+import { GAMES_PATH, lessonPath, routineTrainingPath } from '../../app/routes'
+import type { CoachProfile, CoachRecommendation } from '../coachAgent/recommendation/types'
+import type { FamilyActivity } from '../family/activity'
+import { dayKey } from '../family/activity'
+import type { FamilyMember, FamilyRole } from '../family/familyStore'
+import { ISLAND_GAMES } from '../island/session'
+import type { RoutineId } from '../routines/types'
+import { balanceOf, reachOf } from './assess'
+import type { VitalityLevel, VitalityMeasures } from './store'
+
+/**
+ * 三张牌: 想练, 想玩, 陪家人. What to train and which game come from the coach's decision engine, fed with today's
+ * check; the rules here only choose between its answers (nothing hard on a light day, not the same as last time) and
+ * find the family member who has not moved yet.
+ */
+export type TodayCardId = 'train' | 'play' | 'together'
+export type CardArt =
+  | { kind: 'lesson' }
+  | { kind: 'routine'; programId: RoutineId }
+  | { kind: 'game'; gameId: string }
+export interface TodayCard {
+  id: TodayCardId
+  label: string
+  title: string
+  reason: string
+  length: string
+  /** null: nobody to invite yet, the card opens "add a person". */
+  href: string | null
+  art: CardArt
+  partner?: FamilyMember
+}
+
+/** What the engine recommended, already in its own order. */
+export interface EnginePicks { chapters: readonly CoachRecommendation[]; games: readonly CoachRecommendation[] }
+
+export interface CardContext {
+  member: FamilyMember
+  members: readonly FamilyMember[]
+  /** Everybody's finished sessions, oldest first. */
+  activities: readonly FamilyActivity[]
+  level: VitalityLevel | null
+  measures: VitalityMeasures | null
+  picks: EnginePicks | null
+  /** Game packages on this computer; null = not known yet. */
+  games: readonly string[] | null
+  now: number
+}
+
+const KIDS: ReadonlySet<FamilyRole> = new Set(['boy', 'girl'])
+const ELDERS: ReadonlySet<FamilyRole> = new Set(['grandpa', 'grandma'])
+
+export const NECK_LESSON_ID = 'neck-shoulder'
+
+/** One line per game: what the body does in it. */
+const GAME_LINES: Readonly<Record<string, string>> = {
+  apple: '伸手够苹果，肩膀跟着打开',
+  boating: '左右划桨，肩和背一起动',
+  archery: '拉开弓，胸口也打开了',
+  racing: '身子左右侧倾，抬手就冲刺',
+  'english-touch': '伸手碰单词，边动边记',
+  'color-match': '看准颜色再出手，练反应',
+  lion: '屈膝、挥臂，舞一回狮子',
+  wanwu: '一件件归位，手眼一起动',
+  rhythm: '跟着鼓点抬脚踏步',
+}
+const KIDS_GAMES = ['racing', 'lion', 'color-match', 'rhythm', 'apple', 'english-touch']
+/** Easy to share between a child and a grandparent. */
+const FAMILY_GAMES = ['apple', 'color-match', 'boating', 'english-touch', 'racing']
+/** Gentle day: arms only, can be played seated or standing still. */
+const GENTLE_GAMES = ['boating', 'apple', 'english-touch', 'wanwu', 'color-match', 'archery']
+const HARD = new Set(['balance', 'bending', 'twist', 'weight_bearing'])
+
+export function coachProfileFor(role: FamilyRole, measures: VitalityMeasures | null): CoachProfile {
+  const reach = measures ? reachOf(measures) : null
+  const kid = KIDS.has(role)
+  const elder = ELDERS.has(role)
+  return {
+    version: 1, goals: kid ? ['daily'] : elder ? ['mobility', 'daily'] : ['mobility'],
+    difficulties: reach !== null && reach < 150 ? ['reach_difficulty'] : kid || elder ? ['none'] : ['sedentary'],
+    regions: kid ? ['arms', 'legs'] : elder ? ['shoulders', 'legs'] : ['neck', 'shoulders'],
+    preference: 'mixed', risk: 'none', acknowledged: true,
+  }
+}
+
+function dayNumber(now: number): number {
+  const day = new Date(now)
+  return Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000)
+}
+
+export function gameTitle(id: string): string { return ISLAND_GAMES.find((game) => game.id === id)?.title ?? id }
+
+/** Walks a list from a place that changes every day, so two days do not start with the same card. */
+function rotated(ids: readonly string[], now: number): string[] { return ids.map((_, index) => ids[(dayNumber(now) + index) % ids.length]) }
+
+export function relayPath(gameId: string, partnerId: string): string { return `${GAMES_PATH}?game=${gameId}&relay=${encodeURIComponent(partnerId)}` }
+
+/** Who to invite: somebody who has not moved today, whoever waited longest first. */
+export function partnerFor(context: Pick<CardContext, 'member' | 'members' | 'activities' | 'now'>): { partner: FamilyMember; movedToday: boolean } | null {
+  const others = context.members.filter((member) => member.id !== context.member.id)
+  const lastAt = (id: string) => context.activities.reduce((latest, activity) => (activity.memberId === id ? Math.max(latest, activity.at) : latest), 0)
+  const partner = [...others].sort((a, b) => lastAt(a.id) - lastAt(b.id))[0]
+  return partner ? { partner, movedToday: dayKey(lastAt(partner.id)) === dayKey(context.now) } : null
+}
+
+export function dealCards(context: CardContext): TodayCard[] {
+  const { member, activities, level, measures, picks, now } = context
+  const kid = KIDS.has(member.role)
+  const gentle = level === 'gentle'
+  const careful = gentle || measures?.balance?.stance === 'two-feet' || (measures !== null && (balanceOf(measures) ?? 10) < 4)
+  const mine = activities.filter((activity) => activity.memberId === member.id)
+  const available = (id: string) => context.games === null || context.games.includes(id)
+
+  // 想练: the short lesson and one routine form take turns; a light day keeps to the lesson.
+  const lastTraining = mine.filter((activity) => activity.kind === 'lesson' || activity.kind === 'routine' || activity.kind === 'training').at(-1)
+  const lessonToday = mine.some((activity) => activity.kind === 'lesson' && dayKey(activity.at) === dayKey(now))
+  const chapter = (picks?.chapters ?? []).find((item) => item.entry.href && item.entry.programId && (!careful || !item.entry.caution.some((caution) => HARD.has(caution))))
+  const lesson: TodayCard = {
+    id: 'train', label: '想练', title: '三分钟颈肩课', length: '3 分钟', href: lessonPath(NECK_LESSON_ID), art: { kind: 'lesson' },
+    reason: gentle ? '今天轻一点，坐着也能做' : '转头、侧倾、耸肩，跟着呼吸走',
+  }
+  let train = lesson
+  if (kid && !gentle) {
+    train = { id: 'train', label: '想练', title: '猿戏 · 猿摘', length: '1 分钟', href: routineTrainingPath('wuqinxi', 'wqx-8'), art: { kind: 'routine', programId: 'wuqinxi' }, reason: '学小猴子上树摘果，手脚一起动' }
+  } else if (chapter && (lessonToday || (lastTraining?.kind === 'lesson' && !gentle))) {
+    const [programme, form] = chapter.entry.title.split(' · ')
+    train = {
+      id: 'train', label: '想练', title: form ? `${form}` : chapter.entry.title, length: `${programme} · 跟一式`, href: chapter.entry.href, art: { kind: 'routine', programId: chapter.entry.programId as RoutineId },
+      reason: gentle ? '示范放慢等你，做到哪儿都行' : `${chapter.entry.movement.split(/[，；、]/u)[0]}，活动${regionText(chapter.entry.regions)}`,
+    }
+  }
+
+  // 想玩: the engine's order, without yesterday's game first.
+  const played = mine.filter((activity) => activity.kind === 'game')
+  const lastGame = played.at(-1)?.contentId
+  const engineGames = (picks?.games ?? []).map((item) => item.entry.id)
+  const order = kid ? rotated(KIDS_GAMES, now) : gentle ? GENTLE_GAMES : [...engineGames, ...rotated(FAMILY_GAMES, now)]
+  const gameId = order.find((id) => id !== lastGame && available(id) && !(careful && !GENTLE_GAMES.includes(id))) ?? order.find(available) ?? 'apple'
+  const play: TodayCard = {
+    id: 'play', label: '想玩', title: gameTitle(gameId), length: '1–2 分钟', href: `${GAMES_PATH}?game=${gameId}`, art: { kind: 'game', gameId }, reason: GAME_LINES[gameId] ?? '',
+  }
+
+  // 陪家人: the same game one after the other, scores added up.
+  const invited = partnerFor(context)
+  const relay = rotated(FAMILY_GAMES, now).find((id) => id !== gameId && available(id) && (!careful || GENTLE_GAMES.includes(id))) ?? gameId
+  const together: TodayCard = invited ? {
+    id: 'together', label: '陪家人', title: `和${invited.partner.name}接力`, length: gameTitle(relay), href: relayPath(relay, invited.partner.id), art: { kind: 'game', gameId: relay }, partner: invited.partner,
+    reason: invited.movedToday ? '一人一局，分数加在一起' : `${invited.partner.name}今天还没动，叫上 TA 一人一局`,
+  } : {
+    id: 'together', label: '陪家人', title: '把家人请进来', length: '添加家人', href: null, art: { kind: 'game', gameId: relay }, reason: '每人一个头像，一起点灯、一起养这座岛',
+  }
+  return [train, play, together]
+}
+
+const REGION_TEXT: Readonly<Record<string, string>> = { shoulders: '肩', neck: '颈', arms: '手臂', trunk: '腰背', legs: '腿' }
+function regionText(regions: readonly string[]): string { return regions.slice(0, 2).map((region) => REGION_TEXT[region]).filter(Boolean).join('和') }

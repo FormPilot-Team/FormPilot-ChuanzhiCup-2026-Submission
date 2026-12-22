@@ -31,10 +31,12 @@ export interface WorkshopFixtureControl {
 type FixtureWindow = typeof window & { __workshopFixtureMode?: FixtureMode }
 
 /** 动作工坊与自定义训练的摄像头 + 姿态管线；开发环境可用 ?fixture=synthetic 的合成人物代替摄像头 */
-export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = () => true, gestureFrames }: {
+export function useWorkshopCamera({ synthetic, onFrame, fixture, syntheticFrame, showOverlay = () => true, gestureFrames }: {
   synthetic: boolean
   onFrame: (frame: WorkshopFrame) => void
   fixture?: () => WorkshopFixtureControl
+  /** 开发环境：页面自己给出合成人物的每一帧（返回 null 表示画面里没有人） */
+  syntheticFrame?: (now: number) => PoseFrame | null
   /** 本帧是否绘制骨架（跟练中隐藏，与其他模式一致） */
   showOverlay?: () => boolean
   /**
@@ -59,6 +61,8 @@ export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = (
   onFrameRef.current = onFrame
   const fixtureRef = useRef(fixture)
   fixtureRef.current = fixture
+  const syntheticFrameRef = useRef(syntheticFrame)
+  syntheticFrameRef.current = syntheticFrame
   const [mode, setMode] = useState<WorkshopCameraMode>('idle')
   const { failure, report: reportFailure, clear: clearFailure } = useCameraFailure()
   const [modelVariant, setModelVariant] = useState<WorkshopModelVariant>()
@@ -92,9 +96,12 @@ export function useWorkshopCamera({ synthetic, onFrame, fixture, showOverlay = (
       const now = performance.now()
       if (now - lastAt >= 33) {
         lastAt = now
-        const control = fixtureRef.current?.() ?? { mode: 'start' as FixtureMode, poses: {} }
-        const forced = (window as FixtureWindow).__workshopFixtureMode
-        deliver(fixtureFrame(forced ?? control.mode, now, control.poses), now, FIXTURE_ASPECT, false, FIXTURE_SIZE.width, FIXTURE_SIZE.height)
+        if (syntheticFrameRef.current) deliver(syntheticFrameRef.current(now), now, FIXTURE_ASPECT, false, FIXTURE_SIZE.width, FIXTURE_SIZE.height)
+        else {
+          const control = fixtureRef.current?.() ?? { mode: 'start' as FixtureMode, poses: {} }
+          const forced = (window as FixtureWindow).__workshopFixtureMode
+          deliver(fixtureFrame(forced ?? control.mode, now, control.poses), now, FIXTURE_ASPECT, false, FIXTURE_SIZE.width, FIXTURE_SIZE.height)
+        }
       }
       rafRef.current = requestAnimationFrame(loop)
     }
