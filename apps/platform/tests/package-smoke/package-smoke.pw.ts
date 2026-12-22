@@ -81,4 +81,13 @@ test('AI Coach without a model service: a free question is still answered, by ru
   await expect(page.getByTestId('coach-agent-source')).toHaveText('规则与知识库回答')
   results.coachWithoutModel = { status: await status.getAttribute('data-status'), text: await status.textContent(), answer: await answer.getByTestId('coach-agent-text').textContent() }
   await page.screenshot({ path: join(OUT, 'coach-no-model.png') })
+  // An island game: how to play it, and a button that opens its place on the island.
+  await page.getByTestId('coach-agent-input').fill('节奏同行怎么玩？')
+  await page.getByTestId('coach-agent-send').click()
+  await expect(page.getByTestId('coach-agent-answer').last()).toContainText('抬起同一侧的脚', { timeout: 20_000 })
+  await page.screenshot({ path: join(OUT, 'coach-game.png') })
+  await page.getByTestId('coach-action-rhythm').click()
+  await expect(page).toHaveURL(/\/games\?game=rhythm$/u)
+  await expect(page.getByRole('dialog')).toContainText('节奏同行')
+  await page.screenshot({ path: join(OUT, 'coach-game-opened.png') })
 })
