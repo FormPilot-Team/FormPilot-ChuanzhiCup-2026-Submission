@@ -2,8 +2,9 @@
 @layer theme, base, components, utilities;
 @layer components {
   .les-rail { display: grid; gap: 10px; }
-  .les-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-  .les-steps li { gap: 11px; padding: 10px 14px; }
+  /* Two classes: the built files do not load the style files in the order of the imports. */
+  .vtc-steps.les-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .vtc-steps.les-steps li { gap: 11px; padding: 10px 14px; }
   .les-steps .vtc-step-icon { width: 46px; height: 46px; border-radius: 14px; }
   .les-share { height: 8px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / .1); }
   .les-share i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #79b8ff, #91e6d2); transition: width .35s linear; }
@@ -40,12 +41,17 @@
   .les-done-actions a:hover, .les-done-actions button:hover { transform: translateY(-2px); }
 
   @media (max-width: 900px) {
-    .les-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vtc-steps.les-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .les-done-grid { grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; }
     .les-done-coach { min-height: 240px; }
     .les-grow { grid-template-columns: minmax(0, 130px) minmax(0, 1fr); }
     .les-grow-lantern { grid-column: 1 / -1; grid-auto-flow: column; align-items: center; justify-content: start; gap: 12px; }
     .les-grow-lantern .ltn { width: 40px; height: 54px; }
+  }
+  @media (max-width: 720px) {
+    .vtc-steps.les-steps { gap: 8px; }
+    .vtc-steps.les-steps li { gap: 8px; padding: 8px 9px; }
+    .les-steps .vtc-step-icon { width: 36px; height: 36px; border-radius: 11px; }
   }
   @media (prefers-reduced-motion: reduce) { .les-done-halo, .les-range i { animation: none; } .les-grow-picture img.is-new { transition: none; } }
 }

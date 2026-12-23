@@ -74,6 +74,8 @@ test('Matrix P1: M2 fixed answers provide a game route and a concrete next-stage
   await expect(gameAnswer).not.toContainText('未配置启动地址')
   await expect(gameAnswer).not.toContainText('服务已连接')
   await expect(gameAnswer.getByRole('link', { name: '去玩 →' })).toHaveAttribute('href', '/games?game=rhythm')
+  // The list closes after every question.
+  await page.getByTestId('coach-prompts-more').locator('summary').click()
   await page.getByTestId('coach-ask-next_focus').click()
   const nextAnswer = page.getByTestId('coach-answer-next_focus')
   await expect(nextAnswer).toContainText('太极拳 · 云手')
