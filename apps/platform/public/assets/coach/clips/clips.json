@@ -1,0 +1,23 @@
+{
+ "balance": {
+  "width": 720,
+  "height": 800,
+  "seconds": 5.7,
+  "hold": 1.7
+ },
+ "reach": {
+  "width": 720,
+  "height": 800,
+  "seconds": 4.9
+ },
+ "squat": {
+  "width": 720,
+  "height": 800,
+  "seconds": 3.367
+ },
+ "stand": {
+  "width": 720,
+  "height": 800,
+  "seconds": 8.0
+ }
+}

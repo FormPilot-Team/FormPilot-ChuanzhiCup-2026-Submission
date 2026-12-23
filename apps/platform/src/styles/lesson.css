@@ -10,7 +10,7 @@
 
   .les-done-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: clamp(20px, 4vw, 72px); width: min(1320px, 100%); margin: 0 auto; flex: 1; min-height: 0; }
   .les-done-coach { position: relative; align-self: stretch; min-height: 380px; }
-  .les-done-coach .particle-coach { position: absolute; inset: 4% 0 0; }
+  .les-done-coach .coach-portrait { position: absolute; inset: 4% 0 0; }
   .les-done-halo { position: absolute; left: 50%; top: 44%; width: min(72%, 62vh); aspect-ratio: 1; translate: -50% -50%; border: 5px solid rgba(145, 230, 210, .85); border-radius: 50%; box-shadow: 0 0 46px rgba(145, 230, 210, .5), inset 0 0 46px rgba(145, 230, 210, .28); animation: les-halo 6s ease-in-out infinite; }
   @keyframes les-halo { 0%, 100% { scale: .94; opacity: .75; } 50% { scale: 1.05; opacity: 1; } }
   .les-done-text { display: grid; gap: 18px; color: #eef3fb; }

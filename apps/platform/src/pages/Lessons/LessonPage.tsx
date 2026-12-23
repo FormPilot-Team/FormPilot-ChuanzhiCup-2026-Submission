@@ -3,17 +3,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { HeadShoulderEngine, type HeadShoulderFrame } from '@formpilot/motion-core'
 import { LessonRunner, lessonVoice, type Lesson, type LessonState } from '@formpilot/motion-core/lesson-runner'
 import { ME_PATH, TODAY_PATH } from '../../app/routes'
+import { CoachPortrait } from '../../components/coach/CoachPortrait'
 import { FamilyAvatar } from '../../components/family/FamilyAvatar'
 import { CoachToast, ImmersiveCameraPanel } from '../../components/immersive/ImmersiveCameraPanel'
 import { ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
 import { useMediaArrangement } from '../../components/immersive/useMediaArrangement'
-import { ParticleCoach } from '../../components/particleCoach/ParticleCoach'
 import { ProgressRing } from '../../components/training/ProgressRing'
 import { familyActivities } from '../../features/family/activity'
 import { useFamily } from '../../features/family/useFamily'
 import { islandGrowth, type IslandGrowth } from '../../features/island/growth'
 import { LessonFixture } from '../../features/lessons/fixture'
-import { Halo, LESSONS, lessonDemo, lessonRecord, lessonWords } from '../../features/lessons/lessonView'
+import { Halo, LESSONS, LESSON_MOVES, lessonDemo, lessonRecord, lessonWords } from '../../features/lessons/lessonView'
 import { lessonSessions, type LessonSessionRecord } from '../../features/lessons/session'
 import { useCoachVoice, type CoachVoice } from '../../features/voice/useCoachVoice'
 import { useWorkshopCamera, type WorkshopFrame } from '../Workshop/useWorkshopCamera'
@@ -142,7 +142,7 @@ function LessonPlayer({ lesson, voice, autoStart, onFinish }: { lesson: Lesson; 
           </div>
           <div className="imm-warmup-side min-w-0" data-layout-region="side">
             <section className="imm-panel vtc-coach" aria-label="示范">
-              <ParticleCoach kind="bust" tone={step.kind === 'breath' ? 'mint' : 'blue'} pose={(now) => lessonDemo(live.current, now)} glow={() => (live.current.breath ? live.current.breath.size * 0.7 : live.current.movePhase === 'holding' ? 0.6 : 0)} label={`${step.title}示范`} />
+              <CoachPortrait pose={(now) => lessonDemo(live.current, now)} first={LESSON_MOVES} label={`${step.title}示范`} testId="lesson-coach" />
               <p className="vtc-coach-line">{placing ? '坐好就开始' : done ? '做得好' : step.kind === 'breath' ? '跟我一起呼吸' : '像照镜子一样，跟我做'}</p>
             </section>
             <section className="imm-panel imm-count" aria-label="进度" data-testid="lesson-count">

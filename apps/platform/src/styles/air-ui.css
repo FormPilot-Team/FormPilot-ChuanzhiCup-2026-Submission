@@ -68,6 +68,10 @@
     overflow: hidden;
   }
 
+  /* The stage clips the particles, so the resting orb has to fit into it whole. */
+  .fpw .signals-orb-stage .signals-orb-still,
+  .fpw .signals-orb-stage .signals-orb-video { transform: none; }
+
   .fpw .signals-orb-stage .fp-air-orb-coach {
     z-index: 1;
     inset: 0;

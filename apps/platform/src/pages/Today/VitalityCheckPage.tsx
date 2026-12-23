@@ -1,15 +1,15 @@
 import { ArrowLeft, Check, Volume2, VolumeX } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TODAY_PATH } from '../../app/routes'
+import { CoachClip } from '../../components/coach/CoachClip'
 import { FamilyAvatar } from '../../components/family/FamilyAvatar'
 import { CoachToast, ImmersiveCameraPanel } from '../../components/immersive/ImmersiveCameraPanel'
 import { ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
 import { useMediaArrangement } from '../../components/immersive/useMediaArrangement'
-import { ParticleCoach } from '../../components/particleCoach/ParticleCoach'
 import { ProgressRing } from '../../components/training/ProgressRing'
 import { useFamily } from '../../features/family/useFamily'
 import { assessVitality } from '../../features/vitality/assess'
-import { CHECK_VOICE, CHECK_WELCOME, STAGE_TITLES, checkDemo, checkWords, paintCheck } from '../../features/vitality/coaching'
+import { CHECK_VOICE, CHECK_WELCOME, STAGE_TITLES, checkShow, checkWords, paintCheck } from '../../features/vitality/coaching'
 import { checkFixtureFrame } from '../../features/vitality/fixture'
 import { CHECK_STAGES, VitalityCheck, type CheckEvent, type CheckSnapshot, type CheckStage } from '../../features/vitality/protocol'
 import { createVitalityId, vitalityRecords, type VitalityMeasures } from '../../features/vitality/store'
@@ -20,7 +20,6 @@ import { StageIcon } from './StageIcon'
 import '../../styles/today.css'
 
 const SYNTHETIC_BACKDROP = { portraitSrc: '/assets/camera-lateral-raise-demo.png', landscapeSrc: '/assets/camera-lateral-raise-demo.png', alt: '合成测试画面', fit: 'contain' as const }
-const TONES = { reach: 'blue', squat: 'violet', balance: 'mint' } as const
 const SHOW_EVERY_MS = 90
 
 function resultOf(stage: CheckStage, measures: VitalityMeasures): string | null {
@@ -123,7 +122,7 @@ export function VitalityCheckPage() {
           </div>
           <div className="imm-warmup-side min-w-0" data-layout-region="side">
             <section className="imm-panel vtc-coach" aria-label="示范">
-              <ParticleCoach kind="body" tone={TONES[state.stage]} pose={(now) => checkDemo(live.current, now)} glow={() => (live.current.phase === 'done' ? 1 : live.current.holding ? 0.5 : 0)} label={`${STAGE_TITLES[state.stage]}的示范`} />
+              <CoachClip {...checkShow(state)} label={`${STAGE_TITLES[state.stage]}的示范`} testId="vitality-coach" />
               <p className="vtc-coach-line">{state.phase === 'place' ? '你好，站好就开始' : done ? '做得好' : `跟我做：${STAGE_TITLES[state.stage]}`}</p>
             </section>
             <section className="imm-panel imm-count" aria-label="进度" data-testid="vitality-count">

@@ -1,5 +1,5 @@
 import type { GuidePainter } from '../../components/pose/PoseOverlay'
-import { atEase, pulse, type CoachPose } from '../particleCoach/pose'
+import type { CoachShow } from '../coach/clips'
 import { LANDMARK_INDEX as L, type PoseFrame } from '../pose/types'
 import { BALANCE, REACH, SQUAT } from './measure'
 import type { CheckEvent, CheckSnapshot, CheckStage } from './protocol'
@@ -50,17 +50,11 @@ export function checkWords(state: CheckSnapshot): CheckWords {
   return { word: state.twoFeet ? '双脚站直' : '抬起一只脚', line: '可以扶着椅子', tone: 'info' }
 }
 
-/** The particle coach does each movement at an unhurried pace, a beat ahead of the person. */
-export function checkDemo(state: CheckSnapshot, time: number): CoachPose {
-  const rest = atEase(time)
-  if (state.phase === 'done') return { ...rest, armLeft: 150, armRight: 150 }
-  // Hello while the person finds the place.
-  if (state.phase === 'place') return { ...rest, armRight: 128 + 16 * Math.sin(time / 190) }
-  if (state.stage === 'reach') { const up = 176 * pulse(time, 3400, 0.36, 0.16, 0.34); return { ...rest, armLeft: Math.max(4, up), armRight: Math.max(4, up) } }
-  if (state.stage === 'squat') { const down = pulse(time, 2500, 0.38, 0.08, 0.36); return { ...rest, squat: down * 0.92, reach: down * 78, yaw: 46 } }
-  if (state.twoFeet) return { ...rest, armLeft: 6, armRight: 6 }
-  const lift = state.phase === 'swap' ? 0 : 1
-  return { ...rest, armLeft: 32 * lift + 4, armRight: 32 * lift + 4, ...(state.side === 1 ? { liftRight: lift } : { liftLeft: lift }) }
+/** What the coach shows: every movement as a film that repeats, and standing at ease in between. */
+export function checkShow(state: CheckSnapshot): CoachShow {
+  if (state.phase === 'place' || state.phase === 'swap' || state.phase === 'done') return { clip: 'stand' }
+  if (state.stage !== 'balance') return { clip: state.stage }
+  return state.twoFeet ? { clip: 'stand' } : { clip: 'balance', mirrored: state.side === 2 }
 }
 
 const MINT = 'rgba(145, 230, 210, .95)'

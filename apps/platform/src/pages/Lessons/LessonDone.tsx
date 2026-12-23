@@ -2,19 +2,24 @@ import { ArrowLeft, ArrowRight, Palmtree, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Lesson } from '@formpilot/motion-core/lesson-runner'
 import { GAMES_PATH, ME_PATH, TODAY_PATH } from '../../app/routes'
+import { CoachPortrait } from '../../components/coach/CoachPortrait'
 import { FamilyAvatar } from '../../components/family/FamilyAvatar'
 import { Lantern } from '../../components/family/LanternRow'
 import { ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
-import { ParticleCoach } from '../../components/particleCoach/ParticleCoach'
+import { atEase, type CoachPose } from '../../features/coach/pose'
 import { LANTERNS } from '../../features/family/activity'
 import { useFamily } from '../../features/family/useFamily'
 import { growthHint, growthName, growthState } from '../../features/island/growth'
 import { rangeLine, rangeRows } from '../../features/lessons/lessonView'
 import { lessonHeadline } from '../../features/lessons/session'
-import { atEase } from '../../features/particleCoach/pose'
 import { formatEntryDate } from '../../features/web/webHistory'
 import type { CoachVoice } from '../../features/voice/useCoachVoice'
 import type { FinishedLesson } from './LessonPage'
+
+/** Looks at the person, leans the head a little to one side, and every few seconds smiles with closed eyes. */
+function pleased(now: number): CoachPose {
+  return { ...atEase(now), tilt: 4.5 * Math.sin(now / 1900), calm: now % 6400 < 1900 ? 1 : 0 }
+}
 
 /** After the lesson: how far the neck went today, and what the island grew from it. `stored` = opened again from the records. */
 export function LessonDone({ lesson, finished, voice, stored = false, onAgain }: { lesson: Lesson; finished: FinishedLesson; voice: CoachVoice; stored?: boolean; onAgain: () => void }) {
@@ -43,7 +48,7 @@ export function LessonDone({ lesson, finished, voice, stored = false, onAgain }:
       <div className="les-done-grid">
         <section className="les-done-coach" aria-hidden="true">
           <i className="les-done-halo" />
-          <ParticleCoach kind="bust" tone="mint" pose={(now) => ({ ...atEase(now), nod: 5, tilt: 5 * Math.sin(now / 1700) })} glow={() => 0.4} label="" />
+          <CoachPortrait pose={pleased} first={['tiltLeft', 'tiltRight']} label="" />
         </section>
         <section className="les-done-text">
           <h1>{record.outcome === 'completed' ? '肩膀松开了' : lessonHeadline(record)}</h1>

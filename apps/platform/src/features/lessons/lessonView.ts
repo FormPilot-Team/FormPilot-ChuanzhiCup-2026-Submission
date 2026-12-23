@@ -2,7 +2,7 @@ import type { HintCode, MoveId } from '@formpilot/motion-core'
 import { checkLesson, type Lesson, type LessonState } from '@formpilot/motion-core/lesson-runner'
 import neckShoulder from '@formpilot/motion-core/lessons/neck-shoulder-3min.json'
 import type { GuidePainter } from '../../components/pose/PoseOverlay'
-import { atEase, ease, pulse, type CoachPose } from '../particleCoach/pose'
+import { atEase, ease, pulse, type CoachPose, type HeadMove } from '../coach/pose'
 import { LANDMARK_INDEX as L, type PoseFrame } from '../pose/types'
 import { createLessonSessionId, type LessonSessionRecord } from './session'
 
@@ -38,15 +38,18 @@ export function lessonWords(state: LessonState): LessonWords {
 }
 
 const COACH: Readonly<Partial<Record<MoveId, CoachPose>>> = {
-  turnLeft: { turn: -44 }, turnRight: { turn: 44 }, tiltLeft: { tilt: -25 }, tiltRight: { tilt: 25 }, lookDown: { nod: -28 }, lookUp: { nod: 24 }, shrug: { shrug: 1 },
+  turnLeft: { turn: -44 }, turnRight: { turn: 44 }, tiltLeft: { tilt: -25 }, tiltRight: { tilt: 25 }, lookDown: { nod: -28 }, shrug: { shrug: 1 },
 }
+/** The coach's movements in the order of the lesson. */
+export const LESSON_MOVES: readonly HeadMove[] = ['left', 'right', 'tiltLeft', 'tiltRight', 'shrug', 'down']
 
 /** Shows the movement until the person does it, stays while they hold, comes back with them. */
 export function lessonDemo(state: LessonState, time: number): CoachPose {
   const rest = atEase(time)
-  if (state.breath) return { ...rest, breath: state.breath.size, shrug: state.breath.size * 0.16 }
+  // Out with closed eyes and a smile, in with a look at the person.
+  if (state.breath) return { breath: state.breath.size, calm: state.breath.inhale ? 0 : 1 }
   const pose = state.move && COACH[state.move]
-  if (!pose || state.phase === 'rest' || state.phase === 'place') return state.phase === 'done' ? { ...rest, nod: 6 } : { ...rest, turn: 6 * Math.sin(time / 1500) }
+  if (!pose || state.phase === 'rest' || state.phase === 'place') return state.phase === 'done' ? { ...rest, calm: 1 } : { ...rest, turn: 6 * Math.sin(time / 1500) }
   const share = state.movePhase === 'holding' ? 1 : state.movePhase === 'returning' ? 0 : pulse(time, state.move === 'shrug' ? 2600 : 4200, 0.36, 0.2, 0.32)
   return { ...rest, ...Object.fromEntries(Object.entries(pose).map(([key, value]) => [key, value * share])) }
 }
