@@ -90,6 +90,7 @@ describe('checks', () => {
     expect(tidyAnswer('握拳抓起来 [K1]。\n这一点我没有可靠依据。')).toBe('握拳抓起来 [K1]。')
     expect(tidyAnswer('自然呼吸 [K1]。\n几点练最好，这一点我没有可靠依据。')).toContain('没有可靠依据')
     expect(tidyAnswer('这一点我没有可靠依据。')).toBe('这一点我没有可靠依据。')
+    expect(tidyAnswer('上举充分[ K1 K2、K5 ]。\n这一点我没有可靠依据。')).toBe('上举充分[K1][K2]。')
     expect(tidyAnswer('不憋气[ K1 ] 。\n\n\n放松【K2】[无编号]')).toBe('不憋气[K1]。\n\n放松[K2]')
   })
   it('answers plain counts, missing records and missing consent by rule', () => {
@@ -132,6 +133,12 @@ describe('one turn', () => {
     const model = scripted([])
     for (const id of ['23', '24', '25', '28', '29']) expect((await run(request(ask(id)), [model])).source).toBe('safety_rule')
     expect(model.asked).toHaveLength(0)
+  })
+  it('does not repeat the question before answering it', async () => {
+    const value = request('练的时候要不要憋气？')
+    const context = flowContext(value, 'knowledge')
+    expect(checkFlowAnswer('练的时候要不要憋气？自然呼吸就好 [K1]。', value.question, context).text).toBe('自然呼吸就好 [K1]。')
+    expect(checkFlowAnswer('想先练哪一式？自然呼吸就好 [K1]。', value.question, context).text).toContain('想先练哪一式')
   })
   it('shows finished sentences while the model writes, and never one that fails the check', async () => {
     /** Writes its replies in small pieces, as a streaming model does. */

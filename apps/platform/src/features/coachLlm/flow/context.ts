@@ -218,9 +218,19 @@ const SPLIT_TITLES = ISLAND_GAMES.map(({ title }) => [new RegExp([...title].join
 
 /** Small slips that are not worth a rewrite: 「[ K1 ]」, 「[无编号]」, a space before punctuation. */
 export function tidyAnswer(text: string): string {
-  const tidy = SPLIT_TITLES.reduce((value, [split, title]) => value.replace(split, title), text).replace(/[[【]\s*(K\d{1,2})\s*[\]】]/gu, '[$1]').replace(/[[【][^\]】]{0,6}(编号|无)[^\]】]{0,4}[\]】]/gu, '').replace(/[ \t]+([，。；！？])/gu, '$1').replace(/[ \t]+$/gmu, '').replace(/\n{3,}/gu, '\n\n').trim()
+  const tidy = SPLIT_TITLES.reduce((value, [split, title]) => value.replace(split, title), text)
+    // 「[ K1 K2、K5 ]」: each source is its own marker, and two are enough for one sentence.
+    .replace(/[[【]\s*(K\d{1,2}(?:[\s,，、;；]*K\d{1,2})*)\s*[\]】]/gu, (_group, refs: string) => refs.match(/K\d{1,2}/gu)!.slice(0, 2).map((ref) => `[${ref}]`).join(''))
+    .replace(/[[【][^\]】]{0,6}(编号|无)[^\]】]{0,4}[\]】]/gu, '').replace(/[ \t]+([，。；！？])/gu, '$1').replace(/[ \t]+$/gmu, '').replace(/\n{3,}/gu, '\n\n').trim()
   // 「这一点我没有可靠依据」 on a last line of its own, after an answer with sources, points at nothing.
   return tidy.replace(/\n+这一?点，?我?(暂时)?没有可靠依据[。.]?$/u, (line, _word, at: number) => (/\[K\d/u.test(tidy.slice(0, at)) ? '' : line))
+}
+
+/** The model sometimes starts by asking the question again: 「万物归匣怎么玩？张开手……」. */
+function withoutEcho(text: string, question: string): string {
+  const first = /^[^。！？?\n]{2,60}[？?]\s*/u.exec(text)?.[0] ?? ''
+  const plain = (value: string) => value.replace(/[^\p{L}\p{N}]/gu, '')
+  return first && plain(first) === plain(question) ? text.slice(first.length) : text
 }
 
 /** The answer check, run by the service and again by the page: medical wording, grounded numbers, citations, plan total. */
@@ -230,7 +240,7 @@ export function checkFlowAnswer(answer: string, question: string, context: FlowC
     usedRecordTools: context.usesRecords, usedRecommendation: context.usesRecommendation,
   })
   // Removing an unknown citation can leave a space behind.
-  const result = { ...raw, text: tidyAnswer(raw.text) }
+  const result = { ...raw, text: withoutEcho(tidyAnswer(raw.text), question) }
   if (context.knowledge.some((item) => item.chunk.id === 'guide:knee') && /(?<!不|别|不要)(弯得?更(弯|深|低)|蹲得?更?低|多蹲|深蹲|弯曲?多一?些|多弯)/u.test(result.text)) return { ok: false, text: result.text, issues: [...result.issues, 'DEEPER_KNEE'] }
   if (context.schedule) {
     for (const match of result.text.matchAll(/(?:合计|总共|一共|共)(?:大)?约?\s*(\d+)\s*分钟/gu)) {
@@ -245,7 +255,7 @@ export function checkedSoFar(draft: string, question: string, context: FlowConte
   const end = Math.max(...['。', '！', '？', '\n'].map((mark) => draft.lastIndexOf(mark))) + 1
   // A source right after the sentence belongs to it: 「自然呼吸 。[K1」 waits for its bracket.
   const rest = draft.slice(end)
-  const cite = /^\s*(\[K\d{1,2}\]\s*)+/u.exec(rest)?.[0] ?? ''
+  const cite = /^\s*([[【][\sK\d,，、;；]*[\]】]\s*)+/u.exec(rest)?.[0] ?? ''
   if (!end || /^\s*[[【]/u.test(rest.slice(cite.length))) return null
   const checked = checkFlowAnswer(planAnswer(tidyAnswer(draft.slice(0, end) + cite), context), question, context)
   return checked.ok && checked.text ? checked.text : null
