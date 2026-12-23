@@ -11,12 +11,14 @@ import { LocalStorageTrainingSessionRepository } from '../training/LocalStorageT
 import { vitalityRecords } from '../vitality/store'
 import { LocalStorageCustomSessionRepository } from '../workshop/session'
 import { getFamily, type FamilyMember } from './familyStore'
+import { FIRST_MEMBER_ID } from './memberScope'
 
 /**
  * What the whole family did, read from everybody's own records. One line per finished activity: who, when, and which
  * part of the island it feeds. Home, 今日 and the island all use this, so they never disagree.
  */
-export type ActivityKind = 'training' | 'routine' | 'custom' | 'lesson' | 'check' | 'game'
+/** `day`: this person moved on that day, but the record itself has made room for newer ones. */
+export type ActivityKind = 'training' | 'routine' | 'custom' | 'lesson' | 'check' | 'game' | 'day'
 /** 颈肩 lets the orchard bloom, 腿和平衡 makes the lighthouse grow. */
 export type ActivityFocus = 'neck' | 'balance'
 
@@ -58,12 +60,45 @@ export function memberActivities(memberId: string, now = Date.now()): FamilyActi
 }
 
 export function familyActivities(members: readonly Pick<FamilyMember, 'id'>[] = getFamily().members, now = Date.now()): FamilyActivity[] {
-  return members.flatMap((member) => memberActivities(member.id, now)).sort((a, b) => a.at - b.at)
+  const rows = members.flatMap((member) => memberActivities(member.id, now))
+  return [...rows, ...forgottenDays(rows, members)].sort((a, b) => a.at - b.at)
 }
 
 export function dayKey(timestamp: number): string {
   const date = new Date(timestamp)
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+}
+function startOfDay(key: string): number {
+  const [year, month, day] = key.split('-').map(Number)
+  return new Date(year, month - 1, day).getTime()
+}
+
+/** Who moved on which day: day → member ids. */
+const DAYS_KEY = 'formpilot.family-days:v1'
+function readDays(text: string | null | undefined): Map<string, string[]> {
+  try {
+    const value: unknown = JSON.parse(text ?? '{}')
+    return new Map(Object.entries(value && typeof value === 'object' ? value : {}).filter((row): row is [string, string[]] => Number.isFinite(startOfDay(row[0])) && Array.isArray(row[1])))
+  } catch { return new Map() }
+}
+
+/**
+ * Every list of records is limited, so after some months the oldest rows go. The days are remembered here: otherwise a
+ * new day would push out an old one, and the seven lanterns would stop where they are. Somebody who left is forgotten.
+ */
+function forgottenDays(rows: readonly FamilyActivity[], members: readonly Pick<FamilyMember, 'id'>[]): FamilyActivity[] {
+  const storage = recordStorage(FIRST_MEMBER_ID)
+  if (!storage) return []
+  const text = storage.getItem(DAYS_KEY)
+  const family = new Set(getFamily().members.map((member) => member.id))
+  const days = new Map([...readDays(text)].map(([key, who]) => [key, who.filter((id) => family.has(id))] as const).filter(([, who]) => who.length > 0).map(([key, who]) => [key, new Set(who)]))
+  const recorded = new Set(rows.map((row) => `${row.memberId} ${dayKey(row.at)}`))
+  const asked = new Set(members.map((member) => member.id))
+  const forgotten = [...days].flatMap(([key, who]) => [...who].filter((id) => asked.has(id) && !recorded.has(`${id} ${key}`)).map((memberId): FamilyActivity => ({ memberId, at: startOfDay(key), kind: 'day', focus: [] })))
+  for (const row of rows) if (family.has(row.memberId)) days.set(dayKey(row.at), (days.get(dayKey(row.at)) ?? new Set()).add(row.memberId))
+  const next = JSON.stringify(Object.fromEntries([...days].map(([key, who]) => [key, [...who]])))
+  if (days.size && next !== text) try { storage.setItem(DAYS_KEY, next) } catch { /* full: the records themselves still count */ }
+  return forgotten
 }
 
 /** Who already did something today. */

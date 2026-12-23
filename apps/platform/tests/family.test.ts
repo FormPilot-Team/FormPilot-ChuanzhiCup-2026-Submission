@@ -154,6 +154,22 @@ describe('what the family did', () => {
     expect(lanternRound([...six, ...on(0)], NOW + DAY)).toEqual({ days: [], festival: false, litToday: false })
     expect(lanternRound([...six, ...on(0, -1)], NOW + DAY).days).toHaveLength(1)
   })
+
+  it('keeps counting lanterns after the oldest records have made room, and forgets somebody who left', () => {
+    const boy = addMember({ name: '小宇', role: 'boy' }, NOW)!
+    const play = (id: string, day: number, rounds: number) => recordStorage(id)!.setItem(historyKey(), JSON.stringify(Array.from({ length: rounds }, (_, index) => ({ sessionId: `${id}-${day}-${index}`, gameId: 'racing', actionType: 'racing', durationMs: 1, score: 1, accuracy: null, stability: null, playedAt: new Date(NOW + day * DAY - index * 1000).toISOString() }))))
+    const lit = (day: number) => lanternRound(familyActivities(getFamily().members, NOW + day * DAY), NOW + day * DAY)
+    // Each day only the newest rounds are still in the list, as when a long history has reached its limit.
+    const seen = Array.from({ length: 9 }, (_, day) => { play('local', day, 3); return lit(day).days.length })
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 1, 2])
+    play(boy.id, 9, 1)
+    expect(lit(9).days.map((day) => day.memberIds)).toEqual([['local'], ['local'], [boy.id]])
+    // The island grows from sessions, not from days that are only remembered.
+    expect(familyActivities(getFamily().members, NOW + 9 * DAY).filter((row) => row.focus.length)).toHaveLength(4)
+    removeMember(boy.id)
+    expect(lit(9).days).toHaveLength(2)
+    expect(local.getItem('formpilot.family-days:v1')).not.toContain(boy.id)
+  })
 })
 
 describe('the demo family', () => {
