@@ -7,7 +7,6 @@ import { routineClosingVoice, routinePreparationVoice } from '../src/features/ro
 import CLIPS from '../src/features/voice/companion/clips.json'
 import { COMPANION_CONFIG, CompanionDirector, type CompanionMoment, type CompanionPrompt } from '../src/features/voice/companion/director'
 import { COMPANION_LINES, companionClips, hasCompanionLine, say, spokenSeconds } from '../src/features/voice/companion/pack'
-import NECK_LESSON from '../../../packages/motion-core/lessons/neck-shoulder-3min.json'
 import { FAMILY_ROLES } from '../src/features/family/familyStore'
 import { CHECK_TIMING } from '../src/features/vitality/protocol'
 import { welcomeLines } from '../src/features/vitality/greeting'
@@ -69,21 +68,20 @@ describe('companion voice pack', () => {
     expect(events.filter((event) => !companionClips(event.text as string))).toEqual([])
   })
 
-  it('has every line that 今日, 快筛, 颈肩课, 接力 and the island say', () => {
+  it('has every line that 今日, 快筛, 接力 and the island say', () => {
     const used = new Set<string>()
     const scan = (folder: string) => {
       for (const entry of readdirSync(new URL(`../${folder}`, import.meta.url), { withFileTypes: true })) {
         if (entry.isDirectory()) scan(`${folder}/${entry.name}`)
-        else if (/\.tsx?$/u.test(entry.name)) for (const [, id] of read(`${folder}/${entry.name}`).matchAll(/'((?:today|level|cards|chk|les|relay|isl)_[a-z_]+)'/gu)) used.add(id)
+        else if (/\.tsx?$/u.test(entry.name)) for (const [, id] of read(`${folder}/${entry.name}`).matchAll(/'((?:today|level|cards|chk|relay|isl)_[a-z_]+)'/gu)) used.add(id)
       }
     }
-    for (const folder of ['src/features/vitality', 'src/features/lessons', 'src/features/island', 'src/features/family', 'src/pages/Today', 'src/pages/Lessons', 'src/pages/Web', 'src/components']) scan(folder)
-    for (const [, id] of JSON.stringify(NECK_LESSON).matchAll(/"((?:les|chk)_[a-z_]+|lost)"/gu)) used.add(id)
+    for (const folder of ['src/features/vitality', 'src/features/island', 'src/features/family', 'src/pages/Today', 'src/pages/Web', 'src/components']) scan(folder)
     for (const role of FAMILY_ROLES) for (const hour of [3, 8, 12, 15, 20]) for (const id of welcomeLines(role, new Date(2026, 11, 23, hour).getTime(), hour === 8)) used.add(id)
-    expect(used.size).toBeGreaterThan(75)
+    expect(used.size).toBeGreaterThan(50)
     expect([...used].filter((id) => !hasCompanionLine(id) || companionClips(say(id))?.length !== 1)).toEqual([])
     // No line of the new pages was recorded for nothing.
-    expect(COMPANION_LINES.map((line) => line.id).filter((id) => /^(day|today|level|cards|chk|les|relay|isl)_/u.test(id) && !used.has(id))).toEqual([])
+    expect(COMPANION_LINES.map((line) => line.id).filter((id) => /^(day|today|level|cards|chk|relay|isl)_/u.test(id) && !used.has(id))).toEqual([])
   })
 
   it('explains the squats before the twenty seconds start, and the other foot before it is needed', () => {
@@ -91,17 +89,6 @@ describe('companion voice pack', () => {
     expect(ms('chk_squat')).toBeLessThan(CHECK_TIMING.introMs.squat)
     expect(ms('chk_swap')).toBeLessThan(CHECK_TIMING.swapMs)
     expect(ms('chk_last')).toBeLessThan(4000)
-  })
-
-  it('fits every breathing line of the lesson into its breath', () => {
-    const ms = (id: string) => spokenSeconds(say(id)) * 1000
-    for (const step of NECK_LESSON.steps) {
-      if (step.kind !== 'breath') continue
-      const voice = step.voice as { lead: string; in: string; out: string }
-      expect(ms(voice.lead), voice.lead).toBeLessThan(step.leadMs)
-      expect(ms(voice.in), voice.in).toBeLessThan(step.inMs ?? 0)
-      expect(ms(voice.out), voice.out).toBeLessThan(step.outMs ?? 0)
-    }
   })
 
   it('leaves unknown text to the browser voice', () => {

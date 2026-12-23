@@ -1,9 +1,8 @@
-import { customTrainingPath, freeTrainingPath, lessonPath, lessonReportPath, reportPath, routineTrainingPath } from '../../app/routes'
+import { freeTrainingPath, reportPath, routineTrainingPath, customTrainingPath } from '../../app/routes'
 import type { TrainingAnalysis } from '../analysis'
 import { exerciseName } from '../analysis/copy'
 import type { HistoryEntry } from '../history/historyEntries'
 import { isTrainingIncomplete } from '../history/TrainingHistory'
-import type { LessonSessionRecord } from '../lessons/session'
 import { REGION_LABEL, SIMILARITY_BAND_LABEL, type RoutineReport } from '../routines/report/routineReport'
 import { chapterDisplayName, scopeTitle } from '../routines/scope'
 import { criterionBasisText, evidenceSentence, explainWarmUpSession, getScoringSource, repEvidenceSentence } from '../scoring'
@@ -190,33 +189,8 @@ export function customDigest(report: CustomActionReport): ReportDigest {
   }
 }
 
-/** 短课: how much was done and how far the head moved; compared with nobody but the person's own last time. */
-export function lessonDigest(record: LessonSessionRecord, earlier: readonly LessonSessionRecord[] = []): ReportDigest {
-  const done = record.steps.filter((step) => step.target > 0 && step.done >= step.target).length
-  const { turnLeft, turnRight } = record.range
-  const last = earlier.find((row) => row.lessonId === record.lessonId && row.startedAt < record.startedAt && row.range.turnLeft !== null && row.range.turnRight !== null)
-  const reach = (row: LessonSessionRecord) => Math.round(((row.range.turnLeft ?? 0) + (row.range.turnRight ?? 0)) / 2)
-  const delta = last && turnLeft !== null && turnRight !== null ? reach(record) - reach(last) : null
-  return {
-    kind: 'lesson',
-    title: `短课 · ${record.title}`,
-    startedAt: record.startedAt,
-    complete: record.outcome === 'completed',
-    completionText: `做完 ${done} / ${record.steps.length} 个动作`,
-    result: turnLeft !== null && turnRight !== null ? { label: '左右转头', value: `${Math.round(turnLeft)}° / ${Math.round(turnRight)}°` } : null,
-    biggestIssue: null,
-    nextFocus: { title: '每天三分钟', detail: '坐着就能做，久坐后做一次最合适。', href: lessonPath(record.lessonId) },
-    comparison: delta === null ? null : { text: delta === 0 ? '转头幅度和上次一样' : `转头比上次${delta > 0 ? '多' : '少'} ${Math.abs(delta)}°`, direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat' },
-    comparisonReason: delta === null ? '再做一次，就能和自己比' : null,
-    strengths: [],
-    reportPath: lessonReportPath(record.lessonId, record.id),
-    scoreExplanation: null,
-  }
-}
-
 export function historyEntryDigest(entry: HistoryEntry): ReportDigest {
   if (entry.kind === 'smart') return warmUpDigest(entry.smart.analysis, entry.smart.session)
   if (entry.kind === 'routine') return routineDigest(entry.routine.report)
-  if (entry.kind === 'lesson') return lessonDigest(entry.lesson)
   return customDigest(entry.custom.report)
 }

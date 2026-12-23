@@ -1,4 +1,4 @@
-import { freeTrainingPath, lessonPath } from '../../app/routes'
+import { freeTrainingPath } from '../../app/routes'
 import { LANTERNS } from '../../features/family/activity'
 import type { FamilyMember } from '../../features/family/familyStore'
 import { GROWTH_BOX, MAP_SIZE, growthLayer } from '../../features/island/grown'
@@ -45,7 +45,7 @@ export function IslandCaption({ life }: { life: IslandLife }) {
   )
 }
 
-const WAY: Readonly<Record<GrowthPlace, string>> = { orchard: `${lessonPath('neck-shoulder')}?go=1`, lighthouse: freeTrainingPath('knee_raise') }
+const WAY: Readonly<Record<GrowthPlace, string>> = { orchard: freeTrainingPath('shoulder_rotation'), lighthouse: freeTrainingPath('knee_raise') }
 
 /** The family's island at a glance, in one line: how far both places are and how many lanterns are lit. */
 export function IslandFamilyBar({ life }: { life: IslandLife }) {

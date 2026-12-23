@@ -11,7 +11,7 @@ import { SettingsPage } from '../pages/Web/SettingsPage'
 import { GamesCenterPage } from '../pages/Web/GamesCenterPage'
 import { SmartTrainingPage } from '../pages/SmartTraining/SmartTrainingPage'
 import { TrainingPage } from '../pages/Training/TrainingPage'
-import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TODAY_CHECK_PATH, TODAY_PATH, TRAINING_CENTER_PATH, isDarkRoute, isTrainingRoute, parseLessonRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
+import { COACH_PATH, GAMES_PATH, HISTORY_PATH, ME_PATH, ME_SETTINGS_PATH, SMART_TRAINING_PATH, TODAY_CHECK_PATH, TODAY_PATH, TRAINING_CENTER_PATH, isDarkRoute, isTrainingRoute, parseRoutineRoute, parseWorkshopRoute } from './routes'
 
 const TrainingReportPage = lazy(async () => {
   const module = await import('../pages/Report/TrainingReportPage')
@@ -39,10 +39,6 @@ const CoachPage = lazy(async () => {
 const TodayPage = lazy(async () => {
   const module = await import('../pages/Today/TodayPage')
   return { default: module.TodayPage }
-})
-const LessonRoute = lazy(async () => {
-  const module = await import('../pages/Lessons/LessonPage')
-  return { default: module.LessonRoute }
 })
 const VitalityCheckPage = lazy(async () => {
   const module = await import('../pages/Today/VitalityCheckPage')
@@ -124,11 +120,6 @@ function RoutedPage() {
   if (pathname === TODAY_CHECK_PATH) {
     document.title = 'FormPilot · 活力快筛'
     return <Suspense fallback={<WebLoading text="正在打开活力快筛…" />}><VitalityCheckPage /></Suspense>
-  }
-  const lessonId = parseLessonRoute(pathname)
-  if (lessonId) {
-    document.title = 'FormPilot · 短课'
-    return <Suspense fallback={<WebLoading text="正在打开短课…" />}><LessonRoute lessonId={lessonId} /></Suspense>
   }
   if (pathname === ME_PATH) {
     document.title = 'FormPilot · 我的'

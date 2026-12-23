@@ -17,7 +17,7 @@ const MUTED_KEY = 'formpilot.voice.muted'
 function readMuted(): boolean { try { return localStorage.getItem(MUTED_KEY) === '1' } catch { return false } }
 function writeMuted(muted: boolean): void { try { if (muted) localStorage.setItem(MUTED_KEY, '1'); else localStorage.removeItem(MUTED_KEY) } catch { /* only for this page then */ } }
 
-/** The companion voice for pages without the training runtime's voice policy: the check, the short lesson, today's cards. */
+/** The companion voice for pages without the training runtime's voice policy: the check, today's cards. */
 export function useCoachVoice(): CoachVoice {
   const adapterRef = useRef<BrowserSpeechAdapter | null>(null)
   const [enabled, setEnabled] = useState(() => !readMuted())

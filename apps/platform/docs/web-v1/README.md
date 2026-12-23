@@ -37,17 +37,16 @@ pnpm --dir apps/motion-games-lab/app preview
 
 ### 2.1 家庭主线
 
-点头像进门 → 两分钟快筛 → 三张牌（想练、想玩、陪家人）→ 上课或玩 → 岛上长东西。
+点头像进门 → 两分钟快筛 → 三张牌（想练、想玩、陪家人）→ 练或玩 → 岛上长东西。
 
 | 页面 | 路由 | 实现 | 数据 |
 | --- | --- | --- | --- |
 | 今日 | `/today` | `pages/Today/TodayPage.tsx`，发牌规则 `features/vitality/cards.ts` | 家人档案 `formpilot.family:v1`；第一个人沿用原来的记录键，其他人的键前加 `formpilot.member:<id>:`（`features/family/memberScope.ts`），所以每个人的记录、报告和建议互不相混 |
 | 活力快筛 | `/today/check`（`?go=1` 直接开摄像头） | `pages/Today/VitalityCheckPage.tsx`；测量 `measure.ts`、流程 `protocol.ts`、只和自己比 `assess.ts` | `formpilot.vitality:v1` |
-| 三分钟颈肩课 | `/lessons/neck-shoulder`（`?go=1`、`?report=<id>`） | `pages/Lessons/*`；课程内容、头颈测量和计次都在 `packages/motion-core`（`lesson/1`），不依赖网页，安卓可以直接用 | `formpilot.lesson-sessions:v1` |
 | 一人一局 | `/games?game=<id>&relay=<家人>` | `features/family/relay.ts`、`components/family/RelayOverlay.tsx` | 每局战绩记到正在玩的人名下 |
 | 岛跟着全家长 | `/games` | `features/island/growth.ts`、`components/island/IslandGrowth.tsx` | 由全家的记录算出；哪天谁动过另记在 `formpilot.family-days:v1`，旧记录被挤掉后灯笼也不会少算 |
 
-教练形象是自己的数字人：颈肩课用半身画像（`features/coach/portraitStage.ts`、`pose.ts`，头、脸和肩膀跟着动作走），快筛用全身短片（`features/coach/clips.ts`）。台词全部是本机录好的人声（`features/voice/companion/lines.json`），不联网。
+快筛里的教练是自己的数字人，用全身短片（`features/coach/clips.ts`）。台词全部是本机录好的人声（`features/voice/companion/lines.json`），不联网。
 
 ## 3. 设计还原方式
 

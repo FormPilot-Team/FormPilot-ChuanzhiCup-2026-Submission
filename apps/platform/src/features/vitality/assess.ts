@@ -86,7 +86,7 @@ export function assessVitality(measures: VitalityMeasures, history: readonly Vit
 }
 
 function detailOf(level: VitalityLevel, parts: readonly VitalityPart[], rested: boolean): string {
-  if (rested) return '先歇一歇，喝口水。想动的时候，跟着呼吸光环坐着做三分钟就好。'
+  if (rested) return '先歇一歇，喝口水。想动的时候，挑一张轻一点的牌就好。'
   if (!parts.length) return '这次没有测到，换个亮一点、能看见全身的位置再试一次。'
   const best = parts.find((part) => part.tone === 'up')
   const lower = parts.find((part) => part.tone === 'down')

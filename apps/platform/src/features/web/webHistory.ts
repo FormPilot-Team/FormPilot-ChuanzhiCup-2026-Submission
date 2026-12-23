@@ -1,10 +1,9 @@
-import { customTrainingPath, lessonPath, lessonReportPath, reportPath, routineTrainingPath, trainingEntryPath } from '../../app/routes'
+import { customTrainingPath, reportPath, routineTrainingPath, trainingEntryPath } from '../../app/routes'
 import { loadTrainingHistory } from '../history/TrainingHistory'
 import { loadCustomHistory } from '../history/customHistory'
 import { historyEntryHeadline, historyEntryTitle, mergeHistoryEntries, type HistoryEntry } from '../history/historyEntries'
 import { buildHomeTrainingSummary, type HomeTrainingSummary } from '../history/homeSummary'
 import { loadRoutineHistory } from '../history/routineHistory'
-import { lessonSessions, type LessonSessionRecord } from '../lessons/session'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../routines/session/RoutineSessionRepository'
 import type { RoutineId } from '../routines/types'
 import { LocalStorageTrainingSessionRepository } from '../training/LocalStorageTrainingSessionRepository'
@@ -21,7 +20,6 @@ export interface WebHistoryRepositories {
   routine?: RoutineSessionRepository
   custom?: CustomSessionRepository
   actions?: CustomActionRepository
-  lessons?: { list(): LessonSessionRecord[] }
 }
 
 export interface WebActionSummary {
@@ -68,7 +66,6 @@ export function trainingStreakDays(finished: readonly HistoryEntry[], now: numbe
 export function entryDurationMs(entry: HistoryEntry): number | null {
   if (entry.kind === 'routine') return entry.routine.record.activeMs
   if (entry.kind === 'custom') return entry.custom.record.activeMs
-  if (entry.kind === 'lesson') return entry.lesson.activeMs
   const session = entry.smart.session
   if (typeof session.totalDurationMs === 'number') return session.totalDurationMs
   return session.endedAt !== undefined ? Math.max(0, session.endedAt - session.startedAt) : null
@@ -100,14 +97,13 @@ export { historyEntryHeadline, historyEntryTitle }
 /** Where "带着重点再练一次" leads: the same exercise, routine form or custom action, never back to Home. */
 export function entryRetrainPath(entry: HistoryEntry): string {
   if (entry.kind === 'custom') return customTrainingPath(entry.custom.record.actionId)
-  if (entry.kind === 'lesson') return lessonPath(entry.lesson.lessonId)
   if (entry.kind === 'smart') return trainingEntryPath(entry.smart.scope)
   const { programId, scope } = entry.routine.record
   return routineTrainingPath(programId, scope.kind === 'form' ? scope.chapterId : undefined)
 }
 
 export function entryReportPath(entry: HistoryEntry): string {
-  return entry.kind === 'lesson' ? lessonReportPath(entry.lesson.lessonId, entry.id) : reportPath(entry.id)
+  return reportPath(entry.id)
 }
 
 export function loadWebHistory(repositories: WebHistoryRepositories = {}, now = Date.now()): WebHistorySnapshot {
@@ -123,7 +119,6 @@ export function loadWebHistory(repositories: WebHistoryRepositories = {}, now = 
     smart.status === 'ready' ? smart.items : [],
     routines.status === 'ready' ? routines.items : [],
     customs.status === 'ready' ? customs.items : [],
-    (repositories.lessons ?? lessonSessions).list(),
   )
   const finished = entries.filter((entry) => !entry.incomplete)
   const todayKey = localDayKey(now)

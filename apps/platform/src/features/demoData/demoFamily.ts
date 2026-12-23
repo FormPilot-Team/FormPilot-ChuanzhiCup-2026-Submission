@@ -1,7 +1,6 @@
 import { FAMILY_KEY, memberKey } from '../family/memberScope'
 import type { FamilyMember } from '../family/familyStore'
 import { historyKey, type GameResult } from '../island/session'
-import { LESSON_SESSION_KEY, type LessonSessionRecord } from '../lessons/session'
 import { VITALITY_STORAGE_KEY, type VitalityRecord } from '../vitality/store'
 
 /**
@@ -19,14 +18,6 @@ const MEMBERS: FamilyMember[] = [
 ]
 
 export function buildDemoFamily(now: number): Record<string, unknown> {
-  const lesson = (days: number, turn: number, tilt: number): LessonSessionRecord => {
-    const startedAt = now - days * DAY + 260_000
-    return {
-      version: 1, id: `lesson-demo-${days}`, lessonId: 'neck-shoulder', title: '三分钟颈肩课', startedAt, endedAt: startedAt + 184_000, activeMs: 178_000, outcome: 'completed',
-      steps: [{ id: 'breathe', done: 3, target: 3 }, { id: 'turn', done: 4, target: 4 }, { id: 'tilt', done: 4, target: 4 }, { id: 'shrug', done: 4, target: 4 }, { id: 'look-down', done: 2, target: 2 }, { id: 'settle', done: 3, target: 3 }],
-      range: { turnLeft: turn, turnRight: turn - 4, tiltLeft: tilt, tiltRight: tilt - 2 },
-    }
-  }
   const check = (days: number, reach: [number, number], reps: number, balance: [number, number]): VitalityRecord => {
     const startedAt = now - days * DAY
     return {
@@ -40,8 +31,7 @@ export function buildDemoFamily(now: number): Record<string, unknown> {
   return {
     [FAMILY_KEY]: { version: 1, activeId: 'local', members: MEMBERS },
     [memberKey(VITALITY_STORAGE_KEY, DEMO_GRANDPA_ID)]: [check(3, [158, 152], 7, [8.4, 6.1]), check(5, [154, 149], 6, [6.6, 5.2])],
-    [memberKey(LESSON_SESSION_KEY, DEMO_GRANDPA_ID)]: [lesson(1, 52, 28), lesson(5, 47, 25)],
-    [memberKey(historyKey(), DEMO_GRANDPA_ID)]: [game(3, 'apple', 'reach', 18, 60_000)],
+    [memberKey(historyKey(), DEMO_GRANDPA_ID)]: [game(1, 'boating', 'row', 14, 75_000), game(3, 'apple', 'reach', 18, 60_000), game(5, 'apple', 'reach', 15, 60_000)],
     [memberKey(historyKey(), DEMO_BOY_ID)]: [game(4, 'apple', 'reach', 26, 60_000), game(5, 'racing', 'racing', 1240, 92_000)],
   }
 }

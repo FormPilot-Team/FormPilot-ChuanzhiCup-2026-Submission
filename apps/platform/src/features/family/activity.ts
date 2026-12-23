@@ -4,7 +4,6 @@ import { isPrimaryHistorySession } from '../history/TrainingHistory'
 import { isPrimaryRoutineRecord } from '../history/routineHistory'
 import { readGames } from '../island/session'
 import { recordStorage } from '../demoData/recordStorage'
-import { lessonSessions } from '../lessons/session'
 import { LocalStorageRoutineSessionRepository } from '../routines/session/RoutineSessionRepository'
 import type { RoutineId } from '../routines/types'
 import { LocalStorageTrainingSessionRepository } from '../training/LocalStorageTrainingSessionRepository'
@@ -18,25 +17,24 @@ import { FIRST_MEMBER_ID } from './memberScope'
  * part of the island it feeds. Home, 今日 and the island all use this, so they never disagree.
  */
 /** `day`: this person moved on that day, but the record itself has made room for newer ones. */
-export type ActivityKind = 'training' | 'routine' | 'custom' | 'lesson' | 'check' | 'game' | 'day'
-/** 颈肩 lets the orchard bloom, 腿和平衡 makes the lighthouse grow. */
-export type ActivityFocus = 'neck' | 'balance'
+export type ActivityKind = 'training' | 'routine' | 'custom' | 'check' | 'game' | 'day'
+/** 肩臂 lets the orchard bloom, 腿和平衡 makes the lighthouse grow. */
+export type ActivityFocus = 'upper' | 'balance'
 
 export interface FamilyActivity {
   memberId: string
   at: number
   kind: ActivityKind
   focus: readonly ActivityFocus[]
-  /** Which game, routine, lesson or own action it was. */
+  /** Which game, routine or own action it was. */
   contentId?: string
 }
 
 const EXERCISE_FOCUS: Readonly<Record<ExerciseId, ActivityFocus>> = {
-  shoulder_rotation: 'neck', overhead_raise: 'neck', lateral_raise: 'neck', step_jack: 'balance', squat: 'balance', knee_raise: 'balance',
+  shoulder_rotation: 'upper', overhead_raise: 'upper', lateral_raise: 'upper', step_jack: 'balance', squat: 'balance', knee_raise: 'balance',
 }
-const ROUTINE_FOCUS: Readonly<Record<RoutineId, ActivityFocus>> = { baduanjin: 'neck', yijinjing: 'neck', taijiquan: 'balance', wuqinxi: 'balance' }
+const ROUTINE_FOCUS: Readonly<Record<RoutineId, ActivityFocus>> = { baduanjin: 'upper', yijinjing: 'upper', taijiquan: 'balance', wuqinxi: 'balance' }
 const LEG_GAMES = new Set(['racing', 'lion', 'rhythm'])
-const LESSON_FOCUS: Readonly<Record<string, ActivityFocus>> = { 'neck-shoulder': 'neck' }
 
 function safely<T>(read: () => T[]): T[] { try { return read() } catch { return [] } }
 
@@ -50,12 +48,11 @@ export function memberActivities(memberId: string, now = Date.now()): FamilyActi
     if (isPrimaryRoutineRecord(record) && record.outcome === 'completed') add(record.startedAt, 'routine', [ROUTINE_FOCUS[record.programId]], record.programId)
   }
   for (const record of safely(() => new LocalStorageCustomSessionRepository(memberId).list())) {
-    if (isPrimaryCustomRecord(record) && record.outcome === 'completed') add(record.startedAt, 'custom', record.bodyArea === 'upper' ? ['neck'] : record.bodyArea === 'lower' ? ['balance'] : ['neck', 'balance'], record.actionId)
+    if (isPrimaryCustomRecord(record) && record.outcome === 'completed') add(record.startedAt, 'custom', record.bodyArea === 'upper' ? ['upper'] : record.bodyArea === 'lower' ? ['balance'] : ['upper', 'balance'], record.actionId)
   }
-  for (const record of lessonSessions.list(memberId)) if (record.outcome === 'completed') add(record.startedAt, 'lesson', [LESSON_FOCUS[record.lessonId] ?? 'neck'], record.lessonId)
   for (const record of vitalityRecords.list(memberId)) if (!record.rested) add(record.startedAt, 'check', ['balance'])
   const storage = recordStorage(memberId)
-  if (storage) for (const row of safely(() => readGames(storage, now))) add(Date.parse(row.playedAt), 'game', [LEG_GAMES.has(row.gameId) ? 'balance' : 'neck'], row.gameId)
+  if (storage) for (const row of safely(() => readGames(storage, now))) add(Date.parse(row.playedAt), 'game', [LEG_GAMES.has(row.gameId) ? 'balance' : 'upper'], row.gameId)
   return rows
 }
 

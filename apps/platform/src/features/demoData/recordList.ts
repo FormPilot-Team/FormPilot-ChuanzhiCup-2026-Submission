@@ -1,6 +1,6 @@
 import { recordStorage } from './recordStorage'
 
-/** One small list of records per person (short lessons, vitality checks): newest first, bounded, invalid rows ignored. */
+/** One small list of records per person (vitality checks): newest first, bounded, invalid rows ignored. */
 export interface RecordList<T> {
   list(memberId?: string): T[]
   save(record: T, memberId?: string): boolean

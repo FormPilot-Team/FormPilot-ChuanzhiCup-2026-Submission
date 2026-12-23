@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** 点头像进门 → 两分钟快筛 → 三张牌 → 三分钟颈肩课 → 岛上点灯: the family line from beginning to end, with a stand-in in front of the camera. */
+/** 点头像进门 → 两分钟快筛 → 三张牌 → 岛上点灯: the family line from beginning to end, with a stand-in in front of the camera. */
 
 async function listen(page: Page) {
   await page.addInitScript(() => {
@@ -30,7 +30,7 @@ async function demoFamily(page: Page, member: string) {
   }, member)
 }
 
-test('a face, the check, three cards, the short lesson and a lantern on the island', async ({ page }) => {
+test('a face, the check, three cards and a lantern on the island', async ({ page }) => {
   test.setTimeout(180_000)
   await listen(page)
   await demoFamily(page, 'local')
@@ -58,18 +58,15 @@ test('a face, the check, three cards, the short lesson and a lantern on the isla
   expect(targets[1]).toMatch(/^\/games\?game=/)
   expect(targets[2]).toMatch(/relay=/)
 
-  await page.goto('/lessons/neck-shoulder?fixture=synthetic&speed=5')
-  await expect(page.getByTestId('lesson-done')).toBeVisible({ timeout: 90_000 })
-  await expect(page.getByTestId('lesson-ranges')).toContainText('°')
-  expect(await clips(page)).toContain('les_done')
-  await page.getByTestId('lesson-home').click()
+  // The form on the card opens on its own chapter.
+  expect(targets[0]).toMatch(/^\/routines\/[a-z]+\/train\?form=/)
+  await page.goto(targets[0])
+  await expect(page.getByTestId('routine-chapter-only')).toBeVisible()
 
-  // The lesson counted: today's lantern is lit and the lesson is in this person's records.
-  await expect(page).toHaveURL(/\/today$/)
+  // The check itself counted: today's lantern is lit.
+  await page.goto('/today')
   await expect(page.getByTestId('lantern-row')).toHaveAttribute('data-lit', String(Math.min(7, litBefore + 1)))
   expect(await browserVoice(page)).toEqual([])
-  await page.goto('/me')
-  await expect(page.locator('body')).toContainText('三分钟颈肩课')
 })
 
 test('everybody keeps their own records, and a new face starts with none', async ({ page }) => {

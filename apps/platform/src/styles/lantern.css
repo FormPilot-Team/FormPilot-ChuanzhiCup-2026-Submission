@@ -1,4 +1,4 @@
-/* 七盏灯: the paper lanterns of the family, on 今日, after a lesson and on the island. */
+/* 七盏灯: the paper lanterns of the family, on 今日 and on the island. */
 @layer theme, base, components, utilities;
 @layer components {
   .ltn-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }

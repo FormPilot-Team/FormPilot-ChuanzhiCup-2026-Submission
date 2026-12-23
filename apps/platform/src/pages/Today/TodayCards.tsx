@@ -6,7 +6,6 @@ import type { FamilyMember } from '../../features/family/familyStore'
 import type { CardArt, TodayCard, TodayCardId } from '../../features/vitality/cards'
 
 function Art({ art, member, partner }: { art: CardArt; member: FamilyMember; partner?: FamilyMember }) {
-  if (art.kind === 'lesson') return <img src="/web-v1/lessons/neck-shoulder.webp" alt="" className="tdc-picture" decoding="async" />
   if (art.kind === 'routine') return <span className="tdc-stage"><img src={routineDigitalPoster(art.programId)} alt="" decoding="async" /></span>
   return (
     <>

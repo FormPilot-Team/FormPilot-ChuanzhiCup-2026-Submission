@@ -1,4 +1,4 @@
-import { GAMES_PATH, lessonPath, routineTrainingPath } from '../../app/routes'
+import { GAMES_PATH, routineTrainingPath } from '../../app/routes'
 import type { CoachProfile, CoachRecommendation } from '../coachAgent/recommendation/types'
 import type { FamilyActivity } from '../family/activity'
 import { dayKey } from '../family/activity'
@@ -16,7 +16,6 @@ import type { VitalityLevel, VitalityMeasures } from './store'
  */
 export type TodayCardId = 'train' | 'play' | 'together'
 export type CardArt =
-  | { kind: 'lesson' }
   | { kind: 'routine'; programId: RoutineId }
   | { kind: 'game'; gameId: string }
 export interface TodayCard {
@@ -51,8 +50,6 @@ export interface CardContext {
 
 const KIDS: ReadonlySet<FamilyRole> = new Set(['boy', 'girl'])
 const ELDERS: ReadonlySet<FamilyRole> = new Set(['grandpa', 'grandma'])
-
-export const NECK_LESSON_ID = 'neck-shoulder'
 
 const KIDS_GAMES = ['racing', 'lion', 'color-match', 'rhythm', 'apple', 'english-touch']
 /** Easy to share between a child and a grandparent. */
@@ -101,18 +98,18 @@ export function dealCards(context: CardContext): TodayCard[] {
   const mine = activities.filter((activity) => activity.memberId === member.id)
   const available = (id: string) => context.games === null || context.games.includes(id)
 
-  // 想练: the short lesson and one routine form take turns; a light day keeps to the lesson.
-  const lastTraining = mine.filter((activity) => activity.kind === 'lesson' || activity.kind === 'routine' || activity.kind === 'training').at(-1)
-  const lessonToday = mine.some((activity) => activity.kind === 'lesson' && dayKey(activity.at) === dayKey(now))
-  const chapter = (picks?.chapters ?? []).find((item) => item.entry.href && item.entry.programId && (!careful || !item.entry.caution.some((caution) => HARD.has(caution))))
-  const lesson: TodayCard = {
-    id: 'train', label: '想练', title: '三分钟颈肩课', length: '3 分钟', href: `${lessonPath(NECK_LESSON_ID)}?go=1`, art: { kind: 'lesson' },
-    reason: gentle ? '今天轻一点，坐着也能做' : '转头、侧倾、耸肩，跟着呼吸走',
+  // 想练: one routine form out of the engine's best three, another one every day and after every training of today.
+  // Without a suitable answer, or for a light day without a gentle one, the first form of 八段锦: both arms up and down.
+  const trainedToday = mine.filter((activity) => activity.kind === 'routine' && dayKey(activity.at) === dayKey(now)).length
+  const chapters = (picks?.chapters ?? []).filter((item) => item.entry.href && item.entry.programId && (!careful || !item.entry.caution.some((caution) => HARD.has(caution)))).slice(0, 3)
+  const chapter = chapters.length ? chapters[(dayNumber(now) + trainedToday) % chapters.length] : undefined
+  let train: TodayCard = {
+    id: 'train', label: '想练', title: '两手托天理三焦', length: '八段锦 · 跟一式', href: routineTrainingPath('baduanjin', 'bdj-1'), art: { kind: 'routine', programId: 'baduanjin' },
+    reason: gentle ? '示范放慢等你，做到哪儿都行' : '双臂同时上托、下落，活动肩和手臂',
   }
-  let train = lesson
   if (kid && !gentle) {
     train = { id: 'train', label: '想练', title: '猿戏 · 猿摘', length: '1 分钟', href: routineTrainingPath('wuqinxi', 'wqx-8'), art: { kind: 'routine', programId: 'wuqinxi' }, reason: '学小猴子上树摘果，手脚一起动' }
-  } else if (chapter && (lessonToday || (lastTraining?.kind === 'lesson' && !gentle))) {
+  } else if (chapter) {
     const [programme, form] = chapter.entry.title.split(' · ')
     train = {
       id: 'train', label: '想练', title: form ? `${form}` : chapter.entry.title, length: `${programme} · 跟一式`, href: chapter.entry.href, art: { kind: 'routine', programId: chapter.entry.programId as RoutineId },

@@ -6,7 +6,6 @@ import { familyActivities, lanternRound, memberActivities, movedToday, type Fami
 import { addMember, getFamily, parseFamilyMembers, reloadFamily, removeMember, subscribeFamily, switchMember, updateMember } from '../src/features/family/familyStore'
 import { FAMILY_KEY, activeMemberId, memberKey } from '../src/features/family/memberScope'
 import { historyKey } from '../src/features/island/session'
-import { lessonSessions, type LessonSessionRecord } from '../src/features/lessons/session'
 import { allMemberTransferStorages, memberTransferStorage } from '../src/features/migration/memberStorage'
 import { LocalStorageRoutineSessionRepository, ROUTINE_SESSION_STORAGE_KEY } from '../src/features/routines/session/RoutineSessionRepository'
 import { checkOfToday, vitalityRecords, type VitalityRecord } from '../src/features/vitality/store'
@@ -37,10 +36,8 @@ beforeEach(() => {
   reloadFamily()
 })
 
-const lesson = (id: string, startedAt: number, outcome: LessonSessionRecord['outcome'] = 'completed'): LessonSessionRecord => ({
-  version: 1, id: `lesson-${id}`, lessonId: 'neck-shoulder', title: '三分钟颈肩课', startedAt, endedAt: startedAt + 180_000, activeMs: 180_000, outcome, steps: [],
-  range: { turnLeft: null, turnRight: null, tiltLeft: null, tiltRight: null },
-})
+const game = (id: string, playedAt: number, gameId = 'boating', actionType = gameId === 'boating' ? 'row' : gameId) => ({ sessionId: id, gameId, actionType, durationMs: 1, score: 1, accuracy: null, stability: null, playedAt: new Date(playedAt).toISOString() })
+const played = (memberId: string, ...rows: Array<ReturnType<typeof game>>) => recordStorage(memberId)!.setItem(historyKey(), JSON.stringify(rows))
 const check = (id: string, startedAt: number): VitalityRecord => ({
   version: 1, id, startedAt, endedAt: startedAt + 90_000, level: 'steady', measures: { reach: { left: 160, right: 158 }, squat: null, balance: null },
 })
@@ -94,13 +91,13 @@ describe('family profiles', () => {
     expect(new Set(getFamily().members.map((member) => member.id)).size).toBe(8)
     const gone = added[0]!.id
     switchMember(gone)
-    lessonSessions.save(lesson('hers', NOW))
-    lessonSessions.save(lesson('first', NOW), 'local')
+    vitalityRecords.save(check('hers', NOW))
+    vitalityRecords.save(check('first', NOW), 'local')
     expect(removeMember('local')).toBe(false)
     expect(removeMember(gone)).toBe(true)
     expect(activeMemberId()).toBe('local')
     expect(Object.keys(local.dump()).some((key) => key.includes(gone))).toBe(false)
-    expect(lessonSessions.list().map((row) => row.id)).toEqual(['lesson-first'])
+    expect(vitalityRecords.list().map((row) => row.id)).toEqual(['first'])
     expect(seen).toHaveBeenCalled()
     stop()
   })
@@ -131,20 +128,18 @@ describe('what the family did', () => {
     const boy = addMember({ name: '小宇', role: 'boy' }, NOW)!
     new LocalStorageRoutineSessionRepository().save(routineRecord({ id: 'r1', programId: 'taijiquan', startedAt: NOW - DAY }))
     new LocalStorageRoutineSessionRepository().save(routineRecord({ id: 'r2', outcome: 'incomplete', startedAt: NOW - DAY }))
-    lessonSessions.save(lesson('a', NOW - 1000), boy.id)
-    lessonSessions.save(lesson('b', NOW - 900, 'incomplete'), boy.id)
     vitalityRecords.save(check('c', NOW - 800), boy.id)
     vitalityRecords.save({ ...check('d', NOW - 700), rested: true }, boy.id)
-    recordStorage(boy.id)!.setItem(historyKey(), JSON.stringify([{ sessionId: 'g', gameId: 'racing', actionType: 'racing', durationMs: 1, score: 1, accuracy: null, stability: null, playedAt: new Date(NOW - 600).toISOString() }]))
+    played(boy.id, game('g', NOW - 600, 'racing'), game('a', NOW - 1000))
     expect(memberActivities('local', NOW).map(({ kind, focus }) => [kind, ...focus])).toEqual([['routine', 'balance']])
-    expect(memberActivities(boy.id, NOW).map(({ kind, focus }) => [kind, ...focus])).toEqual([['lesson', 'neck'], ['check', 'balance'], ['game', 'balance']])
+    expect(memberActivities(boy.id, NOW).map(({ kind, focus }) => [kind, ...focus])).toEqual([['check', 'balance'], ['game', 'balance'], ['game', 'upper']])
     expect([...movedToday(familyActivities(getFamily().members, NOW), NOW)]).toEqual([boy.id])
     expect(checkOfToday(NOW, boy.id)?.id).toBe('d')
     expect(checkOfToday(NOW + DAY, boy.id)).toBeNull()
   })
 
   it('lights one lantern per active day, holds the festival on the seventh and starts again', () => {
-    const on = (...days: number[]): FamilyActivity[] => days.map((day) => ({ memberId: day % 2 ? 'a' : 'b', at: NOW - day * DAY, kind: 'lesson', focus: ['neck'] }))
+    const on = (...days: number[]): FamilyActivity[] => days.map((day) => ({ memberId: day % 2 ? 'a' : 'b', at: NOW - day * DAY, kind: 'game', focus: ['upper'] }))
     expect(lanternRound([], NOW)).toEqual({ days: [], festival: false, litToday: false })
     expect(lanternRound(on(9, 5, 5, 3), NOW)).toMatchObject({ festival: false, litToday: false, days: [{}, {}, {}] })
     const six = on(12, 8, 5, 4, 2, 1)
@@ -182,11 +177,11 @@ describe('the demo family', () => {
     const activities = familyActivities(getFamily().members, NOW)
     expect(movedToday(activities, NOW).size).toBe(0)
     expect(lanternRound(activities, NOW).days).toHaveLength(6)
-    expect(activities.filter((activity) => activity.focus.includes('neck'))).toHaveLength(9)
+    expect(activities.filter((activity) => activity.focus.includes('upper'))).toHaveLength(9)
     expect(activities.filter((activity) => activity.focus.includes('balance'))).toHaveLength(5)
     expect(vitalityRecords.list(DEMO_GRANDPA_ID)).toHaveLength(2)
     switchMember(DEMO_BOY_ID)
-    lessonSessions.save(lesson('live', NOW))
+    played(DEMO_BOY_ID, game('live', NOW))
     expect(recordReader.getItem(ROUTINE_SESSION_STORAGE_KEY)).toBeNull()
     expect(lanternRound(familyActivities(getFamily().members, NOW), NOW).festival).toBe(true)
     expect(local.dump()).toEqual(before)
