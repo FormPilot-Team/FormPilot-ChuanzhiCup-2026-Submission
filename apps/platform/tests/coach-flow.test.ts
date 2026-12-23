@@ -89,6 +89,7 @@ describe('checks', () => {
     expect(tidyAnswer('主要动手的是同色出击、万物归的匣。')).toBe('主要动手的是同色出击、万物归匣。')
     expect(tidyAnswer('握拳抓起来 [K1]。\n这一点我没有可靠依据。')).toBe('握拳抓起来 [K1]。')
     expect(tidyAnswer('自然呼吸 [K1]。\n几点练最好，这一点我没有可靠依据。')).toContain('没有可靠依据')
+    expect(tidyAnswer('量力而行[K1]。这一点我没有可靠依据。')).toBe('量力而行[K1]。')
     expect(tidyAnswer('这一点我没有可靠依据。')).toBe('这一点我没有可靠依据。')
     expect(tidyAnswer('上举充分[ K1 K2、K5 ]。\n这一点我没有可靠依据。')).toBe('上举充分[K1][K2]。')
     expect(tidyAnswer('不憋气[ K1 ] 。\n\n\n放松【K2】[无编号]')).toBe('不憋气[K1]。\n\n放松[K2]')

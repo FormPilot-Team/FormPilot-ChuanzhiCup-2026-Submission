@@ -222,8 +222,8 @@ export function tidyAnswer(text: string): string {
     // 「[ K1 K2、K5 ]」: each source is its own marker, and two are enough for one sentence.
     .replace(/[[【]\s*(K\d{1,2}(?:[\s,，、;；]*K\d{1,2})*)\s*[\]】]/gu, (_group, refs: string) => refs.match(/K\d{1,2}/gu)!.slice(0, 2).map((ref) => `[${ref}]`).join(''))
     .replace(/[[【][^\]】]{0,6}(编号|无)[^\]】]{0,4}[\]】]/gu, '').replace(/[ \t]+([，。；！？])/gu, '$1').replace(/[ \t]+$/gmu, '').replace(/\n{3,}/gu, '\n\n').trim()
-  // 「这一点我没有可靠依据」 on a last line of its own, after an answer with sources, points at nothing.
-  return tidy.replace(/\n+这一?点，?我?(暂时)?没有可靠依据[。.]?$/u, (line, _word, at: number) => (/\[K\d/u.test(tidy.slice(0, at)) ? '' : line))
+  // 「这一点我没有可靠依据」 as a last sentence of its own, after an answer with sources, points at nothing.
+  return tidy.replace(/(?:\n+|(?<=[。！？]))这一?点，?我?(暂时)?没有可靠依据[。.]?$/u, (line, _word, at: number) => (/\[K\d/u.test(tidy.slice(0, at)) ? '' : line))
 }
 
 /** The model sometimes starts by asking the question again: 「万物归匣怎么玩？张开手……」. */
