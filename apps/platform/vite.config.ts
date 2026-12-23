@@ -11,7 +11,11 @@ if (!process.env.VITEST && process.env.FORMPILOT_PACKAGE_PUBLIC !== 'manual') {
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   optimizeDeps: { include: ['three'] },
-  build: { copyPublicDir: process.env.FORMPILOT_PACKAGE_PUBLIC !== 'manual' },
+  build: {
+    copyPublicDir: process.env.FORMPILOT_PACKAGE_PUBLIC !== 'manual',
+    // React changes far less often than the pages: in a file of its own it stays in the browser's cache after an update.
+    rollupOptions: { output: { manualChunks: (id) => (/[\\/]node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(react|react-dom|scheduler)[\\/]/.test(id) ? 'react' : undefined) } },
+  },
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],

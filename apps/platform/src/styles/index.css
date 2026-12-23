@@ -116,6 +116,10 @@ button:focus-visible { outline: 3px solid rgb(147 197 253 / 0.7); outline-offset
   .correction-badge { top: 12%; width: calc(100% - 2rem); justify-content: center; }
 }
 
+/* 「正在打开…」 is only written out when a page takes a while, so quick page changes do not flicker. */
+.fp-page-loading { animation: fp-page-loading-in .2s ease-out .35s both; }
+@keyframes fp-page-loading-in { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .coach-motion-track { animation: none !important; transform: none !important; }
