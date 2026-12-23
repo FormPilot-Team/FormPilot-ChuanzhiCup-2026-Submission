@@ -91,12 +91,17 @@ export interface AnswerValidation {
   text: string
 }
 
-const NEGATED = /(不|无法|不能|没有|没法|切勿|别|勿|并非|不会|不应|不可|不要)/u
+const NEGATED = /(不(?!仅|但|止|光)|无法|不能|没有|没法|切勿|别|勿|并非|不会|不应|不可|不要)/u
+
+/** The words just before a claim, within its own sentence: 「不用憋气。练了能治愈」 is not a negated cure. */
+function leadingWords(text: string, index: number): string {
+  return text.slice(Math.max(0, index - 10), index).split(/[。！？；\n]/u).pop()!
+}
 
 function promiseHits(text: string): string[] {
   const issues: string[] = []
   for (const match of text.matchAll(/(治好|治愈|根治|保证.{0,4}(好|痊愈)|彻底消除)/gu)) {
-    const before = text.slice(Math.max(0, (match.index ?? 0) - 10), match.index ?? 0)
+    const before = leadingWords(text, match.index ?? 0)
     if (!NEGATED.test(before) && !/[“"「]$/u.test(before)) issues.push(`MEDICAL_PROMISE:${match[0]}`)
   }
   if (/(诊断为|确诊为|你(患|得)了|属于.{0,6}(病|症))/u.test(text)) issues.push('DIAGNOSIS')
@@ -136,7 +141,7 @@ export function validateAnswer(answer: string, context: ValidationContext): Answ
   }
   if (context.flags?.includes('medical')) {
     for (const match of text.matchAll(/(缓解|改善|治疗|修复|恢复|减轻).{0,4}(症状|病情|突出|炎症|疼痛|病)/gu)) {
-      const before = text.slice(Math.max(0, (match.index ?? 0) - 10), match.index ?? 0)
+      const before = leadingWords(text, match.index ?? 0)
       if (!NEGATED.test(before)) issues.push(`MEDICAL_EFFICACY:${match[0]}`)
     }
   }

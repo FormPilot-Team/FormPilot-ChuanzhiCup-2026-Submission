@@ -20,6 +20,7 @@
     "jev:server": "node --env-file-if-exists=.env.jev.local server/jevProxy.ts",
     "coach:serve": "node scripts/coach-flow/serve.mjs",
     "coach:build": "node scripts/coach-flow/serve.mjs --build",
+    "mcp:build": "vite build -c vite.coach-flow.config.ts --mode mcp --logLevel warn",
     "agent:bridge": "node server/coachAgent/agent/index.ts",
     "demo:build": "tsc -b && node scripts/public-demo/build.mjs",
     "demo:gateway": "node server/coachAgent/demo/index.ts",

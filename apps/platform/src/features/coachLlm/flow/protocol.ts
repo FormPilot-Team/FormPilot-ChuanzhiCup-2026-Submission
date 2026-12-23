@@ -58,6 +58,8 @@ export type CoachFlowErrorCode = 'BAD_REQUEST' | 'BUSY' | 'RATE_LIMITED' | 'TIME
 export type CoachFlowEvent =
   | { type: 'step'; phase: 'started'; id: FlowStepId; title: string }
   | { type: 'step'; phase: 'finished'; step: FlowStep }
+  /** The whole answer so far, finished sentences only, each already past the answer check. Empty = take it back, it is being rewritten. */
+  | { type: 'partial'; text: string; branch: FlowBranch; citations: CoachFlowResult['citations'] }
   | { type: 'final'; result: CoachFlowResult }
   | { type: 'error'; code: CoachFlowErrorCode }
 
@@ -110,11 +112,20 @@ export function parseFlowModel(value: unknown): FlowModelInfo | null {
   return { label: value.label.slice(0, 60), location: value.location }
 }
 
+const list = (item: unknown): unknown[] => (Array.isArray(item) ? item : [])
+const parseCitations = (value: unknown): CoachFlowResult['citations'] =>
+  list(value).slice(0, 8).flatMap((item) => (isObject(item) && /^K\d{1,2}$/u.test(String(item.ref)) && typeof item.chunkId === 'string' ? [{ ref: String(item.ref), chunkId: item.chunkId.slice(0, 80) }] : []))
+
+/** A part of an answer that is still being written; null = ignore it. */
+export function parseFlowPartial(value: unknown): Extract<CoachFlowEvent, { type: 'partial' }> | null {
+  if (!isObject(value) || value.type !== 'partial' || typeof value.text !== 'string' || value.text.length > COACH_FLOW_LIMITS.answerChars || !BRANCHES.has(String(value.branch))) return null
+  return { type: 'partial', text: value.text, branch: value.branch as FlowBranch, citations: parseCitations(value.citations) }
+}
+
 /** Strict projection of the service's result at the page; null = treat as a failed turn. */
 export function parseFlowResult(value: unknown): CoachFlowResult | null {
   if (!isObject(value) || value.contract !== COACH_FLOW_RESULT || typeof value.answer !== 'string' || !SOURCES.has(String(value.source))) return null
   if (value.answer.length > COACH_FLOW_LIMITS.answerChars) return null
-  const list = (item: unknown): unknown[] => (Array.isArray(item) ? item : [])
   return {
     contract: COACH_FLOW_RESULT,
     answer: value.answer,
@@ -122,7 +133,7 @@ export function parseFlowResult(value: unknown): CoachFlowResult | null {
     branch: BRANCHES.has(String(value.branch)) ? value.branch as FlowBranch : null,
     issues: list(value.issues).slice(0, 12).map((item) => text(item, 120)),
     fallbackReason: typeof value.fallbackReason === 'string' ? value.fallbackReason.slice(0, 60) : null,
-    citations: list(value.citations).slice(0, 8).flatMap((item) => (isObject(item) && /^K\d{1,2}$/u.test(String(item.ref)) && typeof item.chunkId === 'string' ? [{ ref: String(item.ref), chunkId: item.chunkId.slice(0, 80) }] : [])),
+    citations: parseCitations(value.citations),
     steps: list(value.steps).slice(0, 12).flatMap((item) => (isObject(item) && STEPS.has(String(item.id)) ? [{ id: item.id as FlowStepId, title: text(item.title, 60), detail: text(item.detail, 240), ok: item.ok === true, ms: typeof item.ms === 'number' && Number.isFinite(item.ms) ? Math.max(0, Math.round(item.ms)) : 0 }] : [])),
     model: parseFlowModel(value.model),
     elapsedMs: typeof value.elapsedMs === 'number' && Number.isFinite(value.elapsedMs) ? Math.max(0, Math.round(value.elapsedMs)) : 0,

@@ -12,6 +12,6 @@
     "noEmit": true,
     "strict": true
   },
-  "exclude": ["server/coachFlow"],
+  "exclude": ["server/coachFlow", "server/mcp"],
   "include": ["vite.config.ts", "vite.coach-flow.config.ts", "playwright.config.ts", "playwright.island.config.ts", "playwright.llm-demo.config.ts", "eslint.config.js", "server", "scripts/jev-*.ts", "scripts/adaptive-*.ts"]
 }

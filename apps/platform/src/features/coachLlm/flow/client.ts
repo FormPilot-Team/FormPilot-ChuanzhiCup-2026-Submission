@@ -10,7 +10,7 @@ import { cloudDecisionInput } from '../turnInputs'
 import { checkFlowAnswer, flowContext, flowRuleAnswer, flowSafetyAnswer, questionInContext } from './context'
 import { coachFlowUrl } from './health'
 import { flowIntent } from './intent'
-import { COACH_FLOW_PROTOCOL, parseFlowResult, type CoachFlowEvent, type CoachFlowRequest, type CoachFlowResult, type FlowRecord } from './protocol'
+import { COACH_FLOW_PROTOCOL, parseFlowPartial, parseFlowResult, type CoachFlowEvent, type CoachFlowRequest, type CoachFlowResult, type FlowRecord } from './protocol'
 import { recordCalls } from './records'
 
 /**
@@ -92,7 +92,19 @@ export async function runCoachFlowTurn(rawQuestion: string, options: CoachFlowTu
       const response = await (options.fetcher ?? fetch)(`${options.base ?? coachFlowUrl()}/v1/coach/flow/turn`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request), signal: options.signal })
       if (!response.ok || !response.body) error = ((await response.json().catch(() => ({}))) as { error?: string }).error ?? 'SERVICE_UNAVAILABLE'
       else {
+        // The same check as for the finished answer, on the same facts, before a part of it is shown.
+        let facts: { key: string; context: ReturnType<typeof flowContext> } | null = null
+        const passes = (part: NonNullable<ReturnType<typeof parseFlowPartial>>) => {
+          const key = `${part.branch} ${part.citations.map((item) => item.chunkId).join(' ')}`
+          if (facts?.key !== key) facts = { key, context: flowContext(request, part.branch, part.citations) }
+          return checkFlowAnswer(part.text, question, facts.context).ok
+        }
         await readEvents(response, (event) => {
+          if (event.type === 'partial') {
+            const part = parseFlowPartial(event)
+            if (part && (!part.text || passes(part))) emit({ type: 'partial', text: part.text })
+            return
+          }
           if (event.type === 'final') result = parseFlowResult(event.result)
           else if (event.type === 'error') error = event.code
           else if (event.type === 'step' && event.phase === 'started') {

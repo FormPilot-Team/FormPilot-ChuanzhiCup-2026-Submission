@@ -240,6 +240,17 @@ export function checkFlowAnswer(answer: string, question: string, context: FlowC
   return result
 }
 
+/** The finished sentences of an answer that is still being written, if they pass the same check; null = nothing to show yet. */
+export function checkedSoFar(draft: string, question: string, context: FlowContext): string | null {
+  const end = Math.max(...['。', '！', '？', '\n'].map((mark) => draft.lastIndexOf(mark))) + 1
+  // A source right after the sentence belongs to it: 「自然呼吸 。[K1」 waits for its bracket.
+  const rest = draft.slice(end)
+  const cite = /^\s*(\[K\d{1,2}\]\s*)+/u.exec(rest)?.[0] ?? ''
+  if (!end || /^\s*[[【]/u.test(rest.slice(cite.length))) return null
+  const checked = checkFlowAnswer(planAnswer(tidyAnswer(draft.slice(0, end) + cite), context), question, context)
+  return checked.ok && checked.text ? checked.text : null
+}
+
 /** The answer when no model text may be used: the gathered facts in plain sentences. */
 export function flowRuleAnswer(request: Pick<CoachFlowRequest, 'question' | 'recommendation' | 'records'>, branch: FlowBranch, context: FlowContext): string {
   const lines: string[] = []

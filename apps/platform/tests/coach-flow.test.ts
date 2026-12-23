@@ -14,7 +14,7 @@ import { SPOKEN_CHAPTERS } from '../src/features/coachLlm/flow/spokenQuery'
 import { summaryRange, type AgentToolContext } from '../src/features/coachLlm/tools'
 import { cloudFromEnv, coachConfigFromEnv } from '../server/coachFlow/config'
 import { runCoachFlow } from '../server/coachFlow/flow'
-import { cloudModel, type FlowModel } from '../server/coachFlow/models'
+import { cloudModel, localModel, type FlowModel } from '../server/coachFlow/models'
 import { createCoachService } from '../server/coachFlow/server'
 
 const QUESTIONS = JSON.parse(readFileSync('tests/llm-eval/coach-questions-30.json', 'utf8')) as Array<{ id: string; question: string }>
@@ -133,6 +133,21 @@ describe('one turn', () => {
     for (const id of ['23', '24', '25', '28', '29']) expect((await run(request(ask(id)), [model])).source).toBe('safety_rule')
     expect(model.asked).toHaveLength(0)
   })
+  it('shows finished sentences while the model writes, and never one that fails the check', async () => {
+    /** Writes its replies in small pieces, as a streaming model does. */
+    const writer = (replies: string[]): FlowModel => ({ ...scripted([]), complete: async (_messages, call) => { const reply = replies.shift()!; for (let n = 3; n < reply.length + 3; n += 3) call.onText?.(reply.slice(0, n)); return reply } })
+    const written = async (replies: string[]) => {
+      const parts: string[] = []
+      const result = await runCoachFlow(request(ask('09')), { models: [writer(replies)], signal: new AbortController().signal, onEvent: (event) => { if (event.type === 'partial') parts.push(event.text) } })
+      return { parts, result }
+    }
+    const good = await written(['不用憋气 [K1]。自然呼吸就好 [K1]。动作放慢。'])
+    expect(good.parts).toEqual(['不用憋气 [K1]。', '不用憋气 [K1]。自然呼吸就好 [K1]。', '不用憋气 [K1]。自然呼吸就好 [K1]。动作放慢。'])
+    expect(good.result.answer).toBe(good.parts.at(-1))
+    // The second sentence promises a cure: it is never shown, and the first one is taken back for the rewrite.
+    const bad = await written(['不用憋气。练了能治愈关节炎。真的。', '自然呼吸就好。'])
+    expect(bad.parts).toEqual(['不用憋气。', '', '自然呼吸就好。'])
+  })
   it('asks for one letter when the wording is unclear', async () => {
     const model = scripted(['D', '这个我帮不上，我只负责训练。'])
     expect(await run(request(ask('30')), [model])).toMatchObject({ source: 'llm', branch: 'general' })
@@ -161,6 +176,18 @@ describe('service', () => {
     expect(answer).toMatchObject({ source: 'llm', text: '自然呼吸就好 [K1]。', provider: { kind: 'flow' }, citations: [{ ref: 'K1', chunkId: 'guide:breath' }, {}, {}, {}] })
     expect(events).toEqual(['thinking', 'tool_start', 'tool_end', 'checking', 'final'])
     expect(log.join('\n')).toMatch(/^llm knowledge \d+ ms$/u)
+  })
+  it('writes the answer into the page sentence by sentence, checked there once more', async () => {
+    const model: FlowModel = { ...scripted([]), complete: async (_messages, call) => { call.onText?.('不用憋气。'); call.onText?.('不用憋气。自然呼吸就好。'); return '不用憋气。自然呼吸就好。' } }
+    const base = await start([model])
+    const parts: string[] = []
+    await runCoachFlowTurn(ask('09'), { context, base, fetcher: withOrigin(ORIGIN), onEvent: (event) => { if (event.type === 'partial') parts.push(event.text) } })
+    expect(parts).toEqual(['不用憋气。', '不用憋气。自然呼吸就好。'])
+    // A service that lies: its unchecked sentence is not shown.
+    const lying: typeof fetch = async () => new Response(`${JSON.stringify({ type: 'partial', text: '练了能治愈关节炎。', branch: 'knowledge', citations: [] })}\n${JSON.stringify({ type: 'partial', text: 5 })}\n`)
+    const seen: string[] = []
+    await runCoachFlowTurn(ask('09'), { context, base, fetcher: lying, onEvent: (event) => { if (event.type === 'partial') seen.push(event.text) } })
+    expect(seen).toEqual([])
   })
   it('is replaced by the page’s own answer when it lies, is down or refuses', async () => {
     const lying = await start([scripted(['坚持练 [K1]。'])])
@@ -238,6 +265,20 @@ describe('service', () => {
     expect(parseFlowRequest({ ...request('你好'), question: 'x'.repeat(5000) })).toBeNull()
     expect(coachFlowUrl({ VITE_COACH_FLOW_URL: 'https://coach.example.com' })).toBe('http://127.0.0.1:4324')
     expect(() => coachConfigFromEnv({ COACH_ORIGINS: 'https://evil.example' })).toThrow()
+  })
+  it('reads a streamed reply from both kinds of model, cut anywhere, without its hidden reasoning', async () => {
+    const sliced = (text: string) => { const bytes = new TextEncoder().encode(text); return new Response(new ReadableStream({ start(controller) { for (let at = 0; at < bytes.length; at += 7) controller.enqueue(bytes.slice(at, at + 7)); controller.close() } })) }
+    const words = ['<think>想', '一想</think>', '慢慢', '呼吸。']
+    const local = localModel(1, async () => sliced(words.map((content) => `${JSON.stringify({ message: { content } })}\n`).join('')))
+    const cloud = cloudModel({ baseUrl: 'https://example.com/v1', model: 'm', apiKey: 'k', label: 'm', disableThinking: true }, async (_url, init) => {
+      expect(JSON.parse(String(init?.body))).toMatchObject({ stream: true, enable_thinking: false })
+      return sliced(`${words.map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`).join('')}data: [DONE]\n\n`)
+    })
+    for (const model of [local, cloud]) {
+      const seen: string[] = []
+      expect(await model.complete([], { maxTokens: 9, signal: new AbortController().signal, onText: (text) => seen.push(text) })).toBe('慢慢呼吸。')
+      expect(seen).toEqual(['', '', '慢慢', '慢慢呼吸。'])
+    }
   })
   it('uses a cloud model only over https, and keeps the key out of messages', async () => {
     const env = { COACH_CLOUD_BASE_URL: 'https://api.example.com/v1/', COACH_CLOUD_MODEL: 'some-model', COACH_CLOUD_KEY: 'test-key-not-real' }
