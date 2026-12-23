@@ -146,17 +146,20 @@ function lion() {
 function wanwu() {
   const id = 'wanwu'
   const dest = join(output, id)
-  extract('52dbd9e6af334ad69e57700ef20b34046fb7c9d7', 'h5/games/wanwu', dest,
+  extract('de7ce43ae14284e094c518823057292f82abb374', 'h5/games/wanwu', dest,
     ['index.html', 'style.css', 'content.js', 'hand-motion.js', 'camera.js', 'game.js', 'licenses', 'THIRD_PARTY.md',
       'assets/audio', 'assets/tools', 'assets/wardrobe', 'assets/wardrobe-bg.png', 'assets/workshop-bg.png'])
   const camera = join(dest, 'camera.js')
-  patch(camera, '"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2"', '"/wasm"')
-  patch(camera, 'import(`${root}/+esm`)', 'import("/island/hands/vision.mjs")')
-  patch(camera, 'forVisionTasks(`${root}/wasm`)', 'forVisionTasks(root)')
-  patch(camera, '"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"',
-    '"/island/hands/hand.task"')
-  patch(camera, '"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"',
-    '"/models/pose_landmarker_lite.task"')
+  // Its own order is a local mirror first, then the internet. Here there is one source: the files of this site.
+  patch(camera, '"./vendor/mediapipe/tasks-vision@1.2.2"', '"/wasm"')
+  patch(camera, '"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2"', '""')
+  patch(camera, '"https://storage.googleapis.com/mediapipe-models"', '""')
+  patch(camera, 'of candidates)', 'of candidates.slice(0, 1))')
+  patch(camera, 'import(`${candidate.root}/+esm`)', 'import("/island/hands/vision.mjs")')
+  patch(camera, 'forVisionTasks(candidate.wasm)', 'forVisionTasks(candidate.root)')
+  patch(camera, '`${localRoot}/models/hand_landmarker.task`', '"/island/hands/hand.task"')
+  patch(camera, '`${localRoot}/models/pose_landmarker_lite.task`', '"/models/pose_landmarker_lite.task"')
+  patch(camera, '正在加载识别模型（本地镜像优先，在线回退）…', '正在准备手部识别…')
   patch(camera, 'Pose + Hand Landmarker 已就绪', '手部识别已就绪')
   // The game counts no points of its own: ten for every thing that went into the right box at the first try.
   const game = join(dest, 'game.js')

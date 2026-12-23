@@ -2,7 +2,7 @@
 
 在 apps/platform 用 Node 24、pnpm 12、Git 和 tar。先按仓库资产清单恢复 Poseverse 运行资源，其中困难赛道需要 eclipse-circuit-v5.glb，动作预览需要 action-demo 的三个 GLB。运行 `pnpm install --frozen-lockfile`，再运行 `pnpm dev` 或 `pnpm build`。浏览器打开 /games。游戏页需要 localhost 或 HTTPS。
 
-- 设置 `ISLEWARD_ROOT` 指向本机 Isleward Git 根目录。默认寻找 FormPilot 仓库或 workspaces 同级的 Isleward。脚本用 git archive 只读取固定提交里的游戏目录：0d7f601 的两款指尖游戏、2f6694a 的三个 deliverables/island-game-trio 运行目录、83e7c10 的体感狮阵、52dbd9e 的万物归匣（Isleward PR #80）、8d0bb52 的节奏同行（Isleward PR #76，已合入 main），不依赖检出分支。缺少仓库时只打包赛车，显式指定了错误仓库或缺少提交会报错。无需启动旧的 5181 服务。
+- 设置 `ISLEWARD_ROOT` 指向本机 Isleward Git 根目录。默认寻找 FormPilot 仓库或 workspaces 同级的 Isleward。脚本用 git archive 只读取固定提交里的游戏目录：0d7f601 的两款指尖游戏、2f6694a 的三个 deliverables/island-game-trio 运行目录、83e7c10 的体感狮阵、de7ce43 的万物归匣（Isleward PR #80，已合入 main）、8d0bb52 的节奏同行（Isleward PR #76，已合入 main），不依赖检出分支。缺少仓库时只打包赛车，显式指定了错误仓库或缺少提交会报错。无需启动旧的 5181 服务。
 - 编译产物在 public/island，勿提交。打包后检查 island/games.json 和原许可证。普通 CI 不附带外部 Git 仓库和大文件，不能代替完整离线包验收。
 - 两款指尖游戏使用本地 Tasks Vision、WASM 和 Poseverse 的 hand_landmarker_full.task。赛车保留原键盘、手势和身体模式。身体模式用本地 Pose Landmarker Lite，构建时从平台复制模型、Tasks Vision 脚本和配套 WASM，无需在线加载 Pose。
 - 用 `pnpm build` 生成 dist 后，从 apps/platform 运行 `node scripts/island/verify-body.mjs`。使用 127.0.0.1:4291 临时预览生产包，在独立 Edge 上下文中用本地 step-jack.mp4 循环传给模拟摄像头，通过原生三项校准后跑基础上半身模式 60 秒。浏览器缩放系数为 0.5，游戏计时、跟踪暂停和摄像头识别保持原状。任意外部请求尝试、资源加载错误或跟踪暂停都会让验收失败。设置 ISLAND_EVIDENCE 可保存截图、逐段遥测和网络记录。

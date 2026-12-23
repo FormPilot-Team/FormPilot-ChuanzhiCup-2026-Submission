@@ -61,7 +61,7 @@ test('a face, the check, three cards and a lantern on the island', async ({ page
   // The form on the card opens on its own chapter.
   expect(targets[0]).toMatch(/^\/routines\/[a-z]+\/train\?form=/)
   await page.goto(targets[0])
-  await expect(page.getByTestId('routine-chapter-only')).toBeVisible()
+  await expect(page.getByTestId('routine-training-layout')).toBeVisible()
 
   // The check itself counted: today's lantern is lit.
   await page.goto('/today')
