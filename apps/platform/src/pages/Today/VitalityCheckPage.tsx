@@ -13,6 +13,7 @@ import { CHECK_VOICE, CHECK_WELCOME, STAGE_TITLES, checkShow, checkWords, paintC
 import { checkFixtureFrame } from '../../features/vitality/fixture'
 import { CHECK_STAGES, VitalityCheck, type CheckEvent, type CheckSnapshot, type CheckStage } from '../../features/vitality/protocol'
 import { createVitalityId, vitalityRecords, type VitalityMeasures } from '../../features/vitality/store'
+import { say, spokenSeconds } from '../../features/voice/companion/pack'
 import { useCoachVoice } from '../../features/voice/useCoachVoice'
 import { cn } from '../../lib/cn'
 import { useWorkshopCamera, type WorkshopFrame } from '../Workshop/useWorkshopCamera'
@@ -21,6 +22,8 @@ import '../../styles/today.css'
 
 const SYNTHETIC_BACKDROP = { portraitSrc: '/assets/camera-lateral-raise-demo.png', landscapeSrc: '/assets/camera-lateral-raise-demo.png', alt: '合成测试画面', fit: 'contain' as const }
 const SHOW_EVERY_MS = 90
+/** At most this long the first movement waits for the opening words. */
+const OPENING_MS = 10_000
 
 function resultOf(stage: CheckStage, measures: VitalityMeasures): string | null {
   if (stage === 'reach') return measures.reach ? `${Math.round((measures.reach.left + measures.reach.right) / 2)}°` : null
@@ -48,6 +51,7 @@ export function VitalityCheckPage() {
   const shownAt = useRef(0)
   const overlay = useRef<ReturnType<typeof useWorkshopCamera>['overlayRef']['current']>(null)
   const leave = useRef(0)
+  const opening = useRef<number | null>(null)
 
   const react = useCallback((event: CheckEvent, next: CheckSnapshot) => {
     const { tell, note } = voiceRef.current
@@ -63,14 +67,16 @@ export function VitalityCheckPage() {
     const view = assessVitality(measures, vitalityRecords.list())
     const now = Date.now()
     if (view.parts.length) vitalityRecords.save({ version: 1, id: createVitalityId(now), startedAt: startedAt.current || now, endedAt: now, measures, level: view.level })
-    const wait = speed > 1 ? 500 : voiceRef.current.enabled ? 3400 : 1500
+    const wait = speed > 1 ? 500 : voiceRef.current.enabled ? spokenSeconds(say('chk_done')) * 1000 + 400 : 1500
     leave.current = window.setTimeout(() => window.location.assign(`${TODAY_PATH}?${view.parts.length ? 'deal=1' : 'again=1'}`), wait)
   }, [check, speed])
 
   const onFrame = useCallback((frame: WorkshopFrame) => {
     if (check.done) return
     startedAt.current ||= Date.now()
-    const events = check.push(frame.raw, frame.aspect, frame.timestamp * speed)
+    const opened = opening.current === null ? 0 : performance.now() - opening.current
+    const listening = speed === 1 && voiceRef.current.enabled && opened < OPENING_MS && (opened < 500 || voiceRef.current.speaking)
+    const events = check.push(frame.raw, frame.aspect, frame.timestamp * speed, listening)
     const next = check.snapshot()
     live.current = next
     overlay.current?.drawGuide?.(paintCheck(next, frame.raw), { mirrored: !synthetic, sourceWidth: frame.aspect, sourceHeight: 1, fit: 'contain' })
@@ -87,7 +93,7 @@ export function VitalityCheckPage() {
   const { start } = camera
   useEffect(() => { if (synthetic || params.get('go') === '1') void start() }, [params, start, synthetic])
   const running = camera.capturing
-  useEffect(() => { if (running) voiceRef.current.tell(CHECK_WELCOME) }, [running])
+  useEffect(() => { if (running) { opening.current = performance.now(); voiceRef.current.tell(CHECK_WELCOME) } }, [running])
 
   const words = checkWords(state)
   const measures = check.result()

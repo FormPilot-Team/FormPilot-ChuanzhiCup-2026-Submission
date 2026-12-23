@@ -66,6 +66,13 @@ describe('the two-minute check', () => {
     expect(run({}, (frame, ms) => (Math.floor(ms / 1000) % 5 === 0 && ms % 1000 < 300 ? null : frame)).names).not.toContain('lost')
   })
 
+  it('waits with the first movement until the opening words are said', () => {
+    const check = new VitalityCheck()
+    const started = (until: number) => { for (let now = 0; now < 12_000; now += STEP) if (check.push(checkFixtureFrame(check.snapshot(), now), ASPECT, now, now < until).includes('intro-reach')) return now; return null }
+    expect(started(6000)).toBeGreaterThanOrEqual(6000)
+    expect(check.snapshot()).toMatchObject({ phase: 'intro', stage: 'reach' })
+  })
+
   it('does not start before the feet are in the picture, but does not insist for ever', () => {
     const hidden = (indexes: number[]) => (frame: PoseFrame): PoseFrame => ({ ...frame, landmarks: frame.landmarks.map((point, index) => (indexes.includes(index) ? { ...point, visibility: 0.1 } : point)) })
     expect(at(run({}, hidden([27, 28])).events, 'intro-reach')).toBeGreaterThan(5500)

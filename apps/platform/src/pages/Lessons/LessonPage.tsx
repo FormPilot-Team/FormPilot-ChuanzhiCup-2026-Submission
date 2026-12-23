@@ -25,7 +25,7 @@ import '../../styles/lesson.css'
 const SYNTHETIC_BACKDROP = { portraitSrc: '/web-v1/lessons/neck-shoulder.webp', landscapeSrc: '/web-v1/lessons/neck-shoulder.webp', alt: '合成测试画面', fit: 'contain' as const }
 const SHOW_EVERY_MS = 60
 /** The opening words are heard to the end before the first breath; without sound the lesson does not wait. */
-const OPENING_MS = 10_000
+const OPENING_MS = 13_000
 
 export interface FinishedLesson { record: LessonSessionRecord; before: IslandGrowth; after: IslandGrowth; earlier: LessonSessionRecord[] }
 

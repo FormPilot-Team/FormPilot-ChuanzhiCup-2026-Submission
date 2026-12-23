@@ -34,7 +34,7 @@ export function checkWords(state: CheckSnapshot): CheckWords {
   if (state.phase === 'place' || !state.visible) {
     if (state.framing === 'none') return { word: '站到画面里', line: '退到能看见全身的地方', tone: 'warning' }
     if (state.framing === 'upper') return { word: '再退一点', line: '让我看到你的全身', tone: 'warning' }
-    return { word: '站直不动', line: '马上开始', tone: 'info' }
+    return { word: '站直不动', line: '旁边放把椅子，马上开始', tone: 'info' }
   }
   if (state.phase === 'intro') {
     return {

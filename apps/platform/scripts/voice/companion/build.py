@@ -2,12 +2,13 @@
 
   python build.py check <takes dir>                         score the takes, list the lines worth recording again
   python build.py trial <takes dir> <dir> [ids]             finish every take of these lines the way the app will play it
-  python build.py heard <takes dir> <transcripts.tsv>...    compare what a recogniser heard with the script, by sound
+  python build.py heard <takes dir> <heard.tsv>...          compare what a recogniser heard with the script, by sound
   python build.py clips <takes dir>                         write public/assets/voice/companion/*.mp3 and clips.json
 
 A take is judged by pace, pauses, pitch against the whole set, liveliness and clipping. "heard" notes misreadings in
 <takes dir>/misread.json, which "check" and "clips" then avoid; given two tables (the takes and their "trial") it counts
-the mean, because finishing can blur a take that was clear. force.json {"line id": take} overrides the choice.
+the mean, because finishing can blur a take that was clear. picked.tsv beside a table counts more than the dictation:
+whether the take is told apart from all other lines. force.json {"line id": take} overrides the choice.
 """
 import glob, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -97,13 +98,16 @@ def heard(takes, *tables):
     from difflib import SequenceMatcher
     script = {line['id']: spoken(line) for line in LINES}; scores = {}
     sound = lambda text: lazy_pinyin(''.join(han(text)), style=Style.NORMAL)
-    for row in (row for table in tables for row in open(table, encoding='utf-8-sig')):
-        name, _, text = row.rstrip('\n').partition('\t'); line_id, take = name[:-4].rsplit('.', 1)
-        if line_id not in script: continue
-        want, got = sound(script[line_id]), sound(text)
-        miss = 1 - SequenceMatcher(None, want, got, autojunk=False).ratio()
-        scores.setdefault(f'{line_id}.{take}', []).append(miss)
-        if miss > .4: print('%.2f %-18s %s | %s' % (miss, f'{line_id}.{take}', script[line_id], text))
+    rows = lambda path: [row.rstrip('\n').partition('\t')[::2] for row in open(path, encoding='utf-8-sig')] if os.path.exists(path) else []
+    for table in tables:
+        picked = {name: float(sure) for name, sure in rows(os.path.join(os.path.dirname(table), 'picked.tsv'))}
+        for name, text in rows(table):
+            line_id, take = name[:-4].rsplit('.', 1)
+            if line_id not in script: continue
+            miss = 1 - SequenceMatcher(None, sound(script[line_id]), sound(text), autojunk=False).ratio()
+            if name in picked: miss = .3 * miss + .7 * (1 - picked[name])
+            scores.setdefault(f'{line_id}.{take}', []).append(miss)
+            if miss > .4: print('%.2f %-18s %s | %s' % (miss, f'{line_id}.{take}', script[line_id], text))
     misread = {take: round(sum(own) / len(own), 2) for take, own in scores.items()}
     json.dump(misread, open(f'{takes}/misread.json', 'w'), indent=0)
 

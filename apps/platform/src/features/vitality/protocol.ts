@@ -10,8 +10,9 @@ export type CheckEvent =
   | 'intro-reach' | 'intro-squat' | 'intro-balance' | 'rep' | 'squat-go' | 'squat-half' | 'squat-last' | 'stage-done'
   | 'balance-on' | 'balance-half' | 'balance-lost' | 'balance-swap' | 'balance-two-feet' | 'lost' | 'back' | 'done'
 
+/** Only the squats run against the clock: their introduction is as long as the sentence that explains them. */
 export const CHECK_TIMING = Object.freeze({
-  placeMs: 900, feetWaitMs: 6000, introMs: { reach: 3600, squat: 4200, balance: 4600 }, reachLimitMs: 24_000, swapMs: 2600, balanceLimitMs: 19_000, noLiftMs: 8500, lostMs: 900,
+  placeMs: 900, feetWaitMs: 6000, introMs: { reach: 2200, squat: 5600, balance: 4600 }, reachLimitMs: 24_000, swapMs: 3000, balanceLimitMs: 19_000, noLiftMs: 8500, lostMs: 900,
 })
 
 export interface CheckSnapshot {
@@ -63,7 +64,8 @@ export class VitalityCheck {
   result(): VitalityMeasures { return this.measures }
   get done(): boolean { return this.phase === 'done' }
 
-  push(frame: PoseFrame | null, aspect: number, now: number): CheckEvent[] {
+  /** `stay`: the opening words are still being spoken, so the first movement waits. */
+  push(frame: PoseFrame | null, aspect: number, now: number, stay = false): CheckEvent[] {
     this.events = []
     const dt = this.last === undefined ? 0 : Math.max(0, Math.min(MAX_STEP_MS, now - this.last))
     this.last = now
@@ -84,7 +86,7 @@ export class VitalityCheck {
     if (this.phase === 'place') {
       this.standing.push(body)
       this.placed += dt
-      if (this.placed >= CHECK_TIMING.placeMs && (this.framing === 'full' || this.clock >= CHECK_TIMING.feetWaitMs)) this.intro('reach')
+      if (!stay && this.placed >= CHECK_TIMING.placeMs && (this.framing === 'full' || this.clock >= CHECK_TIMING.feetWaitMs)) this.intro('reach')
     } else if (this.phase === 'intro') {
       if (this.stage !== 'reach') this.standing.push(body)
       if (this.clock >= CHECK_TIMING.introMs[this.stage]) this.run()

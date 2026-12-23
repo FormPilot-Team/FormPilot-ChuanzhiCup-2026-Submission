@@ -14,7 +14,7 @@ import { growthHint, growthName, growthState, islandGrowth, type PlaceGrowth } f
 import { islandGame } from '../../features/island/session'
 import { assessVitality, type VitalityView } from '../../features/vitality/assess'
 import { coachProfileFor, dealCards, type EnginePicks, type TodayCardId } from '../../features/vitality/cards'
-import { DAY_TEXT, LEVEL_LINES, dayPart, greetingLines } from '../../features/vitality/greeting'
+import { DAY_TEXT, LEVEL_LINES, dayPart, welcomeLines } from '../../features/vitality/greeting'
 import { CHECK_STAGES } from '../../features/vitality/protocol'
 import { checkOfToday, createVitalityId, vitalityRecords, type VitalityLevel } from '../../features/vitality/store'
 import { useCoachVoice } from '../../features/voice/useCoachVoice'
@@ -130,7 +130,11 @@ export function TodayPage() {
       window.history.replaceState(null, '', TODAY_PATH)
       turnOver(900)
       tell([LEVEL_LINES[level], 'cards_ready'])
-    } else if (firstMeeting(active.id, now)) tell([...greetingLines(active.role, now), ...(level ? ['cards_ready'] : ['today_check'])])
+      return
+    }
+    // The page is seen first, then it speaks.
+    const hello = window.setTimeout(() => { if (firstMeeting(active.id, now)) tell(welcomeLines(active.role, now, level !== null)) }, 300)
+    return () => window.clearTimeout(hello)
     // Once per visit of this page; a new person remounts it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
