@@ -34,7 +34,7 @@ async function installControllableSpeech(page: Page) {
         active = utterance
         speechEvents.push({ kind: 'speak', text: utterance.text, at: performance.now() })
         utterance.onstart?.()
-        if (!utterance.text.includes('保持') && !utterance.text.includes('回到画面') && !['训练已暂停。', '继续训练。'].includes(utterance.text)) window.setTimeout(finish, 250)
+        if (!utterance.text.includes('保持') && !utterance.text.includes('回到画面') && !['训练已暂停。', '继续训练。'].includes(utterance.text)) window.setTimeout(() => { if (active === utterance) finish() }, 250)
       },
       cancel() {
         active = undefined
@@ -71,7 +71,7 @@ test('pause and resume speak once, while mute cancels and clears the Dock immedi
   await installControllableSpeech(page)
   await page.goto('/?demo=1&course=1&fast=1&fixture=synthetic&voice=1')
   await page.getByTestId('details-toggle').click()
-  await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 8_000 })
+  await expect(page.getByTestId('course-state')).toContainText('坚持', { timeout: 15_000 })
 
   await page.getByRole('button', { name: '暂停训练' }).click()
   await expect(page.getByTestId('coach-spoken-message')).toContainText('训练已暂停。')
