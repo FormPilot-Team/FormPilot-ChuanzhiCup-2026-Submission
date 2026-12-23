@@ -24,8 +24,8 @@ describe('AI Coach matrix P1 regressions', () => {
   it('does not infer a missing game launcher from an independent game catalogue entry', () => {
     const response = recommendCoachDecision(input, active)
     const display = response.display!
-    expect(display.result.games[0].entry).toMatchObject({ id: 'boating', href: null })
-    expect(display.answers.first_game).toContain('林间划船')
+    expect(display.result.games[0].entry).toMatchObject({ id: 'rhythm', href: null })
+    expect(display.answers.first_game).toContain('节奏同行')
     expect(display.answers.first_game).not.toMatch(/未配置启动地址|不能启动|已启动|服务已连接/)
   })
 

@@ -24,7 +24,7 @@ export function TodayCards({ cards, open, member, onTurn, onInvite }: { cards: r
         const faceUp = open.has(card.id)
         const front = (
           <>
-            <span className="tdc-art"><Art art={card.art} member={member} partner={card.partner} /><span className="tdc-label">{card.label}</span></span>
+            <span className="tdc-art"><Art art={card.art} member={member} partner={card.partner} /><span className="tdc-label">{card.label}</span>{card.fresh ? <span className="tdc-fresh">没玩过</span> : null}</span>
             <span className="tdc-text">
               <strong>{card.title}</strong>
               <span className="tdc-reason">{card.reason}</span>

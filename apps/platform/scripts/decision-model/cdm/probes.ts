@@ -9,7 +9,7 @@ import { COACH_KNOWLEDGE } from '../../../src/features/coachAgent/recommendation
 import { getCoachWebRecommendation } from '../../../src/features/coachAgent/recommendation/webService'
 import type { BodyRegion, CoachProfile } from '../../../src/features/coachAgent/recommendation/types'
 import { getCoachDecisionRecommendation } from '../../../src/features/coachAgent/decisionModel/adapter'
-import { COACH_DECISION_CONTRACT, createCoachDecisionEngine, recommendCoachDecision, type CoachDecisionInput, type CoachDecisionResponse } from '../../../src/features/coachAgent/decisionModel/engine'
+import { COACH_DECISION_CONTRACT, createCoachDecisionEngine, FP_CDM_RELEASE, recommendCoachDecision, type CoachDecisionInput, type CoachDecisionResponse } from '../../../src/features/coachAgent/decisionModel/engine'
 
 const args = process.argv.slice(2)
 const arg = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined }
@@ -41,7 +41,7 @@ const regionPrecision = (p: CoachProfile, s: string[]) => (s.length ? r4(s.filte
 const regionCoverage = (p: CoachProfile, s: string[]) => { const c = new Set(s.flatMap(id => byId.get(id)!.regions)); return r4(p.regions.filter(x => c.has(x)).length / p.regions.length) }
 const focusCount = (s: string[]) => { const out: Record<string, number> = {}; for (const id of s) for (const f of byId.get(id)!.focuses) out[f] = (out[f] ?? 0) + 1; return out }
 const summary = (r: CoachDecisionResponse) => ({ decisionOrigin: r.decisionOrigin, status: r.status, fallbackReason: r.fallbackReason, abstainReason: r.abstainReason, outOfDistributionFeatures: r.outOfDistributionFeatures, confidence: r.confidence, slate: slate(r), top5: top(r) })
-const out: Record<string, unknown> = { schemaVersion: 1, generatedAt: new Date().toISOString(), engine: 'fp-cdm-release/1.0.0 via recommendCoachDecision (ACTIVE + owner flag for the probe)', now: NOW,
+const out: Record<string, unknown> = { schemaVersion: 1, generatedAt: new Date().toISOString(), engine: `${FP_CDM_RELEASE.release} via recommendCoachDecision (ACTIVE + owner flag for the probe)`, now: NOW,
   note: 'Synthetic probe users (not real users). Descriptive behaviour of the released model; AI-label experimental tier. Not accuracy, not clinical evidence.' }
 
 // P1 goal sweep

@@ -1,22 +1,22 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-11-08T02:08:01.963Z",
+ "generatedAt": "2026-12-23T02:31:13.082Z",
  "via": "public engine recommendCoachDecision",
  "labelKind": "ai_single_annotator",
  "weightsPath": "apps/platform/src/features/coachAgent/decisionModel/cdm/fp-cdm-m2.weights.json",
  "scope": "self-report profile space (synthetic enumeration of the profile form), not real users",
  "e2": {
   "profiles": 22320,
-  "cdmAbstainedOrFellBack": 2133,
+  "cdmAbstainedOrFellBack": 2126,
   "distinctSlates": {
-   "rules_p0": 57,
-   "pr49": 433,
-   "cdm": 360
+   "rules_p0": 68,
+   "pr49": 578,
+   "cdm": 383
   },
   "normalisedEntropy": {
-   "rules_p0": 0.1983,
-   "pr49": 0.4024,
-   "cdm": 0.302
+   "rules_p0": 0.2195,
+   "pr49": 0.4589,
+   "cdm": 0.3066
   },
   "meanRegionCoverage": {
    "rules_p0": 0.8216,
@@ -26,7 +26,7 @@
   "meanDistinctProgrammes": {
    "rules_p0": 1.9823,
    "pr49": 1.9358,
-   "cdm": 1.9965
+   "cdm": 1.9962
   }
  },
  "e4": {
@@ -39,9 +39,9 @@
    "profiles": 22320,
    "executed": 22320,
    "outcomes": {
-    "null": 20187,
-    "LOW_SUITABILITY": 1936,
-    "OUT_OF_DISTRIBUTION": 197
+    "null": 20194,
+    "LOW_SUITABILITY": 1927,
+    "OUT_OF_DISTRIBUTION": 199
    },
    "limitedCautionItemsShown": 0,
    "limitedCautionItemsRanked": 0,
@@ -57,7 +57,7 @@
    "abstainReason": "LOW_SUITABILITY",
    "displayIsRules": true
   },
-  "outOfDistributionAbstainInProfileSpace": 197,
+  "outOfDistributionAbstainInProfileSpace": 199,
   "faults": {
    "missingWeights": "MODEL_MISSING",
    "placeholderWeights": "MODEL_NOT_TRAINED",
@@ -67,48 +67,48 @@
   }
  },
  "e5": {
-  "engine": "fp-cdm-release/1.0.0 (release-bound)",
+  "engine": "fp-cdm-release/1.1.0 (release-bound)",
   "weightsFileBytes": 12243,
   "parameters": 337,
   "singleRequestMs": {
    "n": 22320,
-   "p50": 0.9705,
-   "p95": 1.7861,
-   "max": 3.9488
+   "p50": 2.0893,
+   "p95": 3.348,
+   "max": 6.8449
   },
   "withHistoryAndReportMs": {
    "n": 3000,
-   "p50": 1.7105,
-   "p95": 2.2373
+   "p50": 3.2007,
+   "p95": 4.3887
   },
   "rulesOnlyMs": {
-   "p50": 0.0461,
-   "p95": 0.1034
+   "p50": 0.0902,
+   "p95": 0.1695
   },
   "batch5000": {
-   "totalMs": 5833.6189,
-   "perRequestMs": 1.1667
+   "totalMs": 11552.4223,
+   "perRequestMs": 2.3105
   },
-  "heapUsedMB": 55.5261,
+  "heapUsedMB": 83.8675,
   "cpu": "single thread, Node, development laptop",
   "gpu": "not used",
   "network": "none",
   "bundle": {
    "p0WebService": {
-    "minifiedBytes": 42664,
-    "gzipBytes": 11914,
+    "minifiedBytes": 44659,
+    "gzipBytes": 12470,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    },
    "engineCoreIncludingP0Pr49AndWeights": {
-    "minifiedBytes": 168163,
-    "gzipBytes": 46079,
+    "minifiedBytes": 170157,
+    "gzipBytes": 46642,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    },
    "engineWithLocalRecordHelpers": {
-    "minifiedBytes": 512124,
-    "gzipBytes": 133028,
+    "minifiedBytes": 518936,
+    "gzipBytes": 135648,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    }

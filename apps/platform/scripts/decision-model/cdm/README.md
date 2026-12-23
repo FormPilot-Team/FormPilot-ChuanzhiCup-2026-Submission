@@ -1,7 +1,5 @@
 # fp-cdm 训练流水线（Competition Decision Model V1）
 
-> 独立提交版请先读[训练复现说明](../../../../../docs/submission/TRAINING_REPRODUCTION.md)：下文历史 `VN` 内部哈希路径应替换为 `scripts/submission/run_ts.mjs` 解析器；Python 固定依赖已补充。研究记录和冻结权重保持原样。
-
 两级模型，借鉴 StartLux 的决策架构（观测/状态 → 结构化协议 → 模型 → 校准置信度与弃权 → 独立 Guard → 不执行；off/shadow/active）：
 
 | 模型 | 输入 | 标签 | 状态 |
@@ -95,7 +93,7 @@ $PY -I -B scripts/decision-model/cdm/evaluate_human_test.py --labels-dir <dir> -
 
 ## 7. 第三阶段：集成就绪（2026-11-08）
 
-发布 `fp-cdm-release/1.0.0` 已冻结；本阶段不重训发布模型、不再使用冻结测试集。Web 只调用 `src/features/coachAgent/decisionModel/engine` 的 `recommendCoachDecision`（说明见 `docs/ai-coach-agent/decision-model/WEB_INTEGRATION_READY.md`）。
+发布 `fp-cdm-release/1.0.0` 已冻结（2026-12-23 起为 `1.1.0`：权重不变，目录扩到九款海岛游戏后重新验证）；本阶段不重训发布模型、不再使用冻结测试集。Web 只调用 `src/features/coachAgent/decisionModel/engine` 的 `recommendCoachDecision`（说明见 `docs/ai-coach-agent/decision-model/WEB_INTEGRATION_READY.md`）。
 
 ```bash
 node $VN scripts/decision-model/cdm/freeze-release.ts                       # 校验 release.ts 与权重 / M1 表 / 目录一致（--write 写入，--manifest <json> 输出文件清单）

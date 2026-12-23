@@ -16,14 +16,15 @@ import {
 import { runCoachDecision, type CoachDataScope as DataScope, type CoachRun } from '../../features/coachAgent/runDecision'
 import { COACH_DECISION_SHADOW_LOG_KEY, COACH_DECISION_SHADOW_LOG_MAX, toShadowLogEntry } from '../../features/coachAgent/decisionModel/engine/shadow'
 import { FOCUS_LABELS, recommendationFocus } from '../../features/coachAgent/recommendation/engine'
+import { gameLineUp } from '../../features/coachAgent/recommendation/games'
 import type { CoachProfile, CoachQuestion, CoachRecommendation } from '../../features/coachAgent/recommendation/types'
 import { loadCoachProfile, saveCoachProfile } from '../../features/coachLlm/profileStore'
 import { parseCoachReportLink } from '../../features/coachLlm/reportLink'
 import type { AgentToolContext } from '../../features/coachLlm/tools'
 import { routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
 import type { RoutineId } from '../../features/routines/types'
+import { ISLAND_HOW_TO_PLAY } from '../../features/island/howToPlay'
 import { islandGame } from '../../features/island/session'
-import { findWebGame } from '../../features/web/games'
 
 /** Option wording reused from the existing AI Coach profile form (CoachProfile v1, coachAgent/sprint). */
 const GOALS = [['mobility', '肩颈活动练习'], ['upper_limb', '上肢动作练习'], ['daily', '日常锻炼'], ['rehab_support', '康复辅助']] as const
@@ -101,8 +102,8 @@ function itemHref(item: CoachRecommendation): { href: string | null; note?: stri
 
 function itemVisual(item: CoachRecommendation): { kind: 'game' | 'routine'; src: string; alt: string; cover?: boolean; a: string; b: string; tag: string; programId?: RoutineId; chapterId?: string | null } | null {
   if (item.entry.kind === 'game') {
-    const game = findWebGame(item.entry.id)
-    return game ? { kind: 'game', src: game.image, alt: game.alt, cover: true, a: GAME_GRADIENT.a, b: GAME_GRADIENT.b, tag: '体感游戏' } : null
+    const game = islandGame(item.entry.id)
+    return game ? { kind: 'game', src: `/web-v1/game/cards/${game.id}.webp`, alt: game.title, cover: true, a: GAME_GRADIENT.a, b: GAME_GRADIENT.b, tag: '体感游戏' } : null
   }
   const programId = (item.entry.programId ?? (item.entry.kind === 'routine' ? item.entry.id : null)) as RoutineId | null
   if (programId && programId in ROUTINE_GRADIENTS) {
@@ -128,7 +129,7 @@ function basisText(item: CoachRecommendation, origin: CoachDecisionResponse['dec
 }
 
 function actionLabel(item: CoachRecommendation): string {
-  return item.entry.kind === 'game' ? '去游戏中心' : item.entry.kind === 'chapter' ? '开始跟练' : '查看功法'
+  return item.entry.kind === 'game' ? '去玩' : item.entry.kind === 'chapter' ? '开始跟练' : '查看功法'
 }
 
 /** Signed contribution bars of the model's top features for one item. */
@@ -311,14 +312,19 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
       : <span className="fpc-pill fpc-pill-glass" data-testid="coach-origin">{showModel && fallbackText ? '规则推荐 · 模型已回退' : '规则推荐'}</span>
     : null
 
-  // Ordered deduplicated recommendations: #1 Hero, #2 & #3 side-by-side image sub-cards, #4+ folded below.
-  const allRecs: CoachRecommendation[] = ready
+  // Ordered deduplicated recommendations: #1 Hero, #2 & #3 side-by-side image sub-cards, three games, the rest folded.
+  const slate: CoachRecommendation[] = ready
     ? [...result.chapters, ...result.routines, ...result.games].filter((item, idx, arr) => arr.findIndex((x) => x.entry.id === item.entry.id) === idx)
     : []
-  const heroRec = firstChapter ?? allRecs[0]
-  const otherRecs = heroRec ? allRecs.filter((item) => item.entry.id !== heroRec.entry.id) : []
+  const profileUsed = run?.input?.profile
+  const heroRec = (profileUsed?.preference === 'game' ? firstGame : undefined) ?? firstChapter ?? slate[0]
+  const otherRecs = slate.filter((item) => item.entry.id !== heroRec?.entry.id && item.entry.kind !== 'game')
   const subRecs = otherRecs.slice(0, 2)
   const restRecs = otherRecs.slice(2)
+  const gameRecs = ready && profileUsed && response ? gameLineUp(profileUsed, response).filter((item) => item.entry.id !== heroRec?.entry.id).slice(0, 3) : []
+  const allRecs = [...slate, ...gameRecs.filter((item) => !slate.some((x) => x.entry.id === item.entry.id))]
+  // Only known when the person let the coach read the records of this browser.
+  const playedGames = new Set(run?.input?.gameHistory?.games.map((item) => item.gameId))
   const usedModel = response?.decisionOrigin === 'model'
   const activeModel = response?.model ?? modelCard.model
   const heroVisual = heroRec ? itemVisual(heroRec) : null
@@ -467,12 +473,12 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
                   <div className="fpc-rec-hero-tags">
                     <span className="fpc-pill fpc-pill-glass" style={{ color: '#162033' }}>
                       <Sparkles size={13} strokeWidth={1.8} style={{ color: '#4f8fdf' }} aria-hidden="true" />
-                      下一步练什么
+                      {heroRec.entry.kind === 'game' ? '先玩这个' : '下一步练什么'}
                     </span>
                     {heroVisual ? <span className="fpc-pill fpc-pill-glass">{heroVisual.tag}</span> : null}
                   </div>
                   <h3 className="fpc-rec-hero-title">{heroRec.entry.title}</h3>
-                  <p className="fpc-rec-hero-reason">{heroRec.reasons[0] ?? heroRec.entry.movement}</p>
+                  <p className="fpc-rec-hero-reason">{heroRec.reasons[0]?.replace(/^画像规则：/u, '') ?? heroRec.entry.movement}</p>
                   {heroRec.reasons[0] && heroRec.entry.movement ? (
                     <p className="fpc-rec-hero-cue">动作要点：{heroRec.entry.movement}</p>
                   ) : null}
@@ -506,7 +512,7 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
                           <div>
                             <span className="fpc-subrec-rank">{idx === 0 ? '第二推荐' : '第三推荐'}{vis ? ` · ${vis.tag}` : ''}</span>
                             <h3>{item.entry.title}</h3>
-                            <p className="fpc-subrec-desc">{item.reasons[0] ?? item.entry.movement}</p>
+                            <p className="fpc-subrec-desc">{item.entry.movement}</p>
                           </div>
                           <div className="fpc-subrec-foot">
                             {target.href ? (
@@ -525,7 +531,30 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
                 </div>
               ) : null}
 
-              {/* Remaining recommendations (#4+) folded quietly while preserving .fpw-rec h3 DOM contract */}
+              {gameRecs.length ? (
+                <section className="fpc-play" aria-labelledby="coach-games-title" data-testid="coach-games">
+                  <h2 id="coach-games-title">边玩边动</h2>
+                  <div className="fpc-play-row">
+                    {gameRecs.map((item) => (
+                      <article key={item.entry.id} className="fpc-play-card fpw-rec" data-testid={`coach-rec-${item.entry.id}`}>
+                        <a href={itemHref(item).href ?? GAMES_PATH} data-testid={`coach-go-${item.entry.id}`} data-air-target={`coach-go-${item.entry.id}`}>
+                          <span className="fpc-play-art">
+                            <img src={`/web-v1/game/cards/${item.entry.id}.webp`} alt="" decoding="async" />
+                            {playedGames.size && !playedGames.has(item.entry.id) ? <em>没玩过</em> : null}
+                          </span>
+                          <span className="fpc-play-text">
+                            <h3>{item.entry.title}</h3>
+                            <span>{ISLAND_HOW_TO_PLAY[item.entry.id]?.line}</span>
+                          </span>
+                          <i aria-hidden="true"><ArrowRight size={18} /></i>
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* Remaining recommendations folded quietly while preserving .fpw-rec h3 DOM contract */}
               {restRecs.length ? (
                 <details className="fpc-inline-fold" data-testid="coach-more-recs">
                   <summary>
@@ -652,7 +681,7 @@ export function CoachPage({ mode, runtime: runtimeProp, storage = typeof window 
               <div className="fpc-action-list">
                 <div className="fpc-action-card">
                   <span className="fpc-action-title">{firstGame.entry.title}</span>
-                  <a className="fpc-action-cta" href={itemHref(firstGame).href ?? undefined}>去游戏中心 →</a>
+                  <a className="fpc-action-cta" href={itemHref(firstGame).href ?? undefined}>去玩 →</a>
                 </div>
               </div>
             ) : null}

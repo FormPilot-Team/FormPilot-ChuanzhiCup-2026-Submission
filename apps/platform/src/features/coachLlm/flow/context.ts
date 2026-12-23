@@ -25,7 +25,7 @@ export interface FlowContext {
   usesRecords: boolean
 }
 
-interface SlateContent { status?: string; items?: Array<{ kind: string; title: string }> }
+interface SlateContent { status?: string; items?: Array<{ kind: string; title: string }>; moreGames?: string[] }
 
 function slateOf(content: string | undefined): SlateContent {
   try { return JSON.parse(content ?? '{}') as SlateContent } catch { return {} }
@@ -57,12 +57,16 @@ function wantsGame(question: string): boolean {
   return /游戏|玩(一?会儿?|点|什么|啥|哪)/u.test(question) && !/不(想|要|爱|喜欢)[^，。？！]{0,3}(玩|游戏)|先练|再练|功法|太极|八段锦|五禽|易筋|热身/u.test(question)
 }
 
-/** Games of today's recommendation, in its order. Without a profile: what the island has. */
-function gamesFor(slate: SlateContent, recommendation: CoachFlowRequest['recommendation']): KnowledgeChunk[] {
+const OTHER_GAME = /换(一?个|点|别的)|别的|其他|其它|还有(什么|哪些|没有|啥)|没玩过|没试过|新的?游戏|玩腻/u
+
+/** Games of today's recommendation, in its order; 「还有别的吗」 gets the next suitable ones. Without a profile: what the island has. */
+function gamesFor(question: string, slate: SlateContent, recommendation: CoachFlowRequest['recommendation']): KnowledgeChunk[] {
   const base = buildKnowledgeBase()
   if (!recommendation) return base.filter((chunk) => chunk.id === 'game:overview')
   if (slate.status !== 'ready') return []
-  return (slate.items ?? []).flatMap((item) => (item.kind === '体感游戏' ? base.find((chunk) => chunk.kind === 'game' && chunk.subject && linkEntities(item.title).subjects.has(chunk.subject)) ?? [] : []))
+  const recommended = (slate.items ?? []).filter((item) => item.kind === '体感游戏').map((item) => item.title)
+  const titles = OTHER_GAME.test(question) && slate.moreGames?.length ? slate.moreGames.slice(0, 2) : recommended
+  return titles.flatMap((title) => base.find((chunk) => chunk.kind === 'game' && chunk.subject && linkEntities(title).subjects.has(chunk.subject)) ?? [])
 }
 
 /** Situation entries first, then the best matches of the movement standards. */
@@ -95,7 +99,7 @@ export function flowContext(request: Pick<CoachFlowRequest, 'question' | 'histor
   const question = questionInContext(request.question, request.history)
   const planning = branch === 'plan'
   const slate = slateOf(request.recommendation?.content)
-  const games = planning && wantsGame(request.question) ? gamesFor(slate, request.recommendation) : []
+  const games = planning && wantsGame(request.question) ? gamesFor(request.question, slate, request.recommendation) : []
   const knowledge = citations ? chunksByRef(citations) : branch === 'knowledge' || planning ? search(question, planning, games) : []
   const ready = planning && slate.status === 'ready' && !games.length
   let schedule: Schedule | null = null

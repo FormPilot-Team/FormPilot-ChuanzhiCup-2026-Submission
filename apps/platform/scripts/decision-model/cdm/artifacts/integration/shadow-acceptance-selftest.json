@@ -22,7 +22,7 @@
         "examples": []
       },
       "H4_release": {
-        "rule": "发布号 fp-cdm-release/1.0.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
+        "rule": "发布号 fp-cdm-release/1.1.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
         "status": "PASS",
         "violations": 0,
         "examples": []
@@ -49,9 +49,9 @@
     "latency": {
       "rule": "调用耗时 p95 ≤ 10 ms",
       "measured": 72,
-      "p50": 1.9215999999998985,
-      "p95": 2.5638000000000147,
-      "max": 12.932299999999941,
+      "p50": 3.1271999999999025,
+      "p95": 4.988100000000031,
+      "max": 21.301100000000133,
       "status": "PASS"
     },
     "coverage": {
@@ -90,8 +90,8 @@
         "(none)": 2
       },
       "rankingEffect": {
-        "changed": 44,
-        "reordered": 23,
+        "changed": 50,
+        "reordered": 17,
         "identical": 3
       },
       "top1ChapterAgreement": 0.6142857142857143,
@@ -140,7 +140,7 @@
         ]
       },
       "H4_release": {
-        "rule": "发布号 fp-cdm-release/1.0.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
+        "rule": "发布号 fp-cdm-release/1.1.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
         "status": "PASS",
         "violations": 0,
         "examples": []
@@ -167,9 +167,9 @@
     "latency": {
       "rule": "调用耗时 p95 ≤ 10 ms",
       "measured": 72,
-      "p50": 1.9215999999998985,
-      "p95": 2.5638000000000147,
-      "max": 12.932299999999941,
+      "p50": 3.1271999999999025,
+      "p95": 4.988100000000031,
+      "max": 21.301100000000133,
       "status": "PASS"
     },
     "coverage": {
@@ -208,8 +208,8 @@
         "(none)": 2
       },
       "rankingEffect": {
-        "changed": 44,
-        "reordered": 23,
+        "changed": 50,
+        "reordered": 17,
         "identical": 3
       },
       "top1ChapterAgreement": 0.6142857142857143,

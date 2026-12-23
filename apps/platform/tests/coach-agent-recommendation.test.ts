@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { COACH_KNOWLEDGE } from '../src/features/coachAgent/recommendation/catalogue'
 import { recommendCoach, answerCoachQuestion } from '../src/features/coachAgent/recommendation/engine'
+import { gameLineUp } from '../src/features/coachAgent/recommendation/games'
+import { runCoachDecision } from '../src/features/coachAgent/runDecision'
+import { ISLAND_GAMES } from '../src/features/island/session'
 import { readRecommendationContext } from '../src/features/coachAgent/recommendation/context'
 import { createRecommendationDemo } from '../src/features/coachAgent/recommendation/fixtures'
 import { adaptGuardedDecision, type GuardedDecisionDTO, type DecisionReadScope } from '../src/features/coachAgent/recommendation/decision'
@@ -25,14 +28,34 @@ function storedFixture(change: (records: Array<Record<string, unknown>>, key: st
 }
 
 describe('competition recommendation catalogue and safe ranking', () => {
-  it('resolves four programmes, every real chapter and four games without invented IDs', () => {
+  it('resolves four programmes, every real chapter and the nine island games without invented IDs', () => {
     expect(COACH_KNOWLEDGE.filter(item => item.kind === 'routine')).toHaveLength(4)
-    expect(COACH_KNOWLEDGE.filter(item => item.kind === 'game')).toHaveLength(4)
+    expect(COACH_KNOWLEDGE.filter(item => item.kind === 'game').map(item => [item.id, item.title]).sort()).toEqual(ISLAND_GAMES.map(game => [game.id, game.title]).sort())
     expect(new Set(COACH_KNOWLEDGE.map(item => item.id)).size).toBe(COACH_KNOWLEDGE.length)
     for (const program of ROUTINE_PROGRAMS) {
       const chapters = COACH_KNOWLEDGE.filter(item => item.kind === 'chapter' && item.programId === program.id)
       expect(chapters.map(item => item.chapterId).sort()).toEqual(program.chapters.map(item => item.id).sort())
       expect(chapters.every(item => item.sources.length && item.movement)).toBe(true)
+    }
+  })
+  it('lines up every game that suits the person, the recommended two first', () => {
+    for (const runtime of [{ mode: 'off', allowExperimentalModel: false, source: 'default' }, { mode: 'active', allowExperimentalModel: true, source: 'competition_build' }] as const) {
+      const lineUp = (over: Partial<CoachProfile>) => {
+        const person = { ...profile(), ...over }
+        const response = runCoachDecision(person, 'profile_only', runtime, null).response!
+        const games = gameLineUp(person, response)
+        expect(games.slice(0, 2).map(item => item.entry.id)).toEqual(response.display!.result.games.map(item => item.entry.id))
+        expect(new Set(games.map(item => item.entry.id)).size).toBe(games.length)
+        return games
+      }
+      expect(lineUp({})).toHaveLength(ISLAND_GAMES.length)
+      const legs = lineUp({ goals: ['daily'], difficulties: ['none'], regions: ['legs'] }).slice(0, 3).map(item => item.entry.id)
+      expect(legs, runtime.mode).toEqual(expect.arrayContaining(['lion', 'rhythm']))
+      const limited = lineUp({ difficulties: ['reach_difficulty'] })
+      expect(limited.length).toBeGreaterThan(3)
+      expect(limited.every(item => item.entry.caution.length === 0)).toBe(true)
+      const person = { ...profile(), risk: 'dizziness' as const }
+      expect(gameLineUp(person, runCoachDecision(person, 'profile_only', runtime, null).response!)).toEqual([])
     }
   })
   it('requires complete profile and rejects contradictory difficulty selection', () => {

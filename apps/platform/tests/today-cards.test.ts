@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { gameLineUp } from '../src/features/coachAgent/recommendation/games'
 import { runCoachDecision } from '../src/features/coachAgent/runDecision'
 import type { FamilyActivity } from '../src/features/family/activity'
 import type { FamilyMember, FamilyRole } from '../src/features/family/familyStore'
@@ -17,8 +18,9 @@ const did = (memberId: string, daysAgo: number, kind: FamilyActivity['kind'], co
 const measures = (reach: number, reps: number, seconds: number, stance: 'one-leg' | 'two-feet' = 'one-leg'): VitalityMeasures => ({ reach: { left: reach, right: reach }, squat: { reps, depth: 0.3, evenness: 0.8 }, balance: { left: seconds, right: seconds, stance } })
 
 function deal(member: FamilyMember, level: VitalityLevel | null, over: Partial<CardContext> = {}, values: VitalityMeasures | null = level ? measures(160, 7, 7) : null) {
-  const rec = runCoachDecision(coachProfileFor(member.role, values), 'profile_only', { mode: 'active', allowExperimentalModel: true, source: 'competition_build' }, null, NOW).response!.display!.result
-  return dealCards({ member, members: [GRANDPA, MUM, BOY], activities: [], level, measures: values, picks: { chapters: rec.chapters, games: rec.games }, games: ISLAND_GAMES.map((game) => game.id), now: NOW, ...over })
+  const profile = coachProfileFor(member.role, values)
+  const response = runCoachDecision(profile, 'profile_only', { mode: 'active', allowExperimentalModel: true, source: 'competition_build' }, null, NOW).response!
+  return dealCards({ member, members: [GRANDPA, MUM, BOY], activities: [], level, measures: values, picks: { chapters: response.display!.result.chapters, games: gameLineUp(profile, response) }, games: ISLAND_GAMES.map((game) => game.id), now: NOW, ...over })
 }
 
 describe('the three cards', () => {
@@ -75,6 +77,23 @@ describe('the three cards', () => {
     expect(card.href).toMatch(/^\/games\?game=[a-z-]+&relay=b$/)
     expect(card.reason).toContain('小宇今天还没动')
     expect(deal(MUM, 'great', { members: [MUM] })[2]).toMatchObject({ title: '把家人请进来', href: null })
+  })
+
+  it('brings in games they have never played, and never the same one twice in a row', () => {
+    for (const member of [GRANDPA, MUM, BOY]) {
+      const activities: FamilyActivity[] = []
+      const played: string[] = []
+      for (let day = 0; day < 14; day += 1) {
+        const now = NOW + day * DAY
+        const card = deal(member, 'great', { activities, now })[1]
+        const id = (card.art as { gameId: string }).gameId
+        expect(id).not.toBe(played.at(-1))
+        expect(Boolean(card.fresh), `${member.name} ${day}: ${id}`).toBe(played.length > 0 && !played.includes(id))
+        played.push(id)
+        activities.push({ memberId: member.id, at: now, kind: 'game', focus: ['neck'], contentId: id })
+      }
+      expect(new Set(played).size, `${member.name}: ${played.join(' ')}`).toBeGreaterThan(5)
+    }
   })
 
   it('only offers games that are installed', () => {

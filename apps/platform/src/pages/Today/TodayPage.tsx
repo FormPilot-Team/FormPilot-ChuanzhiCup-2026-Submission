@@ -6,6 +6,7 @@ import { FamilyAvatar } from '../../components/family/FamilyAvatar'
 import { LanternRow } from '../../components/family/LanternRow'
 import { MemberDialog, type MemberDialogRequest } from '../../components/family/MemberDialog'
 import { WebShell } from '../../components/web/WebShell'
+import { gameLineUp } from '../../features/coachAgent/recommendation/games'
 import { runCoachDecision } from '../../features/coachAgent/runDecision'
 import { LANTERNS, familyActivities } from '../../features/family/activity'
 import { useFamily } from '../../features/family/useFamily'
@@ -108,8 +109,9 @@ export function TodayPage() {
   const today = useMemo(() => checkOfToday(now), [now])
   const view = useMemo(() => (today ? assessVitality(today.measures, vitalityRecords.list().filter((record) => record.startedAt < today.startedAt), today.rested) : null), [today])
   const picks = useMemo<EnginePicks | null>(() => {
-    const result = runCoachDecision(coachProfileFor(active.role, today?.measures ?? null), 'profile_only', resolveCoachDecisionRuntime(), null, now).response?.display?.result
-    return result ? { chapters: result.chapters, games: result.games } : null
+    const profile = coachProfileFor(active.role, today?.measures ?? null)
+    const response = runCoachDecision(profile, 'profile_only', resolveCoachDecisionRuntime(), null, now).response
+    return response?.display ? { chapters: response.display.result.chapters, games: gameLineUp(profile, response) } : null
   }, [active.role, now, today])
   const cards = useMemo(() => dealCards({ member: active, members, activities, level: today?.level ?? null, measures: today && !today.rested ? today.measures : null, picks, games, now }), [active, activities, games, members, now, picks, today])
 

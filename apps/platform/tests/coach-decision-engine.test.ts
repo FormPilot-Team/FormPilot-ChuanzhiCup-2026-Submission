@@ -39,7 +39,7 @@ describe('release binding', () => {
     const card = describeCoachDecisionModel()
     expect(card.bundleStatus).toBe('ok')
     expect(card.defaultMode).toBe('off')
-    expect(card.model).toMatchObject({ release: 'fp-cdm-release/1.0.0', id: 'fp-cdm-m2', version: '1.0.0', runtimeVersion: '1.2.0', tier: 'ai_experimental', binding: 'release_bound' })
+    expect(card.model).toMatchObject({ release: 'fp-cdm-release/1.1.0', id: 'fp-cdm-m2', version: '1.0.0', runtimeVersion: '1.2.0', tier: 'ai_experimental', binding: 'release_bound' })
     expect(card.model?.validation).toEqual({ offlineTechnical: 'passed', humanValidation: 'pending', productAcceptance: 'not_accepted' })
     expect(sha(FP_CDM_RELEASE.m2.weightsFile)).toBe(FP_CDM_RELEASE.m2.weightsSha256)
     expect(sha(FP_CDM_RELEASE.m1.contentTableFile)).toBe(FP_CDM_RELEASE.m1.contentTableSha256)

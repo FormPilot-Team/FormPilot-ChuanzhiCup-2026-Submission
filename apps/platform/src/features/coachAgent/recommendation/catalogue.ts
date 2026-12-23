@@ -5,6 +5,8 @@ import type { BodyRegion, Focus, KnowledgeEntry } from './types'
 
 type MotionMap = Pick<KnowledgeEntry, 'regions' | 'focuses' | 'movement' | 'caution'>
 const PROGRAM_SOURCE = 'apps/platform/src/features/routines/programs.ts#ROUTINE_PROGRAMS'
+/** The games of the island that came later: their own instructions, at the versions pinned in scripts/island. */
+const ISLAND_SOURCES = ['apps/platform/src/features/island/howToPlay.ts#ISLAND_HOW_TO_PLAY', 'apps/platform/scripts/island/README.md']
 
 function motion(regions: BodyRegion[], focuses: Focus[], movement: string, caution: KnowledgeEntry['caution'] = []): MotionMap {
   return { regions, focuses, movement, caution }
@@ -121,11 +123,36 @@ const gameEntries: KnowledgeEntry[] = [
     verification: 'project_verified', sources: ['apps/motion-games-lab/app/src/data/games.ts#GAMES', 'apps/motion-games-lab/app/src/games/archery/README.md'], href: null,
   },
   {
-    id: 'racing', kind: 'game', title: '体感赛车',
+    id: 'racing', kind: 'game', title: '海边赛车道',
     ...motion(['arms', 'trunk', 'legs'], ['coordination', 'rhythm', 'stability'], '按控制模式进行上身移动、侧倾或手势转向；身体模式另含可选踏步与双手上举', ['overhead', 'balance']),
     verification: 'project_verified', sources: ['apps/poseverse/js/racing-control-modes.js#RACING_CONTROL_MODES', 'apps/poseverse/js/racing-body-difficulty.js#CORE_ACTIONS'], href: null,
   },
+  {
+    id: 'english-touch', kind: 'game', title: '指尖单词探险',
+    ...motion(['arms'], ['reach', 'coordination'], '在自己校准的舒适范围内伸手，用食指碰正确的单词或图片'),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
+  {
+    id: 'color-match', kind: 'game', title: '同色出击',
+    ...motion(['arms'], ['coordination'], '看清颜色再决定出手或忍住，用食指碰移动的卡片；活动范围由自己校准'),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
+  {
+    id: 'lion', kind: 'game', title: '体感狮阵',
+    ...motion(['shoulders', 'arms', 'legs'], ['coordination', 'rhythm'], '跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳', ['overhead']),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
+  {
+    id: 'wanwu', kind: 'game', title: '万物归匣',
+    ...motion(['arms'], ['coordination', 'reach'], '握拳抓起物品，移到对应的箱子上再张开手放下'),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
+  {
+    id: 'rhythm', kind: 'game', title: '节奏同行',
+    ...motion(['legs', 'arms'], ['rhythm', 'coordination', 'general'], '跟着音乐左右交替抬脚踏步；也可以改用手掌接住音块', ['balance']),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
 ]
 
-/** 4 routines + all 60 existing chapters + 4 games. No clinical efficacy or automatic cross-app data access. */
+/** 4 routines + all 60 existing chapters + the 9 island games. No clinical efficacy or automatic cross-app data access. */
 export const COACH_KNOWLEDGE: readonly KnowledgeEntry[] = Object.freeze([...routineEntries, ...gameEntries])

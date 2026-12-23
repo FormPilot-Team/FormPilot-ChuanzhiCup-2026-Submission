@@ -68,7 +68,8 @@ function usableEvidence(context: RecommendationContext): CoachEvidence[] {
   return CATEGORIES.flatMap(category => validated.filter(item => item.category === category).slice(0, limits[category]))
 }
 
-export function recommendCoach(profile: unknown, context: RecommendationContext): CoachRecommendationResult {
+/** `games`: how many games to name; the recommendation itself shows two. */
+export function recommendCoach(profile: unknown, context: RecommendationContext, { games = 2 }: { games?: number } = {}): CoachRecommendationResult {
   const empty = (status: CoachRecommendationResult['status'], message: string): CoachRecommendationResult => ({ status, message, routines: [], chapters: [], games: [], focus: [], evidence: [], limitations: [] })
   if (!validCoachProfile(profile)) return empty('profile_required', '请完整填写目标、困难、关注部位、偏好与风险信息，并确认风险提示。')
   if (profile.risk !== 'none') return empty('safety_hold', '你报告了急性疼痛、眩晕或近期损伤。本次暂停动作推荐，请先咨询医生或康复专业人员；本工具不提供诊断或替代医疗建议。')
@@ -93,7 +94,7 @@ export function recommendCoach(profile: unknown, context: RecommendationContext)
     const linked = matchingEvidence(entry, evidence)
     const regions = entry.regions.filter(region => profile.regions.includes(region)).map(region => REGION_LABELS[region])
     const reasons = [
-      `画像规则：你选择了${profile.goals.map(goal => GOAL_LABELS[goal]).join('、')}，${profile.difficulties.map(item => DIFFICULTY_LABELS[item]).join('、')}；${regions.length ? `本条目包含${regions.join('、')}动作。` : '本条目作为补充活动选项。'}`,
+      `画像规则：你选择了${profile.goals.map(goal => GOAL_LABELS[goal]).join('、')}，${profile.difficulties.map(item => DIFFICULTY_LABELS[item]).join('、')}；${regions.length ? `这一项会动到${regions.join('、')}。` : '这一项换着练，当作补充。'}`,
       `动作依据：${entry.movement}。画像适配是工程建议，医学改善效果待核验。`,
       ...linked.map(item => `${item.source === 'synthetic' ? '合成样例' : item.category === 'decision' ? '受守卫的决策建议' : '本机记录'}：${item.title}（${item.id}）。`),
     ]
@@ -116,7 +117,7 @@ export function recommendCoach(profile: unknown, context: RecommendationContext)
     status: 'ready', message: `已根据画像生成三类候选。你的偏好为${{ routine: '功法优先', game: '游戏优先', mixed: '功法与游戏混合' }[profile.preference]}；请在舒适范围内选择，出现不适即停止。`,
     routines: selectedPrograms.flatMap(programId => sorted.filter(item => item.entry.kind === 'routine' && item.entry.programId === programId)).map(item => make(item.entry)),
     chapters: selectedChapters.map(item => make(item.entry)),
-    games: sorted.filter(item => item.entry.kind === 'game').slice(0, 2).map(item => make(item.entry)),
+    games: sorted.filter(item => item.entry.kind === 'game').slice(0, games).map(item => make(item.entry)),
     focus, evidence, limitations,
   }
 }

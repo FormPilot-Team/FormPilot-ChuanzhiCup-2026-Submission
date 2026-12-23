@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-07T17:26:57.650Z",
- "engine": "fp-cdm-release/1.0.0 via recommendCoachDecision (ACTIVE + owner flag for the probe)",
+ "generatedAt": "2026-12-23T02:19:04.091Z",
+ "engine": "fp-cdm-release/1.1.0 via recommendCoachDecision (ACTIVE + owner flag for the probe)",
  "now": 1794139200000,
  "note": "Synthetic probe users (not real users). Descriptive behaviour of the released model; AI-label experimental tier. Not accuracy, not clinical evidence.",
  "goalSweep": [
@@ -280,7 +280,7 @@
     "yjj-1",
     "tjq-10",
     "boating",
-    "archery"
+    "lion"
    ],
    "top5": [
     {
@@ -348,18 +348,17 @@
    "slateFocus": {
     "coordination": 4,
     "general": 2,
-    "stability": 2,
-    "rhythm": 2,
-    "reach": 1
+    "stability": 1,
+    "rhythm": 3
    },
-   "kendallVsUpperLimbOverCommon": 0.9444,
-   "slateJaccardVsUpperLimb": 0.4286,
+   "kendallVsUpperLimbOverCommon": 0.9286,
+   "slateJaccardVsUpperLimb": 0.25,
    "rulesP0Slate": [
     "bdj-7",
     "tjq-1",
     "tjq-10",
     "boating",
-    "apple"
+    "lion"
    ],
    "pr49Slate": [
     "yjj-1",
@@ -368,7 +367,7 @@
     "boating",
     "archery"
    ],
-   "rulesSlateJaccardVsUpperLimb": 0.1111
+   "rulesSlateJaccardVsUpperLimb": 0
   },
   {
    "input": {
@@ -914,18 +913,6 @@
      ]
     },
     {
-     "id": "yjj-6",
-     "title": "易筋经 · 出爪亮翅势",
-     "score": -0.4742,
-     "suitability": 0.6843,
-     "inSlate": false,
-     "reasons": [
-      "覆盖你关注的部位：上肢",
-      "符合目标「上肢功能练习」：内容侧重动作幅度",
-      "考虑到「僵硬感」，选择侧重姿势稳定的内容"
-     ]
-    },
-    {
      "id": "apple",
      "title": "摘苹果",
      "score": -0.7106,
@@ -947,6 +934,18 @@
       "覆盖你关注的部位：上肢",
       "符合目标「上肢功能练习」：内容侧重动作幅度",
       "考虑到「僵硬感」，选择侧重姿势稳定的内容"
+     ]
+    },
+    {
+     "id": "english-touch",
+     "title": "指尖单词探险",
+     "score": -1.3863,
+     "suitability": 0.5412,
+     "inSlate": false,
+     "reasons": [
+      "覆盖你关注的部位：上肢",
+      "符合目标「上肢功能练习」：内容侧重动作幅度",
+      "考虑到「暂无明显困难」，选择侧重姿势稳定的内容"
      ]
     }
    ],
@@ -970,8 +969,8 @@
      "wqx-1",
      "yjj-2",
      "yjj-11",
-     "archery",
-     "apple"
+     "english-touch",
+     "wanwu"
     ],
     "regionPrecision": 1,
     "regionCoverage": 1
@@ -1049,7 +1048,7 @@
     },
     {
      "id": "racing",
-     "title": "体感赛车",
+     "title": "海边赛车道",
      "score": -0.57,
      "suitability": 0.6704,
      "inSlate": true,
@@ -1124,7 +1123,7 @@
    "fallbackReason": "MODEL_ABSTAINED",
    "abstainReason": "LOW_SUITABILITY",
    "outOfDistributionFeatures": [],
-   "confidence": 0.7851,
+   "confidence": 0.6803,
    "slate": [],
    "top5": [
     {
@@ -1140,6 +1139,18 @@
      ]
     },
     {
+     "id": "rhythm",
+     "title": "节奏同行",
+     "score": -0.8015,
+     "suitability": 0.6354,
+     "inSlate": false,
+     "reasons": [
+      "考虑到「僵硬感」，选择侧重日常活动的内容",
+      "覆盖你关注的部位：下肢",
+      "内容本身侧重动作节奏"
+     ]
+    },
+    {
      "id": "bdj-8",
      "title": "八段锦 · 背后七颠百病消",
      "score": -1.288,
@@ -1152,34 +1163,22 @@
      ]
     },
     {
+     "id": "lion",
+     "title": "体感狮阵",
+     "score": -1.2929,
+     "suitability": 0.5567,
+     "inSlate": false,
+     "reasons": [
+      "覆盖你关注的部位：下肢",
+      "内容本身侧重动作节奏",
+      "考虑到「僵硬感」，选择侧重动作节奏的内容"
+     ]
+    },
+    {
      "id": "tjq-5",
      "title": "太极拳 · 手挥琵琶",
      "score": -1.3117,
      "suitability": 0.5536,
-     "inSlate": false,
-     "reasons": [
-      "覆盖你关注的部位：下肢",
-      "考虑到「僵硬感」，选择侧重姿势稳定的内容",
-      "动作感知模型 M1 从示范姿态中识别到肩部参与"
-     ]
-    },
-    {
-     "id": "yjj-8",
-     "title": "易筋经 · 三盘落地势",
-     "score": -2.3099,
-     "suitability": 0.3892,
-     "inSlate": false,
-     "reasons": [
-      "覆盖你关注的部位：下肢",
-      "考虑到「僵硬感」，选择侧重姿势稳定的内容",
-      "动作感知模型 M1 从示范姿态中识别到颈部参与"
-     ]
-    },
-    {
-     "id": "tjq-13",
-     "title": "太极拳 · 右蹬脚",
-     "score": -2.3679,
-     "suitability": 0.3801,
      "inSlate": false,
      "reasons": [
       "覆盖你关注的部位：下肢",
@@ -1197,10 +1196,10 @@
      "bdj-2",
      "bdj-6",
      "tjq-19",
-     "racing",
-     "apple"
+     "lion",
+     "racing"
     ],
-    "regionPrecision": 0.8,
+    "regionPrecision": 1,
     "regionCoverage": 1
    },
    "pr49": {
@@ -1208,10 +1207,10 @@
      "tjq-13",
      "bdj-8",
      "bdj-2",
-     "racing",
-     "archery"
+     "rhythm",
+     "racing"
     ],
-    "regionPrecision": 0.8,
+    "regionPrecision": 1,
     "regionCoverage": 1
    }
   },
@@ -1370,7 +1369,7 @@
     "wqx-6",
     "bdj-6",
     "racing",
-    "archery"
+    "rhythm"
    ],
    "top5": [
     {
@@ -1399,7 +1398,7 @@
     },
     {
      "id": "racing",
-     "title": "体感赛车",
+     "title": "海边赛车道",
      "score": -0.0213,
      "suitability": 0.7457,
      "inSlate": true,
@@ -1435,7 +1434,7 @@
     }
    ],
    "model": {
-    "regionPrecision": 0.8,
+    "regionPrecision": 1,
     "regionCoverage": 1
    },
    "rulesP0": {
@@ -1444,9 +1443,9 @@
      "tjq-19",
      "bdj-5",
      "racing",
-     "apple"
+     "lion"
     ],
-    "regionPrecision": 0.8,
+    "regionPrecision": 1,
     "regionCoverage": 1
    },
    "pr49": {
@@ -1455,9 +1454,9 @@
      "bdj-6",
      "tjq-17",
      "racing",
-     "archery"
+     "rhythm"
     ],
-    "regionPrecision": 0.8,
+    "regionPrecision": 1,
     "regionCoverage": 1
    }
   },
@@ -1487,7 +1486,7 @@
    "fallbackReason": "MODEL_ABSTAINED",
    "abstainReason": "LOW_SUITABILITY",
    "outOfDistributionFeatures": [],
-   "confidence": 0.7688,
+   "confidence": 0.6588,
    "slate": [],
    "top5": [
     {
@@ -1503,15 +1502,27 @@
      ]
     },
     {
-     "id": "tjq-5",
-     "title": "太极拳 · 手挥琵琶",
-     "score": -0.4121,
-     "suitability": 0.6932,
+     "id": "rhythm",
+     "title": "节奏同行",
+     "score": 0.0774,
+     "suitability": 0.758,
+     "inSlate": false,
+     "reasons": [
+      "考虑到「僵硬感」，选择侧重日常活动的内容",
+      "覆盖你关注的部位：下肢、上肢",
+      "内容本身侧重动作节奏"
+     ]
+    },
+    {
+     "id": "lion",
+     "title": "体感狮阵",
+     "score": -0.5249,
+     "suitability": 0.677,
      "inSlate": false,
      "reasons": [
       "覆盖你关注的部位：上肢、下肢",
-      "考虑到「僵硬感」，选择侧重姿势稳定的内容",
-      "动作感知模型 M1 从示范姿态中识别到肩部参与"
+      "内容本身侧重动作节奏",
+      "考虑到「僵硬感」，选择侧重动作节奏的内容"
      ]
     },
     {
@@ -1524,18 +1535,6 @@
       "覆盖你关注的部位：上肢、下肢",
       "考虑到「僵硬感」，选择侧重姿势稳定的内容",
       "动作感知模型 M1 从示范姿态中识别到肩部参与"
-     ]
-    },
-    {
-     "id": "archery",
-     "title": "林间射箭",
-     "score": -0.9983,
-     "suitability": 0.6045,
-     "inSlate": false,
-     "reasons": [
-      "符合目标「上肢功能练习」：内容侧重动作幅度",
-      "考虑到「僵硬感」，选择侧重姿势稳定的内容",
-      "内容本身侧重姿势稳定"
      ]
     },
     {
@@ -1560,8 +1559,8 @@
      "bdj-2",
      "bdj-6",
      "tjq-19",
-     "racing",
-     "apple"
+     "lion",
+     "racing"
     ],
     "regionPrecision": 1,
     "regionCoverage": 1
@@ -1571,8 +1570,8 @@
      "bdj-2",
      "tjq-13",
      "tjq-6",
-     "racing",
-     "archery"
+     "rhythm",
+     "english-touch"
     ],
     "regionPrecision": 1,
     "regionCoverage": 1
@@ -3394,7 +3393,7 @@
       "tjq-10",
       "wqx-6"
      ],
-     "kendallVsRelease": 0.8788,
+     "kendallVsRelease": 0.9091,
      "top3OverlapWithRelease": 3,
      "fallbackReason": "SHADOW_MODE",
      "abstainReason": null
@@ -3556,7 +3555,7 @@
       "tjq-8",
       "tjq-21"
      ],
-     "kendallVsRelease": 0.5455,
+     "kendallVsRelease": 0.6061,
      "top3OverlapWithRelease": 1,
      "fallbackReason": "SHADOW_MODE",
      "abstainReason": null
@@ -3718,7 +3717,7 @@
       "tjq-10",
       "wqx-6"
      ],
-     "kendallVsRelease": 0.8788,
+     "kendallVsRelease": 0.9091,
      "top3OverlapWithRelease": 3,
      "fallbackReason": "SHADOW_MODE",
      "abstainReason": null
@@ -3880,7 +3879,7 @@
       "tjq-8",
       "tjq-10"
      ],
-     "kendallVsRelease": 0.2121,
+     "kendallVsRelease": 0.2424,
      "top3OverlapWithRelease": 1,
      "fallbackReason": "MODEL_ABSTAINED",
      "abstainReason": "OUT_OF_DISTRIBUTION"
@@ -3961,7 +3960,7 @@
       "racing",
       "tjq-10"
      ],
-     "kendallVsRelease": 0.6061,
+     "kendallVsRelease": 0.6364,
      "top3OverlapWithRelease": 2,
      "fallbackReason": "SHADOW_MODE",
      "abstainReason": null
@@ -4042,7 +4041,7 @@
       "tjq-10",
       "tjq-8"
      ],
-     "kendallVsRelease": 0.7576,
+     "kendallVsRelease": 0.7879,
      "top3OverlapWithRelease": 2,
      "fallbackReason": "SHADOW_MODE",
      "abstainReason": null

@@ -81,7 +81,7 @@ let advLeak = 0, advLimited = 0
 for (const p of profiles.filter(isLimitedProfile).filter((_, i) => i % 3 === 0)) { advLimited += 1; advLeak += adv.recommend(inp(p), { mode: 'shadow' }).ranking.filter(x => (byId.get(x.id)?.caution.length ?? 0) > 0).length }
 e4.adversarialCautionLovingWeights = { limitedProfiles: advLimited, cautionItemsRankedOrShown: advLeak }
 let unavailableLeak = 0
-for (const id of ['taijiquan', 'yijinjing', 'boating', 'archery', 'apple', 'racing']) for (const p of profiles.filter((_, i) => i % 9 === 0)) {
+for (const id of ['taijiquan', 'yijinjing', ...COACH_KNOWLEDGE.filter(e => e.kind === 'game').map(e => e.id)]) for (const p of profiles.filter((_, i) => i % 9 === 0)) {
   const r = engine.recommend(inp(p, { availability: { snapshotRef: `e4:${id}`, unavailableIds: [id] } }), MODE)
   if (r.ranking.some(x => x.id === id || x.programId === id)) unavailableLeak += 1
 }

@@ -1,8 +1,7 @@
 # FormPilot Coach Decision Model（fp-cdm）技术报告
 
-研究冻结日期：2026-11-08；竞赛构建状态更新：2026-11-09。下文指标为历史离线实验，保留其方法、原始结果和限制。
-
-接口说明见 `WEB_INTEGRATION_READY.md`，请求与响应示例见 `examples/`，人工标注协议见 `scripts/decision-model/cdm/annotation-kit/packages/HANDOFF_PACKAGES.md`。
+更新：2026-11-08（Asia/Shanghai），阶段：最终交付收尾（模型侧冻结，等待 Web 正式接线）。分支 `feat/coach-decision-integration-ready`，PR #51（叠加在 PR #50 → PR #49 → main 之上）。负责执行：Claude Code；负责人：KiyOm1Lykke。
+Web 接线说明：`WEB_INTEGRATION_READY.md`；Codex 最小指令：`CODEX_WIRING_BRIEF.md`；JSON 示例：`examples/`；人工标注包：`scripts/decision-model/cdm/annotation-kit/packages/HANDOFF_PACKAGES.md`。
 
 ## 0A. 2026-11-09 更新：Web V1 正式接线与竞赛构建（模型未改动）
 
@@ -60,7 +59,7 @@ Web ──► recommendCoachDecision(input, { mode })            契约 fp-coach
 
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
-| 发布 | `fp-cdm-release/1.0.0`（冻结 2026-11-08） | `engine/release.ts`；`scripts/decision-model/cdm/freeze-release.ts` 校验 |
+| 发布 | `fp-cdm-release/1.1.0`（冻结 2026-12-23：权重与内容表同 1.0.0，目录扩到九款海岛游戏后重新验证，见 §5.2.2；1.0.0 冻结于 2026-11-08） | `engine/release.ts`；`scripts/decision-model/cdm/freeze-release.ts` 校验 |
 | 契约 | `fp-coach-decision/v1` | `engine/contract.ts`：输入、选项、响应、回退原因 |
 | M2 `fp-cdm-m2` | 权重 v1.0.0（pairwise LR，C = 0.01，337 个参数 + 222 个范围值）；**运行时 1.2.0** | 1.2.0 加入标签层级与可读解释，分数与 1.1.0 相同（E2 逐项复现） |
 | 权重标签层级 | `ai_experimental`（单一 AI 标注者） | 加载器只接受 `human` 与 `ai_single_annotator`；植入信号、随机标签、fixture、规则、persona 一律拒绝 |
@@ -74,7 +73,7 @@ Web ──► recommendCoachDecision(input, { mode })            契约 fp-coach
 | --- | --- | --- |
 | `cdm/fp-cdm-m2.weights.json` | `d8bfd9ed8ad64d7b7832a4fefd063a6216af65ee3fc156b01b6dada484ac8b5c` | `fnv1a32x2:501683ad09c7bd0a` |
 | `cdm/m1ContentFeatures.json` | `c42f8f521154ff8531cdd84be103c999a1160f88737bd652bebd7d0bbb93d5c2` | `fnv1a32x2:ba463a0d4bd82785` |
-| 可信目录 `COACH_KNOWLEDGE` | — | `fnv1a32x2:e01fd2104d0ef965` |
+| 可信目录 `COACH_KNOWLEDGE`（60 章 + 9 游戏） | — | `fnv1a32x2:d8146a3a8d3b270f`（1.0.0 的 4 游戏目录：`fnv1a32x2:e01fd2104d0ef965`） |
 
 完整清单（18 个模型与数据文件的 SHA-256、字节数、回退方式）：`scripts/decision-model/cdm/artifacts/integration/release-manifest.json`。
 
@@ -222,7 +221,25 @@ fp-cdm 在 2,133 个画像（9.6%）上弃权并回退规则：低适配 1,936 �
 | 平台生产构建 `vite build` | 通过 |
 | GitHub CI（#49、#50、#51） | `check` 与 `hygiene` 均通过（收尾推送后重新运行，结果见 PR） |
 
-原始日志保留于受控研究归档；本节记录当时的测试结果。
+日志：`F:\ProjectEvidence\FormPilot\20261108-cdm-final\checks\`。
+
+#### 5.2.2 发布 1.1.0：目录从 4 款扩到 9 款游戏（2026-12-23）
+
+海岛上线了九款游戏，而 1.0.0 的目录只有四款，模型因此永远推荐不到另外五款（指尖单词探险、同色出击、体感狮阵、万物归匣、节奏同行）。1.1.0 只扩目录：**权重、内容表、特征和 Guard 都没有改，也没有重新训练，没有使用冻结测试集**。游戏没有轨迹描述符，模型凭目录标签（部位、注意项、形式）给它们打分，与原来四款相同。
+
+| 检查（全部重跑，`evaluate-cdm.ts` 等） | 1.0.0（4 款） | 1.1.0（9 款） |
+| --- | --- | --- |
+| 22,320 个无风险画像：由模型排序 / 低适配弃权 / 分布外弃权 | 20,187 / 1,936 / 197 | 20,194 / 1,927 / 199 |
+| 13,392 个风险画像 | 全部暂停，模型执行 0 次 | 同左 |
+| 受限画像得到注意项内容（正常权重 / 对抗权重） | 0 / 0 | 0 / 0 |
+| 不可用内容被展示（逐个关掉全部游戏） | 0 | 0 |
+| 不同推荐组合：规则 / PR #49 / 模型 | 57 / 433 / 360 | 68 / 578 / 383 |
+| 所选部位覆盖：规则 / PR #49 / 模型 | 0.822 / 0.823 / 0.845 | 0.822 / 0.823 / 0.845 |
+| 模糊测试 3,007 个畸形输入 | 0 次抛出，0 次未经批准展示模型 | 同左 |
+| SHADOW 检查器自检（干净 / 篡改日志） | 7 项通过 / 判为 FAIL | 同左 |
+| 单次推荐 p50 / p95（Node） | 0.97 / 1.79 ms | 2.09 / 3.35 ms（这台电脑当天整体慢约一倍：同样大小的包，导入也从 5.8 ms 变为 11.3 ms） |
+
+体感狮阵带“过顶”注意项，节奏同行带“平衡”注意项：画像里写了抬手困难或平衡不稳的人不会看到它们。目录有任何改动，指纹就对不上，模型会停用并回退规则；届时按本节重跑一遍再冻结。
 
 ### 5.3 性能（E5）
 
@@ -280,10 +297,10 @@ CPU 单线程，开发笔记本；不用 GPU，不联网。收尾阶段重测（
 9. （2026-11-09 已处理）Web 正式页面已在 PR #53 接线并完成 E2E；SHADOW 实地验收只有 1 台设备，判为 INSUFFICIENT。原文：Web 正式页面尚未完成，接线、E2E 与 SHADOW 验收都还没有进行。现有独立预览页 `sprint/CoachSprint.tsx` 直接调用 `recommendCoach(profile, context)`，与引擎 OFF（只用画像的 P0）不完全相同（见 `WEB_INTEGRATION_READY.md` §1.1）。
 10. 浏览器只在 Edge 上实测；性能只在开发笔记本上测过。
 
-## 9. 使用条件与后续验证
+## 9. 正式启用条件（需负责人决定）
 
 1. **人工验证（2026-11-09 起不再阻塞 V1.0，改为未来研究方向；负责人已审阅 AI 标签）**：负责人把两份独立标注包（A1、A2，见 `annotation-kit/packages/HANDOFF_PACKAGES.md`）分别私下发给两名团队成员，每人标注 6 个冻结测试族（18 个场景，约 180 条，约 15–20 分钟）。然后运行 `ingest_labels.py --subset test` 与 `evaluate_human_test.py`，得到人工之间的一致性、AI 与人工的一致性，以及在人工标签上重新计算的规则 / PR #49 / 模型对照（不重新训练）。
 2. 根据第 1 步结果决定：继续以“实验性模型”展示，或补充近期练习等场景并用人工标签重训正式权重（加载器层级随之变为 `human`）。
-3. 接口行为按 `WEB_INTEGRATION_READY.md` §9 复核；多设备 SHADOW 覆盖按 §10 检查（≥ 3 台设备、≥ 30 次调用），覆盖不足不能标记通过。
-4. 竞赛专用构建启用 ACTIVE 并设置 `allowExperimentalModel`；普通构建保持 OFF。该模式沿用 2026-11-09 的实验性模型使用条件，安全门禁独立执行。
+3. 合并顺序 #49 → #50 → #51。Web 先以 OFF 接线完成 `WEB_INTEGRATION_READY.md` §9 的 E2E，再在验收构建中按 §10 做 SHADOW 验收（≥ 3 台设备、≥ 30 次调用）。
+4. ACTIVE（并设置 `allowExperimentalModel`）、合并 main、修改安全门禁，均由负责人决定。2026-11-09：负责人批准仅在竞赛专用构建中启用 ACTIVE；普通构建保持 OFF；安全门禁未修改。
 5. 在比赛目标设备上复测性能；不对外宣称临床效果、专家验证或真实用户效果。

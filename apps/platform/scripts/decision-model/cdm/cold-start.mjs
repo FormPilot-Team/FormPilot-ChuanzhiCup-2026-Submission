@@ -36,4 +36,4 @@ for (let i = 0; i < runs; i += 1) {
 }
 const med = key => { const v = samples.map(s => s[key]).sort((a, b) => a - b); return Number(v[Math.floor(v.length / 2)].toFixed(3)) }
 console.log(JSON.stringify({ runs, bundleBytes: statSync(bundle).size, median: { importMs: med('importMs'), firstCallMs: med('firstCallMs'), secondCallMs: med('secondCallMs'), rssMB: med('rssMB'), heapMB: med('heapMB') },
-  note: 'fresh node process per run; release-bound engine (fp-cdm-release/1.0.0, AI-label experimental tier) in ACTIVE with the owner flag, so the first call runs the trained model end to end' }))
+  note: 'fresh node process per run; release-bound engine (fp-cdm-release/1.1.0, AI-label experimental tier) in ACTIVE with the owner flag, so the first call runs the trained model end to end' }))

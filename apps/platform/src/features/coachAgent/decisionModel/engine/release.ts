@@ -9,8 +9,9 @@ import m1Table from '../cdm/m1ContentFeatures.json'
  * the browser checks the synchronous fingerprints).
  */
 export const FP_CDM_RELEASE = Object.freeze({
-  release: 'fp-cdm-release/1.0.0',
-  frozenAt: '2026-11-08',
+  /** 1.1.0: the same weights and content table as 1.0.0, validated again on the catalogue with all nine island games. */
+  release: 'fp-cdm-release/1.1.0',
+  frozenAt: '2026-12-23',
   m2: Object.freeze({
     id: 'fp-cdm-m2' as const,
     version: '1.0.0',
@@ -29,7 +30,7 @@ export const FP_CDM_RELEASE = Object.freeze({
     contentTableSha256: 'c42f8f521154ff8531cdd84be103c999a1160f88737bd652bebd7d0bbb93d5c2',
     modelOfRecord: 'fp-cdm-m1 v1.1（嵌套留一功法验证 macro AUC 0.777；M2 v1.0 绑定 v1.0 的 out-of-fold 内容表）',
   }),
-  catalogueFingerprint: 'fnv1a32x2:e01fd2104d0ef965',
+  catalogueFingerprint: 'fnv1a32x2:d8146a3a8d3b270f',
 })
 
 /** FNV-1a 32x2 over a string (same construction as the PR #49 catalogue fingerprint). Synchronous and browser-safe. */

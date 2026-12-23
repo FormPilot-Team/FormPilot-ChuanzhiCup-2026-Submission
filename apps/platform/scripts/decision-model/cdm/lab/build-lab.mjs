@@ -1,6 +1,6 @@
 // Coach Decision Lab v3 (competition edition): one self-contained offline HTML page.
 // Every decision on the page is computed live in the browser by the SAME public engine the Web calls
-// (recommendCoachDecision, release fp-cdm-release/1.0.0). P0 rules and PR #49 are bundled as baselines; research
+// (recommendCoachDecision, release fp-cdm-release/1.1.0). P0 rules and PR #49 are bundled as baselines; research
 // variants (ablations, training-stage checkpoints) run through createCoachDecisionEngine({ binding: 'unbound' }).
 //
 //   node scripts/decision-model/cdm/lab/build-lab.mjs --out <file.html> \

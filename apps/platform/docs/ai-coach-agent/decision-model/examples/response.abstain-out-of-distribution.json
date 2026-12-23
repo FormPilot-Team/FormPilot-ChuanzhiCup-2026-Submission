@@ -39,7 +39,7 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：五戏十动的上举、前伸、转腰、晃动与提膝；含单腿支撑。画像适配是工程建议，医学改善效果待核验。",
             "仅建议从可选章节「五禽戏 · 猿提、五禽戏 · 鹿奔」开始了解；这不是整套训练处方，请使用下方章节入口。"
           ],
@@ -78,7 +78,7 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、颈部、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、颈部、下肢。",
             "动作依据：八式的上举、侧推、转头、俯身、冲拳与提踵；整套包含不同负荷。画像适配是工程建议，医学改善效果待核验。",
             "仅建议从可选章节「八段锦 · 左右开弓似射雕」开始了解；这不是整套训练处方，请使用下方章节入口。"
           ],
@@ -116,7 +116,7 @@
             "href": "/routines/wuqinxi/train?form=wqx-7"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含颈部、肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到颈部、肩部、上肢、下肢。",
             "动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -151,7 +151,7 @@
             "href": "/routines/baduanjin/train?form=bdj-2"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：马步中左右交替拉弓与侧向推掌。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -186,7 +186,7 @@
             "href": "/routines/wuqinxi/train?form=wqx-4"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：弓步前伸、含胸弓背、两臂内旋前伸。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -194,6 +194,38 @@
         }
       ],
       "games": [
+        {
+          "entry": {
+            "id": "lion",
+            "kind": "game",
+            "title": "体感狮阵",
+            "regions": [
+              "shoulders",
+              "arms",
+              "legs"
+            ],
+            "focuses": [
+              "coordination",
+              "rhythm"
+            ],
+            "movement": "跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳",
+            "caution": [
+              "overhead"
+            ],
+            "verification": "project_verified",
+            "sources": [
+              "apps/platform/src/features/island/howToPlay.ts#ISLAND_HOW_TO_PLAY",
+              "apps/platform/scripts/island/README.md"
+            ],
+            "href": null
+          },
+          "reasons": [
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
+            "动作依据：跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳。画像适配是工程建议，医学改善效果待核验。"
+          ],
+          "evidenceIds": [],
+          "basis": "profile_rules"
+        },
         {
           "entry": {
             "id": "apple",
@@ -220,38 +252,8 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢。",
             "动作依据：向上、向侧面伸手触达目标并短暂停留。画像适配是工程建议，医学改善效果待核验。"
-          ],
-          "evidenceIds": [],
-          "basis": "profile_rules"
-        },
-        {
-          "entry": {
-            "id": "archery",
-            "kind": "game",
-            "title": "林间射箭",
-            "regions": [
-              "shoulders",
-              "arms"
-            ],
-            "focuses": [
-              "stability",
-              "coordination",
-              "reach"
-            ],
-            "movement": "双臂拉开、持弓手瞄准、拉弦手收回胸前；拉弓量为手腕间距代理",
-            "caution": [],
-            "verification": "project_verified",
-            "sources": [
-              "apps/motion-games-lab/app/src/data/games.ts#GAMES",
-              "apps/motion-games-lab/app/src/games/archery/README.md"
-            ],
-            "href": null
-          },
-          "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。",
-            "动作依据：双臂拉开、持弓手瞄准、拉弦手收回胸前；拉弓量为手腕间距代理。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
           "basis": "profile_rules"
@@ -271,10 +273,10 @@
     },
     "answers": {
       "suitable": "可先了解五禽戏、八段锦。建议先查看章节「五禽戏 · 猿提」，按舒适范围练习。这是画像规则建议，不是医学处方。",
-      "first_game": "可先了解「摘苹果」：向上、向侧面伸手触达目标并短暂停留。画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。该游戏是独立应用，当前展示页未配置启动地址。",
+      "first_game": "可先了解「体感狮阵」：跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳。画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
       "recent_issues": "证据不足：尚无可用于说明主要问题的有效报告分项。画像中的不适是你的自述，练过某动作也不能证明存在动作缺陷。",
-      "why": "以「五禽戏 · 猿提」为例：画像规则：你选择了肩颈活动，暂无明显困难；本条目包含颈部、肩部、上肢、下肢动作。\n动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。知识来源：apps/platform/src/features/routines/programs.ts#ROUTINE_PROGRAMS；apps/platform/src/features/routines/analyzers/wuqinxi/steps.ts#WUQINXI_STEPS。",
-      "next_focus": "下一阶段可关注：舒适范围内的动作幅度、左右与手脚配合。这是画像与已授权证据支持的训练建议，不代表已测得疾病或疗效。StartLux 尚无可用输出，继续采用本地规则兜底。"
+      "why": "以「五禽戏 · 猿提」为例：画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到颈部、肩部、上肢、下肢。\n动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。知识来源：apps/platform/src/features/routines/programs.ts#ROUTINE_PROGRAMS；apps/platform/src/features/routines/analyzers/wuqinxi/steps.ts#WUQINXI_STEPS。",
+      "next_focus": "下一阶段可关注：舒适范围内的动作幅度、左右与手脚配合。可先从章节「五禽戏 · 猿提」开始，在舒适范围内练习；完成后结合新的训练记录调整。这是训练建议，不代表已测得疾病或疗效。"
     }
   },
   "ranking": [
@@ -682,6 +684,73 @@
     },
     {
       "rank": 7,
+      "id": "lion",
+      "kind": "game",
+      "programId": null,
+      "title": "体感狮阵",
+      "href": null,
+      "launch": "external_app",
+      "score": 0.0603,
+      "suitability": 0.7559,
+      "inSlate": false,
+      "reasons": [
+        "覆盖你关注的部位：肩部、上肢、下肢",
+        "考虑到「暂无明显困难」，选择侧重动作节奏的内容",
+        "内容本身侧重动作节奏"
+      ],
+      "explanation": [
+        {
+          "feature": "c_m1_caution_overhead",
+          "label": "M1 姿态感知：过顶要求",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 0,
+          "points": 0.5857
+        },
+        {
+          "feature": "x_region_f1",
+          "label": "与所选部位的整体匹配度",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 0.8571,
+          "points": 0.519
+        },
+        {
+          "feature": "x_region_overlap",
+          "label": "与所选部位重合的数量",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 3,
+          "points": 0.5143
+        },
+        {
+          "feature": "c_m1_caution_balance",
+          "label": "M1 姿态感知：平衡要求",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 0,
+          "points": -0.5038
+        },
+        {
+          "feature": "x_diff_none_focus_rhythm",
+          "label": "「暂无明显困难」× 内容侧重「动作节奏」",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 1,
+          "points": 0.4307
+        },
+        {
+          "feature": "c_form_position",
+          "label": "章节在套路中的位置",
+          "group": "P",
+          "groupLabel": "画像与内容",
+          "value": 0,
+          "points": 0.4294
+        }
+      ]
+    },
+    {
+      "rank": 8,
       "id": "wqx-1",
       "kind": "chapter",
       "programId": "wuqinxi",
@@ -736,73 +805,6 @@
           "groupLabel": "画像与内容",
           "value": 0.1239,
           "points": -0.379
-        },
-        {
-          "feature": "c_region_shoulders",
-          "label": "内容涉及肩部",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 1,
-          "points": 0.3693
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "id": "bdj-3",
-      "kind": "chapter",
-      "programId": "baduanjin",
-      "title": "八段锦 · 调理脾胃须单举",
-      "href": "/routines/baduanjin/train?form=bdj-3",
-      "launch": "in_app_route",
-      "score": -0.0292,
-      "suitability": 0.7447,
-      "inSlate": false,
-      "reasons": [
-        "符合你偏好的功法形式",
-        "符合目标「肩颈活动」：内容侧重动作幅度",
-        "覆盖你关注的部位：肩部、上肢"
-      ],
-      "explanation": [
-        {
-          "feature": "c_m1_caution_overhead",
-          "label": "M1 姿态感知：过顶要求",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 0.8446,
-          "points": -1.4419
-        },
-        {
-          "feature": "x_pref_kind_match",
-          "label": "符合功法 / 游戏形式偏好",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 1,
-          "points": 1.0507
-        },
-        {
-          "feature": "c_prog_baduanjin",
-          "label": "属于八段锦",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 1,
-          "points": 0.4923
-        },
-        {
-          "feature": "x_goal_mobility_focus_reach",
-          "label": "目标「肩颈活动」× 内容侧重「动作幅度」",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 1,
-          "points": 0.4297
-        },
-        {
-          "feature": "x_region_match_trunk",
-          "label": "命中所选部位：躯干",
-          "group": "P",
-          "groupLabel": "画像与内容",
-          "value": 0,
-          "points": -0.3896
         },
         {
           "feature": "c_region_shoulders",
@@ -1091,16 +1093,16 @@
       "suitability": 0.9822
     },
     {
+      "programId": "baduanjin",
+      "title": "八段锦",
+      "score": 2.3137,
+      "suitability": 0.933
+    },
+    {
       "programId": "taijiquan",
       "title": "太极拳",
       "score": 1.7016,
       "suitability": 0.9025
-    },
-    {
-      "programId": "baduanjin",
-      "title": "八段锦",
-      "score": 1.1423,
-      "suitability": 0.933
     },
     {
       "programId": "yijinjing",
@@ -1110,7 +1112,7 @@
     }
   ],
   "model": {
-    "release": "fp-cdm-release/1.0.0",
+    "release": "fp-cdm-release/1.1.0",
     "id": "fp-cdm-m2",
     "version": "1.0.0",
     "runtimeVersion": "1.2.0",
@@ -1127,7 +1129,7 @@
       "fingerprint": "fnv1a32x2:ba463a0d4bd82785",
       "modelOfRecord": "fp-cdm-m1 v1.1（嵌套留一功法验证 macro AUC 0.777；M2 v1.0 绑定 v1.0 的 out-of-fold 内容表）"
     },
-    "catalogueFingerprint": "fnv1a32x2:e01fd2104d0ef965",
+    "catalogueFingerprint": "fnv1a32x2:d8146a3a8d3b270f",
     "trainedOn": {
       "labelsSha256": "6ba82c3eebbad378e8d13e6a4c979044471b1e65c5800d3b64387d691e02a327",
       "matrixSha256": "300c2f6c437d5d7474d3690a903752499ee01912c10fdebe2666939ecc93dd56",
@@ -1206,7 +1208,7 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：五戏十动的上举、前伸、转腰、晃动与提膝；含单腿支撑。画像适配是工程建议，医学改善效果待核验。",
             "仅建议从可选章节「五禽戏 · 猿提、五禽戏 · 鹿奔」开始了解；这不是整套训练处方，请使用下方章节入口。"
           ],
@@ -1245,7 +1247,7 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、颈部、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、颈部、下肢。",
             "动作依据：八式的上举、侧推、转头、俯身、冲拳与提踵；整套包含不同负荷。画像适配是工程建议，医学改善效果待核验。",
             "仅建议从可选章节「八段锦 · 左右开弓似射雕」开始了解；这不是整套训练处方，请使用下方章节入口。"
           ],
@@ -1283,7 +1285,7 @@
             "href": "/routines/wuqinxi/train?form=wqx-7"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含颈部、肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到颈部、肩部、上肢、下肢。",
             "动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -1318,7 +1320,7 @@
             "href": "/routines/baduanjin/train?form=bdj-2"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：马步中左右交替拉弓与侧向推掌。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -1353,7 +1355,7 @@
             "href": "/routines/wuqinxi/train?form=wqx-4"
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢、下肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
             "动作依据：弓步前伸、含胸弓背、两臂内旋前伸。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
@@ -1361,6 +1363,38 @@
         }
       ],
       "games": [
+        {
+          "entry": {
+            "id": "lion",
+            "kind": "game",
+            "title": "体感狮阵",
+            "regions": [
+              "shoulders",
+              "arms",
+              "legs"
+            ],
+            "focuses": [
+              "coordination",
+              "rhythm"
+            ],
+            "movement": "跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳",
+            "caution": [
+              "overhead"
+            ],
+            "verification": "project_verified",
+            "sources": [
+              "apps/platform/src/features/island/howToPlay.ts#ISLAND_HOW_TO_PLAY",
+              "apps/platform/scripts/island/README.md"
+            ],
+            "href": null
+          },
+          "reasons": [
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
+            "动作依据：跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳。画像适配是工程建议，医学改善效果待核验。"
+          ],
+          "evidenceIds": [],
+          "basis": "profile_rules"
+        },
         {
           "entry": {
             "id": "apple",
@@ -1387,38 +1421,8 @@
             "href": null
           },
           "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。",
+            "画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢。",
             "动作依据：向上、向侧面伸手触达目标并短暂停留。画像适配是工程建议，医学改善效果待核验。"
-          ],
-          "evidenceIds": [],
-          "basis": "profile_rules"
-        },
-        {
-          "entry": {
-            "id": "archery",
-            "kind": "game",
-            "title": "林间射箭",
-            "regions": [
-              "shoulders",
-              "arms"
-            ],
-            "focuses": [
-              "stability",
-              "coordination",
-              "reach"
-            ],
-            "movement": "双臂拉开、持弓手瞄准、拉弦手收回胸前；拉弓量为手腕间距代理",
-            "caution": [],
-            "verification": "project_verified",
-            "sources": [
-              "apps/motion-games-lab/app/src/data/games.ts#GAMES",
-              "apps/motion-games-lab/app/src/games/archery/README.md"
-            ],
-            "href": null
-          },
-          "reasons": [
-            "画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。",
-            "动作依据：双臂拉开、持弓手瞄准、拉弦手收回胸前；拉弓量为手腕间距代理。画像适配是工程建议，医学改善效果待核验。"
           ],
           "evidenceIds": [],
           "basis": "profile_rules"
@@ -1438,10 +1442,10 @@
     },
     "answers": {
       "suitable": "可先了解五禽戏、八段锦。建议先查看章节「五禽戏 · 猿提」，按舒适范围练习。这是画像规则建议，不是医学处方。",
-      "first_game": "可先了解「摘苹果」：向上、向侧面伸手触达目标并短暂停留。画像规则：你选择了肩颈活动，暂无明显困难；本条目包含肩部、上肢动作。该游戏是独立应用，当前展示页未配置启动地址。",
+      "first_game": "可先了解「体感狮阵」：跟着鼓点小幅屈膝再站直、左右挥臂、双臂举过肩停住再放下；不用跳。画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到肩部、上肢、下肢。",
       "recent_issues": "证据不足：尚无可用于说明主要问题的有效报告分项。画像中的不适是你的自述，练过某动作也不能证明存在动作缺陷。",
-      "why": "以「五禽戏 · 猿提」为例：画像规则：你选择了肩颈活动，暂无明显困难；本条目包含颈部、肩部、上肢、下肢动作。\n动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。知识来源：apps/platform/src/features/routines/programs.ts#ROUTINE_PROGRAMS；apps/platform/src/features/routines/analyzers/wuqinxi/steps.ts#WUQINXI_STEPS。",
-      "next_focus": "下一阶段可关注：舒适范围内的动作幅度、左右与手脚配合。这是画像与已授权证据支持的训练建议，不代表已测得疾病或疗效。StartLux 尚无可用输出，继续采用本地规则兜底。"
+      "why": "以「五禽戏 · 猿提」为例：画像规则：你选择了肩颈活动，暂无明显困难；这一项会动到颈部、肩部、上肢、下肢。\n动作依据：耸肩缩颈、提踵收腹、猿钩上提；耸肩为本式要求。画像适配是工程建议，医学改善效果待核验。知识来源：apps/platform/src/features/routines/programs.ts#ROUTINE_PROGRAMS；apps/platform/src/features/routines/analyzers/wuqinxi/steps.ts#WUQINXI_STEPS。",
+      "next_focus": "下一阶段可关注：舒适范围内的动作幅度、左右与手脚配合。可先从章节「五禽戏 · 猿提」开始，在舒适范围内练习；完成后结合新的训练记录调整。这是训练建议，不代表已测得疾病或疗效。"
     },
     "availability": {
       "routines": "available",
@@ -1456,7 +1460,7 @@
   "limitations": [
     "rules 为 Agent Web P0 规则服务的原输出，未修改；模型只在安全筛选之后的候选内排序，不能解除任何限制。",
     "当前模型为实验性版本：训练标签来自单一 AI 标注者（弱监督），未经人工、专家或真实用户验证。",
-    "游戏历史未提供（平台暂无游戏历史仓储），模型按缺失处理。",
+    "本次没有可供模型使用的游戏历史。",
     "不做诊断、不承诺疗效、不提供剂量；出现不适即停止。"
   ],
   "executedActions": false

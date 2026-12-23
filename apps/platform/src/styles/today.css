@@ -110,6 +110,7 @@
   .tdc-stage { position: relative; display: block; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 92%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, #cfe3ff, #f5e9dc); }
   .tdc-stage img { position: absolute; left: 50%; bottom: -3%; width: auto; max-width: none; height: 112%; translate: -50% 0; }
   .tdc-label { position: absolute; top: 14px; left: 14px; padding: 7px 15px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #1f3f86; font-size: 15px; font-weight: 800; box-shadow: 0 6px 16px rgba(22, 32, 51, .16); }
+  .tdc-fresh { position: absolute; top: 14px; right: 14px; padding: 7px 13px; border-radius: 999px; background: #ff7a3d; color: #fff; font-size: 15px; font-weight: 800; box-shadow: 0 6px 16px rgba(160, 62, 14, .32); }
   .tdc-pair { position: absolute; right: 14px; bottom: 12px; display: flex; }
   .tdc-pair svg { width: 62px; height: 62px; border-radius: 50%; box-shadow: 0 0 0 3.5px #fff, 0 8px 18px rgba(22, 32, 51, .3); }
   .tdc-pair svg + svg { margin-left: -14px; }

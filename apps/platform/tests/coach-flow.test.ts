@@ -197,6 +197,12 @@ describe('service', () => {
     // No profile: what the island has, and how to get a personal one. A plan that merely mentions a game stays a plan.
     expect((await run(request('推荐一个游戏', { recommendation: null }), [])).answer).toMatch(/画像[\s\S]*可以坐着玩：摘苹果/u)
     expect(flowContext(request('先练八段锦再玩游戏，帮我安排', { recommendation }), 'plan').schedule).not.toBeNull()
+    // 「还有别的吗」: the next suitable ones instead of the same two again.
+    const withMore = { ...recommendation, content: JSON.stringify({ ...JSON.parse(withGame), moreGames: ['体感狮阵', '万物归匣', '节奏同行'] }) }
+    for (const question of ['还有别的游戏吗', '有没有没玩过的游戏', '换一个游戏']) {
+      expect(flowContext(request(question, { recommendation: withMore }), 'plan').knowledge.map((item) => item.chunk.id), question).toEqual(['game:lion', 'game:wanwu'])
+    }
+    expect(flowContext(request('推荐一个游戏', { recommendation: withMore }), 'plan').knowledge.map((item) => item.chunk.id)).toEqual(['game:archery', 'game:racing'])
     // Paused for a risk: no game either.
     const hold = { ...recommendation, content: JSON.stringify({ ok: true, status: 'safety_hold', message: '画像中报告了疼痛，暂停推荐。' }) }
     expect(flowContext(request('推荐一个游戏', { recommendation: hold }), 'plan')).toMatchObject({ game: false, knowledge: [], schedule: null })

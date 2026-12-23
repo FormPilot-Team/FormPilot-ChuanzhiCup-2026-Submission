@@ -1,12 +1,12 @@
 {
- "release": "fp-cdm-release/1.0.0",
- "generatedAt": "2026-11-07T17:20:24.666Z",
+ "release": "fp-cdm-release/1.1.0",
+ "generatedAt": "2026-12-23T02:10:02.281Z",
  "computed": {
   "weightsFingerprint": "fnv1a32x2:501683ad09c7bd0a",
   "weightsSha256": "d8bfd9ed8ad64d7b7832a4fefd063a6216af65ee3fc156b01b6dada484ac8b5c",
   "contentTableFingerprint": "fnv1a32x2:ba463a0d4bd82785",
   "contentTableSha256": "c42f8f521154ff8531cdd84be103c999a1160f88737bd652bebd7d0bbb93d5c2",
-  "catalogueFingerprint": "fnv1a32x2:e01fd2104d0ef965"
+  "catalogueFingerprint": "fnv1a32x2:d8146a3a8d3b270f"
  },
  "m2": {
   "id": "fp-cdm-m2",
@@ -113,8 +113,8 @@
   },
   {
    "path": "apps/platform/src/features/coachAgent/decisionModel/cdm/model.ts",
-   "bytes": 16770,
-   "sha256": "d69c569d4c09dc79e5ce64b0ef686cfb8d3f17a40d41171e3eec17da59ffcd0c"
+   "bytes": 16824,
+   "sha256": "4e7c2eb5669752e1f780efe6ff35569dbec50ffc29f55f86be3ec5ee95ac95a8"
   },
   {
    "path": "apps/platform/src/features/coachAgent/decisionModel/engine/contract.ts",

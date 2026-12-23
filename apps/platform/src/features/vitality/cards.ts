@@ -3,6 +3,7 @@ import type { CoachProfile, CoachRecommendation } from '../coachAgent/recommenda
 import type { FamilyActivity } from '../family/activity'
 import { dayKey } from '../family/activity'
 import type { FamilyMember, FamilyRole } from '../family/familyStore'
+import { ISLAND_HOW_TO_PLAY } from '../island/howToPlay'
 import { ISLAND_GAMES } from '../island/session'
 import type { RoutineId } from '../routines/types'
 import { balanceOf, reachOf } from './assess'
@@ -28,9 +29,11 @@ export interface TodayCard {
   href: string | null
   art: CardArt
   partner?: FamilyMember
+  /** A game this person has never played, while others already have a history. */
+  fresh?: boolean
 }
 
-/** What the engine recommended, already in its own order. */
+/** What the engine recommended, already in its own order; `games` is every game that suits this person. */
 export interface EnginePicks { chapters: readonly CoachRecommendation[]; games: readonly CoachRecommendation[] }
 
 export interface CardContext {
@@ -51,18 +54,6 @@ const ELDERS: ReadonlySet<FamilyRole> = new Set(['grandpa', 'grandma'])
 
 export const NECK_LESSON_ID = 'neck-shoulder'
 
-/** One line per game: what the body does in it. */
-const GAME_LINES: Readonly<Record<string, string>> = {
-  apple: '伸手够苹果，肩膀跟着打开',
-  boating: '左右划桨，肩和背一起动',
-  archery: '拉开弓，胸口也打开了',
-  racing: '身子左右侧倾，抬手就冲刺',
-  'english-touch': '伸手碰单词，边动边记',
-  'color-match': '看准颜色再出手，练反应',
-  lion: '屈膝、挥臂，舞一回狮子',
-  wanwu: '一件件归位，手眼一起动',
-  rhythm: '跟着鼓点抬脚踏步',
-}
 const KIDS_GAMES = ['racing', 'lion', 'color-match', 'rhythm', 'apple', 'english-touch']
 /** Easy to share between a child and a grandparent. */
 const FAMILY_GAMES = ['apple', 'color-match', 'boating', 'english-touch', 'racing']
@@ -129,14 +120,17 @@ export function dealCards(context: CardContext): TodayCard[] {
     }
   }
 
-  // 想玩: the engine's order, without yesterday's game first.
-  const played = mine.filter((activity) => activity.kind === 'game')
-  const lastGame = played.at(-1)?.contentId
+  // 想玩: the engine's order without the games of the last days; every other day something they have never played.
+  const played = mine.filter((activity) => activity.kind === 'game').map((activity) => activity.contentId).reverse()
+  const recent = [...new Set(played)].slice(0, 3)
   const engineGames = (picks?.games ?? []).map((item) => item.entry.id)
   const order = kid ? rotated(KIDS_GAMES, now) : gentle ? GENTLE_GAMES : [...engineGames, ...rotated(FAMILY_GAMES, now)]
-  const gameId = order.find((id) => id !== lastGame && available(id) && !(careful && !GENTLE_GAMES.includes(id))) ?? order.find(available) ?? 'apple'
+  const suitable = order.filter((id) => available(id) && !(careful && !GENTLE_GAMES.includes(id)))
+  const isNew = (id: string) => played.length > 0 && !played.includes(id)
+  const gameId = (dayNumber(now) % 2 === 0 ? suitable.find(isNew) : undefined) ?? suitable.find((id) => !recent.includes(id)) ?? suitable.find((id) => id !== played[0]) ?? order.find(available) ?? 'apple'
   const play: TodayCard = {
-    id: 'play', label: '想玩', title: gameTitle(gameId), length: '1–2 分钟', href: `${GAMES_PATH}?game=${gameId}`, art: { kind: 'game', gameId }, reason: GAME_LINES[gameId] ?? '',
+    id: 'play', label: '想玩', title: gameTitle(gameId), length: '1–2 分钟', href: `${GAMES_PATH}?game=${gameId}`, art: { kind: 'game', gameId }, reason: ISLAND_HOW_TO_PLAY[gameId]?.line ?? '',
+    ...(isNew(gameId) ? { fresh: true } : {}),
   }
 
   // 陪家人: the same game one after the other, scores added up.
