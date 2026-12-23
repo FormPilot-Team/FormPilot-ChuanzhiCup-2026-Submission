@@ -53,6 +53,12 @@
     margin-top: 0;
   }
 
+  /* The small print of the hand control, not another paragraph of the hero. */
+  .fpw #fh-landing .fh-hero .fp-air-privacy {
+    margin: 0;
+    font-size: 12.5px;
+  }
+
   #fh-landing .fh-wordmark {
     display: block;
     width: clamp(230px, 32vw, 480px);
@@ -203,9 +209,49 @@
     font-size: 22px;
   }
 
+  /* Laptops: the two buttons stand side by side, so the faces are seen without scrolling. */
+  @media (min-width: 821px) and (max-height: 850px) {
+    #fh-landing .fh-hero {
+      padding: 26px 26px 56px;
+    }
+
+    .fpw #fh-landing .fh-hero-copy > p {
+      margin-bottom: 24px;
+    }
+
+    #fh-landing .fh-hero-copy > .fh-primary,
+    #fh-landing .fh-hero-copy > .fh-primary + div {
+      display: inline-flex;
+      vertical-align: top;
+    }
+
+    #fh-landing .fh-hero-copy > .fh-primary + div {
+      margin-left: 18px;
+    }
+
+    #fh-landing .fp-air-control--home {
+      margin-top: 2px;
+    }
+
+    #fh-landing .fpf-door {
+      margin-top: 18px;
+    }
+  }
+
   @media (max-width: 820px) {
     .fpw .topbar:has(+ [data-testid="web-home"]) .brand > div:last-child {
       min-width: 0;
+    }
+
+    /* The last line follows the faces instead of lying on them. */
+    #fh-landing .fh-hero {
+      flex-direction: column;
+      gap: 16px;
+      padding: 34px 22px 104px;
+    }
+
+    #fh-landing .fh-hero .fh-trust {
+      position: static;
     }
 
     .fpw .topbar:has(+ [data-testid="web-home"]) .brand-name {

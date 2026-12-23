@@ -35,7 +35,7 @@ const CoachPage = lazy(async () => {
   return { default: module.CoachPage }
 })
 
-/** 今日 deals its cards with the decision engine, and the check brings the camera and the particle coach: own chunks. */
+/** 今日 deals its cards with the decision engine, and the check brings the camera and the coach's films: own chunks. */
 const TodayPage = lazy(async () => {
   const module = await import('../pages/Today/TodayPage')
   return { default: module.TodayPage }
@@ -92,7 +92,7 @@ function ProductApp() {
   return (
     <>
       <RoutedPage key={`${demo ? 'demo' : 'real'}:${activeId}`} />
-      {demo ? <div role="note" data-testid="demo-data-note" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 9999, pointerEvents: 'none', padding: '6px 12px', borderRadius: 999, background: '#7c2d12', color: '#fff', fontSize: 12, fontWeight: 600 }}>演示模式 · 历史记录为合成示例，非真人数据</div> : null}
+      {demo ? <div role="note" data-testid="demo-data-note" className="fp-demo-note">演示模式 · 历史记录为合成示例，非真人数据</div> : null}
     </>
   )
 }

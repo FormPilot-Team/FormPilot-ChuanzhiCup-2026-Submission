@@ -149,7 +149,7 @@ export function VitalityCheckPage() {
             return (
               <li key={stage} data-state={passed ? 'done' : index === stageIndex && state.phase !== 'place' ? 'now' : 'next'}>
                 <span className="vtc-step-icon">{passed ? <Check size={24} strokeWidth={3} aria-hidden="true" /> : <StageIcon stage={stage} />}</span>
-                <span className="vtc-step-text"><strong>{STAGE_TITLES[stage]}</strong><small>{value ?? { reach: '三次', squat: '二十秒', balance: '左右各十秒' }[stage]}</small></span>
+                <span className="vtc-step-text"><strong>{STAGE_TITLES[stage]}</strong><small>{value ?? { reach: '三次', squat: '二十秒', balance: '每边十秒' }[stage]}</small></span>
               </li>
             )
           })}
