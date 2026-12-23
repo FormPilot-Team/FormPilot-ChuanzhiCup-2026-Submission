@@ -17,7 +17,13 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "types": ["vitest/globals"]
+    "types": ["vitest/globals"],
+    "paths": {
+      "@formpilot/motion-core": ["../../packages/motion-core/src/index.d.ts"],
+      "@formpilot/motion-core/lesson-runner": ["../../packages/motion-core/src/lesson-runner.d.ts"],
+      "@formpilot/motion-core/lessons/*": ["../../packages/motion-core/lessons/*"],
+      "@formpilot/motion-core/test/synthetic.js": ["../../packages/motion-core/test/synthetic.d.ts"]
+    }
   },
   "include": ["src", "tests", "server/coachFlow"]
 }

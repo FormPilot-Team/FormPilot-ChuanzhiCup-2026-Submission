@@ -13,7 +13,7 @@ const FOCUS: Readonly<Record<GrowthPlace, ActivityFocus>> = { orchard: 'neck', l
 export interface PlaceGrowth {
   place: GrowthPlace
   sessions: number
-  /** 0 = as painted, 4 = in full bloom / full height. */
+  /** 0 = green trees / a small tower, 4 = in full bloom / full height. */
   level: number
   /** Sessions still missing for the next level; null at the top. */
   toNext: number | null
@@ -53,7 +53,7 @@ export function islandGrowth(activities: readonly FamilyActivity[], now = Date.n
 
 const PLACE_TEXT: Readonly<Record<GrowthPlace, { name: string; levels: readonly string[]; how: string }>> = {
   orchard: { name: '果园', levels: ['还没开花', '开了第一枝', '开了小半', '开了大半', '满树都开了'], how: '练颈肩，果树开花' },
-  lighthouse: { name: '灯塔', levels: ['还是原来的高度', '高了一层', '高了两层', '高了三层', '长到最高了'], how: '练平衡，灯塔长高' },
+  lighthouse: { name: '灯塔', levels: ['还是座小灯塔', '高了一层', '高了两层', '高了三层', '长到最高了'], how: '练平衡，灯塔长高' },
 }
 export function growthName(place: GrowthPlace): string { return PLACE_TEXT[place].name }
 export function growthState(growth: PlaceGrowth): string { return PLACE_TEXT[growth.place].levels[growth.level] }

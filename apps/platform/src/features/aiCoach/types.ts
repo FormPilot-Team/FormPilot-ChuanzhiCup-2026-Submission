@@ -10,7 +10,7 @@ export type CoachPage = 'home' | 'history' | 'training' | 'report' | 'workshop'
 
 /** One report reduced to what the coach may say about it. Every field comes from the report's own data. */
 export interface ReportDigest {
-  kind: 'warm-up' | 'routine' | 'custom'
+  kind: 'warm-up' | 'routine' | 'custom' | 'lesson'
   /** e.g. 热身训练 · 完整训练, 八段锦 · 整套跟练, 我的动作 · 侧平举 */
   title: string
   startedAt: number

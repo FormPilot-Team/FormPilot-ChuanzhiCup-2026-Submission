@@ -16,6 +16,7 @@ import {
 import { loadRoutineHistory, mergeHistoryEntries, type HistoryEntry, type RoutineHistoryItem } from '../../features/history/routineHistory'
 import { loadCustomHistory, type CustomHistoryItem } from '../../features/history/customHistory'
 import { LocalStorageCustomSessionRepository, type CustomSessionRepository } from '../../features/workshop/session'
+import { lessonSessions, type LessonSessionRecord } from '../../features/lessons/session'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
 import { LocalStorageTrainingSessionRepository } from '../../features/training/LocalStorageTrainingSessionRepository'
 import type { TrainingSessionRepository } from '../../features/training/TrainingSessionRepository'
@@ -23,19 +24,21 @@ import { freeTrainingLabel } from '../../features/training/trainingScope'
 import { cn } from '../../lib/cn'
 import { formatDate, formatDuration, formatShortDate } from '../Report/reportPresentation'
 import { CustomActionHistoryCard } from './CustomActionHistoryCard'
+import { LessonHistoryCard } from './LessonHistoryCard'
 import { RoutineHistoryCard } from './RoutineHistoryCard'
 
 const localRepository = new LocalStorageTrainingSessionRepository()
 const localRoutineRepository = new LocalStorageRoutineSessionRepository()
 const localCustomRepository = new LocalStorageCustomSessionRepository()
 
-type HistoryFilter = 'all' | 'smart' | 'routine' | 'custom'
+type HistoryFilter = 'all' | 'smart' | 'routine' | 'custom' | 'lesson'
 
 const FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }> = [
   { id: 'all', label: '全部' },
   { id: 'smart', label: '热身训练' },
   { id: 'routine', label: '跟练课程' },
   { id: 'custom', label: '我的动作' },
+  { id: 'lesson', label: '短课' },
 ]
 
 function sessionDuration(item: TrainingHistoryItem): number | null {
@@ -153,23 +156,25 @@ function ProgressOverview({ overview }: { overview: TrainingHistoryOverview }) {
 
 function HistoryEntryCard({ entry }: { entry: HistoryEntry }) {
   if (entry.kind === 'custom') return <CustomActionHistoryCard item={entry.custom} />
+  if (entry.kind === 'lesson') return <LessonHistoryCard record={entry.lesson} />
   return entry.kind === 'smart' ? <HistoryCard item={entry.smart} /> : <RoutineHistoryCard item={entry.routine} />
 }
 
-export function TrainingHistoryView({ items, overview, routineItems = [], routineUnavailable = false, customItems = [], customUnavailable = false }: {
+export function TrainingHistoryView({ items, overview, routineItems = [], routineUnavailable = false, customItems = [], customUnavailable = false, lessons = [] }: {
   items: TrainingHistoryItem[]
   overview: TrainingHistoryOverview
   routineItems?: RoutineHistoryItem[]
   routineUnavailable?: boolean
   customItems?: CustomHistoryItem[]
   customUnavailable?: boolean
+  lessons?: LessonSessionRecord[]
 }) {
   const [showIncomplete, setShowIncomplete] = useState(false)
   const [filter, setFilter] = useState<HistoryFilter>('all')
-  const entries = mergeHistoryEntries(items, routineItems, customItems).filter((entry) => filter === 'all' || entry.kind === filter)
+  const entries = mergeHistoryEntries(items, routineItems, customItems, lessons).filter((entry) => filter === 'all' || entry.kind === filter)
   const visibleEntries = showIncomplete ? entries : entries.filter((entry) => !entry.incomplete)
   const hiddenIncomplete = entries.filter((entry) => entry.incomplete).length
-  const empty = items.length === 0 && routineItems.length === 0 && customItems.length === 0
+  const empty = items.length === 0 && routineItems.length === 0 && customItems.length === 0 && lessons.length === 0
   return (
     <div className="fp-page min-h-dvh min-w-0 overflow-x-clip text-slate-900">
       <AppHeader />
@@ -219,10 +224,11 @@ export function TrainingHistoryPage({ repository = localRepository, routineRepos
   const state = useMemo(() => loadTrainingHistory(repository), [repository])
   const routine = useMemo(() => loadRoutineHistory(routineRepository), [routineRepository])
   const custom = useMemo(() => loadCustomHistory(customRepository), [customRepository])
+  const lessons = useMemo(() => lessonSessions.list(), [])
   if (state.status === 'error') return <TrainingHistoryError />
   const routineItems = routine.status === 'ready' ? routine.items : []
   const customItems = custom.status === 'ready' ? custom.items : []
-  const entries = mergeHistoryEntries(state.items, routineItems, customItems)
+  const entries = mergeHistoryEntries(state.items, routineItems, customItems, lessons)
   const latest = entries.find((entry) => !entry.incomplete)
   const week = buildHomeTrainingSummary(entries, Date.now())
   return (
@@ -234,6 +240,7 @@ export function TrainingHistoryPage({ repository = localRepository, routineRepos
       routineUnavailable={routine.status === 'error'}
       customItems={customItems}
       customUnavailable={custom.status === 'error'}
+      lessons={lessons}
     />
     <AICoach context={{ page: 'history', recent: buildRecentReports(state.items, routineItems, 5, customItems), latest: latest ? historyEntryDigest(latest) : null, week: { count: week.weekCount, previous: week.previousWeekCount } }} />
     </>

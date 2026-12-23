@@ -49,6 +49,22 @@
   aspect-ratio: 16 / 9;
 }
 
+/* Everything painted: the map, what grew on it and the dusk. Its outer sea fades as one into the stage backdrop
+   (hardly at the top, where the lighthouse reaches the edge). */
+.fpw .island-painting {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 1.6%, #000 94.5%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 1.6%, #000 94.5%, transparent 100%);
+  mask-composite: intersect;
+}
+
 .fpw .island-base-img {
   display: block;
   width: 100%;
@@ -56,15 +72,6 @@
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
-  /* Softly feather outer sea borders so the painted ocean merges seamlessly into the stage backdrop */
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
-  mask-composite: intersect;
 }
 
 .fpw .island-ambient-canvas {
@@ -316,6 +323,147 @@
   opacity: 0.45;
 }
 
+/* 岛跟着全家长: painted growth lies exactly on the map; new blossoms open outwards, a new storey is drawn upwards. */
+.fpw .island-growth {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fpw .island-growth img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.fpw .island-growth[data-place="orchard"] .is-new { animation: island-bloom 2.4s cubic-bezier(.3, .1, .3, 1) both; }
+.fpw .island-growth[data-place="lighthouse"] .is-new { animation: island-build 2.2s ease-in-out both; }
+.fpw .island-growth[data-place="lighthouse"] .is-old { animation: island-make-way 2.2s ease-in-out both; }
+
+@keyframes island-bloom { from { clip-path: circle(0% at 48% 54%); } to { clip-path: circle(80% at 48% 54%); } }
+@keyframes island-build { from { clip-path: inset(80% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes island-make-way { from { clip-path: inset(0 0 20% 0); } to { clip-path: inset(0 0 100% 0); } }
+
+.fpw .island-news {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.97);
+  color: #3a2c40;
+  box-shadow: 0 18px 40px rgba(16, 40, 56, 0.34), 0 0 0 5px rgba(255, 214, 224, 0.6);
+  font-size: clamp(16px, 1.4vw, 21px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: island-news-in 0.5s 0.9s cubic-bezier(.2, 1.3, .4, 1) both;
+  pointer-events: none;
+}
+
+.fpw .island-news.is-festival {
+  left: 50%;
+  top: 9%;
+  margin: 0;
+  padding: 16px 34px;
+  background: linear-gradient(180deg, #ffe9b8, #ffc774);
+  box-shadow: 0 0 60px rgba(255, 178, 84, 0.65), 0 0 0 5px rgba(255, 235, 190, 0.45);
+  color: #6d2415;
+  font-size: clamp(22px, 2.3vw, 34px);
+}
+
+.fpw .island-news.is-festival span { font-size: 0.62em; font-weight: 600; }
+.fpw .island-faces { display: inline-flex; }
+.fpw .island-faces svg { width: 34px; height: 34px; margin-left: -9px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.fpw .island-faces svg:first-child { margin-left: 0; }
+
+@keyframes island-news-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.9); } }
+
+.fpw .island-family {
+  gap: 4px;
+  min-height: 42px;
+  margin-right: auto;
+  padding: 2px 16px 2px 6px;
+}
+
+.fpw .island-family-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 99px;
+  color: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.fpw .island-family-place:hover { background: rgba(255, 255, 255, 0.9); }
+.fpw .island-family-dots { display: inline-flex; gap: 3px; }
+.fpw .island-family-dots i { width: 15px; height: 8px; border-radius: 99px; background: rgba(40, 84, 104, 0.18); transition: background 0.6s ease 1.2s; }
+.fpw .island-family-place[data-place="orchard"] i[data-on="true"] { background: #ee8fac; }
+.fpw .island-family-place[data-place="lighthouse"] i[data-on="true"] { background: #e8a33d; }
+.fpw .island-family-lanterns { display: inline-flex; align-items: center; gap: 8px; }
+.fpw .island-family-lanterns .ltn-row { display: inline-flex; margin: 0; gap: 0; }
+.fpw .island-family-lanterns .ltn { width: 23px; height: 31px; }
+.fpw .island-family-lanterns .ltn-faces { display: none; }
+.fpw .island-family-lanterns small { font-size: 13px; font-weight: 700; }
+
+/* 灯会: dusk is multiplied into the painting; lamps, windows and lanterns are drawn on top of it. */
+.fpw .island-dusk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  animation: island-dusk-in 2.6s ease both;
+}
+
+@keyframes island-dusk-in { from { opacity: 0; } }
+
+.fpw .is-festival .island-sea-blend { opacity: 0; }
+
+.fpw .island-living-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, #16305c 0%, #1c3764 48%, #2b3d6a 100%);
+  transition: opacity 2.6s ease;
+}
+
+.fpw .island-living-stage.is-festival::before { opacity: 1; }
+
+.fpw .island-festival-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.fpw .is-festival .island-place.is-unlit {
+  background: rgba(30, 36, 72, 0.8);
+  border-color: rgba(255, 214, 140, 0.55);
+  color: #ffeccb;
+}
+
+.fpw .is-festival .island-hud-pill {
+  background: rgba(28, 34, 68, 0.76);
+  border-color: rgba(255, 222, 160, 0.34);
+  color: #ffedd0;
+}
+
+.fpw .is-festival .island-family-dots i[data-on="false"] { background: rgba(255, 236, 200, 0.2); }
+.fpw .is-festival .island-family-place:hover { background: rgba(255, 236, 200, 0.12); }
+
+.fpw .is-reduced-motion :is(.island-growth img, .island-news) { animation: none; }
+.fpw .is-reduced-motion .island-growth[data-place="lighthouse"] .is-old { display: none; }
+
 @media (max-width: 790px) {
   .fpw .island-living-stage {
     min-height: calc(100svh - 70px);
@@ -353,19 +501,41 @@
     aspect-ratio: auto;
   }
 
-  .fpw .island-base-img {
+  .fpw .island-painting {
+    position: static;
     grid-column: 1 / -1;
-    height: auto;
-    border-radius: 16px;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  .fpw .island-base-img {
+    height: auto;
+    border-radius: 16px;
   }
 
   .fpw .island-ambient-canvas,
   .fpw .island-polygon-layer,
   .fpw .island-sea-blend,
+  .fpw .island-dusk,
+  .fpw .island-growth,
+  .fpw .island-festival-canvas,
   .fpw .island-preview {
     display: none;
+  }
+
+  .fpw .island-family {
+    flex-wrap: wrap;
+    margin: 0;
+    border-radius: 24px;
+  }
+
+  .fpw .island-news {
+    position: static;
+    grid-column: 1 / -1;
+    justify-content: center;
+    margin: 0;
+    transform: none;
+    animation: none;
   }
 
   .fpw .island-place {

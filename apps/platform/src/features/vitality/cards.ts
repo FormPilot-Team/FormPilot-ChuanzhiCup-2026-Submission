@@ -115,7 +115,7 @@ export function dealCards(context: CardContext): TodayCard[] {
   const lessonToday = mine.some((activity) => activity.kind === 'lesson' && dayKey(activity.at) === dayKey(now))
   const chapter = (picks?.chapters ?? []).find((item) => item.entry.href && item.entry.programId && (!careful || !item.entry.caution.some((caution) => HARD.has(caution))))
   const lesson: TodayCard = {
-    id: 'train', label: '想练', title: '三分钟颈肩课', length: '3 分钟', href: lessonPath(NECK_LESSON_ID), art: { kind: 'lesson' },
+    id: 'train', label: '想练', title: '三分钟颈肩课', length: '3 分钟', href: `${lessonPath(NECK_LESSON_ID)}?go=1`, art: { kind: 'lesson' },
     reason: gentle ? '今天轻一点，坐着也能做' : '转头、侧倾、耸肩，跟着呼吸走',
   }
   let train = lesson

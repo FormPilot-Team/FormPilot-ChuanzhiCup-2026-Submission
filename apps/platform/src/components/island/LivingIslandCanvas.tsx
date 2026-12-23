@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { LAMP_AT } from '../../features/island/grown'
 import { ISLAND_GAMES } from '../../features/island/session'
 
 interface LivingIslandCanvasProps {
@@ -6,6 +7,9 @@ interface LivingIslandCanvasProps {
   visitedIds: readonly string[]
   hoveredGameId: string | null
   reducedMotion: boolean
+  /** How far the orchard has blossomed and how tall the lighthouse is (0-4). */
+  orchard: number
+  lighthouse: number
 }
 
 interface ShimmerPoint {
@@ -35,7 +39,9 @@ interface CloudShadow {
   alpha: number
 }
 
-const LIGHTHOUSE_LANTERN = { x: 0.798, y: 0.106 }
+/** Petals in the air at each blossom level, and the crowns they come from. */
+const PETALS = [0, 6, 12, 20, 32]
+const CROWNS = [[0.347, 0.31], [0.304, 0.306], [0.387, 0.29], [0.359, 0.268], [0.33, 0.28]] as const
 const BOAT_RIPPLES = [
   { x: 0.743, y: 0.146, phase: 0.0, size: 1.0 },
   { x: 0.924, y: 0.848, phase: 1.7, size: 1.1 },
@@ -144,10 +150,13 @@ function sampleWaterShimmers(img: HTMLImageElement | null): ShimmerPoint[] {
  * - Warm glowing firefly sparkles on lit (visited) landmarks
  * Pauses completely when `document.hidden` and stops under `prefers-reduced-motion: reduce`.
  */
-export function LivingIslandCanvas({ imageRef, visitedIds, hoveredGameId, reducedMotion }: LivingIslandCanvasProps) {
+export function LivingIslandCanvas({ imageRef, visitedIds, hoveredGameId, reducedMotion, orchard, lighthouse }: LivingIslandCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const visitedRef = useRef<Set<string>>(new Set(visitedIds))
   const hoveredRef = useRef<string | null>(hoveredGameId)
+  const grown = useRef({ orchard, lighthouse })
+  const lamp = useRef(LAMP_AT[lighthouse].y)
+  useEffect(() => { grown.current = { orchard, lighthouse } }, [orchard, lighthouse])
 
   useEffect(() => {
     visitedRef.current = new Set(visitedIds)
@@ -244,8 +253,11 @@ export function LivingIslandCanvas({ imageRef, visitedIds, hoveredGameId, reduce
 
       // 3. Soft warm rotating lighthouse beam
       ctx.save()
-      const lx = LIGHTHOUSE_LANTERN.x * width
-      const ly = LIGHTHOUSE_LANTERN.y * height
+      // The lamp climbs with the tower.
+      const target = LAMP_AT[grown.current.lighthouse].y
+      lamp.current += (target - lamp.current) * 0.03
+      const lx = LAMP_AT[0].x * width
+      const ly = lamp.current * height
       const beamAngle = t * 0.38
       const beamLen = width * 0.21
       const spread = 0.2
@@ -309,6 +321,38 @@ export function LivingIslandCanvas({ imageRef, visitedIds, hoveredGameId, reduce
         ctx.stroke()
       }
       ctx.restore()
+
+      // 5b. Petals drift off the blossoming orchard, down the wind and across the island
+      const petals = PETALS[grown.current.orchard]
+      if (petals) {
+        ctx.save()
+        for (let i = 0; i < petals; i += 1) {
+          const life = 9 + (i % 5) * 1.7
+          const way = (t / life + i * 0.381) % 1
+          const [cx, cy] = CROWNS[i % (grown.current.orchard < 2 ? 1 : grown.current.orchard < 3 ? 2 : CROWNS.length)]
+          const from = Math.sin(i * 12.9898) * 0.022
+          const x = (cx + from + way * (0.09 + (i % 4) * 0.03) + Math.sin(t * 1.3 + i * 2.1) * 0.004) * width
+          const y = (cy + from * 0.4 + way * way * 0.13 + way * 0.05 + Math.sin(t * 1.9 + i) * 0.004) * height
+          const size = Math.max(2.4, width * 0.0024) * (0.8 + (i % 3) * 0.2)
+          ctx.globalAlpha = Math.min(1, way * 7, (1 - way) * 5) * 0.95
+          ctx.save()
+          ctx.translate(x, y)
+          ctx.rotate(t * (0.8 + (i % 3) * 0.5) + i)
+          ctx.scale(1, 0.45 + 0.4 * Math.abs(Math.sin(t * 2.2 + i)))
+          ctx.fillStyle = i % 3 ? '#ffe3ea' : '#f9bfd0'
+          ctx.strokeStyle = 'rgba(168, 92, 116, .55)'
+          ctx.lineWidth = 0.7
+          ctx.beginPath()
+          ctx.moveTo(-size, 0)
+          ctx.quadraticCurveTo(-size * 0.2, -size, size, -size * 0.12)
+          ctx.quadraticCurveTo(size * 0.72, 0, size, size * 0.12)
+          ctx.quadraticCurveTo(-size * 0.2, size, -size, 0)
+          ctx.fill()
+          ctx.stroke()
+          ctx.restore()
+        }
+        ctx.restore()
+      }
 
       // 6. Warm golden firefly sparkles over lit (visited) or hovered landmarks
       const visited = visitedRef.current

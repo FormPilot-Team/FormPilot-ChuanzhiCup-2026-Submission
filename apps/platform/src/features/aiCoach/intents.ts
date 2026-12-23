@@ -201,7 +201,9 @@ function reportAnswer(id: CoachIntentId, digest: ReportDigest): CoachAnswer {
       const explanation = digest.scoreExplanation
       if (!explanation) {
         return {
-          text: digest.kind === 'custom'
+          text: digest.kind === 'lesson'
+            ? '短课不打分，只记下你的头这次能转多少、倒多少，和你自己的上一次比。'
+            : digest.kind === 'custom'
             ? '“我的动作”不打分，只记录每次是否做到你设置的识别重点，所以没有扣分说明。'
             : '这次报告没有足够的计分数据，暂时无法解释分数。',
           basis,

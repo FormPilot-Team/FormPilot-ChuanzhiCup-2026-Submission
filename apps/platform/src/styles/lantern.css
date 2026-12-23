@@ -1,0 +1,22 @@
+/* 七盏灯: the paper lanterns of the family, on 今日, after a lesson and on the island. */
+@layer theme, base, components, utilities;
+@layer components {
+  .ltn-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .ltn-day { display: grid; justify-items: center; gap: 1px; }
+  .ltn { width: 46px; height: 60px; transform-origin: 50% 0; }
+  .ltn[data-lit="true"] { animation: ltn-sway 5s ease-in-out infinite; }
+  .ltn-day:nth-child(2n) .ltn { animation-delay: -1.7s; }
+  .ltn-day:nth-child(3n) .ltn { animation-delay: -3.1s; }
+  @keyframes ltn-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .ltn[data-fresh="true"] .ltn-halo { transform-origin: 32px 38px; animation: ltn-flare 1.5s ease-out .5s both; }
+  @keyframes ltn-flare { 0% { transform: scale(.2); opacity: 0; } 45% { transform: scale(1.5); opacity: 1; } 100% { transform: none; } }
+  .ltn-faces { display: flex; height: 26px; }
+  .ltn-faces svg { width: 26px; height: 26px; margin-left: -8px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+  .ltn-faces svg:first-child { margin-left: 0; }
+
+  @media (max-width: 720px) {
+    .ltn { width: 34px; height: 46px; }
+    .ltn-faces svg { width: 20px; height: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ltn[data-lit="true"] { animation: none; } }
+}

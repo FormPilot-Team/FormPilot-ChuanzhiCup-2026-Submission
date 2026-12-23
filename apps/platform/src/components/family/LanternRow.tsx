@@ -1,6 +1,7 @@
 import { LANTERNS, type LanternRound } from '../../features/family/activity'
 import type { FamilyMember } from '../../features/family/familyStore'
 import { FamilyAvatar } from './FamilyAvatar'
+import '../../styles/lantern.css'
 
 /** One paper lantern; lit lanterns glow and sway a little. */
 export function Lantern({ lit, fresh = false }: { lit: boolean; fresh?: boolean }) {

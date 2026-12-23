@@ -35,4 +35,11 @@ const LESSON_ID_PREFIX = 'lesson-'
 export function createLessonSessionId(now: number): string { return `${LESSON_ID_PREFIX}${now}-${Math.random().toString(36).slice(2, 8)}` }
 export function isLessonSessionId(id: string): boolean { return id.startsWith(LESSON_ID_PREFIX) }
 
+/** The one line a list shows: how far the head turned, or else how much of the lesson was done. */
+export function lessonHeadline(record: LessonSessionRecord): string {
+  const { turnLeft, turnRight } = record.range
+  if (record.outcome === 'completed' && turnLeft !== null && turnRight !== null) return `转头 左 ${Math.round(turnLeft)}° 右 ${Math.round(turnRight)}°`
+  return `做完 ${record.steps.filter((step) => step.target > 0 && step.done >= step.target).length} / ${record.steps.length} 个动作`
+}
+
 export const lessonSessions = createRecordList<LessonSessionRecord>(LESSON_SESSION_KEY, isLessonSessionRecord)

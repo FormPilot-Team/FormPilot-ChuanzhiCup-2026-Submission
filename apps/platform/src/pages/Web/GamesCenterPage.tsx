@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, MapPin, Sparkles, Star } from 'lucide-react'
 import { RelayOverlay, RelayPair } from '../../components/family/RelayOverlay'
+import { FestivalLights, IslandDusk } from '../../components/island/FestivalLights'
+import { IslandCaption, IslandFamilyBar, IslandGrowthLayers } from '../../components/island/IslandGrowth'
 import { LivingIslandCanvas } from '../../components/island/LivingIslandCanvas'
 import { WebShell } from '../../components/web/WebShell'
 import { releaseAllAirUiCameras } from '../../features/airUi/airHandTracker'
@@ -8,6 +10,7 @@ import { useAirUi } from '../../features/airUi/airUiContextCore'
 import { recordReader, recordStorage } from '../../features/demoData/recordStorage'
 import { bestRelay, keepBestRelay, relayFromSearch, relayTotal, withScore, type Relay } from '../../features/family/relay'
 import { ISLAND_GAMES, LOCAL_PROFILE, islandGame, readGames, saveGame, validResult, type GameLaunch, type GameResult, type IslandGame } from '../../features/island/session'
+import { useIslandLife } from '../../features/island/useIslandLife'
 import { useCoachVoice } from '../../features/voice/useCoachVoice'
 import '../../styles/island.css'
 
@@ -274,6 +277,7 @@ function GamesMapView({
     }
   }, [])
 
+  const life = useIslandLife(history.length, reducedMotion)
   const activeHoverId = hoveredId ?? airHoveredId
   const previewGame = selected ? undefined : ISLAND_GAMES.find(g => g.id === activeHoverId)
   const visited = new Set(history.map(r => r.gameId))
@@ -298,7 +302,7 @@ function GamesMapView({
   return (
     <div
       ref={stageRef}
-      className={`island-living-stage${reducedMotion ? ' is-reduced-motion' : ''}`}
+      className={`island-living-stage${reducedMotion ? ' is-reduced-motion' : ''}${life.festival ? ' is-festival' : ''}`}
       onPointerLeave={onPointerLeave}
       data-testid="island-living-stage"
     >
@@ -308,6 +312,7 @@ function GamesMapView({
           <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
           <h1>海岛游戏</h1>
         </div>
+        <IslandFamilyBar life={life} />
         <div className="island-hud-pill island-hud-status">
           <span role="status" data-testid="games-service" className="tabular-nums">
             {notice || (games === null ? '正在检查体感游戏服务…' : games.length ? '已点亮 ' + games.filter(id => visited.has(id)).length + ' / ' + games.length + ' 个地点' : '本机未安装海岛游戏包')}
@@ -323,15 +328,21 @@ function GamesMapView({
           style={cameraStyle}
         >
           <div className="island-canvas-frame">
-            <img
-              ref={mapImgRef}
-              className="island-base-img"
-              src="/web-v1/game/island.png"
-              alt="海岛地图"
-              width="3840"
-              height="2160"
-            />
+            <div className="island-painting">
+              <img
+                ref={mapImgRef}
+                className="island-base-img"
+                src="/web-v1/game/island.png"
+                alt="海岛地图"
+                width="3840"
+                height="2160"
+              />
+              <IslandGrowthLayers life={life} />
+              {life.festival ? <IslandDusk /> : null}
+            </div>
             <LivingIslandCanvas
+              orchard={life.shown.orchard}
+              lighthouse={life.shown.lighthouse}
               imageRef={mapImgRef}
               visitedIds={visitedIds}
               hoveredGameId={activeHoverId}
@@ -359,6 +370,8 @@ function GamesMapView({
               })}
             </svg>
             <div className="island-sea-blend" aria-hidden="true" />
+            {life.festival ? <FestivalLights still={reducedMotion} lighthouse={life.shown.lighthouse} /> : null}
+            <IslandCaption life={life} />
 
             {ISLAND_GAMES.map(game => {
               const isLit = visited.has(game.id)

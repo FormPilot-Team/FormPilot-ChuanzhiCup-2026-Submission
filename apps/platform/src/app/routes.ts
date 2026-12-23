@@ -28,6 +28,8 @@ export const TODAY_PATH = '/today'
 export const TODAY_CHECK_PATH = `${TODAY_PATH}/check`
 export const LESSONS_PATH = '/lessons'
 export function lessonPath(lessonId: string): string { return `${LESSONS_PATH}/${encodeURIComponent(lessonId)}` }
+/** What one finished short lesson measured, opened again from the records. */
+export function lessonReportPath(lessonId: string, sessionId: string): string { return `${lessonPath(lessonId)}?report=${encodeURIComponent(sessionId)}` }
 export function parseLessonRoute(pathname: string): string | undefined {
   const match = /^\/lessons\/([a-z0-9-]+)\/?$/.exec(pathname)
   return match?.[1]
