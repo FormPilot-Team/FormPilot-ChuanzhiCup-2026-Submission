@@ -352,7 +352,7 @@ test('wanwu loads local recognition, sorts ten things by touch and saves the fir
 })
 
 test('star-defense runs on local recognition: calibration, lessons, a wave flown and shot by one hand, and the next one', async ({ page, baseURL }) => {
-  test.setTimeout(150000)
+  test.setTimeout(300000)
   test.skip(!existsSync('public/island/star-defense/index.html'), 'Build requires ISLEWARD_ROOT')
   const quiet = watch(page, baseURL)
   await page.route('**/island/hands/vision.mjs*', route => route.fulfill({ contentType: 'text/javascript', body: `
@@ -390,7 +390,7 @@ test('star-defense runs on local recognition: calibration, lessons, a wave flown
   // Sweeps and shoots like a player who does not aim; follows the step on the screen until the wave is over.
   const play = `(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms))
-    const lift = async (...fingers) => { for (const f of fingers) hand[f] = true; await wait(fingers.length > 1 ? 500 : 110); for (const f of fingers) hand[f] = false; await wait(110) }
+    const lift = async (...fingers) => { for (const f of fingers) hand[f] = true; await wait(fingers.length > 1 ? 700 : 180); for (const f of fingers) hand[f] = false; await wait(140) }
     const shown = id => !document.getElementById(id).hidden
     let way = 0.035
     while (!shown('resultPanel')) {

@@ -2,10 +2,11 @@ import { expect, test, type Page } from '@playwright/test'
 
 type SpeechEvent = { kind: 'speak' | 'cancel' | 'end'; text?: string; at: number }
 
-async function installControllableSpeech(page: Page) {
+/** `held`: a line with this text goes on until the test ends it, so a slow machine cannot miss it. */
+async function installControllableSpeech(page: Page, held = '保持') {
   // These specs watch the browser-voice fallback; the recorded voice has its own spec.
   await page.addInitScript(() => localStorage.setItem('formpilot.voice.companion', 'off'))
-  await page.addInitScript(() => {
+  await page.addInitScript((heldText) => {
     type TestWindow = typeof window & {
       __speechEvents: Array<{ kind: 'speak' | 'cancel' | 'end'; text?: string; at: number }>
       __finishSpeech: () => void
@@ -34,7 +35,7 @@ async function installControllableSpeech(page: Page) {
         active = utterance
         speechEvents.push({ kind: 'speak', text: utterance.text, at: performance.now() })
         utterance.onstart?.()
-        if (!utterance.text.includes('保持') && !utterance.text.includes('回到画面') && !['训练已暂停。', '继续训练。'].includes(utterance.text)) window.setTimeout(() => { if (active === utterance) finish() }, 250)
+        if (!utterance.text.includes(heldText) && !utterance.text.includes('保持') && !utterance.text.includes('回到画面') && !['训练已暂停。', '继续训练。'].includes(utterance.text)) window.setTimeout(() => { if (active === utterance) finish() }, 250)
       },
       cancel() {
         active = undefined
@@ -47,13 +48,13 @@ async function installControllableSpeech(page: Page) {
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: FakeUtterance })
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synthesis })
     Object.assign(window, { __speechEvents: speechEvents, __finishSpeech: finish })
-  })
+  }, held)
 }
 
 const events = (page: Page) => page.evaluate(() => (window as typeof window & { __speechEvents: SpeechEvent[] }).__speechEvents)
 
 test('real utterance lifecycle drives the Dock without replacing primary feedback', async ({ page }) => {
-  await installControllableSpeech(page)
+  await installControllableSpeech(page, '接下来进行')
   await page.goto('/?demo=1&course=1&fixture=synthetic&voice=1')
   await page.getByTestId('details-toggle').click()
 
