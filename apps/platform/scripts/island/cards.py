@@ -60,6 +60,16 @@ def wanwu() -> Image.Image:
     return card
 
 
+def star_defense() -> Image.Image:
+    art = ISLAND / "star-defense/assets"
+    card = cut(art / "menu_bg.png", 0, 40, 640)
+    sprite = lambda name: Image.open(art / f"{name}.png").convert("RGBA")
+    for name, centre, height, angle in [("enemy", (440, 120), 130, 6), ("enemy", (610, 215), 112, -8), ("rock", (560, 372), 92, 0),
+                                        ("bullet", (452, 268), 96, 0), ("ship", (450, 432), 190, 0)]:
+        put(card, sprite(name), centre, height, angle)
+    return card
+
+
 CARDS = {
     "apple": lambda: cut(TITLES / "apple/bg.webp", 850, 10, 750),
     "boating": lambda: cut(TITLES / "boating/bg.webp", 420, 150, 830),
@@ -69,6 +79,7 @@ CARDS = {
     "color-match": color_match,
     "lion": lambda: cut(ISLAND / "lion/assets/opening/scene-4.webp", 560, 240, 930),
     "wanwu": wanwu,
+    "star-defense": star_defense,
     "rhythm": lambda: cut(ISLAND / "rhythm/art/sea-breeze.png", 20, 10, 780),
 }
 

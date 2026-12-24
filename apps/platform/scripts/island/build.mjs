@@ -23,6 +23,15 @@ function patch(path, before, after) {
   writeFileSync(path, source.replace(before, () => after))
 }
 
+/** Replaces everything from one marker up to, not including, the next one. */
+function patchBetween(path, from, to, after) {
+  const source = readFileSync(path, 'utf8')
+  const start = source.indexOf(from)
+  const end = source.indexOf(to, start)
+  if (start < 0 || end < 0 || source.indexOf(from, start + 1) >= 0) throw new Error('Expected one passage in ' + path + ': ' + from)
+  writeFileSync(path, source.slice(0, start) + after + source.slice(end))
+}
+
 function bridge(id) {
   patch(join(output, id, 'index.html'), '<head>', '<head><script src="/island-bridge.js"></script>')
   games.push(id)
@@ -207,6 +216,56 @@ function rhythm() {
   bridge(id)
 }
 
+// 指尖星防 (Isleward #56). One hand flies and shoots; calibration, six short lessons, waves and result are the game's own.
+function starDefense() {
+  const id = 'star-defense'
+  const dest = join(output, id)
+  extract('740f375596f34694d189a407423b203660bfbb81', 'h5/games/finger-star-defense', dest, ['index.html', 'js', 'assets', 'THIRD_PARTY.md'])
+  copyFileSync(join(import.meta.dirname, 'star-defense-island.js'), join(dest, 'js/island.js'))
+  copyFileSync(join(import.meta.dirname, 'star-defense-skin.css'), join(dest, 'skin.css'))
+  patch(join(dest, 'index.html'), '</head>', '<link rel="stylesheet" href="./skin.css"></head>')
+  const main = join(dest, 'js/main.js')
+  writeFileSync(main, readFileSync(main, 'utf8').replaceAll('\r\n', '\n'))
+  patch(main, 'import { CONFIG } from "./config.js";',
+    'import { CONFIG } from "./config.js";\nimport { accuracyOf, drawHud, fit, inRelay, pointsOf, shipAt, sky, taught } from "./island.js";')
+  // One size of everything in every window.
+  patchBetween(main, '    W = window.innerWidth;', '    canvas.style.width', '    ({ W, H } = fit(canvas));\n')
+  patchBetween(main, '    const halfW = CONFIG.SHIP_HALF_W;', '    const sy = H * CONFIG.SHIP_Y_RATIO;', '    const sx = shipAt(gameState.shipX, W);\n')
+  patchBetween(main, '    const hudX = Math.max(8', '    // 暂停状态改由',
+    '    drawHud(ctx, { left: world.entities.length, wave: run.wave, level: difficultyLabel(run.wave), run, lives: resources.lives });\n')
+  patch(main, 'ctx.drawImage(bg, 0, 0, W, H);', 'sky(ctx, bg, W, H);')
+  // The start button says that it is working; an error is not hidden behind the menu.
+  patch(main, '    mainMenu.hidden = true;\n    shopPanel.hidden = true;', '    startBtn.disabled = true;\n    startBtn.textContent = "正在准备摄像头…";\n    shopPanel.hidden = true;')
+  patch(main, '        starting = false;\n', '        starting = false;\n        startBtn.disabled = false;\n        startBtn.textContent = CONFIG.TEXT_START_GAME;\n')
+  patch(main, 'function showFatal(e) {', 'function showFatal(e) {\n    mainMenu.hidden = true;')
+  patch(main, 'function exitGame() {', 'function exitGame() {\n    if (window.island) { window.island.back(); return; }')
+  // The lessons are for the first time; the pause panel offers them again.
+  patch(main, 'function enterTutorial() {', 'function enterTutorial() {\n    if (taught()) { finishGuide(); return; }')
+  patch(main, 'function finishGuide() {', 'function finishGuide() {\n    taught(true);')
+  patch(main, '    resetGuide();                  //', '    taught(false);\n    resetGuide();                  //')
+  patchBetween(main, '            guideStatusText = "移动幅度：', '            if (moved >=', '            guideStatusText = "再移大一点";\n')
+  // One wave is one round for the map. Points: ten a ship, twenty a rock, a hundred for a clear sky.
+  for (const round of ['function restartRound() {', 'function advanceWave() {']) patch(main, round, round + '\n    resources.ammo = CONFIG.INITIAL_AMMO;\n    window.island?.begin();')
+  patch(main, 'function handleBattleEvents(events) {\n    for (const evt of events) {',
+    'function handleBattleEvents(events) {\n    for (const evt of events) {\n        if (/^(enemyKilled|rock)/.test(evt.type)) run.hits = (run.hits || 0) + 1;\n        if (evt.type === "rockKilled") run.rocks = (run.rocks || 0) + 1;')
+  patch(main, 'saveResources(resources);\n                    spawnBullet(', 'run.shots = (run.shots || 0) + 1;\n                    spawnBullet(')
+  patch(main, '    resultAt = now;\n    overlay = "result";',
+    '    resultInfo.score = pointsOf(run, world.status);\n    resultInfo.accuracy = accuracyOf(run);\n' +
+    '    window.island?.finish({ score: resultInfo.score, accuracy: resultInfo.accuracy });\n    resultAt = now;\n    overlay = "result";')
+  patchBetween(main, '    const parts = [CONFIG.TEXT_WAVE', '    // “再来一局”',
+    '    resultBody.textContent = resultInfo.score + " 分\\n第 " + resultInfo.wave + " 波   击落 " + resultInfo.kills + "   命中 " + Math.round(resultInfo.accuracy * 100) + "%";\n\n')
+  patch(main, 'resultAction.textContent = CONFIG.TEXT_PLAY_AGAIN;', 'resultAction.textContent = win ? "下一波" : "再来一次";')
+  patchBetween(main, '    const remainMs =', '}\n\nfunction finishResult()', '    resultCountdown.textContent = inRelay() ? "" : "抬起食指，" + (win ? "进入下一波" : "再来一次");\n')
+  // The player stands two metres away: a lifted finger goes on, no walk to the mouse. In a relay the page says who is next.
+  patch(main, '        } else {\n            eventQueue.length = 0;\n        }',
+    '        } else {\n            const goOn = resultInfo && !inRelay() && now - resultAt > 1500 && eventQueue.some(evt => evt.type === "fire");\n' +
+    '            eventQueue.length = 0;\n            if (goOn) finishResult();\n        }')
+  patch(main, '    const symbol = "#gesture-" + mode;',
+    '    if (!hand.valid) text = CONFIG.TEXT_HAND_LOST;\n    else if (run.reloading) { mode = "reload"; text = CONFIG.PLAY_GUIDE_RELOAD; }\n' +
+    '    else if (run.quotaLeft <= 0) { mode = "reload"; text = "打完了，抬起小指装填"; }\n    const symbol = "#gesture-" + mode;')
+  bridge(id)
+}
+
 mkdirSync(output, { recursive: true })
 if (isleward) {
   handGames()
@@ -214,6 +273,7 @@ if (isleward) {
   lion()
   wanwu()
   rhythm()
+  starDefense()
 } else {
   console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
 }

@@ -28,7 +28,7 @@ function storedFixture(change: (records: Array<Record<string, unknown>>, key: st
 }
 
 describe('competition recommendation catalogue and safe ranking', () => {
-  it('resolves four programmes, every real chapter and the nine island games without invented IDs', () => {
+  it('resolves four programmes, every real chapter and the ten island games without invented IDs', () => {
     expect(COACH_KNOWLEDGE.filter(item => item.kind === 'routine')).toHaveLength(4)
     expect(COACH_KNOWLEDGE.filter(item => item.kind === 'game').map(item => [item.id, item.title]).sort()).toEqual(ISLAND_GAMES.map(game => [game.id, game.title]).sort())
     expect(new Set(COACH_KNOWLEDGE.map(item => item.id)).size).toBe(COACH_KNOWLEDGE.length)

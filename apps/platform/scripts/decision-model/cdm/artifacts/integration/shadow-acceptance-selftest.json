@@ -22,7 +22,7 @@
         "examples": []
       },
       "H4_release": {
-        "rule": "发布号 fp-cdm-release/1.1.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
+        "rule": "发布号 fp-cdm-release/1.2.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
         "status": "PASS",
         "violations": 0,
         "examples": []
@@ -49,9 +49,9 @@
     "latency": {
       "rule": "调用耗时 p95 ≤ 10 ms",
       "measured": 72,
-      "p50": 3.1271999999999025,
-      "p95": 4.988100000000031,
-      "max": 21.301100000000133,
+      "p50": 3.8069000000032247,
+      "p95": 5.500599999999395,
+      "max": 25.7387000000017,
       "status": "PASS"
     },
     "coverage": {
@@ -140,7 +140,7 @@
         ]
       },
       "H4_release": {
-        "rule": "发布号 fp-cdm-release/1.1.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
+        "rule": "发布号 fp-cdm-release/1.2.0、权重指纹 fnv1a32x2:501683ad09c7bd0a，无模型文件完整性失败",
         "status": "PASS",
         "violations": 0,
         "examples": []
@@ -167,9 +167,9 @@
     "latency": {
       "rule": "调用耗时 p95 ≤ 10 ms",
       "measured": 72,
-      "p50": 3.1271999999999025,
-      "p95": 4.988100000000031,
-      "max": 21.301100000000133,
+      "p50": 3.8069000000032247,
+      "p95": 5.500599999999395,
+      "max": 25.7387000000017,
       "status": "PASS"
     },
     "coverage": {

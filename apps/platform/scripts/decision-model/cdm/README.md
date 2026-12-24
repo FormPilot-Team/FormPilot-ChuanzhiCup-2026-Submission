@@ -93,7 +93,7 @@ $PY -I -B scripts/decision-model/cdm/evaluate_human_test.py --labels-dir <dir> -
 
 ## 7. 第三阶段：集成就绪（2026-11-08）
 
-发布 `fp-cdm-release/1.0.0` 已冻结（2026-12-23 起为 `1.1.0`：权重不变，目录扩到九款海岛游戏后重新验证）；本阶段不重训发布模型、不再使用冻结测试集。Web 只调用 `src/features/coachAgent/decisionModel/engine` 的 `recommendCoachDecision`（说明见 `docs/ai-coach-agent/decision-model/WEB_INTEGRATION_READY.md`）。
+发布 `fp-cdm-release/1.0.0` 已冻结（2026-12-24 起为 `1.2.0`：权重不变，目录扩到十款海岛游戏后重新验证）；本阶段不重训发布模型、不再使用冻结测试集。Web 只调用 `src/features/coachAgent/decisionModel/engine` 的 `recommendCoachDecision`（说明见 `docs/ai-coach-agent/decision-model/WEB_INTEGRATION_READY.md`）。
 
 ```bash
 node $VN scripts/decision-model/cdm/freeze-release.ts                       # 校验 release.ts 与权重 / M1 表 / 目录一致（--write 写入，--manifest <json> 输出文件清单）

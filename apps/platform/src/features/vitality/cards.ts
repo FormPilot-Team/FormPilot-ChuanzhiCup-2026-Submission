@@ -51,7 +51,7 @@ export interface CardContext {
 const KIDS: ReadonlySet<FamilyRole> = new Set(['boy', 'girl'])
 const ELDERS: ReadonlySet<FamilyRole> = new Set(['grandpa', 'grandma'])
 
-const KIDS_GAMES = ['racing', 'lion', 'color-match', 'rhythm', 'apple', 'english-touch']
+const KIDS_GAMES = ['racing', 'lion', 'color-match', 'rhythm', 'apple', 'star-defense', 'english-touch']
 /** Easy to share between a child and a grandparent. */
 const FAMILY_GAMES = ['apple', 'color-match', 'boating', 'english-touch', 'racing']
 /** Gentle day: arms only, can be played seated or standing still. */

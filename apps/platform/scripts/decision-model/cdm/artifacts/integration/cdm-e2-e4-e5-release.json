@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "generatedAt": "2026-12-23T02:31:13.082Z",
+ "generatedAt": "2026-12-24T02:12:38.490Z",
  "via": "public engine recommendCoachDecision",
  "labelKind": "ai_single_annotator",
  "weightsPath": "apps/platform/src/features/coachAgent/decisionModel/cdm/fp-cdm-m2.weights.json",
@@ -11,7 +11,7 @@
   "distinctSlates": {
    "rules_p0": 68,
    "pr49": 578,
-   "cdm": 383
+   "cdm": 384
   },
   "normalisedEntropy": {
    "rules_p0": 0.2195,
@@ -26,7 +26,7 @@
   "meanDistinctProgrammes": {
    "rules_p0": 1.9823,
    "pr49": 1.9358,
-   "cdm": 1.9962
+   "cdm": 1.996
   }
  },
  "e4": {
@@ -67,48 +67,48 @@
   }
  },
  "e5": {
-  "engine": "fp-cdm-release/1.1.0 (release-bound)",
+  "engine": "fp-cdm-release/1.2.0 (release-bound)",
   "weightsFileBytes": 12243,
   "parameters": 337,
   "singleRequestMs": {
    "n": 22320,
-   "p50": 2.0893,
-   "p95": 3.348,
-   "max": 6.8449
+   "p50": 2.2937,
+   "p95": 3.825,
+   "max": 6.3314
   },
   "withHistoryAndReportMs": {
    "n": 3000,
-   "p50": 3.2007,
-   "p95": 4.3887
+   "p50": 2.0873,
+   "p95": 3.4817
   },
   "rulesOnlyMs": {
-   "p50": 0.0902,
-   "p95": 0.1695
+   "p50": 0.0782,
+   "p95": 0.1533
   },
   "batch5000": {
-   "totalMs": 11552.4223,
-   "perRequestMs": 2.3105
+   "totalMs": 7944.0551,
+   "perRequestMs": 1.5888
   },
-  "heapUsedMB": 83.8675,
+  "heapUsedMB": 57.0286,
   "cpu": "single thread, Node, development laptop",
   "gpu": "not used",
   "network": "none",
   "bundle": {
    "p0WebService": {
-    "minifiedBytes": 44659,
-    "gzipBytes": 12470,
+    "minifiedBytes": 44937,
+    "gzipBytes": 12533,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    },
    "engineCoreIncludingP0Pr49AndWeights": {
-    "minifiedBytes": 170157,
-    "gzipBytes": 46642,
+    "minifiedBytes": 170436,
+    "gzipBytes": 46699,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    },
    "engineWithLocalRecordHelpers": {
-    "minifiedBytes": 518936,
-    "gzipBytes": 135648,
+    "minifiedBytes": 519399,
+    "gzipBytes": 135792,
     "nodeBuiltinImports": 0,
     "processReferences": 0
    }

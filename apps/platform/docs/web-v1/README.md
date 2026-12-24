@@ -68,7 +68,7 @@ pnpm --dir apps/motion-games-lab/app preview
 - 模式开关 `src/app/coachDecisionConfig.ts`：普通开发 / 构建 `off`；`shadow` 仅在 `VITE_COACH_DECISION_MODE=shadow` 构建或 DEV 下 `?coachMode=shadow` 时启用；**竞赛构建（`--mode competition`）为 `active` 并显式传入 `allowExperimentalModel: true`**。模式只由构建模式决定，URL / localStorage / 用户操作都不能开启 ACTIVE（有单测与生产构建 E2E）。
 - ACTIVE 展示：模型身份与版本、完整性校验、每项适配度（注明不是医学概率）、特征贡献、首选把握、弃权与回退原因、数据来源；弃权或任何异常回退规则推荐。
 - 流程：画像（目标 / 困难 / 部位 / 偏好）→ 风险确认 → “我已了解”→ 数据授权（默认仅画像；勾选后才读取本机功法记录）→ 推荐。
-- 展示：`display.result` 的章节 / 功法 / 游戏、每项理由与依据、固定五问（`display.answers`）、推荐计划、下一步建议；章节直接跳转 `/routines/:id/train?form=…`，游戏跳转 `/games?game=…`（九款海岛游戏都能从卡片直接打开）。
+- 展示：`display.result` 的章节 / 功法 / 游戏、每项理由与依据、固定五问（`display.answers`）、推荐计划、下一步建议；章节直接跳转 `/routines/:id/train?form=…`，游戏跳转 `/games?game=…`（十款海岛游戏都能从卡片直接打开）。
 - `safety_hold` 只显示暂停与专业咨询提示；`profile_required` 引导补全画像；模型弃权回退规则并提示。
 - SHADOW 开发面板：模型排序、适配度、前 6 个特征贡献条形图、置信度、回退 / 弃权原因、模型发布号；日志写入 `localStorage['formpilot.coach-decision-shadow-log:v1']`（`toShadowLogEntry`，只含内容 ID、结果和耗时），可导出 / 清空，不上传。
 - 模型身份始终标注「实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注」（2026-11-09 起，见 `docs/ai-coach-agent/decision-model/OWNER_LABEL_REVIEW.md`）。

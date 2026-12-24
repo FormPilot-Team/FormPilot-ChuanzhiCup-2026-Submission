@@ -7,7 +7,7 @@
   "ranking": [],
   "programmes": [],
   "model": {
-    "release": "fp-cdm-release/1.1.0",
+    "release": "fp-cdm-release/1.2.0",
     "id": "fp-cdm-m2",
     "version": "1.0.0",
     "runtimeVersion": "1.2.0",
@@ -24,7 +24,7 @@
       "fingerprint": "fnv1a32x2:ba463a0d4bd82785",
       "modelOfRecord": "fp-cdm-m1 v1.1（嵌套留一功法验证 macro AUC 0.777；M2 v1.0 绑定 v1.0 的 out-of-fold 内容表）"
     },
-    "catalogueFingerprint": "fnv1a32x2:d8146a3a8d3b270f",
+    "catalogueFingerprint": "fnv1a32x2:f0489069e9c13a60",
     "trainedOn": {
       "labelsSha256": "6ba82c3eebbad378e8d13e6a4c979044471b1e65c5800d3b64387d691e02a327",
       "matrixSha256": "300c2f6c437d5d7474d3690a903752499ee01912c10fdebe2666939ecc93dd56",

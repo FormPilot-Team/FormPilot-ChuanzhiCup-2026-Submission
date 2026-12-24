@@ -152,7 +152,12 @@ const gameEntries: KnowledgeEntry[] = [
     ...motion(['legs', 'arms'], ['rhythm', 'coordination', 'general'], '跟着音乐左右交替抬脚踏步；也可以改用手掌接住音块', ['balance']),
     verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
   },
+  {
+    id: 'star-defense', kind: 'game', title: '指尖星防',
+    ...motion(['arms'], ['coordination'], '一只手举在胸前左右移动，食指、小指分别抬起'),
+    verification: 'project_verified', sources: ISLAND_SOURCES, href: null,
+  },
 ]
 
-/** 4 routines + all 60 existing chapters + the 9 island games. No clinical efficacy or automatic cross-app data access. */
+/** 4 routines + all 60 existing chapters + the 10 island games. No clinical efficacy or automatic cross-app data access. */
 export const COACH_KNOWLEDGE: readonly KnowledgeEntry[] = Object.freeze([...routineEntries, ...gameEntries])

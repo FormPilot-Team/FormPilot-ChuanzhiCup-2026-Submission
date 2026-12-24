@@ -351,6 +351,76 @@ test('wanwu loads local recognition, sorts ten things by touch and saves the fir
   quiet()
 })
 
+test('star-defense runs on local recognition: calibration, lessons, a wave flown and shot by one hand, and the next one', async ({ page, baseURL }) => {
+  test.setTimeout(150000)
+  test.skip(!existsSync('public/island/star-defense/index.html'), 'Build requires ISLEWARD_ROOT')
+  const quiet = watch(page, baseURL)
+  await page.route('**/island/hands/vision.mjs*', route => route.fulfill({ contentType: 'text/javascript', body: `
+    export const FilesetResolver = { forVisionTasks: async path => path }
+    // One hand: where the palm is, and which finger is up. The game's own rules turn it into flying, firing and reloading.
+    window.hand = { x: 0.5, index: false, pinky: false }
+    export const HandLandmarker = { createFromOptions: async (wasm, options) => {
+      document.body.dataset.assets = wasm + ' ' + options.baseOptions.modelAssetPath
+      return { close() {}, detectForVideo() {
+        const { x, index, pinky } = window.hand
+        const hand = Array.from({ length: 21 }, () => ({ x: 1 - x, y: 0.6, z: 0 }))
+        hand[0].y = 0.75; hand[9].y = hand[5].y = hand[17].y = 0.5
+        hand[5].x -= 0.04; hand[17].x += 0.04
+        hand[6].y = 0.42; hand[8].y = index ? 0.3 : 0.46
+        hand[18].y = 0.44; hand[20].y = pinky ? 0.33 : 0.47
+        return { landmarks: [hand], handednesses: [[{ score: 0.95 }]] }
+      } }
+    } }
+  ` }))
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas')
+      const paint = canvas.getContext('2d')!
+      setInterval(() => paint.fillRect(0, 0, 100, 100), 30)
+      return canvas.captureStream(30)
+    }
+  })
+  await page.goto('/games?game=star-defense')
+  await expect(page.getByTestId('game-dialog')).toContainText('指尖星防')
+  await page.getByTestId('game-launch').click()
+  const game = page.frameLocator('iframe')
+  await game.locator('#startBtn').click()
+  await expect(game.locator('body')).toHaveAttribute('data-assets', '/wasm /island/hands/hand.task', { timeout: 10000 })
+  const frame = page.frames().find(f => f.url().includes('/island/star-defense/'))!
+  // Sweeps and shoots like a player who does not aim; follows the step on the screen until the wave is over.
+  const play = `(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms))
+    const lift = async (...fingers) => { for (const f of fingers) hand[f] = true; await wait(fingers.length > 1 ? 500 : 110); for (const f of fingers) hand[f] = false; await wait(110) }
+    const shown = id => !document.getElementById(id).hidden
+    let way = 0.035
+    while (!shown('resultPanel')) {
+      const step = shown('guidePanel') ? document.getElementById('guideStep').textContent : ''
+      hand.x += way
+      if (hand.x > 0.84 || hand.x < 0.16) way = -way
+      if (step.includes('4/')) await lift('index', 'pinky')
+      else if (step.includes('3/') || document.getElementById('playGuideText').textContent.includes('装填')) await lift('pinky')
+      else await lift('index')
+    }
+  })()`
+  await frame.evaluate(play)
+  await expect(page.getByTestId('game-running')).toContainText('已保存', { timeout: 20000 })
+  await expect(game.locator('#resultBody')).toContainText('440 分')
+  const rows = await page.evaluate(() => JSON.parse(localStorage['formpilot.island:v1:local']))
+  // 30 ships, 2 rocks and a clear sky.
+  expect(rows[0]).toMatchObject({ gameId: 'star-defense', actionType: 'finger-shoot', score: 440 })
+  expect(rows[0].accuracy).toBeGreaterThan(0.2)
+  // A lifted finger goes on without the mouse; the lessons do not come back.
+  await page.waitForTimeout(1700)
+  await frame.evaluate('(async () => { hand.index = true; await new Promise(r => setTimeout(r, 300)); hand.index = false })()')
+  await expect(game.locator('#resultPanel')).toBeHidden()
+  await expect(game.locator('#playGuide')).toBeVisible()
+  await game.locator('#homeBtn').click()
+  await game.locator('#startBtn').click()
+  await expect(game.locator('#playGuide')).toBeVisible({ timeout: 10000 })
+  await expect(game.locator('#guidePanel')).toBeHidden()
+  quiet()
+})
+
 test('rhythm runs framing, warm-up and play on local recognition, and saves the result of a marching stand-in', async ({ page, baseURL }) => {
   test.setTimeout(120000)
   test.skip(!existsSync('public/island/rhythm/index.html'), 'Build requires ISLEWARD_ROOT')

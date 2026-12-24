@@ -35,7 +35,7 @@ test('Competition A: profile P gets the trained model recommendation with identi
   await page.getByTestId('coach-explain-yjj-1').locator('summary').click()
   await expect(page.getByTestId('coach-explain-yjj-1')).toContainText('不是医学概率')
   const panel = page.getByTestId('coach-model-panel')
-  await expect(panel).toContainText('fp-cdm-m2 v1.0.0 · 发布 fp-cdm-release/1.1.0')
+  await expect(panel).toContainText('fp-cdm-m2 v1.0.0 · 发布 fp-cdm-release/1.2.0')
   await expect(panel).toContainText(LABEL)
   await expect(panel).toContainText('权重、内容表与目录指纹校验通过')
   await expect(page.getByTestId('coach-model-state')).toHaveText('模型推荐')
@@ -64,7 +64,7 @@ test('Matrix P1: M2 fixed answers provide a game route and a concrete next-stage
   await fill(page, ['日常锻炼', '暂无不适', '上肢'])
   await expect(page.getByTestId('coach-origin')).toHaveText('训练模型推荐')
   await expect(page.getByTestId('coach-next-step')).not.toContainText('下一阶段关注：—')
-  // All nine island games are in the 游戏中心, so every recommended game opens from its card.
+  // All ten island games are in the 游戏中心, so every recommended game opens from its card.
   await expect(page.getByTestId('coach-go-rhythm')).toHaveAttribute('href', '/games?game=rhythm')
   await page.getByTestId('coach-link-questions').click()
   await page.getByTestId('coach-prompts-more').locator('summary').click()

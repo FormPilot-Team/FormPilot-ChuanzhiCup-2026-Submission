@@ -265,7 +265,7 @@ describe('Web V1 AI Coach — competition build (ACTIVE)', () => {
     expect(response.display?.result.games.map((item) => item.entry.title)).toEqual(['林间射箭', '林间划船'])
     expect(response.display?.result.chapters.every((item) => item.reasons.length > 0)).toBe(true)
     // Identity stays honest: still the AI-label tier, human validation still pending.
-    expect(response.model).toMatchObject({ id: 'fp-cdm-m2', version: '1.0.0', release: 'fp-cdm-release/1.1.0', tier: 'ai_experimental', tierLabel: EXPERIMENTAL_LABEL })
+    expect(response.model).toMatchObject({ id: 'fp-cdm-m2', version: '1.0.0', release: 'fp-cdm-release/1.2.0', tier: 'ai_experimental', tierLabel: EXPERIMENTAL_LABEL })
     expect(response.model?.validation).toEqual({ offlineTechnical: 'passed', humanValidation: 'pending', productAcceptance: 'not_accepted' })
     const top = response.ranking.find((item) => item.id === response.display?.result.chapters[0].entry.id)
     expect(top?.explanation.length).toBeGreaterThan(0)

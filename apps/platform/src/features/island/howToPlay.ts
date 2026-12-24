@@ -65,4 +65,9 @@ export const ISLAND_HOW_TO_PLAY: Readonly<Record<string, IslandHowToPlay>> = Obj
     body: '踏步模式活动腿，手势模式活动手臂和手掌，练节奏',
     advice: '弹跳关要双脚轻轻跳起，膝盖或脚踝不舒服时选日常关或手势模式。', uses: 'legs',
   },
+  'star-defense': {
+    line: '手掌开飞船，手指来开火',
+    play: '把一只手举到胸前，左右移动手掌，飞船跟着走。抬一下食指打一发，六发打完，抬一下小指装填。陨石要打两发。第一次玩会先带你练一遍动作，打完一波抬起食指就继续。可以坐着玩。',
+    body: '手掌和手指，练手指分开用力和眼手配合', advice: '手腕或手指不舒服时，打一波就歇一歇。', names: ['星防'], seated: true, uses: 'hands',
+  },
 })

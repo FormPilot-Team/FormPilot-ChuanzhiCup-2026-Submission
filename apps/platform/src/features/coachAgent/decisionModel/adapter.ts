@@ -16,7 +16,7 @@ export const DEFAULT_DECISION_MODEL_MODE: DecisionModelMode = 'off'
  * changes the fingerprint and the model falls back to rules (INTEGRITY_MISMATCH) until re-validated:
  * rerun scripts/decision-model/audit-descriptors.ts + evaluate.ts and update this constant.
  */
-export const VALIDATED_CATALOGUE_FINGERPRINT = 'fnv1a32x2:d8146a3a8d3b270f'
+export const VALIDATED_CATALOGUE_FINGERPRINT = 'fnv1a32x2:f0489069e9c13a60'
 
 export interface DecisionServiceDeps {
   catalogue: readonly KnowledgeEntry[]

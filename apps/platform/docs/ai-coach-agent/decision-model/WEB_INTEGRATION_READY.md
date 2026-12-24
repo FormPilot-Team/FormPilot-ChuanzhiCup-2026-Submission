@@ -1,6 +1,6 @@
 # WEB_INTEGRATION_READY：FormPilot 决策模型 Web 接线说明
 
-适用版本：发布 `fp-cdm-release/1.1.0`，契约 `fp-coach-decision/v1`（冻结），模型 `fp-cdm-m2 v1.0.0`，运行时 `1.2.0`。更新：2026-12-23（目录扩到九款海岛游戏，权重不变）。
+适用版本：发布 `fp-cdm-release/1.2.0`，契约 `fp-coach-decision/v1`（冻结），模型 `fp-cdm-m2 v1.0.0`，运行时 `1.2.0`。更新：2026-12-24（目录扩到十款海岛游戏，权重不变）。
 负责人：KiyOm1Lykke。Web 接收人：wang-linn-dw。也可以直接交给 Codex 按本文接线（最小指令见 `CODEX_WIRING_BRIEF.md`）。
 
 一句话：在 Web 里调用**一个同步函数** `recommendCoachDecision(input, { mode })`，把返回的 `display` 按 Agent Web P0 的方式渲染即可。特征提取、模型加载、排序、校准、弃权、安全复核全部在函数内部完成。

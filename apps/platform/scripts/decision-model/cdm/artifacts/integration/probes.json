@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-23T02:19:04.091Z",
- "engine": "fp-cdm-release/1.1.0 via recommendCoachDecision (ACTIVE + owner flag for the probe)",
+ "generatedAt": "2026-12-24T02:13:17.625Z",
+ "engine": "fp-cdm-release/1.2.0 via recommendCoachDecision (ACTIVE + owner flag for the probe)",
  "now": 1794139200000,
  "note": "Synthetic probe users (not real users). Descriptive behaviour of the released model; AI-label experimental tier. Not accuracy, not clinical evidence.",
  "goalSweep": [

@@ -1,0 +1,61 @@
+/* 指尖星防 on the island. The body is zoomed so that the window is always 720 units high (star-defense-island.js). */
+body { position: relative }
+#mainMenu { gap: 0; background: none }
+#mainMenu h1 { font-size: 112px; letter-spacing: 16px; text-indent: 16px; line-height: 1.15 }
+#menuSubtitle { margin: 14px 0 34px; font-size: 25px; color: #e6edf8 }
+#menuStats, #openShopBtn, #exitHint, #resultHomeBtn, #fatal small { display: none }
+#mainMenu .ui-btn { margin: 0 }
+#startBtn { width: 340px !important; height: 80px !important; margin-bottom: 20px !important; border-radius: 40px; font-size: 34px }
+#startBtn:disabled { opacity: 1; filter: none; font-size: 26px; animation: preparing .8s ease-in-out infinite alternate }
+@keyframes preparing { to { opacity: .6 } }
+#mainMenu:has(#startBtn:disabled) { pointer-events: none }
+#openHelpBtn, #exitBtn { height: 54px !important; border: 1.5px solid #e8c47a99; border-radius: 27px; background: #0a1426b8; color: #f4ead6; font-size: 23px; box-shadow: none }
+#openHelpBtn { margin-bottom: 12px !important }
+
+#video { top: 14px; left: 14px; border-radius: 18px }
+.ui-gold-btn { font-size: 22px }
+#pauseBtn, #homeBtn { top: auto !important; right: auto !important; bottom: 20px; width: 150px !important; height: 52px !important }
+#pauseBtn { left: 24px }
+#homeBtn { left: 190px; border: 1.5px solid #e8c47a99; background: #0a1426b8; color: #f4ead6; box-shadow: none }
+
+#guidePanel { left: 14px; top: 262px; bottom: 20px; width: 420px; min-width: 0 !important; transform: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px }
+#guidePanel h2 { font-size: 30px }
+#guidePanel #guideStep { margin: 0; font-size: 20px }
+#guidePanel #guideStep:empty, #guideHomeBtn { display: none }
+#guidePanel #guideText { text-wrap: balance; font-size: 26px; line-height: 1.4; font-weight: 700 }
+#guidePanel #guideStatus { margin: 0; font-size: 22px; line-height: 1.4 }
+.gesture-stage { margin: 0 }
+.gesture-stage .gesture-card { width: auto; padding: 0; border: 0; background: none; box-shadow: none }
+.gesture-stage .gesture-card svg { width: 150px; height: 150px }
+.gesture-stage .gesture-card span { display: none }
+#homeBtn { z-index: 12 }
+body:has(#guidePanel:not([hidden])) #guidePanel { bottom: 88px }
+body:has(#guidePanel:not([hidden])) #homeBtn { left: 24px }
+
+#playGuide { left: calc(50% + 222px); bottom: 18px; padding: 8px 28px 8px 18px; font-size: 27px }
+#playGuide .play-guide-icon { width: 56px; height: 56px }
+
+#helpPanel { font-size: 25px; line-height: 1.75 }
+#helpPanel h2 { font-size: 38px }
+.gesture-card { width: 180px }
+.gesture-card span { font-size: 19px }
+#pausePanel { min-width: 460px; padding: 34px; z-index: 16 }
+#pausePanel h2 { font-size: 38px }
+#pausePanel .ui-btn { width: 280px !important; height: 62px !important; margin: 14px auto; font-size: 25px }
+#resultPanel h2 { font-size: 46px }
+#resultBody { font-size: 26px; line-height: 1.6; white-space: pre-line }
+#resultBody::first-line { font-size: 76px; font-weight: 800; line-height: 1.25; color: #fff3d4 }
+#resultPanel #resultCountdown { margin: 12px 0 0; font-size: 27px; font-weight: 700 }
+#resultAction { margin-top: 20px; border-radius: 30px; font-size: 26px }
+#fatal { min-width: 560px; padding: 34px; font-size: 24px }
+#fatal b { font-size: 34px; color: #e8c47a }
+#fatal button { cursor: pointer; padding: 12px 30px; border: 0; border-radius: 26px; background: linear-gradient(#f6dc9c, #d4a652); color: #162238; font: 700 24px 'Microsoft YaHei', sans-serif }
+
+/* A phone held upright: the camera picture and the numbers side by side, the sky below them. */
+.upright #mainMenu h1 { font-size: 96px }
+.upright #video { width: 300px !important; height: 236px !important }
+.upright #guidePanel { left: 330px; top: 14px; bottom: auto; width: 376px; height: 270px; padding: 8px 14px !important; gap: 4px }
+.upright #guidePanel h2 { display: none }
+.upright .gesture-stage .gesture-card svg { width: 96px; height: 96px }
+.upright #playGuide { left: 50%; bottom: 90px }
+.upright #helpPanel { min-width: 660px !important }

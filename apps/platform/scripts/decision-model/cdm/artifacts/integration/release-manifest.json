@@ -1,12 +1,12 @@
 {
- "release": "fp-cdm-release/1.1.0",
- "generatedAt": "2026-12-23T02:10:02.281Z",
+ "release": "fp-cdm-release/1.2.0",
+ "generatedAt": "2026-12-24T02:14:20.368Z",
  "computed": {
   "weightsFingerprint": "fnv1a32x2:501683ad09c7bd0a",
   "weightsSha256": "d8bfd9ed8ad64d7b7832a4fefd063a6216af65ee3fc156b01b6dada484ac8b5c",
   "contentTableFingerprint": "fnv1a32x2:ba463a0d4bd82785",
   "contentTableSha256": "c42f8f521154ff8531cdd84be103c999a1160f88737bd652bebd7d0bbb93d5c2",
-  "catalogueFingerprint": "fnv1a32x2:d8146a3a8d3b270f"
+  "catalogueFingerprint": "fnv1a32x2:f0489069e9c13a60"
  },
  "m2": {
   "id": "fp-cdm-m2",
