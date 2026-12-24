@@ -12,7 +12,7 @@ const manifest = parseDigitalHumanManifest(JSON.parse(readFileSync('public/asset
 const external = JSON.parse(readFileSync('../../assets-manifest/platform.json', 'utf8')) as { files: Array<{ path: string; size: number; sha256: string; runtime: boolean; class: string }> }
 const externalByPath = new Map(external.files.map((entry) => [entry.path, entry]))
 
-describe('digital-human manifest (dh-1.0.0 development assets)', () => {
+describe('digital-human manifest (four routines)', () => {
   it('parses and covers all four routines on the shared stage canvas', () => {
     expect(manifest).toBeDefined()
     expect(manifest.status).toBe('development-integration')

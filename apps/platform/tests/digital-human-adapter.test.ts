@@ -19,7 +19,7 @@ function probe(userAgent: string, webm: boolean, webgl: boolean): CoachModeProbe
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('#75 dh-1.0.0 development digital-human manifest', () => {
+describe('#75 digital-human manifest', () => {
   it('maps every delivered routine to the original program timeline and shared sole-aligned stage', () => {
     const assets = parseDigitalHumanAssets(manifest, 'webm')
     expect(assets).not.toBeNull()
@@ -37,7 +37,7 @@ describe('#75 dh-1.0.0 development digital-human manifest', () => {
   })
 
   it.each([
-    ['webm', 'webm-alpha', '_dh_alpha_web.webm', 720, 648],
+    ['webm', 'webm-alpha', '_dh_alpha_web.webm', 960, 864],
     ['packed', 'stacked-alpha', '_dh_packed_alpha.mp4', 720, 1296],
     ['mp4', 'opaque', '_dh_fallback.mp4', 720, 648],
   ] as const)('selects the %s rendition with its correct alpha layout', (mode, transparency, suffix, width, height) => {

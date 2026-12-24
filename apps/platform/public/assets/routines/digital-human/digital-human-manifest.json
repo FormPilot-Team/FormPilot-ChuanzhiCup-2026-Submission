@@ -1,6 +1,6 @@
 {
  "schema": "formpilot-digital-human-manifest/1",
- "assetVersion": "dh-1.0.0-20261202",
+ "assetVersion": "dh-1.1.0-20261224",
  "status": "development-integration",
  "statusNote": "开发接入版本：已完成抠像、舞台归一化与原时间轴对齐，并在 Edge 158 / Chrome for Testing 153 验证；数字人动画仍有已记录的严重动作问题（knownIssues / fallbackPlan），未达到正式训练上线标准。",
  "licence": "示范影片由团队制作，音轨来自功法教学配乐；媒体文件不随仓库提供，见 assets-manifest/platform.json 与 docs/submission/ASSETS_AND_LICENSES.md。",
@@ -17,7 +17,7 @@
    "routineId": "baduanjin",
    "title": "八段锦",
    "subtitle": "健身气功 · 八式",
-   "assetVersion": "dh-1.0.0-20261202",
+   "assetVersion": "dh-1.1.0-20261224",
    "timeline": "reference",
    "alignedTo": "/assets/routines/baduanjin-standard.mp4",
    "duration": 728.3,
@@ -3203,7 +3203,7 @@
      "bodyHeightSourcePx": 657.0
     }
    },
-   "integrityHash": "caf4088f8c24815d2abb171f8288e52f6da79550e5b83ed06bd7d1d9b70c166a",
+   "integrityHash": "1c9e10853c0c946f1ff57565af6d550c352bf6c8b23e5068531b9e35e6ce6ac9",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -3245,13 +3245,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_alpha_web.webm",
-     "bytes": 33368216,
-     "sha256": "3308f08536d03e994be5c52e40d96536cf95a761e759d1d960a475b4ca2f801a",
-     "width": 720,
-     "height": 648,
+     "bytes": 54934634,
+     "sha256": "f3c258361754e8c2ccbb78a4bb055ac479a8dfbffcb5c83faa2c91653ebbc7ff",
+     "width": 960,
+     "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 728.308,
-     "bitrateKbps": 367,
+     "bitrateKbps": 603,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -3259,31 +3259,31 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_packed_alpha.mp4",
-    "bytes": 34866764,
-    "sha256": "24666d1628d11b8b62457a28fabd98ee0607b45b5bde67fe8ee41b58f4f7e172",
+    "bytes": 39383744,
+    "sha256": "14556587992eb4dd7e7f59d69477575763aca1f30aa1e2be0d01afe1837062b4",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 728.3,
-    "bitrateKbps": 383,
+    "bitrateKbps": 433,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_fallback.mp4",
-    "bytes": 20824424,
-    "sha256": "3aec6357777830598297ba86a5f4abe956c7dc64120b0a7ccf17f20f2d7bc07a",
+    "bytes": 23419216,
+    "sha256": "b126d4162a4e605dcdeb3b9dc51653dd358c47baa6cee2e50e2bdc04f5eba941",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 728.3,
-    "bitrateKbps": 229,
+    "bitrateKbps": 257,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_poster.png",
-    "sha256": "7816396a6085aeedd81327ee34b43e29fbd187dc0364c3cb808e343243c12b66"
+    "sha256": "8455cd4929f76500c5c5860863ff272c2d3bb5cc1d5097593351efd763a43f12"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
@@ -3304,7 +3304,7 @@
    "routineId": "taijiquan",
    "title": "太极拳",
    "subtitle": "二十四式",
-   "assetVersion": "dh-1.0.0-20261202",
+   "assetVersion": "dh-1.1.0-20261224",
    "timeline": "reference",
    "alignedTo": "/assets/routines/taijiquan-standard.mp4",
    "duration": 340.3,
@@ -5074,7 +5074,7 @@
      "bodyHeightSourcePx": 954.0
     }
    },
-   "integrityHash": "97a840202d1de8f877f636485da0c3f3468559829aabdda06347ed6f9b142901",
+   "integrityHash": "42f1b0460e0c928e59cf56db4b4ace43110732b167b9459cc1319792ccb4bbca",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -5116,13 +5116,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_alpha_web.webm",
-     "bytes": 26233295,
-     "sha256": "09e3dee5a3d57b468e1e9b552439993e43a841a61363e38d1d39c5ae44ecc0b6",
-     "width": 720,
-     "height": 648,
+     "bytes": 42134168,
+     "sha256": "e6c8d7571dab6f8813e568ae5eb676dcd93d519e5f727e8ae931197f7f3b621a",
+     "width": 960,
+     "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 340.344,
-     "bitrateKbps": 617,
+     "bitrateKbps": 990,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -5130,31 +5130,31 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_packed_alpha.mp4",
-    "bytes": 23622751,
-    "sha256": "5350b922f80a4575d6f43f968be401ffbd092805cb8569e4022a49ddb7ff700e",
+    "bytes": 26614842,
+    "sha256": "e45655916261156ae3daa9736690925a8501e0bf75963104589426f397433fb0",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 340.3,
-    "bitrateKbps": 555,
+    "bitrateKbps": 626,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_fallback.mp4",
-    "bytes": 12519308,
-    "sha256": "86733edcab0169002f7d21d957e678c33b5cc3be01e3a789d04f6b77766f9a8f",
+    "bytes": 14164147,
+    "sha256": "a028181440deb457cf1c58c579b565ede5bd86e277b4451d08e145953c508bb8",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 340.3,
-    "bitrateKbps": 294,
+    "bitrateKbps": 333,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_poster.png",
-    "sha256": "2dee1e82ca79f09f3bf8f5a0fb78e8a5b29413a2d341777e30eed776b7ac2159"
+    "sha256": "555d4aa971cd06f799af7e901224b9eed568efefbfe53117e65b50ce7d5285d2"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
@@ -5190,7 +5190,7 @@
    "routineId": "wuqinxi",
    "title": "五禽戏",
    "subtitle": "健身气功 · 五戏十动",
-   "assetVersion": "dh-1.0.0-20261202",
+   "assetVersion": "dh-1.1.0-20261224",
    "timeline": "reference",
    "alignedTo": "/assets/routines/wuqinxi-standard.mp4",
    "duration": 822.5,
@@ -8801,7 +8801,7 @@
      "inherit": true
     }
    },
-   "integrityHash": "da42f38e913c55aec6952e4958ded09a0ea452d9f429a8b65b129e2cc474a9f9",
+   "integrityHash": "ee0101b123a5729e3f093ddd8980b82bf8f587cce3853f8e4f0d0af4d8c40a9f",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -8843,13 +8843,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_alpha_web.webm",
-     "bytes": 42342810,
-     "sha256": "400a554d0f28ac953f028a42108cf33f429751d0d7ee81897589f87b60142df9",
-     "width": 720,
-     "height": 648,
+     "bytes": 68360700,
+     "sha256": "eb0b19d82aeef280a6b6b3ac020fc5aceb61b7af365ffa110e7b67b236570dd0",
+     "width": 960,
+     "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 822.51,
-     "bitrateKbps": 412,
+     "bitrateKbps": 665,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -8857,31 +8857,31 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_packed_alpha.mp4",
-    "bytes": 41612259,
-    "sha256": "491a70f3e06d806b4c9e992c27f3637af3c5321cfc8bf267b8e813c70b802d7b",
+    "bytes": 46949438,
+    "sha256": "d7912eda18975c54cb2d335c3812f2916796c8d75e4b24a97aeab80ea2a2c35f",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 822.519,
-    "bitrateKbps": 405,
+    "bitrateKbps": 457,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_fallback.mp4",
-    "bytes": 23963475,
-    "sha256": "bd1a90ea701c78820615774d8d4d1f1413e576b06b984f54108717e03bbb689b",
+    "bytes": 27037943,
+    "sha256": "41dd28908c8e8b3bb6b0321793b0382c8de224a9b44dc961c9d8b3277df3a3d7",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 822.519,
-    "bitrateKbps": 233,
+    "bitrateKbps": 263,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_poster.png",
-    "sha256": "fd0194df94811f1e71abff0cb2d8c52a2d1a70724f2fe49808e4563a6fa09f51"
+    "sha256": "5a32d3309cc5f01acccd24c182d78331a88b834a42806cc0064f1af20a7c7b95"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
@@ -8928,7 +8928,7 @@
    "routineId": "yijinjing",
    "title": "易筋经",
    "subtitle": "健身气功 · 十二势",
-   "assetVersion": "dh-1.0.0-20261202",
+   "assetVersion": "dh-1.1.0-20261224",
    "timeline": "reference",
    "alignedTo": "/assets/routines/yijinjing-standard.mp4",
    "duration": 765.5,
@@ -12291,7 +12291,7 @@
      "bodyHeightSourcePx": 656.0
     }
    },
-   "integrityHash": "cb2af546a9d86e08f91ae078ddba7424384d4dae76ddaeaf4dfe519ba2aeb15d",
+   "integrityHash": "c858dfdeef25e057408f1235817b172a9640a3fddf98b8dddfb6771116d02086",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -12333,13 +12333,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_alpha_web.webm",
-     "bytes": 34545972,
-     "sha256": "5ada9ed94a748948715969670cc247dc8c4a38529ce791a3293e464a496d7681",
-     "width": 720,
-     "height": 648,
+     "bytes": 53920442,
+     "sha256": "3d32f7d10567884a64f89479d6f258891e197ab6e6411eaf008c17e1ac5267da",
+     "width": 960,
+     "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 765.508,
-     "bitrateKbps": 361,
+     "bitrateKbps": 563,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -12347,31 +12347,31 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_packed_alpha.mp4",
-    "bytes": 36481013,
-    "sha256": "4864707926268408b391237c6def7ed50dc9ee5a69d0a2370dd2f8079c2875b6",
+    "bytes": 41240861,
+    "sha256": "8a00d80487031675e6f6bf90315a830291fbaa68f4eff995b931f92dc36c15f2",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 765.5,
-    "bitrateKbps": 381,
+    "bitrateKbps": 431,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_fallback.mp4",
-    "bytes": 21806629,
-    "sha256": "b8de253aba4e03657e08ff55b4ab45f2824576665a6baadbc48ee79c55a54cef",
+    "bytes": 24724437,
+    "sha256": "bb1ce1dad69b0823825d88c2218d7b3a8a5991d9dc2e2376b0254051e34319ce",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 765.5,
-    "bitrateKbps": 228,
+    "bitrateKbps": 258,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_poster.png",
-    "sha256": "0dfa216714b6936642511d8c1a6d3f1db761d8e2693734ce8c47073bd842711d"
+    "sha256": "3e82ca87c7c8a6ba7967c8412f1d1cf049a4003f4c9becbdb7d5a3ba3a08966f"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",

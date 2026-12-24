@@ -11,7 +11,7 @@ Steps
 3. Launcher (start-formpilot.cmd / .ps1) and the package documents from scripts/competition-package/docs.
 4. SHA256SUMS.txt for every file, then a ZIP and its own .sha256.
 
-Restore the original dh-1.0.0 files to public/assets first. FFmpeg packages the same video streams with the
+Restore the original dh-1.1.0 files to public/assets first. FFmpeg packages the same video streams with the
 source audio removed and the two missing-picture tails trimmed.
 """
 from __future__ import annotations
@@ -79,7 +79,7 @@ def digital_human_sources() -> list[tuple[Path, dict, float, float | None]]:
         for name, asset in zip(expected_names, files, strict=True):
             relative = DIGITAL_HUMAN / routine_id / f'{routine_id}_dh_{name}'
             if asset['src'] != f'/{relative.as_posix()}' or sha256(PUBLIC / relative) != asset['sha256']:
-                raise ValueError(f'Unexpected dh-1.0.0 file path or SHA-256: {relative}')
+                raise ValueError(f'Unexpected dh-1.1.0 file path or SHA-256: {relative}')
             sources.append((relative, asset, routine['duration'], MEDIA_TRIMS.get(routine_id)))
     return sources
 

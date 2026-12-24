@@ -13,7 +13,7 @@ const guide = (page: Page) => page.getByTestId('routine-relaxation')
 const close = (page: Page) => page.getByTestId('routine-complete-dialog')
 const digitalPath = (id: string) => '/assets/routines/digital-human/' + id + '/' + id + '_dh_alpha_web.webm'
 const missing = ROUTINE_PROGRAMS.filter(({ id }) => !existsSync('public' + digitalPath(id))).map(({ id }) => id)
-test.skip(missing.length > 0, 'Restore dh-1.0.0 assets: ' + missing.join(', '))
+test.skip(missing.length > 0, 'Restore the digital-human assets: ' + missing.join(', '))
 
 async function seek(page: Page, seconds: number) {
   await slider(page).evaluate((input: HTMLInputElement, value) => {
