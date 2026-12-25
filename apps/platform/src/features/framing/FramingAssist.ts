@@ -133,7 +133,9 @@ export function evaluateFraming(profileId: FramingProfileId, frame: NormalizedPo
   const shoulderWidth = frame.body.shoulderWidth
   const torsoLength = frame.body.torsoLength
   const tooClose = Boolean(bodyBox && (bodyBox.height > (profileId === 'FULL_BODY' ? 0.92 : 0.72) || shoulderWidth > 0.48 || torsoLength > 0.46))
-  const tooFar = Boolean(bodyBox && (bodyBox.height < (profileId === 'FULL_BODY' ? 0.42 : 0.25) || shoulderWidth < 0.105 || torsoLength < 0.12))
+  // Only the trunk tells the distance. The body box gets low in every squat, and shoulders are narrow in the picture when
+  // someone turns or is slight: both used to ask people to come closer who already stood where the whole course fits in.
+  const tooFar = Boolean(bodyBox && torsoLength < 0.125)
   const distanceState: FramingDistance = tooClose ? 'TOO_CLOSE' : tooFar ? 'TOO_FAR' : 'GOOD'
   const confidence = requiredPoints.length ? requiredPoints.reduce((sum, point) => sum + (validLandmark(point, config.visibilityThreshold) ? point.visibility : 0), 0) / requiredPoints.length : 0
   const centerOffset = bodyBox ? { x: bodyBox.centerX - 0.5, y: bodyBox.centerY - 0.5 } : { x: 0, y: 0 }

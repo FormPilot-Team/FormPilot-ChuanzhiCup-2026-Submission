@@ -56,6 +56,22 @@ describe('Framing Assist v1', () => {
     expect(evaluateFraming('FULL_BODY', far)).toMatchObject({ status: 'TOO_FAR', primaryHint: '可以靠近一些', isReady: true })
   })
 
+  it('does not ask someone who fits in from head to foot to come closer, standing or squatting', () => {
+    // About 3 m away in a landscape picture: the body fills 60 % of the height, the shoulders 8 % of the width.
+    const away = (squat: number) => normalized((pose) => {
+      const nose = pose.landmarks[0].y, foot = pose.landmarks[27].y, hip = (pose.landmarks[23].y + pose.landmarks[24].y) / 2
+      const drop = squat * (foot - hip)
+      pose.landmarks = pose.landmarks.map((point) => {
+        const y = point.y <= hip ? point.y + drop : foot - (foot - point.y) * (1 - squat)
+        return { ...point, x: 0.5 + (point.x - 0.5) * 0.45, y: 0.2 + (y - nose) / (foot - nose) * 0.6 }
+      })
+    })
+    expect(away(0).body.shoulderWidth).toBeLessThan(0.105)
+    for (const profile of ['FULL_BODY', 'UPPER_BODY_WITH_HIPS', 'UPPER_BODY'] as const) {
+      for (const squat of [0, 0.6]) expect(evaluateFraming(profile, away(squat)), `${profile} ${squat}`).toMatchObject({ status: 'READY', distanceState: 'GOOD', isReady: true })
+    }
+  })
+
   it('pre-warns when overhead wrists approach the top edge', () => {
     const frame = normalized((pose) => {
       pose.landmarks[15] = { ...pose.landmarks[15], y: 0.03 }
