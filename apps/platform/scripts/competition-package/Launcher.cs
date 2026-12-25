@@ -80,11 +80,29 @@ namespace FormPilot
             {
                 string edge = Path.Combine(Environment.GetFolderPath(root), "Microsoft\\Edge\\Application\\msedge.exe");
                 if (!File.Exists(edge)) continue;
+                IntPtr older = Window();
                 Process.Start(new ProcessStartInfo(edge, "--app=" + address + " --start-maximized") { UseShellExecute = false });
+                new Thread(delegate() { Enlarge(older); }) { IsBackground = true }.Start();
                 return;
             }
             Process.Start(address);
         }
+
+        /// <summary>An Edge that is already running ignores --start-maximized and opens half a screen.</summary>
+        static void Enlarge(IntPtr older)
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                Thread.Sleep(250);
+                IntPtr window = Window();
+                if (window != IntPtr.Zero && window != older) { ShowWindow(window, 3); return; }
+            }
+        }
+
+        static IntPtr Window() { return FindWindow("Chrome_WidgetWin_1", "FormPilot · AI 动作训练"); } // the title in index.html
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string type, string title);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
     }
 
     sealed class Entry
