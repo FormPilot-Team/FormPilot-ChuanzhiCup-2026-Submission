@@ -1,8 +1,8 @@
 {
  "schema": "formpilot-digital-human-manifest/1",
- "assetVersion": "dh-1.1.0-20261224",
+ "assetVersion": "dh-1.2.0-20261226",
  "status": "development-integration",
- "statusNote": "开发接入版本：已完成抠像、舞台归一化与原时间轴对齐，并在 Edge 158 / Chrome for Testing 153 验证；数字人动画仍有已记录的严重动作问题（knownIssues / fallbackPlan），未达到正式训练上线标准。",
+ "statusNote": "产品在用版本：已抠像、统一舞台坐标、对齐原时间轴，dh-1.2.0 补齐了缺失的画面并重做了记录过的错误动作；剩余的小差别见 knownIssues。",
  "licence": "示范影片由团队制作，音轨来自功法教学配乐；媒体文件不随仓库提供，见 assets-manifest/platform.json 与 docs/submission/ASSETS_AND_LICENSES.md。",
  "mediaRoot": "/assets/routines/digital-human",
  "stage": {
@@ -17,7 +17,7 @@
    "routineId": "baduanjin",
    "title": "八段锦",
    "subtitle": "健身气功 · 八式",
-   "assetVersion": "dh-1.1.0-20261224",
+   "assetVersion": "dh-1.2.0-20261226",
    "timeline": "reference",
    "alignedTo": "/assets/routines/baduanjin-standard.mp4",
    "duration": 728.3,
@@ -129,7 +129,7 @@
     705.0
    ],
    "referenceTimelineMapping": {
-    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面",
+    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面；dh-1.0.0 的记录，dh-1.2.0 重做或重新对时的段落不再适用",
     "method": "pose-aligned (constrained, nearest-frame)",
     "localSpeed": {
      "min": 0.8,
@@ -3101,28 +3101,28 @@
     {
      "start": 604.0,
      "end": 648.0,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "第七式 攒拳怒目：冲拳幅度不足",
      "description": "原视频冲拳手臂前伸至接近伸直，数字人拳头停在胸前、手臂明显屈曲；任何时间平移都无法对齐（最小残差 10–12°，按平滑映射 16–28°）。本段时间映射为前后可靠锚点间插值，不随该段动作强行拉伸。",
-     "recommendation": "请数字人开发者按原视频重新生成第七式冲拳段；正式评分不受影响（评分仍以真人参考姿态为准），但示范会误导用户的冲拳幅度。",
      "evidence": [
       "bdj_sbs_600.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 704.0,
      "end": 720.0,
-     "severity": "moderate",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "收势：缺少两臂侧起",
      "description": "原视频收势两臂向侧上方举起约 45° 后合于腹前，数字人手臂基本保持下垂。",
-     "recommendation": "重新生成收势段。",
      "evidence": [
       "rev_bdj_704.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 0.0,
@@ -3138,6 +3138,16 @@
       "bdj_cut_1136.jpg",
       "bdj_cmp_zoomseg.jpg"
      ]
+    },
+    {
+     "start": 604.0,
+     "end": 648.0,
+     "severity": "minor",
+     "status": "confirmed",
+     "type": "motion",
+     "title": "攒拳：转腕时手指偏糊",
+     "description": "收拳前张掌、转腕、再握拳的一两秒手指看不清，原始画面就是糊的；出拳、收拳的左右和节奏与标准一致。",
+     "since": "dh-1.2.0"
     }
    ],
    "sourceSegments": [
@@ -3203,7 +3213,7 @@
      "bodyHeightSourcePx": 657.0
     }
    },
-   "integrityHash": "1c9e10853c0c946f1ff57565af6d550c352bf6c8b23e5068531b9e35e6ce6ac9",
+   "integrityHash": "ed97e89af1f6c87603b72744976d05df57110757b23249e29675f8e2e41f38b9",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -3245,13 +3255,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_alpha_web.webm",
-     "bytes": 54934634,
-     "sha256": "f3c258361754e8c2ccbb78a4bb055ac479a8dfbffcb5c83faa2c91653ebbc7ff",
+     "bytes": 54538167,
+     "sha256": "6e31cc49a5261ebf5c2b37be22525d777c111494c982b239581abe06719d5efd",
      "width": 960,
      "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 728.308,
-     "bitrateKbps": 603,
+     "bitrateKbps": 599,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -3259,25 +3269,25 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_packed_alpha.mp4",
-    "bytes": 39383744,
-    "sha256": "14556587992eb4dd7e7f59d69477575763aca1f30aa1e2be0d01afe1837062b4",
+    "bytes": 38916464,
+    "sha256": "c92d6ab7088f25a51d5e8a72e8912acee2e8f604c1fe87c807bc1d41f351b85b",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 728.3,
-    "bitrateKbps": 433,
+    "bitrateKbps": 427,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/baduanjin/baduanjin_dh_fallback.mp4",
-    "bytes": 23419216,
-    "sha256": "b126d4162a4e605dcdeb3b9dc51653dd358c47baa6cee2e50e2bdc04f5eba941",
+    "bytes": 23451709,
+    "sha256": "f63d6825ab75febc0825c63715cdac6966e7ec0a88b58b224b6a8f6e5b5eccf8",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 728.3,
-    "bitrateKbps": 257,
+    "bitrateKbps": 258,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
@@ -3287,24 +3297,15 @@
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
-    "chapterIds": [
-     "bdj-7"
-    ],
-    "ranges": [
-     {
-      "start": 604.0,
-      "end": 648.0,
-      "reason": "第七式 攒拳怒目：冲拳幅度不足",
-      "kind": "motion"
-     }
-    ]
+    "chapterIds": [],
+    "ranges": []
    }
   },
   {
    "routineId": "taijiquan",
    "title": "太极拳",
    "subtitle": "二十四式",
-   "assetVersion": "dh-1.1.0-20261224",
+   "assetVersion": "dh-1.2.0-20261226",
    "timeline": "reference",
    "alignedTo": "/assets/routines/taijiquan-standard.mp4",
    "duration": 340.3,
@@ -3556,7 +3557,7 @@
     337.5
    ],
    "referenceTimelineMapping": {
-    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面",
+    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面；dh-1.0.0 的记录，dh-1.2.0 重做或重新对时的段落不再适用",
     "method": "pose-aligned (constrained, nearest-frame)",
     "localSpeed": {
      "min": 0.8,
@@ -4950,43 +4951,43 @@
     {
      "start": 35.6,
      "end": 36.6,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "splice",
      "title": "36.10 s 硬切：侧身弓步瞬间变为正面",
      "description": "数字人在相邻两帧间姿态与朝向突变（片段拼接），原视频此处为连续动作。",
-     "recommendation": "需重新生成过渡；不建议用插帧掩盖（会生成不存在的中间姿态）。",
      "evidence": [
       "tjq_jump_036.jpg",
       "tjq_orig_036.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 113.0,
      "end": 115.0,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "splice",
      "title": "113.63 s 硬切：正面瞬间变为背身",
      "description": "数字人突变为背对镜头，而原视频演示者仍面向镜头；之后一段为背身示范。",
-     "recommendation": "重新生成该衔接及朝向。",
      "evidence": [
       "tjq_jump_153.jpg",
       "tjq_orig_153.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 283.8,
      "end": 284.8,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "splice",
      "title": "284.27 s 硬切：深弓步瞬间变为站立正面",
      "description": "相邻两帧姿态突变。",
-     "recommendation": "重新生成过渡。",
      "evidence": [
       "rev_tjq_cut284.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 268.0,
@@ -5074,7 +5075,7 @@
      "bodyHeightSourcePx": 954.0
     }
    },
-   "integrityHash": "42f1b0460e0c928e59cf56db4b4ace43110732b167b9459cc1319792ccb4bbca",
+   "integrityHash": "e0cb58b505c0e5776339d81b6c8048ed5949aae51b0ed6a6950008ce4e6a0285",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -5116,13 +5117,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_alpha_web.webm",
-     "bytes": 42134168,
-     "sha256": "e6c8d7571dab6f8813e568ae5eb676dcd93d519e5f727e8ae931197f7f3b621a",
+     "bytes": 43177362,
+     "sha256": "6779a97fe10b449e1b062d330a18e1196085e838fa1eeb9908103648daef2480",
      "width": 960,
      "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 340.344,
-     "bitrateKbps": 990,
+     "bitrateKbps": 1015,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -5130,67 +5131,43 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_packed_alpha.mp4",
-    "bytes": 26614842,
-    "sha256": "e45655916261156ae3daa9736690925a8501e0bf75963104589426f397433fb0",
+    "bytes": 26449443,
+    "sha256": "1a036185331c75b5164b12ea366af0419708099c1023b2d6bb314cbaed078dab",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 340.3,
-    "bitrateKbps": 626,
+    "bitrateKbps": 622,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_fallback.mp4",
-    "bytes": 14164147,
-    "sha256": "a028181440deb457cf1c58c579b565ede5bd86e277b4451d08e145953c508bb8",
+    "bytes": 14516239,
+    "sha256": "36aa05b69ac86c61ac0919f8bd2615615b6d71fb449ff13be41090ba1c5a0c71",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 340.3,
-    "bitrateKbps": 333,
+    "bitrateKbps": 341,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/taijiquan/taijiquan_dh_poster.png",
-    "sha256": "555d4aa971cd06f799af7e901224b9eed568efefbfe53117e65b50ce7d5285d2"
+    "sha256": "f5ad827dbbbcb6944d017a47310d3522b39d2945d1fab8d9689f094652957535"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
-    "chapterIds": [
-     "tjq-2",
-     "tjq-6",
-     "tjq-7",
-     "tjq-18"
-    ],
-    "ranges": [
-     {
-      "start": 35.6,
-      "end": 36.6,
-      "reason": "36.10 s 硬切：侧身弓步瞬间变为正面",
-      "kind": "splice"
-     },
-     {
-      "start": 113.0,
-      "end": 115.0,
-      "reason": "113.63 s 硬切：正面瞬间变为背身",
-      "kind": "splice"
-     },
-     {
-      "start": 283.8,
-      "end": 284.8,
-      "reason": "284.27 s 硬切：深弓步瞬间变为站立正面",
-      "kind": "splice"
-     }
-    ]
+    "chapterIds": [],
+    "ranges": []
    }
   },
   {
    "routineId": "wuqinxi",
    "title": "五禽戏",
    "subtitle": "健身气功 · 五戏十动",
-   "assetVersion": "dh-1.1.0-20261224",
+   "assetVersion": "dh-1.2.0-20261226",
    "timeline": "reference",
    "alignedTo": "/assets/routines/wuqinxi-standard.mp4",
    "duration": 822.5,
@@ -5322,7 +5299,7 @@
     697.0
    ],
    "referenceTimelineMapping": {
-    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面",
+    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面；dh-1.0.0 的记录，dh-1.2.0 重做或重新对时的段落不再适用",
     "method": "pose-aligned (constrained, nearest-frame)",
     "localSpeed": {
      "min": 0.8,
@@ -8636,92 +8613,87 @@
     ]
    },
    "coverage": {
-    "coveredSeconds": 783.6,
-    "gaps": [
-     [
-      783.6,
-      822.5
-     ]
-    ],
-    "note": "数字人素材在 13:03.6 结束，缺少原片的搓手、浴面与结束语（约 39 s）。正式产品应在此段回退真人标准视频。"
+    "coveredSeconds": 822.5,
+    "gaps": [],
+    "note": ""
    },
    "knownIssues": [
     {
      "start": 783.6,
      "end": 822.5,
-     "severity": "major",
-     "status": "source",
+     "severity": "info",
+     "status": "handled",
      "type": "coverage",
      "title": "末尾 38.9 s 无数字人（搓手、浴面、练功结束）",
      "description": "数字人视频比原视频短 38 s：在原视频 783.6 s 处结束，缺少引气归元后半段的搓手、浴面动作。交付资源在此段完全透明。",
-     "recommendation": "正式产品此段回退真人视频，或请开发者补做；章节配置无需修改。",
      "evidence": [
       "wqx_orig_tail.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 35.0,
      "end": 66.5,
-     "severity": "moderate",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "起势调息：两臂侧起而非体前上托",
      "description": "原视频两掌于体前上托、下按，数字人两臂向体侧平举。",
-     "recommendation": "重新生成起势调息段。",
      "evidence": [
       "rev_wqx_035.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 140.0,
      "end": 229.0,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "虎扑：缺少前俯“下扑”，并滞后约 4–5 s（即 2:37 抽查点）",
      "description": "原视频两手上举后躯干前俯、两手前下扑；数字人保持直立并两臂侧展，同时整体滞后 4–5 s。时间映射已对齐节奏，但动作内容差异仍在（映射后残差 20–40°）。",
-     "recommendation": "重新生成虎扑。",
      "evidence": [
       "wqx_flag_0237.jpg",
       "wqx_sbs_hupu.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 280.5,
      "end": 354.0,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "鹿奔：动作内容错误",
      "description": "原视频为弓步、含胸、两臂内旋前伸；数字人做两臂侧上方大幅摆动（接近鸟飞的展翅），与鹿奔不符；段内另有 4 处姿态跳变（300.4 / 309.4 / 322.6 / 331.6 s，数字人时间）。",
-     "recommendation": "必须重新生成鹿奔。",
      "evidence": [
       "wqx_sbs_lubeng.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 697.0,
      "end": 783.6,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "引气归元：两臂未上举过头",
      "description": "原视频两臂侧起上举过头再下按；数字人两臂只到肩高。",
-     "recommendation": "重新生成引气归元。",
      "evidence": [
       "wqx_sbs_yinqi.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 641.0,
      "end": 681.0,
-     "severity": "minor",
-     "status": "source",
+     "severity": "info",
+     "status": "handled",
      "type": "framing",
      "title": "鸟飞：手臂伸出源视频画面",
      "description": "源视频中两臂展开时手指超出画面边缘（约 313 帧）。",
-     "recommendation": "重新导出时放宽构图。",
-     "evidence": []
+     "evidence": [],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 64.9,
@@ -8746,6 +8718,16 @@
      "description": "单模型视频为 1080×1440 竖构图、底部 288 px 黑边、音轨静音；65 s 与 699 s（数字人时间）机位变化。",
      "action": "统一到舞台坐标；音频使用原视频音轨。",
      "evidence": []
+    },
+    {
+     "start": 280.5,
+     "end": 354.0,
+     "severity": "minor",
+     "status": "confirmed",
+     "type": "motion",
+     "title": "鹿奔：两臂略宽、含胸略浅",
+     "description": "用数字人原始影片修补并按标准重新对时，左右顺序和节奏与标准一致；两臂比标准张得宽一些、低一些，背弓得浅一些。",
+     "since": "dh-1.2.0"
     }
    ],
    "sourceSegments": [
@@ -8801,7 +8783,7 @@
      "inherit": true
     }
    },
-   "integrityHash": "ee0101b123a5729e3f093ddd8980b82bf8f587cce3853f8e4f0d0af4d8c40a9f",
+   "integrityHash": "62dd406197ee7efa03ba2326966489b8d7926c79b2a5ad0f92d0f8ea519b1129",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -8843,13 +8825,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_alpha_web.webm",
-     "bytes": 68360700,
-     "sha256": "eb0b19d82aeef280a6b6b3ac020fc5aceb61b7af365ffa110e7b67b236570dd0",
+     "bytes": 69980391,
+     "sha256": "afb3d880be48a1c32a15a01bfd31cc90ec659115ded2093c3fb77ae8b891b04e",
      "width": 960,
      "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 822.51,
-     "bitrateKbps": 665,
+     "bitrateKbps": 681,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -8857,78 +8839,43 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_packed_alpha.mp4",
-    "bytes": 46949438,
-    "sha256": "d7912eda18975c54cb2d335c3812f2916796c8d75e4b24a97aeab80ea2a2c35f",
+    "bytes": 47904863,
+    "sha256": "0df5d38dc5265e16cf0829b40614c8c13955dcfe6816395d945e5f12f9e3d21a",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 822.519,
-    "bitrateKbps": 457,
+    "bitrateKbps": 466,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_fallback.mp4",
-    "bytes": 27037943,
-    "sha256": "41dd28908c8e8b3bb6b0321793b0382c8de224a9b44dc961c9d8b3277df3a3d7",
+    "bytes": 27905965,
+    "sha256": "cd45229e484148930e1511e8b68c7fb302e7149f3770defff27cc7316b1c23ed",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 822.519,
-    "bitrateKbps": 263,
+    "bitrateKbps": 271,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "poster": {
     "src": "/assets/routines/digital-human/wuqinxi/wuqinxi_dh_poster.png",
-    "sha256": "5a32d3309cc5f01acccd24c182d78331a88b834a42806cc0064f1af20a7c7b95"
+    "sha256": "f7c13721cea2a83b82ea1eb8118ed1c7592c1aeab7f16fd88df422878e664be9"
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
-    "chapterIds": [
-     "wqx-2",
-     "wqx-4",
-     "wqx-close"
-    ],
-    "ranges": [
-     {
-      "start": 140.0,
-      "end": 229.0,
-      "reason": "虎扑：缺少前俯“下扑”，并滞后约 4–5 s（即 2:37 抽查点）",
-      "kind": "motion"
-     },
-     {
-      "start": 280.5,
-      "end": 354.0,
-      "reason": "鹿奔：动作内容错误",
-      "kind": "motion"
-     },
-     {
-      "start": 697.0,
-      "end": 783.6,
-      "reason": "引气归元：两臂未上举过头",
-      "kind": "motion"
-     },
-     {
-      "start": 783.6,
-      "end": 822.5,
-      "reason": "末尾 38.9 s 无数字人（搓手、浴面、练功结束）",
-      "kind": "coverage"
-     },
-     {
-      "start": 783.6,
-      "end": 822.5,
-      "reason": "无数字人内容（素材缺失）",
-      "kind": "coverage"
-     }
-    ]
+    "chapterIds": [],
+    "ranges": []
    }
   },
   {
    "routineId": "yijinjing",
    "title": "易筋经",
    "subtitle": "健身气功 · 十二势",
-   "assetVersion": "dh-1.1.0-20261224",
+   "assetVersion": "dh-1.2.0-20261226",
    "timeline": "reference",
    "alignedTo": "/assets/routines/yijinjing-standard.mp4",
    "duration": 765.5,
@@ -9080,7 +9027,7 @@
     694.5
    ],
    "referenceTimelineMapping": {
-    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面",
+    "meaning": "交付视频在原视频时间 t 显示的是数字人源文件（单模型 mp4）在 digitalHumanSourceSeconds 的画面；dh-1.0.0 的记录，dh-1.2.0 重做或重新对时的段落不再适用",
     "method": "pose-aligned (constrained, nearest-frame)",
     "localSpeed": {
      "min": 0.8,
@@ -12166,79 +12113,75 @@
     ]
    },
    "coverage": {
-    "coveredSeconds": 763.13,
-    "gaps": [
-     [
-      763.13,
-      765.5
-     ]
-    ],
-    "note": "数字人素材在 12:43.1 结束（末尾约 2.4 s）。"
+    "coveredSeconds": 765.5,
+    "gaps": [],
+    "note": ""
    },
    "knownIssues": [
     {
      "start": 26.0,
      "end": 41.0,
-     "severity": "moderate",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "预备势→韦驮献杵第一势：提前开步、侧举",
      "description": "原视频此段站立不动后合掌，数字人已开步并两臂侧举、前平举。",
-     "recommendation": "重新生成预备势末段。",
      "evidence": [
       "rev_yjj_024.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 96.5,
      "end": 121.5,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "摘星换斗势：手未上举过头",
      "description": "原视频一手上举过头、目视掌心；数字人手只到头侧。",
-     "recommendation": "重新生成摘星换斗。",
      "evidence": [
       "rev_yjj_099.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 355.0,
      "end": 407.5,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "三盘落地势：未下蹲",
      "description": "原视频屈膝深蹲（马步）下按，数字人始终直立宽站。",
-     "recommendation": "重新生成三盘落地。",
      "evidence": [
       "rev_yjj_388.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 694.5,
      "end": 763.1,
-     "severity": "major",
-     "status": "confirmed",
+     "severity": "info",
+     "status": "handled",
      "type": "motion",
      "title": "收势：两臂始终未上举过头（即 12:19 抽查点）",
      "description": "原视频 36 s 内三次侧起上举过头再下按，数字人手只到胸前。另：单模型文件在 696.8 s 后人物头部出画。",
-     "recommendation": "重新生成收势；此段交付资源改用对比视频下半部分（人物完整、分辨率较低）。",
      "evidence": [
       "yjj_flag_wide.jpg",
       "yjj_cut_1136.jpg",
       "yjj_cmp_tail.jpg"
-     ]
+     ],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 763.1,
      "end": 765.5,
-     "severity": "minor",
-     "status": "source",
+     "severity": "info",
+     "status": "handled",
      "type": "coverage",
      "title": "末尾 2.4 s 无数字人",
      "description": "时间映射后数字人内容在 763.1 s 结束。",
-     "evidence": []
+     "evidence": [],
+     "action": "dh-1.2.0 已重做这一段，产品直接播放数字人。"
     },
     {
      "start": 410.0,
@@ -12253,6 +12196,16 @@
       "rev_yjj_590.jpg",
       "rev_yjj_270.jpg"
      ]
+    },
+    {
+     "start": 355.0,
+     "end": 407.5,
+     "severity": "minor",
+     "status": "confirmed",
+     "type": "motion",
+     "title": "三盘落地：第三次下蹲比标准浅",
+     "description": "前两次与标准接近，第三次蹲得浅一些。",
+     "since": "dh-1.2.0"
     }
    ],
    "sourceSegments": [
@@ -12291,7 +12244,7 @@
      "bodyHeightSourcePx": 656.0
     }
    },
-   "integrityHash": "c858dfdeef25e057408f1235817b172a9640a3fddf98b8dddfb6771116d02086",
+   "integrityHash": "6357e539b0adc2e31c15464ea72aacd8f206aaa4cfe4d46c091835958fb8a167",
    "compatibility": {
     "testedOn": "Windows 11, RTX 5060 Laptop; Microsoft Edge 158.0.4370.33; Chrome for Testing 153.0.8010.12 (Playwright build of Chrome; desktop Google Chrome is not installed on the test machine)",
     "transparentVideo": {
@@ -12333,13 +12286,13 @@
    "transparentVideo": {
     "web": {
      "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_alpha_web.webm",
-     "bytes": 53920442,
-     "sha256": "3d32f7d10567884a64f89479d6f258891e197ab6e6411eaf008c17e1ac5267da",
+     "bytes": 53807689,
+     "sha256": "1301e961bd59f444661cfb3d4afb4d280c484f89d435d27b5184868410dbf9b9",
      "width": 960,
      "height": 864,
      "videoCodec": "vp9",
      "durationSeconds": 765.508,
-     "bitrateKbps": 563,
+     "bitrateKbps": 562,
      "alpha": "webm-alpha_mode",
      "codecs": "vp9, opus",
      "mime": "video/webm; codecs=\"vp9, opus\""
@@ -12347,25 +12300,25 @@
    },
    "packedAlphaVideo": {
     "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_packed_alpha.mp4",
-    "bytes": 41240861,
-    "sha256": "8a00d80487031675e6f6bf90315a830291fbaa68f4eff995b931f92dc36c15f2",
+    "bytes": 40114815,
+    "sha256": "1ade7829ac32b97984b61f6ba5f791572af5f42476b4a4e2fa0f8de41585e47b",
     "width": 720,
     "height": 1296,
     "videoCodec": "h264",
     "durationSeconds": 765.5,
-    "bitrateKbps": 431,
+    "bitrateKbps": 419,
     "layout": "top half = colour premultiplied by alpha, bottom half = alpha (luma)",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
    "fallbackVideo": {
     "src": "/assets/routines/digital-human/yijinjing/yijinjing_dh_fallback.mp4",
-    "bytes": 24724437,
-    "sha256": "bb1ce1dad69b0823825d88c2218d7b3a8a5991d9dc2e2376b0254051e34319ce",
+    "bytes": 24406173,
+    "sha256": "da041392885f2a55bf5c82b5e265f1d0191f1320e210e9d671d96c565f72a80f",
     "width": 720,
     "height": 648,
     "videoCodec": "h264",
     "durationSeconds": 765.5,
-    "bitrateKbps": 258,
+    "bitrateKbps": 255,
     "background": "#EEF2F6",
     "mime": "video/mp4; codecs=\"avc1.640020, mp4a.40.2\""
    },
@@ -12375,37 +12328,8 @@
    },
    "fallbackPlan": {
     "rule": "severity=major 的已核实问题区间与无数字人内容时段，回退真人标准视频",
-    "chapterIds": [
-     "yjj-4",
-     "yjj-8",
-     "yjj-close"
-    ],
-    "ranges": [
-     {
-      "start": 96.5,
-      "end": 121.5,
-      "reason": "摘星换斗势：手未上举过头",
-      "kind": "motion"
-     },
-     {
-      "start": 355.0,
-      "end": 407.5,
-      "reason": "三盘落地势：未下蹲",
-      "kind": "motion"
-     },
-     {
-      "start": 694.5,
-      "end": 763.1,
-      "reason": "收势：两臂始终未上举过头（即 12:19 抽查点）",
-      "kind": "motion"
-     },
-     {
-      "start": 763.13,
-      "end": 765.5,
-      "reason": "无数字人内容（素材缺失）",
-      "kind": "coverage"
-     }
-    ]
+    "chapterIds": [],
+    "ranges": []
    }
   }
  ],

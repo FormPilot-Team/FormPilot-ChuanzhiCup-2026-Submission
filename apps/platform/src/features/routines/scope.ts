@@ -1,5 +1,4 @@
 import type { RoutineChapter, RoutineProgram, RoutineScope } from './types'
-import { routinePlaybackEnd } from './playback'
 
 /** `?form=<chapterId>` selects one chapter. Missing or unknown IDs select the full routine. */
 export function parseRoutineScope(program: RoutineProgram, formParam: string | null | undefined): RoutineScope {
@@ -11,13 +10,6 @@ export function scopeChapters(program: RoutineProgram, scope: RoutineScope): Rea
   if (scope.kind === 'full') return program.chapters
   const chapter = program.chapters.find((item) => item.id === scope.chapterId)
   return chapter ? [chapter] : program.chapters
-}
-
-export function playbackScopeChapters(program: RoutineProgram, scope: RoutineScope): ReadonlyArray<RoutineChapter> {
-  const chapters = scopeChapters(program, scope)
-  const end = routinePlaybackEnd(program)
-  return end === program.video.durationSeconds ? chapters
-    : chapters.map((chapter) => chapter.endSeconds > end ? { ...chapter, endSeconds: end } : chapter)
 }
 
 export interface ScopeBounds {

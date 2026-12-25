@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { detectCoachMode, coachMediaSource, type CoachModeProbe } from '../src/features/demo/digitalHuman/coachMode'
 import {
-  chapterFallsBack, digitalHumanRoutine, inCoverageGap, inFallbackRange, issuesBetween, parseDigitalHumanManifest,
+  chapterFallsBack, digitalHumanRoutine, inCoverageGap, inFallbackRange, parseDigitalHumanManifest,
   type DigitalHumanManifest,
 } from '../src/features/demo/digitalHuman/manifest'
 import { presenterAligned, type PresenterAsset } from '../src/features/demo/demoPresenter'
@@ -55,25 +55,17 @@ describe('digital-human manifest (four routines)', () => {
     }
   })
 
-  it('retains the source manifest notes for each major issue and coverage gap', () => {
+  it('shows the figure from the first to the last second: no gaps, no major issues, nothing falls back', () => {
     for (const routine of manifest.routines) {
-      const ids = new Set(routine.chapterTimeline.map((c) => c.id))
-      expect(routine.fallbackPlan.chapterIds.every((id) => ids.has(id))).toBe(true)
-      for (const issue of routine.knownIssues.filter((i) => i.severity === 'major')) {
-        expect(inFallbackRange(routine, (issue.start + issue.end) / 2)).toBe(true)
-        const touched = routine.chapterTimeline.filter((c) => c.start < issue.end && c.end > issue.start)
-        expect(touched.every((c) => chapterFallsBack(routine, c.id))).toBe(true)
-      }
-      for (const [start, end] of routine.coverage.gaps) {
-        expect(inCoverageGap(routine, (start + end) / 2)).toBe(true)
-        expect(inFallbackRange(routine, (start + end) / 2)).toBe(true)
+      expect(routine.coverage.gaps).toEqual([])
+      expect(routine.knownIssues.filter((issue) => issue.severity === 'major')).toEqual([])
+      expect(routine.fallbackPlan.chapterIds).toEqual([])
+      expect(routine.chapterTimeline.some((chapter) => chapterFallsBack(routine, chapter.id))).toBe(false)
+      for (const at of [0, routine.duration / 2, routine.duration - 0.1]) {
+        expect(inCoverageGap(routine, at)).toBe(false)
+        expect(inFallbackRange(routine, at)).toBe(false)
       }
     }
-    const wuqinxi = digitalHumanRoutine(manifest, 'wuqinxi')!
-    expect(wuqinxi.coverage.gaps).toEqual([[783.6, 822.5]])
-    expect(chapterFallsBack(wuqinxi, 'wqx-close')).toBe(true)
-    expect(chapterFallsBack(wuqinxi, 'wqx-1')).toBe(false)
-    expect(issuesBetween(wuqinxi, 280.5, 354)[0].severity).toBe('major')
   })
 })
 

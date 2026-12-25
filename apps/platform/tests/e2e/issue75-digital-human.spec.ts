@@ -9,7 +9,6 @@ const video = (page: Page) => page.getByTestId('routine-stage-video')
 const stage = (page: Page) => page.getByTestId('routine-stage')
 const state = (page: Page) => page.getByTestId('routine-state')
 const slider = (page: Page) => page.getByTestId('routine-progress-seek')
-const guide = (page: Page) => page.getByTestId('routine-relaxation')
 const close = (page: Page) => page.getByTestId('routine-complete-dialog')
 const digitalPath = (id: string) => '/assets/routines/digital-human/' + id + '/' + id + '_dh_alpha_web.webm'
 const missing = ROUTINE_PROGRAMS.filter(({ id }) => !existsSync('public' + digitalPath(id))).map(({ id }) => id)
@@ -56,11 +55,12 @@ for (const { id, video: config } of ROUTINE_PROGRAMS) {
   })
 }
 
-test('Yijinjing closing exercise completes at the last visible frame and saves the scoped report', async ({ page }) => {
-  const start = getRoutineProgram('yijinjing').chapters.at(-1)!.startSeconds
+test('Yijinjing closing exercise plays to the last frame and saves the scoped report', async ({ page }) => {
+  const { chapters, video: film } = getRoutineProgram('yijinjing')
+  const start = chapters.at(-1)!.startSeconds
   await startFixture(page, 'yijinjing', 'yjj-close')
-  await expect.poll(() => slider(page).evaluate((element: HTMLInputElement) => Number(element.max))).toBeCloseTo(763.13 - start)
-  await seek(page, 762.95 - start)
+  await expect.poll(() => slider(page).evaluate((element: HTMLInputElement) => Number(element.max))).toBeCloseTo(film.durationSeconds - start)
+  await seek(page, film.durationSeconds - 0.6 - start)
   await expect(close(page)).toHaveAttribute('data-outcome', 'completed')
   const [record] = await records(page)
   expect(record.scope).toEqual({ kind: 'form', chapterId: 'yjj-close' })
@@ -71,19 +71,22 @@ test('Yijinjing closing exercise completes at the last visible frame and saves t
   await expect(page.getByTestId('routine-report-activity')).toBeVisible()
 })
 
-test('Wuqinxi full-course closing starts on video, then completes the entire unscored guide', async ({ page }) => {
+test('Wuqinxi full course keeps the coach on screen through the unscored hand and face rubbing', async ({ page }) => {
   await startFixture(page, 'wuqinxi')
   await page.getByTestId('routine-step-wqx-close').click()
   await expect(stage(page)).toHaveAttribute('data-stage-chapter', 'wqx-close')
-  await expect(video(page)).toHaveCount(1)
   await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.currentTime)).toBeGreaterThanOrEqual(697)
+  await expect(stage(page)).not.toHaveAttribute('data-relaxation', 'true')
   await seek(page, 783.3)
-  await expect(guide(page)).toBeVisible()
-  await expect(video(page)).toHaveCount(0)
+  await expect(stage(page)).toHaveAttribute('data-relaxation', 'true')
+  await expect(stage(page)).toHaveAttribute('data-presenter', 'digital-human')
+  await expect(video(page)).toBeVisible()
+  await expect(page.getByTestId('routine-stage-caption')).toContainText('浴面')
+  await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.currentTime)).toBeGreaterThan(790)
   await expect(close(page)).toHaveAttribute('data-outcome', 'completed', { timeout: 14_000 })
   const [record] = await records(page)
   expect(record.scope).toEqual({ kind: 'full' })
-  expect(record.activity?.relaxationMs).toBeGreaterThan(4000)
+  expect(record.activity?.relaxationMs).toBeGreaterThan(3000)
   expect(record.activity?.assessmentMs).toBeLessThanOrEqual(record.activity!.demonstrationMs)
   expect(await records(page)).toHaveLength(1)
   await close(page).getByRole('button', { name: '查看跟练报告' }).click()
@@ -93,16 +96,19 @@ test('Wuqinxi full-course closing starts on video, then completes the entire uns
   await expect(activity).toContainText('有效动作评估')
 })
 
-test('Wuqinxi single closing chapter supports direct guide seek, pause, resume and an incomplete report', async ({ page }) => {
+test('Wuqinxi single closing chapter supports seeking into the relaxation, pause, resume and an incomplete report', async ({ page }) => {
+  const position = () => video(page).evaluate((media: HTMLVideoElement) => media.currentTime)
   await startFixture(page, 'wuqinxi', 'wqx-close')
-  await seek(page, 805 - 697)
-  await expect(guide(page)).toBeVisible()
+  await seek(page, 790 - 697)
+  await expect(stage(page)).toHaveAttribute('data-relaxation', 'true')
+  await expect.poll(position).toBeGreaterThan(790.2)
   await page.getByTestId('routine-primary-control').click()
-  const remaining = await page.getByTestId('relaxation-remaining').textContent()
+  await expect.poll(() => video(page).evaluate((media: HTMLVideoElement) => media.paused)).toBe(true)
+  const held = await position()
   await page.waitForTimeout(400)
-  await expect(page.getByTestId('relaxation-remaining')).toHaveText(remaining!)
+  expect(await position()).toBe(held)
   await page.getByTestId('routine-primary-control').click()
-  await expect(page.getByTestId('relaxation-remaining')).not.toHaveText(remaining!)
+  await expect.poll(position).toBeGreaterThan(held)
   await page.getByRole('button', { name: '结束训练' }).click()
   await page.getByRole('button', { name: '结束并保存' }).click()
   await expect(close(page)).toHaveAttribute('data-outcome', 'incomplete')

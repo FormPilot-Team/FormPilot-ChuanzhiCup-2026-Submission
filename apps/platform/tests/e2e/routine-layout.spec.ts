@@ -22,6 +22,14 @@ async function box(locator: Locator) {
   return value!
 }
 
+/** Both at the same moment: the pair moves together by a few pixels when the start hint wraps onto a second line. */
+async function boxes(page: Page, ...testIds: string[]) {
+  return page.evaluate((ids) => ids.map((id) => {
+    const { x, y, width, height } = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect()
+    return { x, y, width, height }
+  }), testIds)
+}
+
 function overlap(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }): number {
   const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
   const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
@@ -47,9 +55,7 @@ test('C2: demonstration and camera never cover each other at the target viewport
     await expect(page.getByTestId('routine-training-layout')).toHaveAttribute('data-arrangement', landscape ? 'side-by-side' : 'stacked')
     await expect(page.getByTestId('routine-training-shell')).toHaveAttribute('data-theme', 'immersive')
 
-    const [media, camera, toast, rail] = await Promise.all([
-      box(page.getByTestId('routine-stage-media')), box(page.getByTestId('camera-stage')), box(page.getByTestId('camera-guidance')), box(page.getByTestId('routine-footer')),
-    ])
+    const [media, camera, toast, rail] = await boxes(page, 'routine-stage-media', 'camera-stage', 'camera-guidance', 'routine-footer')
     expect(overlap(media, camera), `${viewport.width}: demo × camera`).toBe(0)
     // The coaching line is under the picture, never over the body.
     expect(overlap(toast, camera), `${viewport.width}: toast × camera`).toBe(0)
@@ -90,10 +96,9 @@ test('C2: Taijiquan preserves the digital-human proportions without a crop', asy
   for (const viewport of [VIEWPORTS[0], VIEWPORTS[1], VIEWPORTS[3]]) {
     await page.setViewportSize(viewport)
     await openTraining(page, '/routines/taijiquan/train?fixture=synthetic')
-    const media = await box(page.getByTestId('routine-stage-media'))
+    const [media, camera] = await boxes(page, 'routine-stage-media', 'camera-stage')
     expect(media.width / media.height).toBeCloseTo(1200 / 1080, 1)
     expect(await page.getByTestId('routine-stage-video').evaluate((video) => getComputedStyle(video).objectFit)).toBe('contain')
-    const camera = await box(page.getByTestId('camera-stage'))
     expect(overlap(media, camera)).toBe(0)
     if (viewport.width > viewport.height) {
       expect(Math.abs(camera.y - media.y), `${viewport.width}: top`).toBeLessThanOrEqual(1)

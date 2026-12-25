@@ -5,7 +5,6 @@ import { StatusPill, WebEmpty, WebShell } from '../../components/web/WebShell'
 import { useAirUi } from '../../features/airUi/airUiContextCore'
 import { routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
 import { loadRoutineHistory, type RoutineHistoryItem } from '../../features/history/routineHistory'
-import { routinePlaybackEnd } from '../../features/routines/playback'
 import { ROUTINE_PROGRAMS } from '../../features/routines/programs'
 import { chapterDisplayName, formatClock, formCount, scopeTitle } from '../../features/routines/scope'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
@@ -83,7 +82,7 @@ function RoutineCard({ program, done, airHovered }: { program: RoutineProgram; d
       <div className="course-body">
         <h3>{program.title}<span className="course-badge">{look.badge}</span></h3>
         <p>{look.desc}</p>
-        <div className="course-meta"><span>◷ {formCount(program)} {program.formUnit} · 全套 {formatClock(routinePlaybackEnd(program))}</span><span>⌁ {look.people}</span></div>
+        <div className="course-meta"><span>◷ {formCount(program)} {program.formUnit} · 全套 {formatClock(program.video.durationSeconds)}</span><span>⌁ {look.people}</span></div>
         <div className="course-foot">
           <span className="tiny">{done ? `已练 ${done} / ${formCount(program)} ${program.formUnit}` : `从第 1 ${program.formUnit}开始`}</span>
           <a

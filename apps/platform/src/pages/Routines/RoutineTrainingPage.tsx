@@ -48,7 +48,7 @@ function coachLine(runtime: RoutineRuntime): { message: string; tone: RoutineFee
   if (state === 'PAUSED') return { message: '请回到画面中，识别到你后会自动继续播放。', tone: 'warning' }
   if (state === 'COUNTDOWN') return { message: '准备开始，跟着示范一起动起来。', tone: 'info' }
   if (state === 'ACTIVE') {
-    if (runtime.relaxation) return { message: '跟随文字或语音完成收势，放松时可随时暂停。', tone: 'info' }
+    if (runtime.relaxation) return { message: '跟着示范搓手、浴面，放松收势；这一段不计入评估。', tone: 'info' }
     if (runtime.stageStatus !== 'ready') return { message: '示范准备期间，课程进度和动作评估暂停。', tone: 'neutral' }
     if (runtime.trackStatus === 'unavailable') return { message: '本次无法比对动作，请跟着视频完成练习。', tone: 'neutral' }
     if (!runtime.framing.valid && !runtime.poseUnavailable && runtime.framing.hint) return { message: runtime.framing.hint, tone: 'warning' }

@@ -3,7 +3,6 @@ import { HOME_PATH, routinePath } from '../../app/routes'
 import { AppHeader } from '../../components/layout/AppHeader'
 import { ROUTINE_ACCENT } from '../../components/routines/routineTheme'
 import { routineDigitalPoster } from '../../features/demo/useRoutinePresenter'
-import { routinePlaybackEnd } from '../../features/routines/playback'
 import { ROUTINE_PROGRAMS } from '../../features/routines/programs'
 import { formatClock, formCount } from '../../features/routines/scope'
 import { cn } from '../../lib/cn'
@@ -44,7 +43,7 @@ export function RoutinesIndexPage({ unknownRoutine = false }: { unknownRoutine?:
                     </div>
                     <p className="mt-2 flex-1 text-pretty text-sm leading-6 text-slate-600">{program.description}</p>
                     <p className="mt-3 flex items-center justify-between gap-3 text-sm">
-                      <span className="tabular-nums text-slate-500">全套 {formatClock(routinePlaybackEnd(program))} · {formCount(program)} {program.formUnit}</span>
+                      <span className="tabular-nums text-slate-500">全套 {formatClock(program.video.durationSeconds)} · {formCount(program)} {program.formUnit}</span>
                       <span className="inline-flex items-center gap-1 font-bold text-blue-700 group-hover:text-blue-800">查看<ArrowRight size={16} aria-hidden="true" /></span>
                     </p>
                   </div>

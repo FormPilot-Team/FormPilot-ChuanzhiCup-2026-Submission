@@ -3,7 +3,7 @@ import { createRoutineAnalyzer } from '../routines/analyzers/registry'
 import { FOLLOW_ALONG_CONFIG } from '../routines/followAlong/matcher'
 import { findRoutineProgram } from '../routines/programs'
 import { buildRoutineReport } from '../routines/report/routineReport'
-import { playbackScopeChapters, scopeChapters } from '../routines/scope'
+import { scopeChapters } from '../routines/scope'
 import type { RoutineChapterResult, RoutineSessionRecord } from '../routines/session/types'
 import type { RoutineProgram } from '../routines/types'
 import { criteriaFor, findCriterion } from '../scoring/criteria'
@@ -152,7 +152,7 @@ export function validateRoutineRecord(raw: unknown): RoutineSessionRecord {
     assessmentMs: numeric(timings.assessmentMs, '$.activity.assessmentMs', demonstrationMs),
     relaxationMs: numeric(timings.relaxationMs, '$.activity.relaxationMs', program.id === 'wuqinxi' ? Infinity : 0),
   } : undefined
-  const scopeItems = activity ? playbackScopeChapters(program, domainScope) : scopeChapters(program, domainScope)
+  const scopeItems = scopeChapters(program, domainScope)
   const records = array(v.chapters, '$.chapters')
   const chapterIds = new Set<string>()
   const chapters = records.map((entry, index) => {

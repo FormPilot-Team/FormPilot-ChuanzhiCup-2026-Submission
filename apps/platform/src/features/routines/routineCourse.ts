@@ -3,7 +3,6 @@ import type { VoiceGuideEvent } from '../voice/VoiceGuidePolicy'
 import { companionGreeting, say } from '../voice/companion/pack'
 import type { FollowAlongRegion } from './followAlong/matcher'
 import { scopeBounds, type ScopeBounds } from './scope'
-import { routinePlaybackEnd } from './playback'
 import type { RoutineProgram, RoutineScope } from './types'
 
 /** 跟练作为单步课程运行在公共 CourseController 上；进度取标准视频在范围内的位置，由视频而不是动作决定节奏 */
@@ -12,11 +11,10 @@ export interface RoutineCourseStep extends ScopeBounds {
 }
 
 export function createRoutineCourse(program: RoutineProgram, scope: RoutineScope, fast = false): CourseTimeline<RoutineCourseStep> {
-  const bounds = scopeBounds(program, scope)
   return {
     countdownSeconds: fast ? 0.1 : 3,
     transitionMs: fast ? 300 : 1500,
-    steps: [{ scope, ...bounds, endSeconds: Math.min(bounds.endSeconds, routinePlaybackEnd(program)) }],
+    steps: [{ scope, ...scopeBounds(program, scope) }],
   }
 }
 

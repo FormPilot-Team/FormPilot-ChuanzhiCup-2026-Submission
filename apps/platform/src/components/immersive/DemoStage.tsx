@@ -3,7 +3,7 @@ import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react'
 import type { PresenterAsset } from '../../features/demo/demoPresenter'
 import { DIGITAL_HUMAN_ASPECT } from '../../features/demo/useRoutinePresenter'
 import { VIDEO_FAILURE_TEXT, videoDiagnosticsRows } from '../../features/diagnostics/videoDiagnostics'
-import { WUQINXI_RELAXATION_CUE, WUQINXI_RELAXATION_START } from '../../features/routines/playback'
+import { WUQINXI_RELAXATION_CUE } from '../../features/routines/playback'
 import { chapterDisplayName, formatClock } from '../../features/routines/scope'
 import { cn } from '../../lib/cn'
 import type { RoutineRuntime } from '../../pages/Routines/useRoutineRuntime'
@@ -42,13 +42,13 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
   const paused = courseSnapshot.state === 'PAUSED'
   const playing = runtime.stagePlaying && stageStatus === 'ready'
   const previewEnd = Math.min(chapter.endSeconds, runtime.mediaEnd)
-  const previewing = stageStatus === 'ready' && !relaxation && courseSnapshot.state === 'PREPARING'
+  const previewing = stageStatus === 'ready' && courseSnapshot.state === 'PREPARING'
     && runtime.sessionStatus === 'active' && (runtime.cameraMode === 'live' || runtime.cameraMode === 'demo')
     && previewEnd > chapter.startSeconds
   const accent = ROUTINE_ACCENT[program.accent]
   const chapterLength = chapter.endSeconds - chapter.startSeconds
   const chapterElapsed = Math.min(chapterLength, Math.max(0, stageTime - chapter.startSeconds))
-  const guidanceRemaining = Math.max(0, runtime.step.endSeconds - stageTime)
+  const cue = relaxation ? WUQINXI_RELAXATION_CUE : chapter.cue
 
   return (
     <section
@@ -58,7 +58,8 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
       data-stage-status={stageStatus}
       data-stage-playing={playing}
       data-stage-chapter={chapter.id}
-      data-presenter={relaxation ? 'relaxation' : stageStatus === 'ready' ? 'digital-human' : 'unavailable'}
+      data-presenter={stageStatus === 'ready' ? 'digital-human' : 'unavailable'}
+      data-relaxation={relaxation || undefined}
     >
       <div className="imm-panel-head">
         <h2 id="routine-stage-title" className="imm-chip">
@@ -79,7 +80,7 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
         </span>
       </div>
       <div ref={mediaRef} className="imm-demo-media imm-demo-transparent" style={{ aspectRatio: DIGITAL_HUMAN_ASPECT }} data-testid="routine-stage-media">
-        {!relaxation && presenter.media ? (
+        {presenter.media ? (
           <DigitalHumanMedia
             key={presenter.attempt + ':' + presenter.media.src}
             media={presenter.media}
@@ -96,14 +97,6 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
         ) : null}
         {previewing && presenter.media ? (
           <PreparationPreview key={presenter.media.src} media={presenter.media} start={chapter.startSeconds} end={previewEnd} mediaEnd={runtime.mediaEnd} rate={runtime.gentleDay ? runtime.playbackRate : 1} />
-        ) : null}
-        {relaxation ? (
-          <div className="imm-relaxation" data-testid="routine-relaxation" data-relaxation-start={WUQINXI_RELAXATION_START}>
-            <div className={cn('imm-relaxation-ring', playing && 'imm-relaxation-playing')} aria-hidden="true"><span /></div>
-            <h3 className="text-lg font-semibold text-white sm:text-2xl">收势放松</h3>
-            <p className="max-w-[26ch] text-sm leading-relaxed text-slate-200">{WUQINXI_RELAXATION_CUE}</p>
-            <p className="text-xs text-slate-300">自主练习 · 剩余 <b className="tabular-nums text-white" data-testid="relaxation-remaining">{formatClock(Math.ceil(guidanceRemaining))}</b></p>
-          </div>
         ) : null}
         {stageStatus === 'loading' ? (
           <div className="imm-digital-unavailable" role="status" data-testid="routine-stage-loading">
@@ -129,7 +122,7 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
             <p className="routine-stage-overlay-pill">即将开始</p>
           </div>
         ) : null}
-        {stageStatus === 'ready' && paused && !relaxation ? (
+        {stageStatus === 'ready' && paused ? (
           <div className="absolute inset-0 grid place-items-center bg-slate-950/45" data-testid="routine-stage-paused">
             <p className="routine-stage-overlay-pill">
               <Pause size={22} aria-hidden="true" />{runtime.sessionStatus === 'paused' ? '示范已暂停' : '已自动暂停，回到画面后继续'}
@@ -143,7 +136,7 @@ export function DemoStage({ runtime, mediaRef }: { runtime: RoutineRuntime; medi
             <b className="routine-caption-title min-w-0 truncate text-white">{chapter.kind === 'form' ? chapter.name : chapter.label}</b>
             <span className="routine-caption-time imm-hide-sm shrink-0 tabular-nums text-slate-400">{formatClock(chapterElapsed)} / {formatClock(chapterLength)}</span>
           </div>
-          <p className="routine-caption-cue text-pretty text-slate-200" title={chapter.cue}>{relaxation ? '按文字或语音引导完成收势' : chapter.cue}</p>
+          <p className="routine-caption-cue text-pretty text-slate-200" title={cue}>{cue}</p>
           <div className="imm-hide-sm mt-2 flex min-w-0 items-center" aria-hidden="true">
             <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10">
               <div className={cn('h-full rounded-full', accent.fill)} style={{ width: (chapterLength > 0 ? chapterElapsed / chapterLength * 100 : 0) + '%' }} />

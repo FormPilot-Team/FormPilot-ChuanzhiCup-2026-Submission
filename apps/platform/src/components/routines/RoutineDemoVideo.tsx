@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LoaderCircle, Pause, Play, RotateCcw } from 'lucide-react'
 import { DIGITAL_HUMAN_ASPECT, useRoutinePresenter } from '../../features/demo/useRoutinePresenter'
-import { demonstrationEnd } from '../../features/routines/playback'
 import { chapterAt, formatClock } from '../../features/routines/scope'
 import type { RoutineProgram } from '../../features/routines/types'
 import { DigitalHumanMedia, type DigitalMediaStatus } from '../immersive/DigitalHumanMedia'
@@ -28,7 +27,7 @@ export function RoutineDemoVideo({ program, request, onPlayFull, onActiveChapter
   const [mediaStatus, setMediaStatus] = useState<DigitalMediaStatus>('loading')
   const [playing, setPlaying] = useState(false)
   const presenter = useRoutinePresenter(program)
-  const end = demonstrationEnd(program)
+  const end = program.video.durationSeconds
   const activeChapter = chapterAt(program, currentTime)
   const visible = request !== null && presenter.status === 'ready' && mediaStatus === 'ready'
   const getPosition = useCallback(() => positionRef.current, [])
@@ -158,7 +157,7 @@ export function RoutineDemoVideo({ program, request, onPlayFull, onActiveChapter
         ) : null}
       </div>
       <figcaption className="mt-2 text-xs text-slate-500" data-testid="routine-demo-caption">
-        {program.id === 'wuqinxi' ? '收势放松引导在跟练中提供，播放示范无需开启摄像头。' : '播放示范无需开启摄像头。'}
+        播放示范无需开启摄像头。
       </figcaption>
     </figure>
   )

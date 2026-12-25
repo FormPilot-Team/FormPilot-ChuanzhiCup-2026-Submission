@@ -37,8 +37,8 @@ import { PaceLog } from '../../features/worldModel/paceLog'
 import { isFutureSelfPreferred, resolveWorldModelFlags } from '../../features/worldModel/preferences'
 import { buildRoutineReport } from '../../features/routines/report/routineReport'
 import { createRoutineCourse, deriveRoutineVoiceEvents, routineClosingVoice, routineCourseProgress, type RoutineCourseStep } from '../../features/routines/routineCourse'
-import { demonstrationEnd, inRoutineRelaxation, RoutinePlaybackClock } from '../../features/routines/playback'
-import { chapterAt, playbackScopeChapters } from '../../features/routines/scope'
+import { inRoutineRelaxation, RoutinePlaybackClock } from '../../features/routines/playback'
+import { chapterAt, scopeChapters } from '../../features/routines/scope'
 import { RoutineProgressRecorder } from '../../features/routines/session/RoutineProgressRecorder'
 import { LocalStorageRoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
 import { createRoutineSessionId, type RoutineSessionRecord } from '../../features/routines/session/types'
@@ -101,12 +101,12 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const paceEnabled = worldModelFlags.pace
   const futureEnabled = worldModelFlags.future
 
-  const chapters = useMemo(() => playbackScopeChapters(program, scope), [program, scope])
+  const chapters = useMemo(() => scopeChapters(program, scope), [program, scope])
   const courseRef = useRef(null as unknown as CourseController<RoutineCourseStep>)
   courseRef.current ??= new CourseController(createRoutineCourse(program, scope, fast))
   const step = courseRef.current.getStep()
-  const mediaEnd = demonstrationEnd(program)
-  const [clock] = useState(() => new RoutinePlaybackClock(step.startSeconds, step.endSeconds, mediaEnd))
+  const mediaEnd = program.video.durationSeconds
+  const [clock] = useState(() => new RoutinePlaybackClock(step.startSeconds, step.endSeconds))
   const presenter = useRoutinePresenter(program)
   const { lastFormat, onMediaFailure: failFormat, reload: reloadPresenter } = presenter
   const getStagePosition = useCallback(() => clock.seconds, [clock])
@@ -218,8 +218,8 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
   const [coveredSeconds, setCoveredSeconds] = useState(0)
   const [completion, setCompletion] = useState<RoutineCompletion>()
   const relaxation = inRoutineRelaxation(program, stageTime)
-  const stageStatus: StageStatus = relaxation ? 'ready' : presenter.status === 'ready' ? mediaStatus : presenter.status
-  const stageReady = useCallback(() => inRoutineRelaxation(program, clock.seconds) || mediaStatusRef.current === 'ready', [clock, program])
+  const stageStatus: StageStatus = presenter.status === 'ready' ? mediaStatus : presenter.status
+  const stageReady = useCallback(() => mediaStatusRef.current === 'ready', [])
 
   const onMediaStatus = useCallback((status: DigitalMediaStatus) => {
     mediaStatusRef.current = status
@@ -420,7 +420,7 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     effectiveRateRef.current = effectiveRate
     // 直接设置视频倍速：DigitalHumanMedia 把 rate 当作重新加载的依赖，改属性会重载视频
     if (stage && Math.abs(stage.playbackRate - effectiveRate) > 0.005) stage.playbackRate = effectiveRate
-    const { from, mediaMs, relaxationMs } = clock.advance({
+    const { from, mediaMs } = clock.advance({
       now, playing: following, rate: effectiveRate,
       mediaSeconds: usingMedia ? stage.currentTime : undefined,
       mediaEnded: stage?.ended,
@@ -428,16 +428,12 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
     const stageTimeNow = clock.seconds
     const guiding = inRoutineRelaxation(program, stageTimeNow)
     mediaAdvancedRef.current = mediaMs > 0 && !guiding && stageTimeNow < step.endSeconds
-    if (mediaMs > 0 || relaxationMs > 0) {
+    if (mediaMs > 0) {
       recorderRef.current.markPlayback(from, stageTimeNow, 3 * playbackRate)
       const record = recordRef.current
-      if (record?.activity) {
-        record.activity.demonstrationMs += mediaMs
-        record.activity.relaxationMs += relaxationMs
-      }
+      if (record?.activity) record.activity[guiding ? 'relaxationMs' : 'demonstrationMs'] += mediaMs
     }
     if (guiding && !inRoutineRelaxation(program, from)) {
-      stage?.pause()
       setStageTime(stageTimeNow)
       setMatch(undefined)
       setFeedback(undefined)
@@ -689,20 +685,14 @@ export function useRoutineRuntime(program: RoutineProgram, scope: RoutineScope) 
 
   const seekStage = useCallback((seconds: number) => {
     if (!Number.isFinite(seconds) || completedRef.current || courseRef.current.getSnapshot().state === 'TRANSITION') return
-    const wasGuiding = inRoutineRelaxation(program, clock.seconds)
     clock.seek(Math.min(seconds, step.endSeconds - 0.04))
     const target = clock.seconds
-    const guiding = inRoutineRelaxation(program, target)
     const stage = stageRef.current
-    if (guiding || wasGuiding) {
-      stage?.pause()
-      onMediaStatus('loading')
-    }
-    if (!guiding && stage && stage.readyState >= HTMLMediaElement.HAVE_METADATA && Math.abs(stage.currentTime - target) > 0.001) {
+    if (stage && stage.readyState >= HTMLMediaElement.HAVE_METADATA && Math.abs(stage.currentTime - target) > 0.001) {
       onMediaStatus('loading')
       stage.currentTime = target
     }
-    if (!guiding) relaxationAnnouncedRef.current = false
+    if (!inRoutineRelaxation(program, target)) relaxationAnnouncedRef.current = false
     matcherRef.current?.reset()
     feedbackPolicyRef.current.reset()
     lastComparisonRef.current = undefined

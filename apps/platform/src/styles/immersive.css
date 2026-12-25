@@ -146,38 +146,6 @@
   .imm-digital-unavailable { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; background: #0b111b; color: #e2e8f0; }
   .imm-digital-unavailable strong { font-size: 15px; color: #fff; }
   .imm-digital-unavailable p { max-width: 38ch; margin: 0; color: #cbd5e1; font-size: 13px; }
-  .imm-relaxation {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    justify-items: center;
-    align-content: safe center;
-    gap: clamp(6px, 1.6vh, 18px);
-    padding: 12px;
-    overflow: auto;
-    text-align: center;
-    background: radial-gradient(ellipse at 50% 40%, #4b382c 0%, #201c24 58%, #141923 100%);
-  }
-  .imm-relaxation-ring {
-    display: grid;
-    place-items: center;
-    width: clamp(28px, 10vmin, 82px);
-    aspect-ratio: 1;
-    border: 1px solid #ddab84;
-    border-radius: 50%;
-    color: #ffe0b4;
-  }
-  .imm-relaxation-ring span {
-    width: 57%;
-    aspect-ratio: 1;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    animation: imm-breathe 6s ease-in-out infinite;
-    animation-play-state: paused;
-  }
-  .imm-relaxation-playing span { animation-play-state: running; }
-  @keyframes imm-breathe { 50% { transform: scale(1.42); opacity: 0.65; } }
-  @media (prefers-reduced-motion: reduce) { .imm-relaxation-ring span { animation: none; } }
   .imm-blocking {
     position: absolute;
     inset: 0;

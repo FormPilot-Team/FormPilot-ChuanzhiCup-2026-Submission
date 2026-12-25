@@ -7,8 +7,7 @@ import { ROUTINE_ACCENT } from '../../components/routines/routineTheme'
 import { loadRoutineHistory, type RoutineHistoryItem } from '../../features/history/routineHistory'
 import { chapterPoints } from '../../features/routines/followAlong/liveChecks'
 import { isReliableRoutineSession, type RoutineChapterReport, type SimilarityBand } from '../../features/routines/report/routineReport'
-import { routinePlaybackEnd } from '../../features/routines/playback'
-import { chapterDisplayName, formatClock, formCount, playbackScopeChapters, scopeTitle } from '../../features/routines/scope'
+import { chapterDisplayName, formatClock, formCount, scopeTitle } from '../../features/routines/scope'
 import { LocalStorageRoutineSessionRepository, type RoutineSessionRepository } from '../../features/routines/session/RoutineSessionRepository'
 import type { RoutineChapter, RoutineProgram } from '../../features/routines/types'
 import { cn } from '../../lib/cn'
@@ -92,7 +91,7 @@ function RecentRuns({ program, items }: { program: RoutineProgram; items: Routin
  */
 export function RoutineEntryPage({ program, repository = localRepository }: { program: RoutineProgram; repository?: RoutineSessionRepository }) {
   const accent = ROUTINE_ACCENT[program.accent]
-  const chapters = playbackScopeChapters(program, { kind: 'full' })
+  const chapters = program.chapters
   const forms = formCount(program)
   const extras = program.chapters.length - forms
   const [demo, setDemo] = useState<DemoRequest | null>(null)
@@ -106,7 +105,7 @@ export function RoutineEntryPage({ program, repository = localRepository }: { pr
     setDemo({ token: Date.now(), startSeconds: chapter.startSeconds, label: chapterDisplayName(chapter) })
   }
   const playFull = () => setDemo({ token: Date.now(), startSeconds: 0, label: '整套示范' })
-  const totalSeconds = routinePlaybackEnd(program)
+  const totalSeconds = program.video.durationSeconds
   return (
     <div className="fp-page fp-routine-dark min-h-dvh min-w-0 overflow-x-clip" data-routine={program.id}>
       <AppHeader />
