@@ -99,7 +99,7 @@ namespace FormPilot
             }
         }
 
-        static IntPtr Window() { return FindWindow("Chrome_WidgetWin_1", "FormPilot · AI 动作训练"); } // the title in index.html
+        static IntPtr Window() { return FindWindow("Chrome_WidgetWin_1", "FormPilot · AI 动作训练"); } // the home page sets this title (App.tsx)
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string type, string title);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
