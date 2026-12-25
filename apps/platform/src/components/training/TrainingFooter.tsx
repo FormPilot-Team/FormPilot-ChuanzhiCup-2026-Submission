@@ -25,7 +25,7 @@ interface TrainingFooterProps {
  * controls on the dark training shell. Same props and behaviour as before; only the presentation changed.
  */
 export function TrainingFooter({ repCount, targetReps, targetType = 'reps', exerciseIndex, exerciseNames, currentName, nextName, sessionStatus, freeTraining = false, voiceEnabled, voiceAvailable, onPause, onToggleVoice, onEnd }: TrainingFooterProps) {
-  const exerciseProgress = Math.min(1, repCount / targetReps)
+  const exerciseProgress = targetReps > 0 ? Math.min(1, repCount / targetReps) : 0
   const progress = Math.round(((exerciseIndex + exerciseProgress) / exerciseNames.length) * 100)
   const unit = targetType === 'duration' ? '秒' : targetType === 'cycles' ? '组' : '次'
   return (

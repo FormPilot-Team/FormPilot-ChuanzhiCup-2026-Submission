@@ -886,6 +886,9 @@ export function useTrainingRuntime() {
           ? '双手叉腰站定保持，告诉教练“累了”'
           : undefined
 
+  // Shoulder circles have no repetitions to count: practised alone they run for their seconds, as in the course.
+  const timedAlone = !courseEnabled && targetReps(definition.id) === 0
+
   return {
     debug,
     definition,
@@ -936,12 +939,12 @@ export function useTrainingRuntime() {
     courseSnapshot,
     courseEnabled,
     freeTrainingExerciseId,
-    courseTargetType: courseEnabled ? course.steps[courseSnapshot.stepIndex].target.type : 'reps',
-    courseTarget: courseEnabled ? resolveCourseTarget(course.steps[courseSnapshot.stepIndex], fast) : targetReps(definition.id),
+    courseTargetType: courseEnabled ? course.steps[courseSnapshot.stepIndex].target.type : timedAlone ? 'duration' : 'reps',
+    courseTarget: courseEnabled ? resolveCourseTarget(course.steps[courseSnapshot.stepIndex], fast) : timedAlone ? definition.presentation.durationSeconds : targetReps(definition.id),
     courseProgress: courseEnabled
       ? course.steps[courseSnapshot.stepIndex].target.type === 'duration' ? Math.min(resolveCourseTarget(course.steps[courseSnapshot.stepIndex], fast), Math.floor((activeMotionDurationMs(exerciseState) ?? courseSnapshot.elapsedMs) / 1000))
         : course.steps[courseSnapshot.stepIndex].target.type === 'cycles' ? Math.floor(exerciseState.repCount / 2) : exerciseState.repCount
-      : exerciseState.repCount,
+      : timedAlone ? Math.min(definition.presentation.durationSeconds, Math.floor((activeMotionDurationMs(exerciseState) ?? 0) / 1000)) : exerciseState.repCount,
     exerciseIndex,
     nextDefinition,
     exerciseNames: activeOrder.map((id) => getExerciseDefinition(id).displayName),
