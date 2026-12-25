@@ -4,6 +4,7 @@ import { WORKSHOP_PATH, customTrainingPath } from '../../app/routes'
 import { CameraPanel } from '../../components/camera/CameraPanel'
 import { AICoach } from '../../components/aiCoach/AICoach'
 import { AppHeader } from '../../components/layout/AppHeader'
+import { COACH_MOVES } from '../../features/coach/moves'
 import { JOINT_LABEL } from '../../features/workshop/catalog'
 import {
   createDraftAction, validateForSave, withBodyArea, withSignalSource,
@@ -22,7 +23,7 @@ import { useWorkshopCamera, type WorkshopFrame } from './useWorkshopCamera'
 const localRepository = new LocalStorageCustomActionRepository()
 
 /** DEV synthetic camera (`?fixture=synthetic`): the warm-up's own camera demo picture behind the synthetic skeleton. */
-const SYNTHETIC_BACKDROP = { portraitSrc: '/assets/camera-lateral-raise-demo.png', landscapeSrc: '/assets/camera-lateral-raise-demo.png', alt: '合成测试画面', fit: 'contain' as const }
+const SYNTHETIC_BACKDROP = { portraitSrc: COACH_MOVES.lateral_raise.key, landscapeSrc: COACH_MOVES.lateral_raise.key, alt: '合成测试画面', fit: 'contain' as const }
 
 type EditorStep = 'basics' | 'requirements' | 'test' | 'save'
 

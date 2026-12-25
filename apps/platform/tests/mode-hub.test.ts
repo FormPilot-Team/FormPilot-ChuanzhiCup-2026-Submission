@@ -10,7 +10,7 @@ import { buildRoutineHistoryItems } from '../src/features/history/routineHistory
 import type { TrainingSessionRepository } from '../src/features/training/TrainingSessionRepository'
 import type { TrainingSessionState } from '../src/features/training/types'
 import { HomePage } from '../src/pages/Home/HomePage'
-import { COACH_WELCOME_ASSET, COACH_WELCOME_FALLBACK, COACH_WELCOME_FAMILY_A } from '../src/components/coach/coachIdentity'
+import { COACH_WELCOME_ASSET, COACH_WELCOME_FALLBACK, COACH_WELCOME_PORTRAIT } from '../src/components/coach/coachIdentity'
 import { MODE_ACCENT } from '../src/components/home/modeAccent'
 import { MODE_FIGURES } from '../src/components/home/modeFigures'
 import { WORKSHOP_NEUTRAL_FIGURE } from '../src/components/home/workshopTeaserArt'
@@ -318,9 +318,9 @@ describe('Home', () => {
 })
 
 describe('coach welcome asset', () => {
-  it('is one replacement point: a described picture with a Family A fallback', () => {
-    expect(COACH_WELCOME_FALLBACK).toBe(COACH_WELCOME_FAMILY_A)
-    expect(COACH_WELCOME_FAMILY_A).toMatchObject({ src: '/assets/coach/coach-welcome.webp', width: 765, height: 744, background: 'transparent', fadeBottom: true })
+  it('is one replacement point: a described picture with a fallback', () => {
+    expect(COACH_WELCOME_FALLBACK).toBe(COACH_WELCOME_PORTRAIT)
+    expect(COACH_WELCOME_PORTRAIT).toMatchObject({ src: '/assets/coach/coach-welcome.webp', width: 765, height: 744, background: 'transparent', fadeBottom: true })
     for (const asset of [COACH_WELCOME_ASSET, COACH_WELCOME_FALLBACK]) {
       expect(asset.src).toMatch(/^\/assets\/coach\/.+\.(?:webp|png)$/)
       expect(asset.width).toBeGreaterThan(0)

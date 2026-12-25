@@ -79,7 +79,7 @@ describe('CoachCardStateResolver', () => {
     }))
     expect(view).toMatchObject({ state: 'TRANSITION', statusLabel: '本动作完成', nextExercise: { id: 'squat' } })
     expect(view.secondaryMessage).toContain('下一动作：徒手深蹲')
-    expect(view.coachAsset.src).toContain('coach-squat.png')
+    expect(view.coachAsset.src).toBe('/assets/coach/moves/squat.webp')
   })
 
   it('gives TRANSITION priority over readiness and confirmed correction', () => {

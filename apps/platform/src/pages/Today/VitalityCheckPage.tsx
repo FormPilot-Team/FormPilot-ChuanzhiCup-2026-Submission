@@ -7,6 +7,7 @@ import { CoachToast, ImmersiveCameraPanel } from '../../components/immersive/Imm
 import { ImmersiveShell, ImmersiveTopBar } from '../../components/immersive/ImmersiveShell'
 import { useMediaArrangement } from '../../components/immersive/useMediaArrangement'
 import { ProgressRing } from '../../components/training/ProgressRing'
+import { COACH_MOVES } from '../../features/coach/moves'
 import { useFamily } from '../../features/family/useFamily'
 import { assessVitality } from '../../features/vitality/assess'
 import { CHECK_VOICE, CHECK_WELCOME, STAGE_TITLES, checkShow, checkWords, paintCheck } from '../../features/vitality/coaching'
@@ -20,7 +21,7 @@ import { useWorkshopCamera, type WorkshopFrame } from '../Workshop/useWorkshopCa
 import { StageIcon } from './StageIcon'
 import '../../styles/today.css'
 
-const SYNTHETIC_BACKDROP = { portraitSrc: '/assets/camera-lateral-raise-demo.png', landscapeSrc: '/assets/camera-lateral-raise-demo.png', alt: '合成测试画面', fit: 'contain' as const }
+const SYNTHETIC_BACKDROP = { portraitSrc: COACH_MOVES.lateral_raise.key, landscapeSrc: COACH_MOVES.lateral_raise.key, alt: '合成测试画面', fit: 'contain' as const }
 const SHOW_EVERY_MS = 90
 /** At most this long the first movement waits for the opening words. */
 const OPENING_MS = 10_000

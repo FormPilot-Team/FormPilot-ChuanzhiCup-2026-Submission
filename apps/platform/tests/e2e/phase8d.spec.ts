@@ -17,7 +17,7 @@ async function expectNoOverlap(page: Page) {
   }
 }
 
-test('training surface uses the Family A static Coach with primary feedback and metrics', async ({ page }) => {
+test('training surface uses the static Coach with primary feedback and metrics', async ({ page }) => {
   await page.goto('/?demo=1&exercise=lateral_raise&fixture=synthetic')
 
   await expect(page.getByTestId('demonstration-panel')).toBeVisible()
@@ -28,8 +28,8 @@ test('training surface uses the Family A static Coach with primary feedback and 
   await expect(page.getByTestId('ai-coach-dock')).toBeVisible()
   await expect(page.getByTestId('primary-feedback')).toBeVisible()
   await expect(page.getByRole('heading', { name: '详细指标' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'FormPilot AI 教练示范站姿' })).toHaveAttribute('src', '/assets/overhead-raise-demo-start.png')
-  await expect(page.getByTestId('ai-coach-dock').locator('img[src="/assets/coach-lateral-raise.png"], img[src="/assets/coach-step-jack.png"]')).toHaveCount(0)
+  await expect(page.getByRole('img', { name: 'FormPilot AI 教练示范站姿' })).toHaveAttribute('src', '/assets/coach/coach-stand.webp')
+  await expect(page.getByTestId('ai-coach-dock').locator('img[src^="/assets/coach/moves/"]')).toHaveCount(0)
 
   await expect(page.getByTestId('primary-feedback')).toHaveAttribute('data-feedback-state', 'correcting', { timeout: 8_000 })
   await expect(page.getByTestId('primary-feedback-message')).toContainText('右臂再抬高一些')

@@ -62,7 +62,7 @@ async function main() {
     else if (args[index] === '--canonical-pose') canonicalPoseId = args[++index]
     else sources.push(args[index])
   }
-  if (!sources.length) throw new Error('Pass one or more public asset paths, for example /assets/coach-squat.png')
+  if (!sources.length) throw new Error('Pass one or more public asset paths, for example /assets/coach/moves/squat.webp')
   if (anchorOut && sources.length !== 1) throw new Error('--anchor-out requires exactly one asset source')
   const baseUrl = process.env.AI_COACH_BASE_URL ?? 'http://127.0.0.1:4173'
   const browser = await chromium.launch({ channel: 'msedge' })

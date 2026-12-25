@@ -1,3 +1,4 @@
+import { COACH_MOVES } from '../../coach/moves'
 import type { ExerciseDefinition } from '../contract'
 import type { StepJackFeatures } from '../../motion/types'
 import { StepJackFeatureExtractor } from './FeatureExtractor'
@@ -41,9 +42,11 @@ export const stepJackDefinition: ExerciseDefinition<StepJackFeatures, StepJackSt
       RIGHT_OPENING: '右侧打开', RIGHT_OPEN: '右侧展开', RETURNING_FROM_RIGHT: '右侧回收',
     },
     cameraDemo: {
-      portraitSrc: '/assets/coach-step-jack.png',
-      landscapeSrc: '/assets/camera-step-jack-demo.png',
-      alt: '演示模式中的侧步开合左侧打开人物',
+      portraitSrc: COACH_MOVES.step_jack.still,
+      landscapeSrc: COACH_MOVES.step_jack.key,
+      alt: '演示模式中的侧步开合人物',
+      fit: 'contain',
+      sequence: COACH_MOVES.step_jack.sequence,
     },
   },
   getDebugData: ({ features, state }) => [

@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test'
+import { COACH_MOVES } from '../../src/features/coach/moves'
 
 test('benchmarks main-thread MediaPipe at 1280×720', async ({ page }) => {
   test.setTimeout(60_000)
-  await page.addInitScript(() => {
+  await page.addInitScript((picture) => {
     const fakeGetUserMedia = async () => {
       const canvas = document.createElement('canvas')
       canvas.width = 1280
       canvas.height = 720
       const context = canvas.getContext('2d')
       const image = new Image()
-      image.src = '/assets/camera-step-jack-demo.png'
+      image.src = picture
       await image.decode()
       let frame = 0
       window.setInterval(() => {
@@ -22,7 +23,7 @@ test('benchmarks main-thread MediaPipe at 1280×720', async ({ page }) => {
       return canvas.captureStream(30)
     }
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: fakeGetUserMedia })
-  })
+  }, COACH_MOVES.step_jack.key)
   await page.goto('/?debug=1&exercise=step_jack')
   await page.getByRole('button', { name: '启用摄像头' }).click()
   await expect(page.getByText(/摄像头已连接/)).toBeVisible({ timeout: 30_000 })

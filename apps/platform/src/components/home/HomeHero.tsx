@@ -12,7 +12,7 @@ const CAPABILITIES: ReadonlyArray<{ icon: LucideIcon; title: string; detail: str
 
 /**
  * The coach from COACH_WELCOME_ASSET and her welcome, in one box with the picture's own aspect ratio, so the bubble
- * stays beside her at every size. A file that fails to load falls back to the Family A cut-out.
+ * stays beside her at every size. A file that fails to load falls back to COACH_WELCOME_FALLBACK.
  */
 function CoachWelcome() {
   // null once both the asset and the fallback failed: the box keeps the fallback's shape and the bubble stays.
@@ -26,7 +26,7 @@ function CoachWelcome() {
           src={asset.src}
           width={asset.width}
           height={asset.height}
-          alt={`${COACH_NAME}举起双手向你打招呼`}
+          alt={`${COACH_NAME}向你问好`}
           draggable={false}
           onError={() => setAsset((current) => (current && current !== COACH_WELCOME_FALLBACK ? COACH_WELCOME_FALLBACK : null))}
           style={{ objectPosition: asset.focus }}

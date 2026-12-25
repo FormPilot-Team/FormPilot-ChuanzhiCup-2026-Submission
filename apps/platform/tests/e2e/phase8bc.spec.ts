@@ -21,12 +21,12 @@ test('Hybrid AI Coach renders demo, camera, and coach-feedback columns without r
 
 test('all six V1 demonstration videos load as real, muted browser media', async ({ page }) => {
   const exercises = [
-    ['shoulder_rotation', '/assets/demos/shoulder-rotation.mp4', 1080, 1920],
-    ['overhead_raise', '/assets/demos/overhead-raise.mp4', 1200, 1080],
-    ['lateral_raise', '/assets/demos/lateral-raise.mp4', 1080, 1920],
-    ['step_jack', '/assets/demos/step-jack.mp4', 1080, 1080],
-    ['squat', '/assets/demos/squat.mp4', 1080, 1920],
-    ['knee_raise', '/assets/demos/alternating-knee-raise.mp4', 1080, 1920],
+    ['shoulder_rotation', '/assets/coach/moves/shoulder-rotation.mp4', 1280, 720],
+    ['overhead_raise', '/assets/coach/moves/overhead-raise.mp4', 1280, 720],
+    ['lateral_raise', '/assets/coach/moves/lateral-raise.mp4', 1280, 720],
+    ['step_jack', '/assets/coach/moves/step-jack.mp4', 1280, 720],
+    ['squat', '/assets/coach/moves/squat.mp4', 1280, 720],
+    ['knee_raise', '/assets/coach/moves/knee-raise.mp4', 1280, 720],
   ] as const
 
   for (const [exerciseId, source, width, height] of exercises) {
@@ -71,6 +71,6 @@ test('TRANSITION switches the demonstration source to the next course exercise',
   const demonstration = page.getByTestId('demonstration-panel')
 
   await expect(demonstration).toHaveAttribute('data-demo-exercise', 'overhead_raise', { timeout: 12_000 })
-  await expect(demonstration).toHaveAttribute('data-demo-source', '/assets/demos/overhead-raise.mp4')
+  await expect(demonstration).toHaveAttribute('data-demo-source', '/assets/coach/moves/overhead-raise.mp4')
   await expect(demonstration).toHaveAttribute('data-media-status', 'ready')
 })

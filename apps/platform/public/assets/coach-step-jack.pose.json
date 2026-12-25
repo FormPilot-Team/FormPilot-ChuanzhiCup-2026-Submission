@@ -1,23 +1,92 @@
 {
   "schemaVersion": 1,
-  "asset": "/assets/coach-step-jack.png",
-  "image": { "width": 971, "height": 1619 },
+  "asset": "/assets/coach/moves/step-jack.webp",
+  "image": {
+    "width": 900,
+    "height": 1200
+  },
   "canonicalPoseId": "step_jack.LEFT_OPEN",
-  "detector": "MediaPipe Pose Landmarker Lite",
-  "capturedAt": "2026-09-07",
+  "detector": "MediaPipe Pose Landmarker Full",
+  "poseConfidence": 0.957134,
+  "capturedAt": "2026-12-25",
   "landmarks": {
-    "nose": { "x": 0.5060748458, "y": 0.2279551625, "z": -0.4997447133, "visibility": 0.9998910427 },
-    "leftShoulder": { "x": 0.6061978340, "y": 0.2805560529, "z": -0.2063796222, "visibility": 0.9995141029 },
-    "rightShoulder": { "x": 0.4058966637, "y": 0.2783865333, "z": -0.0892143101, "visibility": 0.9988927245 },
-    "leftElbow": { "x": 0.6936733127, "y": 0.1942307949, "z": -0.4802271724, "visibility": 0.9859364033 },
-    "rightElbow": { "x": 0.3192041516, "y": 0.1981263757, "z": -0.2385473698, "visibility": 0.9887987971 },
-    "leftWrist": { "x": 0.7688183188, "y": 0.1070090458, "z": -0.7941941023, "visibility": 0.9848109484 },
-    "rightWrist": { "x": 0.2271185964, "y": 0.1066882312, "z": -0.5045638084, "visibility": 0.9871292710 },
-    "leftHip": { "x": 0.5539318323, "y": 0.4997209907, "z": -0.0412036367, "visibility": 0.9996947050 },
-    "rightHip": { "x": 0.4334602058, "y": 0.4968005717, "z": 0.0410831571, "visibility": 0.9996775389 },
-    "leftKnee": { "x": 0.5564439297, "y": 0.6668639183, "z": -0.0669257939, "visibility": 0.9470881820 },
-    "rightKnee": { "x": 0.3843234479, "y": 0.6573293805, "z": 0.0094575603, "visibility": 0.9641192555 },
-    "leftAnkle": { "x": 0.5471467376, "y": 0.8222591281, "z": 0.2401135862, "visibility": 0.9554855227 },
-    "rightAnkle": { "x": 0.3341581821, "y": 0.8175035119, "z": 0.2891483307, "visibility": 0.9667260647 }
+    "nose": {
+      "x": 0.641201,
+      "y": 0.33143,
+      "z": -0.648279,
+      "visibility": 0.999927
+    },
+    "leftShoulder": {
+      "x": 0.733621,
+      "y": 0.40635,
+      "z": -0.312091,
+      "visibility": 0.999544
+    },
+    "rightShoulder": {
+      "x": 0.562429,
+      "y": 0.405124,
+      "z": -0.315937,
+      "visibility": 0.999669
+    },
+    "leftElbow": {
+      "x": 0.81585,
+      "y": 0.330216,
+      "z": -0.506516,
+      "visibility": 0.994358
+    },
+    "rightElbow": {
+      "x": 0.486909,
+      "y": 0.335711,
+      "z": -0.54279,
+      "visibility": 0.992286
+    },
+    "leftWrist": {
+      "x": 0.891406,
+      "y": 0.234772,
+      "z": -0.775133,
+      "visibility": 0.991082
+    },
+    "rightWrist": {
+      "x": 0.409022,
+      "y": 0.236309,
+      "z": -0.853678,
+      "visibility": 0.991831
+    },
+    "leftHip": {
+      "x": 0.706551,
+      "y": 0.634282,
+      "z": 0.001204,
+      "visibility": 0.999717
+    },
+    "rightHip": {
+      "x": 0.587283,
+      "y": 0.633673,
+      "z": -0.001141,
+      "visibility": 0.999757
+    },
+    "leftKnee": {
+      "x": 0.748349,
+      "y": 0.762253,
+      "z": -0.152047,
+      "visibility": 0.972309
+    },
+    "rightKnee": {
+      "x": 0.549759,
+      "y": 0.766232,
+      "z": -0.121097,
+      "visibility": 0.967293
+    },
+    "leftAnkle": {
+      "x": 0.819595,
+      "y": 0.891408,
+      "z": 0.277122,
+      "visibility": 0.921276
+    },
+    "rightAnkle": {
+      "x": 0.487708,
+      "y": 0.891345,
+      "z": 0.328785,
+      "visibility": 0.903905
+    }
   }
 }

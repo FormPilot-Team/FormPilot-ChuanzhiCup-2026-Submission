@@ -70,13 +70,13 @@ export function DemonstrationVideo({ currentExerciseId, nextExerciseId, courseSn
     >
       {compact ? (
         <div className="imm-panel-head">
-          <h2 id="demonstration-video-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />标准示范 · 真人</h2>
+          <h2 id="demonstration-video-title" className="imm-chip"><i className="size-2 rounded-full bg-violet-300" aria-hidden="true" />标准示范 · 数字人教练</h2>
           <span className="imm-chip ml-auto min-w-0 truncate">{directive.playback === 'playing' ? <Play size={12} fill="currentColor" aria-hidden="true" /> : <Pause size={12} fill="currentColor" aria-hidden="true" />}<span className="truncate">{source?.displayName ?? '未知动作'}</span><span className="text-slate-400">· 循环</span></span>
         </div>
       ) : <div className="flex h-12 min-w-0 items-center gap-2 px-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><Clapperboard size={18} /></span>
         <div className="min-w-0">
-          <h2 id="demonstration-video-title" className="truncate text-balance font-bold text-slate-900">真人标准动作</h2>
+          <h2 id="demonstration-video-title" className="truncate text-balance font-bold text-slate-900">数字人教练示范</h2>
           <p className="truncate text-pretty text-xs text-slate-500">{source?.displayName ?? '未知动作'}</p>
         </div>
         <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-500">
@@ -85,17 +85,18 @@ export function DemonstrationVideo({ currentExerciseId, nextExerciseId, courseSn
         </span>
       </div>}
 
-      <div className={compact ? 'relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-950' : 'relative min-h-[380px] flex-1 overflow-hidden rounded-2xl bg-slate-950'}>
+      {/* The film fills the window. Its sides are only backdrop, but no more than this may be cut: raised arms need 0.75 of the height. */}
+      <div className={`relative overflow-hidden rounded-2xl bg-[#4b626d] [container-type:size] ${compact ? 'aspect-video w-full' : 'min-h-[380px] flex-1'}`}>
         {source ? (
           <video
             key={source.src}
             ref={videoRef}
-            className="size-full object-contain"
+            className="absolute inset-0 m-auto h-full max-h-[calc(100cqw/0.75)] w-full object-cover"
             muted
             playsInline
             preload="metadata"
             loop
-            aria-label={`${source.displayName}真人标准动作示范`}
+            aria-label={`${source.displayName}标准动作示范`}
             onLoadStart={() => setMediaStatus('loading')}
             onLoadedData={() => setMediaStatus('ready')}
             onCanPlay={() => setMediaStatus('ready')}
@@ -107,7 +108,7 @@ export function DemonstrationVideo({ currentExerciseId, nextExerciseId, courseSn
 
         {mediaStatus === 'loading' ? (
           <div className="absolute inset-0 grid place-items-center bg-slate-950 text-center text-white" role="status">
-            <div><LoaderCircle className="mx-auto animate-spin motion-reduce:animate-none" /><p className="mt-3 text-pretty text-sm">正在加载真人示范…</p></div>
+            <div><LoaderCircle className="mx-auto animate-spin motion-reduce:animate-none" /><p className="mt-3 text-pretty text-sm">正在加载动作示范…</p></div>
           </div>
         ) : null}
 
@@ -115,7 +116,7 @@ export function DemonstrationVideo({ currentExerciseId, nextExerciseId, courseSn
           <div className="absolute inset-0 grid place-items-center bg-slate-100 p-6 text-center" role="status" data-testid="demonstration-fallback">
             <div>
               <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm"><CircleAlert size={24} /></span>
-              <p className="mt-4 text-pretty font-semibold text-slate-800">真人示范视频暂未可用</p>
+              <p className="mt-4 text-pretty font-semibold text-slate-800">动作示范暂未可用</p>
               <p className="mt-1 text-pretty text-sm leading-6 text-slate-500">请跟随中间摄像头区域的训练提示完成动作。</p>
               {source ? <p className="mt-3 break-all font-mono text-xs text-slate-400">{source.src}</p> : null}
             </div>

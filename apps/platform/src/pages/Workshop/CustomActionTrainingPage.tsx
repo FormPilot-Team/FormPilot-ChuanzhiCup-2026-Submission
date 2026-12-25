@@ -8,6 +8,7 @@ import { useMediaArrangement } from '../../components/immersive/useMediaArrangem
 import { CoachAvatar } from '../../components/coach/CoachAvatar'
 import { AICoach } from '../../components/aiCoach/AICoach'
 import { AppHeader } from '../../components/layout/AppHeader'
+import { COACH_MOVES } from '../../features/coach/moves'
 import { buildCustomCoachContext, customGuide } from '../../features/coachContext/liveCoachContexts'
 import { PoseSketch } from '../../components/workshop/PoseSketch'
 import { ProgressMeter, RequirementResults } from '../../components/workshop/RecognitionReadout'
@@ -22,7 +23,7 @@ import { useCustomActionRuntime, type CustomActionRuntime } from './useCustomAct
 const localRepository = new LocalStorageCustomActionRepository()
 
 /** DEV synthetic camera (`?fixture=synthetic`): the warm-up's own camera demo picture behind the synthetic skeleton. */
-const SYNTHETIC_BACKDROP = { portraitSrc: '/assets/camera-lateral-raise-demo.png', landscapeSrc: '/assets/camera-lateral-raise-demo.png', alt: '合成测试画面', fit: 'contain' as const }
+const SYNTHETIC_BACKDROP = { portraitSrc: COACH_MOVES.lateral_raise.key, landscapeSrc: COACH_MOVES.lateral_raise.key, alt: '合成测试画面', fit: 'contain' as const }
 
 function stateText(runtime: CustomActionRuntime): string {
   if (runtime.sessionStatus === 'paused') return '已暂停'

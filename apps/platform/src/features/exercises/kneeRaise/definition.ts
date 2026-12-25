@@ -1,3 +1,4 @@
+import { COACH_MOVES } from '../../coach/moves'
 import type { KneeRaiseFeatures } from '../../motion/types'
 import { KNEE_RAISE_REFERENCE } from '../../referencePose/definitions'
 import type { ExerciseDefinition } from '../contract'
@@ -27,19 +28,11 @@ export const kneeRaiseDefinition: ExerciseDefinition<KneeRaiseFeatures, KneeRais
     phaseLabels: { CENTER: '站立中位', LEFT_RAISING: '左膝抬起', LEFT_TOP: '左侧顶部', LEFT_RETURNING: '左膝回落',
       RIGHT_RAISING: '右膝抬起', RIGHT_TOP: '右侧顶部', RIGHT_RETURNING: '右膝回落', COMPLETE: '单侧完成' },
     cameraDemo: {
-      portraitSrc: '/assets/coach-knee-raise.png', landscapeSrc: '/assets/knee-raise-demo-center.png', alt: '演示模式中的原地交替提膝人物',
+      portraitSrc: COACH_MOVES.knee_raise.still,
+      landscapeSrc: COACH_MOVES.knee_raise.key,
+      alt: '演示模式中的原地交替提膝人物',
       fit: 'contain',
-      sequence: [
-        { id: 'CENTER', src: '/assets/knee-raise-demo-center.png', durationMs: 1800 },
-        { id: 'LEFT_RAISING', src: '/assets/knee-raise-demo-left-half.png', durationMs: 500 },
-        { id: 'LEFT_TOP', src: '/assets/knee-raise-demo-left-top.png', durationMs: 450 },
-        { id: 'LEFT_RETURNING', src: '/assets/knee-raise-demo-left-half.png', durationMs: 500 },
-        { id: 'CENTER_AFTER_LEFT', src: '/assets/knee-raise-demo-center.png', durationMs: 700 },
-        { id: 'RIGHT_RAISING', src: '/assets/knee-raise-demo-right-half.png', durationMs: 500 },
-        { id: 'RIGHT_TOP', src: '/assets/knee-raise-demo-right-top.png', durationMs: 450 },
-        { id: 'RIGHT_RETURNING', src: '/assets/knee-raise-demo-right-half.png', durationMs: 500 },
-        { id: 'CENTER_AFTER_RIGHT', src: '/assets/knee-raise-demo-center.png', durationMs: 1000 },
-      ],
+      sequence: COACH_MOVES.knee_raise.sequence,
     },
   },
   getDebugData: ({ features, state, result }) => [

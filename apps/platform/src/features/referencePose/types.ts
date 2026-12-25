@@ -71,7 +71,7 @@ export interface ReferencePose {
   asset: string
   image: { width: number; height: number }
   canonicalPoseId: string
-  detector: 'MediaPipe Pose Landmarker Lite'
+  detector: 'MediaPipe Pose Landmarker Lite' | 'MediaPipe Pose Landmarker Full'
   poseConfidence?: number
   capturedAt: string
   landmarks: PoseAnchorLandmarks

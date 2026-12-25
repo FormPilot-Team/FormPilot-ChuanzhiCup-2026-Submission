@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { COACH_CLIPS } from '../src/features/coach/clips'
+import { COACH_MOVES } from '../src/features/coach/moves'
 import { checkShow } from '../src/features/vitality/coaching'
 import type { CheckSnapshot } from '../src/features/vitality/protocol'
 
@@ -28,5 +29,26 @@ describe('the coach from head to foot', () => {
     }
     const wanted = [...Object.keys(COACH_CLIPS).flatMap((name) => [`${name}.mp4`, `${name}.webm`, `${name}.webp`]), 'clips.json']
     expect(readdirSync(`${assets}clips`).sort()).toEqual(wanted.sort())
+  })
+})
+
+describe('the coach in the six warm-up movements', () => {
+  it('has a film, a portrait and every picture of the sequence for each movement, and no stray file', () => {
+    const index = JSON.parse(readFileSync(`${assets}moves/moves.json`, 'utf8')) as Record<string, { pictures: number; seconds: number }>
+    const slugs = Object.values(COACH_MOVES).map(({ film }) => film.replace('/assets/coach/moves/', '').replace('.mp4', ''))
+    expect(Object.keys(index).sort()).toEqual([...slugs].sort())
+    expect(readdirSync(`${assets}moves`).sort()).toEqual([...slugs, ...slugs.flatMap((slug) => [`${slug}.mp4`, `${slug}.webp`]), 'moves.json'].sort())
+    for (const { key, sequence, still } of Object.values(COACH_MOVES)) {
+      const slug = still.replace('/assets/coach/moves/', '').replace('.webp', '')
+      const used = [...new Set(sequence.map(({ src }) => src))].sort()
+      expect(readdirSync(`${assets}moves/${slug}`).sort().map((name) => `/assets/coach/moves/${slug}/${name}`)).toEqual(used)
+      expect(used).toHaveLength(index[slug].pictures)
+      expect(used).toContain(key)
+      expect(new Set(sequence.map(({ id }) => id)).size, `${slug}: ids`).toBe(sequence.length)
+    }
+  })
+
+  it('stands still long enough before the movements that need a standing baseline', () => {
+    for (const id of ['squat', 'knee_raise'] as const) expect(COACH_MOVES[id].sequence[0].durationMs).toBeGreaterThanOrEqual(1800)
   })
 })

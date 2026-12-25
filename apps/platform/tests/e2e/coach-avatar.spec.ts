@@ -2,7 +2,7 @@ import { expect, test, type Locator } from '@playwright/test'
 import { COACH_AVATAR_ASSET } from '../../src/components/coach/coachIdentity'
 import { markOnboardingSeen } from './support/onboarding'
 
-// Small coach pictures are the Family A bust (COACH_AVATAR_ASSET), never a full-body figure squeezed into a circle.
+// Small coach pictures are the coach's bust (COACH_AVATAR_ASSET), never a full-body figure squeezed into a circle.
 
 async function expectBust(avatar: Locator, size: number) {
   const image = avatar.locator('img')
@@ -26,7 +26,7 @@ test('Avatar A: the follow-along 实时反馈 card shows the coach bust at 40 px
   const entry = page.getByTestId('routine-coach-entry')
   await expect(entry).toContainText('AI 教练')
   await expectBust(entry.getByTestId('coach-avatar'), 40)
-  await expect(page.locator('img[src="/assets/overhead-raise-demo-start.png"]')).toHaveCount(0)
+  await expect(page.locator('img[src="/assets/coach/coach-stand.webp"]')).toHaveCount(0)
 })
 
 test('Avatar B: the 问 AI 教练 button and its panel use the same bust', async ({ page }) => {

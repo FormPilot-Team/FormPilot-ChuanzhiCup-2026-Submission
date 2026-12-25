@@ -1,3 +1,4 @@
+import { COACH_MOVES } from '../../coach/moves'
 import type { ExerciseDefinition } from '../contract'
 import type { SquatFeatures } from '../../motion/types'
 import { SquatFeatureExtractor } from './FeatureExtractor'
@@ -44,16 +45,11 @@ export const squatDefinition: ExerciseDefinition<SquatFeatures, SquatStateSnapsh
       COMPLETE: '完成',
     },
     cameraDemo: {
-      portraitSrc: '/assets/coach-squat.png',
-      landscapeSrc: '/assets/camera-squat-demo.png',
+      portraitSrc: COACH_MOVES.squat.still,
+      landscapeSrc: COACH_MOVES.squat.key,
       alt: '演示模式中的徒手深蹲人物',
-      sequence: [
-        { id: 'STANDING', src: '/assets/squat-demo-standing.png', durationMs: 2400 },
-        { id: 'DESCENDING', src: '/assets/squat-demo-half.png', durationMs: 1000 },
-        { id: 'BOTTOM', src: '/assets/squat-demo-bottom.png', durationMs: 1000 },
-        { id: 'ASCENDING', src: '/assets/squat-demo-half.png', durationMs: 1000 },
-        { id: 'STANDING_RETURN', src: '/assets/squat-demo-standing.png', durationMs: 1800 },
-      ],
+      fit: 'contain',
+      sequence: COACH_MOVES.squat.sequence,
     },
   },
   getDebugData: ({ features, state }) => [

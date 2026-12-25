@@ -116,11 +116,11 @@ Stability 由膝高差与左右侧倾合成；Symmetry 由 `kneeSpreadRatio` 连
 
 ## Phase 3.1 动态Demo证据链（2026-09-08）
 
-生产Demo按以下真实图片序列播放：
+生产Demo按以下真实图片序列播放（2026-12-25 起为数字人教练的图片）：
 
-`squat-demo-standing.png → squat-demo-half.png → squat-demo-bottom.png → squat-demo-half.png → squat-demo-standing.png`
+`public/assets/coach/moves/squat/00.webp`（站立）→ 去程各帧 → 关键姿态 → 回程倒序 → 站立（见 `src/features/coach/moves.ts`）
 
-每张图都经过同一个 `PoseDetector → PoseFilter → PoseNormalizer → Squat FeatureExtractor → State/Rule/Feedback/Diagnostics → Overlay`。站立基线来自首张图片的真实检测结果，不硬编码。旧 `camera-squat-demo.png` 只保留为poster/兼容资源，不作为动态证明；`fixture=synthetic`仍只允许DEV测试显式使用。
+每张图都经过同一个 `PoseDetector → PoseFilter → PoseNormalizer → Squat FeatureExtractor → State/Rule/Feedback/Diagnostics → Overlay`。站立基线来自首张图片的真实检测结果，不硬编码。`fixture=synthetic`仍只允许DEV测试显式使用。
 
 代表性完整rep实测：`STANDING → DESCENDING → BOTTOM → ASCENDING → COMPLETE`，rep count 1，standingHipY约0.478、maxHipDrop约0.890、kneeSpread约1.57、kneeHeightDiff约0.034、torso约2.0°、duration约3104 ms、score 100、errors none。三次独立性能结果见 `docs/phase3_1-validation.md`。
 

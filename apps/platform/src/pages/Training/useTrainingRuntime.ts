@@ -644,6 +644,13 @@ export function useTrainingRuntime() {
 
   processNoPoseRef.current = processNoPose
 
+  // Demo mode shows about 15 pictures a second: they are fetched ahead.
+  useEffect(() => {
+    if (!demo || syntheticFixture) return
+    const pictures = [...new Set(definition.presentation.cameraDemo.sequence?.map((frame) => frame.src))].map((src) => Object.assign(new Image(), { src }))
+    return () => { for (const picture of pictures) picture.src = '' }
+  }, [definition, demo, syntheticFixture])
+
   useEffect(() => {
     if (!demo) return
     let disposed = false
@@ -655,10 +662,11 @@ export function useTrainingRuntime() {
         const exerciseTime = timestamp - demoExerciseStartedAtRef.current
         const selectedDemoFrame = syntheticFixture ? undefined : selectDemoFrame(runtimeRef.current.definition, exerciseTime)
         const image = demoImageRef.current
+        if (selectedDemoFrame && image && image.getAttribute('src') !== selectedDemoFrame.src) image.src = selectedDemoFrame.src
         if (selectedDemoFrame && demoFrameRef.current?.id !== selectedDemoFrame.id) {
           demoFrameRef.current = selectedDemoFrame
-          if (image) image.src = selectedDemoFrame.src
-          setDemoFrame(selectedDemoFrame)
+          // The picture is already changed above; only the debug panel names it.
+          if (debug) setDemoFrame(selectedDemoFrame)
         }
         const started = performance.now()
         const forceNoPose = import.meta.env.DEV && Boolean((window as typeof window & { __forceNoPose?: boolean }).__forceNoPose)

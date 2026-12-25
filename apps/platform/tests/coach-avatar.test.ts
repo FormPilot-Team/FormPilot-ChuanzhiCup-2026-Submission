@@ -45,7 +45,7 @@ describe('coach avatar asset', () => {
     }))
     expect(html).toContain(`src="${COACH_AVATAR_ASSET.src}"`)
     expect(html).toContain('fp-coach-avatar')
-    expect(html).not.toContain('overhead-raise-demo-start.png')
+    expect(html).not.toContain('coach-stand.webp')
   })
 
   it('is the only picture in a round avatar anywhere in the app', () => {

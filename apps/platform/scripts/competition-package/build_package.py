@@ -34,13 +34,14 @@ PUBLIC = PLATFORM / 'public'
 DIGITAL_HUMAN = Path('assets/routines/digital-human')
 ROUTINES = ('baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing')
 MEDIA_TRIMS = {'yijinjing': 763.13, 'wuqinxi': 783.6}
+WARM_UP = ('shoulder-rotation', 'overhead-raise', 'lateral-raise', 'step-jack', 'squat', 'knee-raise')
 REQUIRED_MEDIA = [
-    'assets/demos/alternating-knee-raise.mp4', 'assets/demos/lateral-raise.mp4',
-    'assets/demos/overhead-raise.mp4', 'assets/demos/shoulder-rotation.mp4',
-    'assets/demos/squat.mp4', 'assets/demos/step-jack.mp4',
+    *(f'assets/coach/moves/{movement}.mp4' for movement in WARM_UP),
     'web-v1/assets/coach-orb-loop.webm', 'web-v1/assets/coach-orb-poster.png',
 ]
+# assets/demos: earlier demonstration films, only used as a pretended camera in tests.
 EXCLUDED_PUBLIC = {
+    *(f'assets/demos/{name}.mp4' for name in ('alternating-knee-raise', 'lateral-raise', 'overhead-raise', 'shoulder-rotation', 'squat', 'step-jack')),
     'web-v1/assets/badanjin.jpg', 'web-v1/assets/taichi.jpg',
     'web-v1/assets/wuxinqi.jpg', 'web-v1/assets/yijinjing.jpg',
     *(f'assets/routines/{routine}{suffix}' for routine in ROUTINES for suffix in ('-standard.mp4', '-poster.jpg')),

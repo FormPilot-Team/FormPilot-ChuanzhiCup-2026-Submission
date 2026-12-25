@@ -46,6 +46,6 @@ test('pause maps to the dedicated paused Coach state and resumes', async ({ page
 test('Static Coach remains static when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?demo=1&exercise=overhead_raise&fixture=synthetic')
-  await expect(page.getByTestId('coach-identity').locator('img')).toHaveAttribute('src', '/assets/overhead-raise-demo-start.png')
+  await expect(page.getByTestId('coach-identity').locator('img')).toHaveAttribute('src', '/assets/coach/coach-stand.webp')
   await expect(page.getByTestId('coach-identity').locator('.coach-motion-track')).toHaveCount(0)
 })

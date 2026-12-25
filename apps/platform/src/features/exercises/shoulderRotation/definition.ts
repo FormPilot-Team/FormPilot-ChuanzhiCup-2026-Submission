@@ -1,3 +1,4 @@
+import { COACH_MOVES } from '../../coach/moves'
 import type { ShoulderRotationFeatures } from '../../motion/types'
 import { LATERAL_RAISE_REQUIRED } from '../../pose/types'
 import type { ExerciseDefinition } from '../contract'
@@ -22,9 +23,7 @@ export const shoulderRotationDefinition: ExerciseDefinition<ShoulderRotationFeat
       { key: 'stability', label: '躯干稳定', note: '避免侧倾借力', icon: 'stability', tone: 'green' },
     ],
     phaseLabels: { READY: '准备', ROTATING: '环绕中', COMPLETE: '完成' },
-    cameraDemo: { portraitSrc: '/assets/coach-shoulder-rotation.png', landscapeSrc: '/assets/shoulder-rotation-demo-mid.png', alt: '肩部环绕动作演示', fit: 'contain', sequence: [
-      { id: 'low', src: '/assets/shoulder-rotation-demo-low.png', durationMs: 500 }, { id: 'mid', src: '/assets/shoulder-rotation-demo-mid.png', durationMs: 500 }, { id: 'high', src: '/assets/shoulder-rotation-demo-high.png', durationMs: 500 }, { id: 'mid-return', src: '/assets/shoulder-rotation-demo-mid.png', durationMs: 500 },
-    ] },
+    cameraDemo: { portraitSrc: COACH_MOVES.shoulder_rotation.still, landscapeSrc: COACH_MOVES.shoulder_rotation.key, alt: '肩部环绕动作演示', fit: 'contain', sequence: COACH_MOVES.shoulder_rotation.sequence },
   },
   getDebugData: ({ features, state }) => [
     { label: 'Left excursion', value: `${(features?.leftExcursion ?? 0).toFixed(1)}°` }, { label: 'Right excursion', value: `${(features?.rightExcursion ?? 0).toFixed(1)}°` },

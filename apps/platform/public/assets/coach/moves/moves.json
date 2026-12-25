@@ -1,0 +1,26 @@
+{
+ "knee-raise": {
+  "seconds": 17.6,
+  "pictures": 15
+ },
+ "lateral-raise": {
+  "seconds": 18.0,
+  "pictures": 20
+ },
+ "overhead-raise": {
+  "seconds": 20.0,
+  "pictures": 23
+ },
+ "shoulder-rotation": {
+  "seconds": 19.8,
+  "pictures": 50
+ },
+ "squat": {
+  "seconds": 18.667,
+  "pictures": 26
+ },
+ "step-jack": {
+  "seconds": 20.0,
+  "pictures": 21
+ }
+}

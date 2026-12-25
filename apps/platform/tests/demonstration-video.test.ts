@@ -13,12 +13,12 @@ function snapshot(state: CourseState, previousState?: CourseState): CourseSnapsh
 
 describe('demonstration video source registry', () => {
   const mappings: Array<[ExerciseId, string]> = [
-    ['shoulder_rotation', '/assets/demos/shoulder-rotation.mp4'],
-    ['overhead_raise', '/assets/demos/overhead-raise.mp4'],
-    ['lateral_raise', '/assets/demos/lateral-raise.mp4'],
-    ['step_jack', '/assets/demos/step-jack.mp4'],
-    ['squat', '/assets/demos/squat.mp4'],
-    ['knee_raise', '/assets/demos/alternating-knee-raise.mp4'],
+    ['shoulder_rotation', '/assets/coach/moves/shoulder-rotation.mp4'],
+    ['overhead_raise', '/assets/coach/moves/overhead-raise.mp4'],
+    ['lateral_raise', '/assets/coach/moves/lateral-raise.mp4'],
+    ['step_jack', '/assets/coach/moves/step-jack.mp4'],
+    ['squat', '/assets/coach/moves/squat.mp4'],
+    ['knee_raise', '/assets/coach/moves/knee-raise.mp4'],
   ]
 
   it.each(mappings)('maps %s to its expected MP4 source', (exerciseId, src) => {

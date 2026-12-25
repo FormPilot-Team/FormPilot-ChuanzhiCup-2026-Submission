@@ -1,3 +1,4 @@
+import { COACH_MOVES } from '../../coach/moves'
 import { LateralRaiseFeatureExtractor } from './FeatureExtractor'
 import type { MotionFeatures } from '../../motion/types'
 import type { ExerciseDefinition } from '../contract'
@@ -38,9 +39,11 @@ export const lateralRaiseDefinition: ExerciseDefinition<MotionFeatures, LateralR
     ],
     phaseLabels: { START: '起始位', RAISING: '抬起', TOP: '顶部', LOWERING: '回落', COMPLETE: '完成' },
     cameraDemo: {
-      portraitSrc: '/assets/coach-lateral-raise.png',
-      landscapeSrc: '/assets/camera-lateral-raise-demo.png',
+      portraitSrc: COACH_MOVES.lateral_raise.still,
+      landscapeSrc: COACH_MOVES.lateral_raise.key,
       alt: '演示模式中的侧平举人物',
+      fit: 'contain',
+      sequence: COACH_MOVES.lateral_raise.sequence,
     },
   },
   getDebugData: ({ features }) => [

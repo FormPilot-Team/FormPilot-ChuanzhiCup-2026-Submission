@@ -8,7 +8,7 @@ import { PrimaryFeedback } from './PrimaryFeedback'
  * The full standing coach for the warm-up dock's large portrait slot only. Small round avatars use
  * COACH_AVATAR_ASSET through CoachAvatar (coachIdentity.ts).
  */
-export const STATIC_AI_COACH_ASSET = '/assets/overhead-raise-demo-start.png'
+export const STATIC_AI_COACH_ASSET = '/assets/coach/coach-stand.webp'
 
 const statusTone: Record<CoachDockState['severity'], string> = {
   neutral: 'bg-white/[0.08] text-slate-200 ring-1 ring-white/15',
