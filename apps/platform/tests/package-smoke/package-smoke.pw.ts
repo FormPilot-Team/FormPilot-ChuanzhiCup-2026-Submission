@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { markOnboardingSeen } from '../e2e/support/onboarding'
 
-// Runs against an UNZIPPED competition package started by its own launcher (no dev server, no Node on the page side).
+// Runs against the finished program (see playwright.package-smoke.config.ts).
 const OUT = process.env.FP_EVIDENCE_DIR ?? 'test-results-package-smoke/evidence'
 const ROUTINES = ['baduanjin', 'taijiquan', 'wuqinxi', 'yijinjing'] as const
 const results: Record<string, unknown> = {}
@@ -69,7 +69,22 @@ test('six boards, training center, workshop and history open from the package', 
   results.pages = opened
 })
 
+const MODEL = Boolean(process.env.FP_PACKAGE_MODEL)
+
+test('AI Coach with the local model: the program connects it and the answer comes from it', async ({ page }) => {
+  test.skip(!MODEL, 'started with --no-model')
+  await page.goto('/coach?view=questions')
+  await expect(page.getByTestId('coach-agent-status')).toHaveAttribute('data-status', 'ready', { timeout: 90_000 })
+  await page.getByTestId('coach-agent-input').fill('八段锦第二式左右开弓的要领是什么？')
+  await page.getByTestId('coach-agent-send').click()
+  const answer = page.getByTestId('coach-agent-answer').last()
+  await expect(answer).toHaveAttribute('data-source', 'llm', { timeout: 90_000 })
+  results.coachWithModel = await answer.getByTestId('coach-agent-text').textContent()
+  await page.screenshot({ path: join(OUT, 'coach-model.png') })
+})
+
 test('AI Coach without a model service: a free question is still answered, by rules and the knowledge base, and says so', async ({ page }) => {
+  test.skip(MODEL, 'started with the local model')
   await page.goto('/coach?view=questions')
   const status = page.getByTestId('coach-agent-status')
   await expect(status).toHaveAttribute('data-status', 'rules', { timeout: 20_000 })

@@ -9,17 +9,11 @@
 pnpm --dir apps/platform install
 pnpm --dir apps/platform competition:build
 pnpm --dir apps/platform competition:preview
-
-# 体感游戏（可选；游戏中心需要它才能真正启动游戏，http://127.0.0.1:5181）
-pnpm --dir apps/motion-games-lab/app install
-pnpm --dir apps/motion-games-lab/app build
-pnpm --dir apps/motion-games-lab/app preview
 ```
 
-- 游戏服务地址默认 `http://127.0.0.1:5181/`，构建时可用 `VITE_MOTION_GAMES_URL` 改为部署地址。
 - `competition:build` 是竞赛专用构建（`vite build --mode competition`）：AI Coach 决策模型 ACTIVE（负责人已批准实验性模型）。普通 `build` 为 OFF。
-- 离线竞赛包（Windows，无需 Node）：`python -I -B scripts/competition-package/build_package.py --out <目录>`，生成 `FormPilot-Web-V1.0.0/`（`platform/` + `games/` + `start-formpilot.cmd`）、`SHA256SUMS.txt` 和 ZIP；说明文档在 `scripts/competition-package/docs/`。
-- 功法标准视频 `public/assets/routines/*-standard.mp4` 不进 Git（`.gitignore`），需按 `assets-manifest` 放到本机；缺失时详情页显示“示范视频暂时无法播放”。
+- 给别人用的单个 exe（Windows，不用装 Node）：见 `docs/WEB_FINAL_DIGITAL_HUMAN.md` 的“打包成一个 exe”。
+- 功法的数字人影片不进 Git，按 `docs/digital-human/README.md` 恢复；缺失时详情页显示“数字人示范暂时无法播放”。
 - 开发服务器：`pnpm --dir apps/platform dev`。
 
 ## 2. 六大板块与路由
@@ -29,7 +23,7 @@ pnpm --dir apps/motion-games-lab/app preview
 | 首页 | `/` | `pages/Web/HomeV1Page.tsx` | 本机热身 / 功法 / 我的动作记录（`features/web/webHistory.ts`） |
 | 训练中心 | `/training` | `pages/Web/TrainingCenterPage.tsx` | 6 个标准动作（`FREE_TRAINING_OPTIONS`）、动作工坊动作库 |
 | 功法训练 | `/routines`、`/routines/:id`、`/routines/:id/train` | `pages/Web/RoutinesV1Page.tsx` + 既有 `RoutineEntryPage`/`RoutineTrainingPage` | `ROUTINE_PROGRAMS`、功法跟练记录 |
-| 游戏中心 | `/games`（`?game=apple\|boating\|archery` 直接打开准备弹窗） | `pages/Web/GamesCenterPage.tsx` | Motion Games Lab（独立应用，新窗口运行） |
+| 海岛游戏 | `/games`（`?game=<id>` 直接打开准备弹窗） | `pages/Web/GamesCenterPage.tsx` | `public/island` 里的十款游戏，页面内运行（`scripts/island/README.md`） |
 | AI Coach | `/coach`（`?view=profile` 跳过开场页） | `pages/Web/CoachPage.tsx` | `recommendCoachDecision`（fp-coach-decision/v1） |
 | 我的 | `/me`、`/me/settings`、`/history`、`/report/:id`、`/workshop` | `pages/Web/MePage.tsx`、`SettingsPage.tsx` + 既有历史 / 报告 / 动作工坊 | 本机记录 |
 

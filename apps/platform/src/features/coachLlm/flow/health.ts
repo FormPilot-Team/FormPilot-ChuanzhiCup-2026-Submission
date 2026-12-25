@@ -1,9 +1,13 @@
 import { COACH_FLOW_PROTOCOL, parseFlowModel, type CoachFlowHealth } from './protocol'
 
-/** Address and health of the coach service. Small on purpose: the page loads it before the first question. */
+/**
+ * Address and health of the coach service. Small on purpose: the page loads it before the first question.
+ * VITE_COACH_FLOW_URL=self: the program that serves the page passes questions on (competition-package/Launcher.cs).
+ */
 type FlowEnv = { VITE_COACH_FLOW_URL?: string }
 
 export function coachFlowUrl(env: FlowEnv = (import.meta.env ?? {}) as FlowEnv): string {
+  if (env.VITE_COACH_FLOW_URL === 'self') return ''
   try {
     const url = new URL(env.VITE_COACH_FLOW_URL || 'http://127.0.0.1:4324')
     if (url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname)) return url.origin

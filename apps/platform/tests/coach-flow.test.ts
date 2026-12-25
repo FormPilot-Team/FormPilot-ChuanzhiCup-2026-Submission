@@ -272,6 +272,7 @@ describe('service', () => {
     expect(parseFlowRequest(request('你好'))).not.toBeNull()
     expect(parseFlowRequest({ ...request('你好'), question: 'x'.repeat(5000) })).toBeNull()
     expect(coachFlowUrl({ VITE_COACH_FLOW_URL: 'https://coach.example.com' })).toBe('http://127.0.0.1:4324')
+    expect(coachFlowUrl({ VITE_COACH_FLOW_URL: 'self' })).toBe('')
     expect(() => coachConfigFromEnv({ COACH_ORIGINS: 'https://evil.example' })).toThrow()
   })
   it('reads a streamed reply from both kinds of model, cut anywhere, without its hidden reasoning', async () => {
