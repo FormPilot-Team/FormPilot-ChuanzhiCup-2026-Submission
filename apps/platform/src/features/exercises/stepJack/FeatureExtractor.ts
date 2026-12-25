@@ -29,6 +29,8 @@ export class StepJackFeatureExtractor implements ExerciseFeatureExtractor<StepJa
     const ankleWidth = distance(leftAnkle, rightAnkle)
     const hipWidth = Math.max(frame.body.hipWidth, 1e-6)
     const openRatio = ankleWidth / hipWidth
+    // The camera picture is not mirrored: there the left side of the body has the larger x.
+    const outward = leftHip.x >= rightHip.x ? 1 : -1
     const deltaSeconds = this.previous ? (frame.timestamp - this.previous.timestamp) / 1000 : 0
     const armVelocity = finiteDifference(this.previous?.armAngle, arms.meanShoulderAngle, deltaSeconds)
     const legVelocity = finiteDifference(this.previous?.openRatio, openRatio, deltaSeconds)
@@ -46,8 +48,8 @@ export class StepJackFeatureExtractor implements ExerciseFeatureExtractor<StepJa
       rightShoulderAngle: arms.rightShoulderAngle,
       meanShoulderAngle: arms.meanShoulderAngle,
       armAngleDiff: arms.armAngleDiff,
-      leftStepOffset: Math.max(0, (leftHip.x - leftAnkle.x) / hipWidth),
-      rightStepOffset: Math.max(0, (rightAnkle.x - rightHip.x) / hipWidth),
+      leftStepOffset: Math.max(0, outward * (leftAnkle.x - leftHip.x) / hipWidth),
+      rightStepOffset: Math.max(0, outward * (rightHip.x - rightAnkle.x) / hipWidth),
       armVelocity,
       legVelocity,
     }

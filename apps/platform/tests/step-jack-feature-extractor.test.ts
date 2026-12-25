@@ -20,6 +20,16 @@ describe('StepJackFeatureExtractor', () => {
     expect(open.meanShoulderAngle).toBeGreaterThanOrEqual(130)
   })
 
+  it('sees the stepping foot in the unmirrored camera picture, where the left side of the body has the larger x', () => {
+    const synthetic = createStepJackDemoPoseFrame(900)
+    const camera = { ...synthetic, landmarks: synthetic.landmarks.map((point) => ({ ...point, x: 1 - point.x })) }
+    const open = new StepJackFeatureExtractor().extract(normalizePoseFrame(camera)!)
+    const reference = new StepJackFeatureExtractor().extract(frame(900))
+    expect(open.leftStepOffset).toBeCloseTo(reference.leftStepOffset, 6)
+    expect(open.rightStepOffset).toBeCloseTo(reference.rightStepOffset, 6)
+    expect(open.leftStepOffset).toBeGreaterThan(open.rightStepOffset)
+  })
+
   it('reports outward leg and arm velocity during opening', () => {
     const extractor = new StepJackFeatureExtractor()
     extractor.extract(frame(200))
