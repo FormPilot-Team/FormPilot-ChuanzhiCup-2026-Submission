@@ -63,7 +63,7 @@ export async function runCoachFlowTurn(rawQuestion: string, options: CoachFlowTu
   const safety = flowSafetyAnswer(question)
   if (safety) {
     return finish({ text: safety.answer, source: 'safety_rule', notice: null, validation: { ok: true, issues: [] }, fallbackReason: null, citations: [], evidence: [], tools: [],
-      provider: { kind: 'flow_rules', label: '安全规则', runtime: null, error: null, toolOrigins: {}, provenance: null, cloudSource: 'safety_rule', model: null, steps: [{ id: 'safety', title: '安全检查', detail: `${safety.reason}，不问模型`, ok: true, ms: 0 }] } })
+      provider: { kind: 'flow_rules', label: '安全规则', error: null, provenance: null, serviceSource: 'safety_rule', model: null, steps: [{ id: 'safety', title: '安全检查', detail: `${safety.reason}，不问模型`, ok: true, ms: 0 }] } })
   }
   emit({ type: 'thinking', round: 0 })
   const history = (options.history ?? []).slice(-3).map((turn) => ({ question: turn.question.slice(0, 1000), answer: turn.answer.slice(0, 1500) }))
@@ -137,8 +137,8 @@ export async function runCoachFlowTurn(rawQuestion: string, options: CoachFlowTu
       : planned ? actionsFromProvenance(envelope.provenance) : branch === 'knowledge' ? actionsForGames(context.knowledge, linkEntities(question).subjects) : [],
   }
   const provider = (kind: 'flow' | 'flow_rules'): AgentProviderInfo => ({
-    kind, label: reply?.model?.label ?? '本机规则与知识库', runtime: null, error, toolOrigins: {}, provenance: planned ? { ...envelope.provenance } : null,
-    cloudSource: reply?.source ?? null, steps: reply?.steps ?? [], model: reply?.model ?? null,
+    kind, label: reply?.model?.label ?? '本机规则与知识库', error, provenance: planned ? { ...envelope.provenance } : null,
+    serviceSource: reply?.source ?? null, steps: reply?.steps ?? [], model: reply?.model ?? null,
   })
   if (reply?.source === 'llm') {
     const checked = checkFlowAnswer(reply.answer, question, context)

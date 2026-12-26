@@ -1,9 +1,11 @@
 import { analyzeTraining } from '../analysis'
-import type { CoachDecisionResponse } from '../coachAgent/decisionModel/engine/contract'
+import type { CoachDecisionInput, CoachDecisionResponse } from '../coachAgent/decisionModel/engine/contract'
 import { createCoachToolDispatcher } from '../coachAgent/dispatcher'
 import type { DispatchReceipt } from '../coachAgent/dispatchTypes'
 import type { SessionKind } from '../coachAgent/readerTypes'
+import { gameLineUp } from '../coachAgent/recommendation/games'
 import { createCoachSessionReader } from '../coachAgent/sessionReader'
+import { DEMO_RECORD_NOTE, isDemoRecordId } from '../demoData/demoData'
 import { exerciseRegistry } from '../exercises/registry'
 import type { ExerciseId } from '../exercises/types'
 import { ROUTINE_PROGRAMS, findRoutineProgram } from '../routines/programs'
@@ -13,7 +15,7 @@ import { ROUTINE_SESSION_STORAGE_KEY } from '../routines/session/RoutineSessionR
 import type { RoutineSessionRecord } from '../routines/session/types'
 import { SESSION_STORAGE_KEY } from '../training/LocalStorageTrainingSessionRepository'
 import type { TrainingSessionState } from '../training/types'
-import { WEB_GAMES } from '../web/games'
+import { ISLAND_GAMES, readGames } from '../island/session'
 import { VERIFICATION_LABEL, type KnowledgeChunk, type KnowledgeTopic } from './knowledge'
 import type { AgentToolCall, AgentToolName } from './protocol'
 import { normalizeQuery, retrieveKnowledge } from './retrieval'
@@ -33,6 +35,13 @@ export interface AgentToolContext {
   recordsConsent: boolean
   /** Runs the page's decision runtime on the confirmed profile; null = no confirmed profile yet. */
   recommend: () => CoachDecisionResponse | null
+  /**
+   * The fp-coach-decision/v1 envelope behind `recommend` (confirmed profile, plus chapter-level history only when the
+   * user chose 本机记录 on the page). The recommendation tool names further suitable games from its profile; the
+   * decision engine runs on it in this browser and only the resulting recommendation goes to the coach service.
+   * Absent / null = no confirmed profile.
+   */
+  decisionInput?: () => unknown
   /** Motion Games Lab service availability as probed by the page; null = unknown. */
   gamesAvailable: boolean | null
   /**
@@ -40,6 +49,8 @@ export interface AgentToolContext {
    * record result and its evidence so neither the model nor the visitor can take them for the visitor's own data.
    */
   datasetNote?: string
+  /** The record a report page handed over (`?from=report&session=`); read instead of the latest one of its kind. */
+  focusSessionId?: string | null
 }
 
 export interface ToolCitation { ref: string; chunkId: string; title: string; text: string; source: string; verification: string; url: string | null }
@@ -64,6 +75,7 @@ const TOOL_LABEL: Readonly<Record<AgentToolName, string>> = Object.freeze({
   recommend_training: '生成训练推荐（决策模型 / 规则）',
   read_last_training: '读取最近一次训练记录',
   compare_recent_training: '比较近期训练记录',
+  summarize_training: '统计训练次数和时长',
 })
 export function toolLabel(name: AgentToolName): string { return TOOL_LABEL[name] }
 
@@ -82,7 +94,7 @@ function dateText(epoch: number): string {
 
 const SOURCE_TEXT: Record<string, string> = { live: '摄像头实时训练', demo: '演示模式', synthetic: '合成测试数据', unknown: '来源未知' }
 
-function citationSource(chunk: KnowledgeChunk): { source: string; verification: string; url: string | null } {
+export function citationSource(chunk: KnowledgeChunk): { source: string; verification: string; url: string | null } {
   const first = chunk.citations[0]
   const names = chunk.citations.map((c) => (c.organization && c.organization !== 'FormPilot' ? `${c.organization}《${c.label.replace(/^《|》$/gu, '')}》` : c.label))
   return { source: [...new Set(names)].join('；'), verification: VERIFICATION_LABEL[first.verification], url: first.url }
@@ -140,7 +152,7 @@ function getCatalog(call: AgentToolCall, context: AgentToolContext, started: num
   }
   if (kind === 'all' || kind === 'warmup') data.warmup = [...exerciseRegistry.values()].map((definition) => definition.displayName)
   if (kind === 'all' || kind === 'games') {
-    data.games = WEB_GAMES.map((game) => game.title)
+    data.games = ISLAND_GAMES.map((game) => game.title)
     data.gameService = context.gamesAvailable === null ? '未检测' : context.gamesAvailable ? '已连接' : '未运行'
   }
   return { call, ok: true, errorCode: null, citations: [], elapsedMs: Math.round(performance.now() - started),
@@ -161,6 +173,30 @@ function ruleReason(response: CoachDecisionResponse): string {
   return '决策模型未运行或已回退'
 }
 
+/**
+ * How long one recommended item takes, from the standard video's chapter timings (2026-12-10 evaluation: without it the
+ * coach could not fit a plan into the user's 8, 15 or 20 minutes). Games have no fixed length and get none.
+ */
+function entryDuration(entry: { kind: string; programId?: string; chapterId?: string }): { duration?: string } {
+  const program = entry.programId ? findRoutineProgram(entry.programId) : undefined
+  if (!program) return {}
+  const minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60))
+  if (entry.kind === 'routine') return { duration: `整套约 ${minutes(program.video.durationSeconds)} 分钟（标准视频 ${formatClock(program.video.durationSeconds)}）` }
+  const chapter = program.chapters.find((item) => item.id === entry.chapterId)
+  if (!chapter) return {}
+  const seconds = chapter.endSeconds - chapter.startSeconds
+  return { duration: `跟练一遍约 ${minutes(seconds)} 分钟（标准视频中这一段 ${formatClock(seconds)}）` }
+}
+
+/** Suitable games beyond the two of the recommendation, for 「还有别的吗」. */
+function furtherGames(response: CoachDecisionResponse, context: AgentToolContext): { moreGames?: string[] } {
+  const profile = (context.decisionInput?.() as Pick<CoachDecisionInput, 'profile'> | null | undefined)?.profile
+  if (!profile) return {}
+  const named = new Set(response.display?.result.games.map((item) => item.entry.id))
+  const more = gameLineUp(profile, response).filter((game) => !named.has(game.entry.id)).map((game) => game.entry.title)
+  return more.length ? { moreGames: more } : {}
+}
+
 function recommendTraining(call: AgentToolCall, context: AgentToolContext, started: number): ToolExecution {
   let response: CoachDecisionResponse | null
   try { response = context.recommend() } catch { return fail(call, 'RECOMMENDATION_FAILED', '推荐暂时无法生成。', started) }
@@ -177,6 +213,7 @@ function recommendTraining(call: AgentToolCall, context: AgentToolContext, start
     kind: item.entry.kind === 'game' ? '体感游戏' : item.entry.kind === 'chapter' ? '功法章节' : '功法',
     title: item.entry.title,
     reasons: item.reasons.slice(0, 2),
+    ...entryDuration(item.entry),
     ...(response!.decisionOrigin === 'model' && rank(item.entry.id) ? { modelRank: rank(item.entry.id)!.rank, suitability: `${Math.round(rank(item.entry.id)!.suitability * 100)}%（候选内相对适配度，不是医学概率）` } : {}),
   }))
   const origin = response.decisionOrigin === 'model' ? `训练模型 ${response.model?.id ?? 'fp-cdm'} 排序 + 规则安全筛选` : `项目规则推荐（${ruleReason(response)}）`
@@ -184,14 +221,25 @@ function recommendTraining(call: AgentToolCall, context: AgentToolContext, start
     call, ok: true, errorCode: null, citations: [], elapsedMs: Math.round(performance.now() - started),
     summary: `${response.decisionOrigin === 'model' ? '决策模型' : '规则'}给出 ${items.length} 项推荐`,
     evidence: [{ kind: 'recommendation', label: origin, detail: items.map((item) => item.title).join('、') }],
-    content: JSON.stringify({ ok: true, status: 'ready', decisionOrigin: origin, message: result.message, items,
+    content: JSON.stringify({ ok: true, status: 'ready', decisionOrigin: origin, message: result.message, items, ...furtherGames(response, context),
       dataSources: response.dataSources.trainingHistory === 'live_local_records' ? '画像 + 已授权本机记录' : '仅自述画像', limitations: response.limitations.slice(0, 3) }),
   }
 }
 
 // ---- record tools ------------------------------------------------------------------------------------------------------
 
-interface AuthorizedRead { latestId: string; receipt: DispatchReceipt; raw: unknown[] }
+interface AuthorizedRead { targetId: string; receipt: DispatchReceipt; raw: unknown[]; notes: string[]; datasetNote: string | null }
+
+/** Which kind of record the handed-over id is; null without consent, without a hand-over, or when it is not on this device. */
+export function focusedKind(context: AgentToolContext): SessionKind | null {
+  if (!context.focusSessionId || !context.recordsConsent || !context.storage) return null
+  const reader = createCoachSessionReader({ storage: context.storage, now: () => Math.floor(context.now()) })
+  for (const kind of ['routine', 'warmup'] as const) {
+    const history = reader.readHistory({ kind, limit: 64 })
+    if (history.ok && history.data.sessions.some((item) => item.summary.sessionId === context.focusSessionId)) return kind
+  }
+  return null
+}
 
 async function authorizedRead(kind: SessionKind, context: AgentToolContext, tool: 'read_session' | 'read_history'): Promise<AuthorizedRead | { error: string; message: string }> {
   if (!context.recordsConsent || !context.storage) return { error: 'NOT_AUTHORIZED', message: '用户没有授权 AI 教练读取本机训练记录。请提示用户勾选输入框上方的“允许 AI 教练读取此浏览器中的热身与功法训练记录”后再问。' }
@@ -201,14 +249,19 @@ async function authorizedRead(kind: SessionKind, context: AgentToolContext, tool
   if (history.data.state === 'EMPTY' || !history.data.sessions.length) return { error: 'NO_RECORDS', message: kind === 'warmup' ? '这个浏览器里还没有热身训练记录。' : '这个浏览器里还没有功法跟练记录。' }
   const sessions = [...history.data.sessions].sort((a, b) => b.summary.startedAt.value - a.summary.startedAt.value)
   const ids = sessions.map((item) => item.summary.sessionId)
+  const targetId = ids.find((id) => id === context.focusSessionId) ?? ids[0]
   const dispatcher = createCoachToolDispatcher({ reader, now: () => Math.floor(context.now()), maxCalls: 4, timeoutMs: 3000,
     authorization: { principalId: 'local-browser-user', tools: ['read_session', 'read_history', 'read_scoring_evidence'], sessions: { [kind]: ids }, maxHistory: 20 } })
-  const receipt = await dispatcher.dispatch({ tool, query: tool === 'read_session' ? { kind, sessionId: ids[0] } : { kind, sessionId: ids[0], limit: 20 } })
+  const receipt = await dispatcher.dispatch({ tool, query: tool === 'read_session' ? { kind, sessionId: targetId } : { kind, sessionId: targetId, limit: 20 } })
   if (!dispatcher.owns(receipt)) return { error: 'UNTRUSTED_RESULT', message: '工具结果未通过校验。' }
   if (!receipt.ok) return { error: receipt.problem?.code ?? 'UNAVAILABLE', message: receipt.problem?.code === 'INSUFFICIENT_DATA' ? '最近一次训练没有足够的评分证据。' : '记录读取失败。' }
   let raw: unknown[] = []
   try { raw = JSON.parse(context.storage.getItem(kind === 'warmup' ? SESSION_STORAGE_KEY : ROUTINE_SESSION_STORAGE_KEY) ?? '[]') as unknown[] } catch { raw = [] }
-  return { latestId: ids[0], receipt, raw }
+  const notes: string[] = []
+  if (context.focusSessionId && targetId !== context.focusSessionId && !focusedKind(context)) notes.push('报告页指定的那次训练不在本机记录中，这里是最近一次训练。')
+  // A single read is synthetic when that record is; a comparison when any record it may draw on is.
+  const synthetic = tool === 'read_session' ? isDemoRecordId(targetId) : ids.some(isDemoRecordId)
+  return { targetId, receipt, raw, notes, datasetNote: context.datasetNote ?? (synthetic ? DEMO_RECORD_NOTE : null) }
 }
 
 function provenanceNote(receipt: DispatchReceipt): string[] {
@@ -254,16 +307,17 @@ async function readLastTraining(call: AgentToolCall, context: AgentToolContext, 
   if (!kind) return fail(call, 'INVALID_ARGUMENTS', 'kind 必须是 warmup 或 routine。', started)
   const read = await authorizedRead(kind, context, 'read_session')
   if ('error' in read) return fail(call, read.error, read.message, started)
-  const notes = provenanceNote(read.receipt)
+  const provenance = provenanceNote(read.receipt)
+  const notes = [...provenance, ...read.notes]
   let data: Record<string, unknown> | null = null
   try {
     if (kind === 'warmup') {
       const records = read.raw as TrainingSessionState[]
-      const current = records.find((item) => item.id === read.latestId)
+      const current = records.find((item) => item.id === read.targetId)
       if (current) data = warmupLast(current, records)
     } else {
       const records = read.raw as RoutineSessionRecord[]
-      const current = records.find((item) => item.id === read.latestId)
+      const current = records.find((item) => item.id === read.targetId)
       if (current && findRoutineProgram(current.programId)) data = routineLast(current, records)
     }
   } catch { data = null }
@@ -272,8 +326,8 @@ async function readLastTraining(call: AgentToolCall, context: AgentToolContext, 
   return {
     call, ok: true, errorCode: null, citations: [], elapsedMs: Math.round(performance.now() - started),
     summary: `已读取${label}（${String(data.date)}）`,
-    evidence: [{ kind: 'record', label: `${context.datasetNote ? '合成示例 · ' : ''}${label} · ${String(data.date)}`, detail: `${context.datasetNote ? `${context.datasetNote} · ` : ''}会话 ${read.latestId} · 经 Dispatcher 授权与校验${context.datasetNote ? '' : ` · ${notes.length ? '非实时训练数据' : '实时训练'}`}` }],
-    content: JSON.stringify({ ok: true, kind: label, ...(context.datasetNote ? { dataset: context.datasetNote } : {}), ...data, dataNotes: [...notes, ...read.receipt.limitations.filter((item) => !/^[A-Z_]+:/u.test(item)).slice(0, 2)], rule: '分数与结论来自 FormPilot 报告，不得修改或换算。' }),
+    evidence: [{ kind: 'record', label: `${read.datasetNote ? '合成示例 · ' : ''}${label} · ${String(data.date)}`, detail: `${read.datasetNote ? `${read.datasetNote} · ` : ''}会话 ${read.targetId} · 经 Dispatcher 授权与校验${read.datasetNote ? '' : ` · ${provenance.length ? '非实时训练数据' : '实时训练'}`}` }],
+    content: JSON.stringify({ ok: true, kind: label, ...(read.datasetNote ? { dataset: read.datasetNote } : {}), ...data, dataNotes: [...notes, ...read.receipt.limitations.filter((item) => !/^[A-Z_]+(:|$)/u.test(item)).slice(0, 2)], rule: '分数与结论来自 FormPilot 报告，不得修改或换算。' }),
   }
 }
 
@@ -283,13 +337,14 @@ async function compareRecentTraining(call: AgentToolCall, context: AgentToolCont
   const read = await authorizedRead(kind, context, 'read_history')
   if ('error' in read) return fail(call, read.error, read.message, started)
   const comparison = read.receipt.comparison
-  const notes = provenanceNote(read.receipt)
+  const provenance = provenanceNote(read.receipt)
+  const notes = [...provenance, ...read.notes]
   const gateText = { FULL: '完全可比', PARTIAL: '部分可比', NONE: '不可比' } as const
   let data: Record<string, unknown> = { comparable: comparison?.gate !== 'NONE', gate: gateText[comparison?.gate ?? 'NONE'] }
   try {
     if (kind === 'warmup') {
       const records = read.raw as TrainingSessionState[]
-      const current = records.find((item) => item.id === read.latestId)!
+      const current = records.find((item) => item.id === read.targetId)!
       const analysis = analyzeTraining(current, records)
       data = { ...data, reason: analysis.comparison.reasonText ?? null,
         previousDate: analysis.comparison.previousStartedAt ? dateText(analysis.comparison.previousStartedAt) : null,
@@ -298,7 +353,7 @@ async function compareRecentTraining(call: AgentToolCall, context: AgentToolCont
         improvements: analysis.improvements.slice(0, 2).map((item) => item.text) }
     } else {
       const records = read.raw as RoutineSessionRecord[]
-      const current = records.find((item) => item.id === read.latestId)!
+      const current = records.find((item) => item.id === read.targetId)!
       const report = buildRoutineReport(current, records)
       const c = report?.comparison
       data = { ...data, comparable: !!c?.available, reason: c?.reason ?? null, previousDate: c?.previousStartedAt ? dateText(c.previousStartedAt) : null,
@@ -311,8 +366,65 @@ async function compareRecentTraining(call: AgentToolCall, context: AgentToolCont
   return {
     call, ok: true, errorCode: null, citations: [], elapsedMs: Math.round(performance.now() - started),
     summary: data.comparable ? `已比较近期${label}（${String(data.gate)}）` : `近期${label}不可比较`,
-    evidence: [{ kind: 'comparison', label: `${context.datasetNote ? '合成示例 · ' : ''}${label}历史比较`, detail: `${context.datasetNote ? `${context.datasetNote} · ` : ''}${String(data.gate)}${data.reason ? ` · ${String(data.reason)}` : ''} · 使用报告页同一比较规则` }],
-    content: JSON.stringify({ ok: true, ...(context.datasetNote ? { dataset: context.datasetNote } : {}), ...data, dataNotes: notes, rule: '只能使用这里的比较结论，指标名称照原样使用；notCompared 中的指标和没有给出的指标（如动作规范、稳定性、波动）不要评价。不可比时必须说无法判断进步，不要自己比较分数。' }),
+    evidence: [{ kind: 'comparison', label: `${read.datasetNote ? '合成示例 · ' : ''}${label}历史比较`, detail: `${read.datasetNote ? `${read.datasetNote} · ` : ''}${String(data.gate)}${data.reason ? ` · ${String(data.reason)}` : ''} · 使用报告页同一比较规则` }],
+    content: JSON.stringify({ ok: true, ...(read.datasetNote ? { dataset: read.datasetNote } : {}), ...data, dataNotes: notes, rule: '只能使用这里的比较结论，指标名称照原样使用；notCompared 中的指标和没有给出的指标（如动作规范、稳定性、波动）不要评价。不可比时必须说无法判断进步，不要自己比较分数。' }),
+  }
+}
+
+/** Calendar range of 「这周」「上周」「这个月」「上个月」 in local time; weeks start on Monday. */
+export function summaryRange(period: string, now: number): { label: string; from: number; to: number } {
+  const today = new Date(now)
+  const day = (offset: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset).getTime()
+  const monday = -((today.getDay() + 6) % 7)
+  if (period === 'last_week') return { label: '上周', from: day(monday - 7), to: day(monday) }
+  if (period === 'this_month') return { label: '这个月', from: new Date(today.getFullYear(), today.getMonth(), 1).getTime(), to: now + 1 }
+  if (period === 'last_month') return { label: '上个月', from: new Date(today.getFullYear(), today.getMonth() - 1, 1).getTime(), to: new Date(today.getFullYear(), today.getMonth(), 1).getTime() }
+  return { label: '这周', from: day(monday), to: now + 1 }
+}
+
+/** Counts and minutes of one calendar period, from validated live records only; unfinished sessions are listed apart. */
+function summarizeTraining(call: AgentToolCall, context: AgentToolContext, started: number): ToolExecution {
+  if (!context.recordsConsent || !context.storage) return fail(call, 'NOT_AUTHORIZED', '用户没有授权 AI 教练读取本机训练记录。请提示用户勾选输入框上方的“允许 AI 教练读取此浏览器中的热身与功法训练记录”后再问。', started)
+  const range = summaryRange(String(call.arguments.period ?? 'this_week'), context.now())
+  const within = (value: number) => value >= range.from && value < range.to
+  const reader = createCoachSessionReader({ storage: context.storage, now: () => Math.floor(context.now()) })
+  const demo: boolean[] = []
+  const rows: Array<{ name: string; times: number; unfinished: number; minutes: number }> = []
+  for (const kind of ['warmup', 'routine'] as const) {
+    const history = reader.readHistory({ kind, limit: 64 })
+    if (!history.ok) continue
+    const ids = new Set(history.data.sessions.filter((item) => item.summary.provenance.source === 'live' && item.summary.provenance.mode === 'normal' && within(item.summary.startedAt.value)).map((item) => item.summary.sessionId))
+    if (!ids.size) continue
+    let raw: unknown[] = []
+    try { raw = JSON.parse(context.storage.getItem(kind === 'warmup' ? SESSION_STORAGE_KEY : ROUTINE_SESSION_STORAGE_KEY) ?? '[]') as unknown[] } catch { continue }
+    const row = { name: kind === 'warmup' ? '热身训练' : '功法跟练', times: 0, unfinished: 0, minutes: 0 }
+    let ms = 0
+    for (const item of raw as Array<TrainingSessionState | RoutineSessionRecord>) {
+      if (!ids.has(item.id)) continue
+      demo.push(isDemoRecordId(item.id))
+      const routine = kind === 'routine' ? item as RoutineSessionRecord : null
+      if (routine ? routine.outcome === 'completed' : analyzeTraining(item as TrainingSessionState, []).courseComplete) row.times += 1
+      else row.unfinished += 1
+      ms += routine ? routine.activeMs : Math.max(0, Math.min((item.endedAt ?? item.startedAt) - item.startedAt, 3_600_000))
+    }
+    row.minutes = Math.round(ms / 60_000)
+    rows.push(row)
+  }
+  const games = readGames(context.storage, context.now()).filter((game) => within(Date.parse(game.playedAt)))
+  if (games.length) rows.push({ name: '体感游戏', times: games.length, unfinished: 0, minutes: Math.round(games.reduce((sum, game) => sum + game.durationMs, 0) / 60_000) })
+  const date = (value: number) => `${new Date(value).getMonth() + 1}月${new Date(value).getDate()}日`
+  const span = `${date(range.from)}到${date(range.to - 1)}`
+  const times = rows.reduce((sum, row) => sum + row.times, 0)
+  const unfinished = rows.reduce((sum, row) => sum + row.unfinished, 0)
+  const minutes = rows.reduce((sum, row) => sum + row.minutes, 0)
+  const note = context.datasetNote ?? (demo.some(Boolean) ? DEMO_RECORD_NOTE : null)
+  return {
+    call, ok: true, errorCode: null, citations: [], elapsedMs: Math.round(performance.now() - started),
+    summary: rows.length ? `${range.label}完成 ${times} 次，约 ${minutes} 分钟` : `${range.label}没有训练记录`,
+    evidence: [{ kind: 'record', label: `${note ? '合成示例 · ' : ''}${range.label}训练统计（${span}）`, detail: rows.length ? rows.map((row) => `${row.name} ${row.times} 次${row.unfinished ? `、未练完 ${row.unfinished} 次` : ''}、约 ${row.minutes} 分钟`).join('；') : '没有记录' }],
+    content: JSON.stringify({ ok: true, ...(note ? { dataset: note } : {}), period: `${range.label}（${span}）`, completed: `${times} 次`, unfinished: `${unfinished} 次`, total: `约 ${minutes} 分钟`,
+      items: rows.map((row) => ({ name: row.name, completed: `${row.times} 次`, ...(row.unfinished ? { unfinished: `${row.unfinished} 次` } : {}), time: `约 ${row.minutes} 分钟` })),
+      rule: '次数和时长照原样使用，不要自己相加或换算；只统计这个浏览器里的记录，换了设备或浏览器就看不到以前的。' }),
   }
 }
 
@@ -325,6 +437,7 @@ export async function executeAgentTool(call: AgentToolCall, context: AgentToolCo
       case 'recommend_training': return recommendTraining(call, context, started)
       case 'read_last_training': return await readLastTraining(call, context, started)
       case 'compare_recent_training': return await compareRecentTraining(call, context, started)
+      case 'summarize_training': return summarizeTraining(call, context, started)
       default: return fail(call, 'UNKNOWN_TOOL', '未知工具。', started)
     }
   } catch {

@@ -1,7 +1,9 @@
-import { MEDICAL_NOTICE, RISK_ANSWER, WRITE_ANSWER, classifyQuestion, validateAnswer, type GuardFlag } from './guard'
+import type { CoachAction } from './actions'
+import type { FlowModelInfo, FlowStep } from './flow/protocol'
+import { MEDICAL_NOTICE, riskAnswer, WRITE_ANSWER, classifyQuestion, validateAnswer, type GuardFlag } from './guard'
 import { AGENT_LIMITS, AGENT_PROTOCOL_VERSION, type AgentChatRequest, type AgentMessage, type AgentMetrics, type AgentStreamEvent, type AgentToolCall, type AgentToolName } from './protocol'
 import { contextualQuery, routeQuestion } from './router'
-import { executeAgentTool, toolLabel, type AgentToolContext, type ToolCitation, type ToolEvidence, type ToolExecution } from './tools'
+import { executeAgentTool, focusedKind, toolLabel, type AgentToolContext, type ToolCitation, type ToolEvidence, type ToolExecution } from './tools'
 
 /**
  * One V1.2 agent turn: guard → model (native tool calls, streamed) → trusted tool execution → model answer →
@@ -34,6 +36,25 @@ export interface AgentAnswer {
   evidence: ToolEvidence[]
   tools: AgentToolTrace[]
   metrics: { rounds: number; ttftMs: number | null; totalMs: number; modelMs: number; promptTokens: number; outputTokens: number; model: string | null; tokensPerSecond: number | null }
+  /** Who produced this answer (flow/client.ts). Absent = the local agent loop in this file. */
+  provider?: AgentProviderInfo
+  /** At most two action cards; render with `coachActionLink` (actions.ts). */
+  actions?: CoachAction[]
+}
+
+export interface AgentProviderInfo {
+  kind: 'flow' | 'flow_rules'
+  /** User-facing one-liner, e.g. 「Qwen3-4B（本机）」. */
+  label: string
+  /** Why the model answer was not used (error code), null when it was. */
+  error: string | null
+  /** Recommendation provenance from the on-device decision engine (decision origin, model id, fingerprint, slate). */
+  provenance: Record<string, unknown> | null
+  /** The coach service's own result before the browser checks it again. */
+  serviceSource: 'llm' | 'rules_fallback' | 'safety_rule' | null
+  /** The executed steps with real durations, and the model that wrote the answer. */
+  steps?: FlowStep[]
+  model?: FlowModelInfo | null
 }
 
 export type AgentRunEvent =
@@ -44,6 +65,8 @@ export type AgentRunEvent =
   | { type: 'drafting'; chars: number }
   /** The draft is complete and is being checked (safety, evidence, citations) before it may be shown. */
   | { type: 'checking' }
+  /** Coach Flow: the finished sentences so far, each already checked. Empty = taken back for a rewrite. */
+  | { type: 'partial'; text: string }
   | { type: 'final'; answer: AgentAnswer }
 
 export interface AgentTurnOptions {
@@ -82,6 +105,9 @@ export function ruleFallbackText(executions: readonly ToolExecution[], question:
       for (const issue of ((data.mainIssues as Array<{ issue: string; cue: string }> | undefined) ?? []).slice(0, 2)) lines.push(`· ${issue.issue}（${issue.cue}）`)
     } else if (execution.call.name === 'compare_recent_training') {
       lines.push(data.comparable ? `与 ${String(data.previousDate ?? '上一次')} 比较（${String(data.gate)}）：${[data.overallChange, data.similarityChange, ...(((data.exerciseChanges as string[] | undefined) ?? []).slice(0, 3))].filter(Boolean).join('；')}。` : `暂时无法判断进步：${String(data.reason ?? '没有可比较的同类记录')}。`)
+    } else if (execution.call.name === 'summarize_training') {
+      const items = (data.items as Array<{ name: string; completed: string; time: string }> | undefined) ?? []
+      lines.push(items.length ? `${String(data.period)}完成 ${String(data.completed)}，${String(data.total)}：${items.map((item) => `${item.name} ${item.completed}、${item.time}`).join('；')}。` : `${String(data.period)}这个浏览器里没有训练记录。`)
     } else if (execution.call.name === 'get_catalog') {
       const routines = (data.routines as Array<{ title: string }> | undefined)?.map((item) => item.title).join('、')
       if (routines) lines.push(`功法：${routines}`)
@@ -107,7 +133,7 @@ export async function runAgentTurn(question: string, options: AgentTurnOptions):
   }
 
   if (flags.includes('risk') || flags.includes('write_request')) {
-    return finish({ text: flags.includes('risk') ? RISK_ANSWER : WRITE_ANSWER, source: 'safety_rule', notice: null,
+    return finish({ text: flags.includes('risk') ? riskAnswer(question) : WRITE_ANSWER, source: 'safety_rule', notice: null,
       validation: { ok: true, issues: [] }, fallbackReason: null, citations: [], evidence: [], tools: [] })
   }
 
@@ -125,7 +151,7 @@ export async function runAgentTurn(question: string, options: AgentTurnOptions):
   let failure: string | null = null
   let routerUsed = false
   const routedQuestion = contextualQuery(question, options.history ?? [])
-  const routed_calls = () => routeQuestion(routedQuestion).calls
+  const routed_calls = () => routeQuestion(routedQuestion, focusedKind(options.context)).calls
   const controller = new AbortController()
   if (options.signal?.aborted) controller.abort()
   else options.signal?.addEventListener('abort', () => controller.abort(), { once: true })

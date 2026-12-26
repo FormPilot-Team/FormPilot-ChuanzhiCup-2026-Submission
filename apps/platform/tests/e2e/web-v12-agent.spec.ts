@@ -8,6 +8,7 @@ import { markOnboardingSeen } from './support/onboarding'
 // tests/llm-eval (agent.eval.ts / rag.eval.ts) against the real local Qwen3-4B and reported separately.
 
 const BRIDGE = 'http://127.0.0.1:4321'
+const FLOW = 'http://127.0.0.1:4324'
 const HEALTH_READY = { protocol: 'fp-coach-agent/1.2', status: 'ready', model: 'qwen3:4b-instruct-2507-q4_K_M', digest: 'sha256:0edcdef34593…', runtime: 'ollama-local', paid: false, tokenRequired: false, warm: 'warm' }
 const ndjson = (events: unknown[]) => events.map((event) => JSON.stringify(event)).join('\n') + '\n'
 const done = { type: 'done', model: 'qwen3:4b-instruct-2507-q4_K_M', metrics: { promptTokens: 900, outputTokens: 40, outputMs: 400, promptMs: 30, loadMs: 0, totalMs: 450 } }
@@ -27,6 +28,9 @@ async function fakeBridge(page: Page, options: { health?: 'ready' | 'down'; answ
   })
   return chats
 }
+
+/** The coach service (server/coachFlow) is off in these tests even if one runs on this computer; tests G–I fake it. */
+test.beforeEach(async ({ page }) => { await page.route(`${FLOW}/**`, (route) => route.abort('connectionrefused')) })
 
 async function openQuestions(page: Page) {
   await markOnboardingSeen(page)
@@ -55,15 +59,18 @@ test('Web V1.2 A: fake bridge ready → tool progress, validated answer, model s
   expect(chats[1].messages.at(-1)?.role).toBe('tool')
 })
 
-test('Web V1.2 B: bridge unavailable → input disabled, honest status, fixed five unaffected', async ({ page }) => {
+test('Web V1.2 B: no model anywhere → the question is still answered, by rules and the knowledge base, and says so', async ({ page }) => {
   await fakeBridge(page, { health: 'down' })
   await openQuestions(page)
-  await expect(page.getByTestId('coach-agent-status')).toHaveAttribute('data-status', 'bridge_unavailable')
-  await expect(page.getByTestId('coach-agent-status')).toContainText('本地 AI 模型未连接')
-  await expect(page.getByTestId('coach-agent-input')).toBeDisabled()
-  await expect(page.getByTestId('coach-agent-send')).toBeDisabled()
-  await expect(page.getByTestId('coach-agent-example')).toHaveCount(0)
-  await expect(page.getByTestId('coach-ask-why')).toBeDisabled()
+  await expect(page.getByTestId('coach-agent-status')).toHaveAttribute('data-status', 'rules')
+  await expect(page.getByTestId('coach-agent-status')).toContainText('大模型没有启动')
+  await page.getByTestId('coach-agent-input').fill('八段锦第一下托天，手举起来的时候是不是得憋住气才有劲？')
+  await page.getByTestId('coach-agent-send').click()
+  const answer = page.getByTestId('coach-agent-answer').last()
+  await expect(answer).toHaveAttribute('data-source', 'rules_fallback')
+  await expect(answer).toHaveAttribute('data-provider', 'flow_rules')
+  await expect(answer.getByTestId('coach-agent-text')).toContainText('任何动作都不憋气')
+  await expect(page.getByTestId('coach-agent-source')).toHaveText('规则与知识库回答')
 })
 
 test('Web V1.2 C: acute-risk question gets the safety rule without any model call; chat survives panel switches', async ({ page }) => {
@@ -181,4 +188,66 @@ test('Web V1.2 F: a rejected draft streamed slowly never appears on screen befor
   expect(seen.length).toBeGreaterThan(3)
   expect(seen.some((text) => text.includes('模型已生成'))).toBe(true)
   for (const word of ['保证能', '治愈', '坚持练八段锦']) expect(seen.filter((text) => text.includes(word))).toEqual([])
+})
+
+const flowHealth = (location: 'local' | 'cloud') => ({ protocol: 'fp-coach-flow/1', status: 'ready', models: [{ label: location === 'cloud' ? 'DeepSeek（云端）' : 'Qwen3-4B（本机）', location }] })
+const flowStep = (id: string, title: string, detail: string, ms = 12) => [{ type: 'step', phase: 'started', id, title }, { type: 'step', phase: 'finished', step: { id, title, detail, ok: true, ms } }]
+
+/** FAKE COACH SERVICE: scripted NDJSON of server/coachFlow; the page's own checks are real. */
+async function fakeFlow(page: Page, answer: string, options: { location?: 'local' | 'cloud'; branch?: string; citations?: Array<{ ref: string; chunkId: string }> } = {}) {
+  const requests: Array<{ question: string; records: unknown; recommendation: unknown }> = []
+  const model = flowHealth(options.location ?? 'local').models[0]
+  await page.route(`${FLOW}/v1/coach/flow/health`, (route) => route.fulfill({ json: flowHealth(options.location ?? 'local') }))
+  await page.route(`${FLOW}/v1/coach/flow/turn`, (route) => {
+    requests.push(route.request().postDataJSON() as (typeof requests)[number])
+    const steps = [flowStep('safety', '安全检查', '没有风险，继续'), flowStep('intent', '判断问题类型', '动作与训练常识'), flowStep('model', '组织回答', model.label, 900), flowStep('check', '核对回答', '数字、出处和医疗表述都通过')]
+    const result = { contract: 'fp-coach-turn/1', answer, source: 'llm', branch: options.branch ?? 'knowledge', issues: [], fallbackReason: null, citations: options.citations ?? [], steps: steps.map((pair) => (pair[1] as { step: unknown }).step), model, elapsedMs: 940 }
+    return route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: ndjson([...steps.flat(), { type: 'final', result }]) })
+  })
+  return requests
+}
+
+test('Web V1.2 G: coach service ready → cards ask directly, the answer names its model, x-ray shows the real steps', async ({ page }) => {
+  await fakeBridge(page, { health: 'down' })
+  const requests = await fakeFlow(page, '不用憋气，自然呼吸就好 [K1]。', { citations: [{ ref: 'K1', chunkId: 'guide:breath' }] })
+  await markOnboardingSeen(page)
+  await page.goto('/coach?view=questions&xray=1')
+  await page.getByTestId('coach-link-questions').click()
+  await expect(page.getByTestId('coach-agent-status')).toHaveAttribute('data-status', 'ready')
+  await expect(page.getByTestId('coach-agent-status')).toContainText('Qwen3-4B（本机） 已就绪')
+  await page.getByTestId('coach-agent-input').fill('太极要不要憋气？')
+  await page.getByTestId('coach-agent-send').click()
+  const answer = page.getByTestId('coach-agent-answer').last()
+  await expect(answer).toHaveAttribute('data-provider', 'flow')
+  await expect(page.getByTestId('coach-agent-source')).toHaveText('Qwen3-4B（本机） 生成，已核对数字和出处')
+  await answer.getByRole('button', { name: '查看依据 K1' }).click()
+  await expect(page.getByTestId('coach-agent-citations')).toContainText('训练常识 · 呼吸')
+  await expect(page.getByTestId('xray-flow')).toContainText('组织回答')
+  await expect(page.getByTestId('xray-flow')).toContainText('900 ms')
+  expect(requests).toHaveLength(1)
+  expect(requests[0].records).toBeNull()
+})
+
+test('Web V1.2 H: a bad answer from the coach service is stopped by the page itself', async ({ page }) => {
+  await fakeBridge(page, { health: 'down' })
+  await fakeFlow(page, '坚持练就能治愈你的腰椎间盘突出。', { citations: [{ ref: 'K1', chunkId: 'guide:breath' }] })
+  await openQuestions(page)
+  await expect(page.getByTestId('coach-agent-status')).toHaveAttribute('data-status', 'ready')
+  await page.getByTestId('coach-agent-input').fill('太极要不要憋气？')
+  await page.getByTestId('coach-agent-send').click()
+  const answer = page.getByTestId('coach-agent-answer').last()
+  await expect(answer).toHaveAttribute('data-source', 'rules_fallback')
+  await expect(answer.getByTestId('coach-agent-text')).not.toContainText('治愈')
+  await expect(answer.getByTestId('coach-agent-text')).toContainText('不憋气')
+})
+
+test('Web V1.2 I: with a cloud model the consent names it, and nothing about records is sent before consent', async ({ page }) => {
+  await fakeBridge(page, { health: 'down' })
+  const requests = await fakeFlow(page, '先热身再练。', { location: 'cloud' })
+  await openQuestions(page)
+  await expect(page.getByTestId('coach-agent-consent')).toContainText('发送给 DeepSeek（云端）')
+  await page.getByTestId('coach-agent-input').fill('我上一次练得怎么样？')
+  await page.getByTestId('coach-agent-send').click()
+  await expect(page.getByTestId('coach-consent-prompt')).toBeVisible()
+  expect(requests).toHaveLength(0)
 })

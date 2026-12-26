@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_PERSONAL_FATIGUE, PRODUCT_USER_FEEDBACK, PRODUCT_USES_STUDENT, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
+import { LocalAdaptiveDecisionEngine, PRODUCT_LOCAL_ENGINE, PRODUCT_PERSONALIZES, PRODUCT_PERSONAL_FATIGUE, PRODUCT_USER_FEEDBACK, guardLocalStrategy, localSafetyReason } from './LocalAdaptiveDecisionEngine'
 import { loadPersonalProfile, mergeEvidence, savePersonalProfile } from './personalProfile'
 import { PERSONAL_STRENGTH } from './personalSettings'
 import { FEEDBACK_HANDLING } from './feedbackSettings'
 import { USER_FEEDBACK_ENABLED } from './feedbackAvailability'
 import { FATIGUE_TIMING } from './fatigueTimingSettings'
 import type { UserSignal } from './userStateModel'
-import { STUDENT_WEIGHTS } from './studentWeights'
-import { STUDENT_FUSION } from './studentFusion'
 import { ruleBaseline } from './decisionPolicy'
 import { TrainingDecisionObserver, type DecisionObservation } from './TrainingDecisionObserver'
 import type { TrainingDecisionInput } from './protocol'
@@ -27,7 +25,6 @@ export function useAdaptiveTraining(observation: DecisionObservation) {
     const fatigueTiming = PRODUCT_PERSONAL_FATIGUE ? FATIGUE_TIMING : null
     const engine = new LocalAdaptiveDecisionEngine({
       engine: PRODUCT_LOCAL_ENGINE,
-      ...(PRODUCT_USES_STUDENT ? { student: { model: STUDENT_WEIGHTS, ...STUDENT_FUSION } } : {}),
       ...(personalStrength !== null ? { personal: { profile: loadPersonalProfile(), strength: personalStrength, ...(fatigueTiming ? { timing: fatigueTiming } : {}) } } : {}),
       ...(PRODUCT_USER_FEEDBACK && FEEDBACK_HANDLING ? { feedback: FEEDBACK_HANDLING } : {}),
     })

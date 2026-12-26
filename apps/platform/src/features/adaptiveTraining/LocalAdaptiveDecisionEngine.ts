@@ -1,6 +1,5 @@
 import { parseTrainingInput, STRATEGIES, type ErrorCode, type InterventionStrategy, type LocalDecisionExplanation, type LocalDecisionFeatures, type TrainingDecision, type TrainingDecisionInput, type UserStateEstimate } from './protocol.ts'
 import { USER_STATE_PARAMS, UserStateFilter, type PersonalEvidence, type UserSignal, type UserStateParams } from './userStateModel.ts'
-import { fuseStudent, studentProbabilities, type DecisionContext, type StudentFusionMode, type StudentWeights } from './teacherStudent.ts'
 import { REST_FROM_SECONDS, personalFatigue, personalParams, profileEpisodes, type FatigueTiming, type PersonalProfile } from './personalProfile.ts'
 
 export const LOCAL_POLICY = {
@@ -20,11 +19,6 @@ export type LocalEngineVersion = 'v1' | 'v2' | 'v2-shadow'
  * 改为 v2；回退只需改回 'v1' 或 'v2-shadow'。结果见 docs/adaptive-training/DECISION_ENGINE_V2.md。
  */
 export const PRODUCT_LOCAL_ENGINE: LocalEngineVersion = 'v2'
-/**
- * 是否加载蒸馏学生（老师 gemini-decision-2）。第一轮（distill-plan.json，full 融合）S3 未通过；
- * 第二轮（distill-r2-plan.json，学生只选干预种类）测试集门槛全部通过才打开，用 studentFusion.ts 的方式与权重；否则保持 v2。
- */
-export const PRODUCT_USES_STUDENT: boolean = false
 /**
  * 是否“因人而异”：训练结束时把本次的问题段记录存进本机画像，下次训练用它调整先验（见 personalProfile.ts、
  * docs/adaptive-training/personal-plan.json）。测试集 P1–P6 都通过才打开（2026-12-17 一次性测试全部通过，
@@ -61,8 +55,6 @@ export interface LocalEngineOptions {
   personal?: { profile: PersonalProfile | null; strength: number; timing?: FatigueTiming }
   /** 一键反馈的处理方式与证据强度（相对似然）；只在 v2 下生效。不给 = 忽略用户反馈 */
   feedback?: { handling: FeedbackHandling; strength: number }
-  /** 蒸馏出的学生模型、融合权重（0 = 不用）与参与方式（默认 full）；只在 v2 / v2-shadow 下生效 */
-  student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
 }
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
 const mean = (values: number[]) => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
@@ -118,8 +110,6 @@ export class LocalAdaptiveDecisionEngine {
   private lastReps = 0
   private pausedSince?: number
   private estimate?: UserStateEstimate
-  private context?: DecisionContext
-  private readonly student?: { model: StudentWeights; weight: number; mode?: StudentFusionMode }
   private readonly personalEpisodes: number
   private readonly restFrom: number = REST_FROM_SECONDS
   private readonly personalFatigueAfter?: number
@@ -147,7 +137,6 @@ export class LocalAdaptiveDecisionEngine {
     }
     if (this.version !== 'v1') this.filter = new UserStateFilter(params)
     this.personalEpisodes = options.personal ? profileEpisodes(options.personal.profile) : 0
-    if (options.student && options.student.weight > 0) this.student = options.student
     if (options.feedback && this.version === 'v2') this.feedback = options.feedback
   }
 
@@ -157,7 +146,7 @@ export class LocalAdaptiveDecisionEngine {
     this.activeMs = 0; this.previousActive = false; this.selected = 'CONTINUE_STANDARD'; this.selectedAt = 0
     this.activations.clear(); this.failures.clear(); this.intervention = undefined; this.lastDecision = undefined
     this.filter?.reset(); this.filterActiveMs = 0; this.scoreBaseline = undefined; this.repTimes = []; this.repBaselineMs = undefined; this.lastReps = 0
-    this.pausedSince = undefined; this.estimate = undefined; this.context = undefined
+    this.pausedSince = undefined; this.estimate = undefined
     this.pendingSignal = undefined; this.userUntil = -Infinity
   }
 
@@ -212,7 +201,7 @@ export class LocalAdaptiveDecisionEngine {
       this.filterActiveMs = this.activeMs
     }
     const features = this.features(input, now)
-    if (this.filter) this.observeUserState(input, features, valid, sampled, now)
+    if (this.filter) this.observeUserState(input, valid, sampled, now)
     if (safeReason) {
       this.selected = 'CONTINUE_STANDARD'; this.intervention = undefined
       return this.result(features, [safeReason], 'safety', true, started)
@@ -310,7 +299,7 @@ export class LocalAdaptiveDecisionEngine {
   }
 
   /** 每个新的 1 Hz 有效样本推进一次用户状态模型 */
-  private observeUserState(input: TrainingDecisionInput, f: LocalDecisionFeatures, valid: boolean, sampled: boolean, now: number): void {
+  private observeUserState(input: TrainingDecisionInput, valid: boolean, sampled: boolean, now: number): void {
     const filter = this.filter!
     if (!valid) {
       if (input.trainingState === 'PAUSED') this.pausedSince ??= now
@@ -340,13 +329,11 @@ export class LocalAdaptiveDecisionEngine {
       }, input.history.activeSeconds ?? input.elapsedSeconds)
     }
     this.filterActiveMs = this.activeMs
-    this.context = this.memoryIssue === undefined ? undefined : this.buildContext(input, f, code)
     this.refreshEstimate()
   }
   private refreshEstimate(): void {
     const filter = this.filter!
-    let probabilities = filter.strategyProbabilities()
-    if (this.student && this.context) probabilities = fuseStudent(probabilities, studentProbabilities(this.student.model, this.context), this.student.weight, this.student.mode)
+    const probabilities = filter.strategyProbabilities()
     const confidence = Math.max(...STRATEGIES.map(s => probabilities[s]))
     this.estimate = { engine: 'user-state-v2', mode: this.version === 'v2' ? 'select' : 'shadow', probabilities, confidence, abstained: false, userState: { ...filter.state },
       ...(this.personalEpisodes > 0 || this.personalTiredTaps > 0 ? { personal: { episodes: this.personalEpisodes, onsetPrior: { ...filter.params.onsetPrior },
@@ -374,30 +361,6 @@ export class LocalAdaptiveDecisionEngine {
     const tired = this.tiredTimes
     this.tiredTimes = []
     return tired.length ? { ...evidence, tired } : evidence
-  }
-  /** 最近一次采样时的决策情境（给蒸馏用；没有跟踪中的问题时为 undefined） */
-  decisionContext(): DecisionContext | undefined {
-    return this.context
-  }
-  private buildContext(input: TrainingDecisionInput, f: LocalDecisionFeatures, code: ErrorCode | undefined): DecisionContext {
-    const since = (s: InterventionStrategy) => {
-      const at = this.activations.get(s)
-      return at === undefined ? null : (this.activeMs - at) / 1000
-    }
-    return {
-      activeSeconds: input.history.activeSeconds ?? input.elapsedSeconds,
-      issuePresent: code !== undefined && code === this.memoryIssue,
-      errorFrequency: f.errorFrequency,
-      errorSeconds: f.errorDurationSeconds,
-      prompts: input.consecutiveErrors,
-      corrected: input.feedbackResponse === 'corrected',
-      scoreDrop: input.score === null || this.scoreBaseline === undefined ? null : this.scoreBaseline - input.score,
-      tempoRatio: this.tempoRatio(),
-      shown: this.selected,
-      shownSeconds: this.selected === 'CONTINUE_STANDARD' ? 0 : (this.activeMs - this.selectedAt) / 1000,
-      tried: { SWITCH_CUE: since('SWITCH_CUE'), SHOW_DECOMPOSITION: since('SHOW_DECOMPOSITION'), SUGGEST_PAUSE: since('SUGGEST_PAUSE') },
-      restAllowed: guardLocalStrategy(input, 'SUGGEST_PAUSE', this.restFrom) === 'SUGGEST_PAUSE',
-    }
   }
   /** 动作节奏：最近 3 次动作间隔的平均（或正在进行的这一次，取更久的）比本练习开头 4 次间隔的中位数慢 slowRepsRatio 倍以上 */
   private slowReps(): boolean | null {
