@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>节奏粒子</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: system-ui, sans-serif;
+        color: #e7dafb;
+      }
+      canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: pan-y;
+      }
+      #hero {
+        position: absolute;
+        inset: 0;
+      }
+      #hint {
+        position: absolute;
+        bottom: 12px;
+        left: 16px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        color: #b2a2c5;
+        pointer-events: none;
+      }
+      #shapeName {
+        position: absolute;
+        top: 15px;
+        left: 16px;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #ddc6f7;
+        pointer-events: none;
+      }
+      .fallback {
+        position: absolute;
+        inset: 20%;
+        border: 1px dotted #c4b5fd66;
+        border-radius: 50%;
+        background: radial-gradient(circle, #c4b5fd88 1px, transparent 2px)
+          0 0/12px 12px;
+      }
+      .ready .fallback {
+        display: none;
+      }
+      button {
+        position: absolute;
+        right: 12px;
+        top: 10px;
+        z-index: 2;
+        border: 1px solid #c4b5fd33;
+        border-radius: 999px;
+        padding: 6px 10px;
+        background: #1a1428aa;
+        color: #d1bfea;
+        font-size: 10px;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid #c4b5fd;
+        outline-offset: 3px;
+      }
+      html,
+      body {
+        background: #000;
+      }
+      #hint,
+      #shapeName,
+      button {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hero" data-stage>
+      <div class="fallback" aria-hidden="true"></div>
+    </div>
+    <canvas id="field" aria-label="可交互粒子点阵"></canvas>
+    <script src="./lattice/bundle.js"></script>
+    <script src="./lattice-scene.js"></script>
+  </body>
+</html>

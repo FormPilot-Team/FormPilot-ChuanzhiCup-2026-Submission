@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "primary-mother",
+    "word": "mother",
+    "phonetic": "ˈmʌðə",
+    "pos": "n.",
+    "zh": "母亲",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my mother."
+  },
+  {
+    "id": "primary-father",
+    "word": "father",
+    "phonetic": "ˈfɑːðə",
+    "pos": "n.",
+    "zh": "父亲",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my father."
+  },
+  {
+    "id": "primary-sister",
+    "word": "sister",
+    "phonetic": "ˈsistə",
+    "pos": "n.",
+    "zh": "姐姐或妹妹",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my sister."
+  },
+  {
+    "id": "primary-brother",
+    "word": "brother",
+    "phonetic": "ˈbrʌðə",
+    "pos": "n.",
+    "zh": "哥哥或弟弟",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my brother."
+  },
+  {
+    "id": "primary-family",
+    "word": "family",
+    "phonetic": "ˈfæməli",
+    "pos": "n.",
+    "zh": "家庭",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my family."
+  },
+  {
+    "id": "primary-teacher",
+    "word": "teacher",
+    "phonetic": "ˈtiːtʃə",
+    "pos": "n.",
+    "zh": "老师",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my teacher."
+  },
+  {
+    "id": "primary-student",
+    "word": "student",
+    "phonetic": "ˈstjuːdnt",
+    "pos": "n.",
+    "zh": "学生",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a student in this story."
+  },
+  {
+    "id": "primary-friend",
+    "word": "friend",
+    "phonetic": "frend",
+    "pos": "n.",
+    "zh": "朋友",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my friend."
+  },
+  {
+    "id": "primary-boy",
+    "word": "boy",
+    "phonetic": "bɒi",
+    "pos": "n.",
+    "zh": "男孩",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a boy in this story."
+  },
+  {
+    "id": "primary-girl",
+    "word": "girl",
+    "phonetic": "ɡəːl",
+    "pos": "n.",
+    "zh": "女孩",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a girl in this story."
+  },
+  {
+    "id": "primary-baby",
+    "word": "baby",
+    "phonetic": "ˈbeɪbi",
+    "pos": "n.",
+    "zh": "婴儿",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a baby in this story."
+  },
+  {
+    "id": "primary-child",
+    "word": "child",
+    "phonetic": "tʃaɪld",
+    "pos": "n.",
+    "zh": "儿童",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a child in this story."
+  },
+  {
+    "id": "primary-doctor",
+    "word": "doctor",
+    "phonetic": "ˈdɒktə",
+    "pos": "n.",
+    "zh": "医生",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a doctor in this story."
+  },
+  {
+    "id": "primary-nurse",
+    "word": "nurse",
+    "phonetic": "nəːs",
+    "pos": "n.",
+    "zh": "护士",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a nurse in this story."
+  },
+  {
+    "id": "primary-farmer",
+    "word": "farmer",
+    "phonetic": "ˈfɑːmə",
+    "pos": "n.",
+    "zh": "农民",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "There is a farmer in this story."
+  },
+  {
+    "id": "primary-parent",
+    "word": "parent",
+    "phonetic": "ˈperənt",
+    "pos": "n.",
+    "zh": "家长",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my parent."
+  },
+  {
+    "id": "primary-uncle",
+    "word": "uncle",
+    "phonetic": "ʌŋkl",
+    "pos": "n.",
+    "zh": "叔叔",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my uncle."
+  },
+  {
+    "id": "primary-aunt",
+    "word": "aunt",
+    "phonetic": "ɑːnt",
+    "pos": "n.",
+    "zh": "姑姑",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my aunt."
+  },
+  {
+    "id": "primary-cousin",
+    "word": "cousin",
+    "phonetic": "ˈkʌzən",
+    "pos": "n.",
+    "zh": "堂表兄妹",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my cousin."
+  },
+  {
+    "id": "primary-grandpa",
+    "word": "grandpa",
+    "phonetic": "ˈ^rænpɑː",
+    "pos": "n.",
+    "zh": "爷爷",
+    "category": "家庭与人物",
+    "unit": 1,
+    "example": "I drew a picture of my grandpa."
+  },
+  {
+    "id": "primary-head",
+    "word": "head",
+    "phonetic": "hed",
+    "pos": "n.",
+    "zh": "头",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my head."
+  },
+  {
+    "id": "primary-face",
+    "word": "face",
+    "phonetic": "feɪs",
+    "pos": "n.",
+    "zh": "脸",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my face."
+  },
+  {
+    "id": "primary-nose",
+    "word": "nose",
+    "phonetic": "nəʊz",
+    "pos": "n.",
+    "zh": "鼻子",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my nose."
+  },
+  {
+    "id": "primary-mouth",
+    "word": "mouth",
+    "phonetic": "maʊθ",
+    "pos": "n.",
+    "zh": "嘴",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my mouth."
+  },
+  {
+    "id": "primary-eye",
+    "word": "eye",
+    "phonetic": "aɪ",
+    "pos": "n.",
+    "zh": "眼睛",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my eye."
+  },
+  {
+    "id": "primary-ear",
+    "word": "ear",
+    "phonetic": "iə",
+    "pos": "n.",
+    "zh": "耳朵",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my ear."
+  },
+  {
+    "id": "primary-arm",
+    "word": "arm",
+    "phonetic": "ɑːm",
+    "pos": "n.",
+    "zh": "手臂",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my arm."
+  },
+  {
+    "id": "primary-hand",
+    "word": "hand",
+    "phonetic": "hænd",
+    "pos": "n.",
+    "zh": "手",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my hand."
+  },
+  {
+    "id": "primary-finger",
+    "word": "finger",
+    "phonetic": "ˈfiŋɡə",
+    "pos": "n.",
+    "zh": "手指",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my finger."
+  },
+  {
+    "id": "primary-leg",
+    "word": "leg",
+    "phonetic": "leɡ",
+    "pos": "n.",
+    "zh": "腿",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my leg."
+  },
+  {
+    "id": "primary-foot",
+    "word": "foot",
+    "phonetic": "fut",
+    "pos": "n.",
+    "zh": "脚",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my foot."
+  },
+  {
+    "id": "primary-hair",
+    "word": "hair",
+    "phonetic": "hєə",
+    "pos": "n.",
+    "zh": "头发",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my hair."
+  },
+  {
+    "id": "primary-body",
+    "word": "body",
+    "phonetic": "ˈbɒdi",
+    "pos": "n.",
+    "zh": "身体",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my body."
+  },
+  {
+    "id": "primary-tooth",
+    "word": "tooth",
+    "phonetic": "tuːθ",
+    "pos": "n.",
+    "zh": "牙齿",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my tooth."
+  },
+  {
+    "id": "primary-neck",
+    "word": "neck",
+    "phonetic": "nek",
+    "pos": "n.",
+    "zh": "脖子",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my neck."
+  },
+  {
+    "id": "primary-knee",
+    "word": "knee",
+    "phonetic": "niː",
+    "pos": "n.",
+    "zh": "膝盖",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my knee."
+  },
+  {
+    "id": "primary-back",
+    "word": "back",
+    "phonetic": "bæk",
+    "pos": "n.",
+    "zh": "背部",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my back."
+  },
+  {
+    "id": "primary-heart",
+    "word": "heart",
+    "phonetic": "hɑːt",
+    "pos": "n.",
+    "zh": "心脏",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my heart."
+  },
+  {
+    "id": "primary-shoulder",
+    "word": "shoulder",
+    "phonetic": "ˈʃəʊldə",
+    "pos": "n.",
+    "zh": "肩膀",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my shoulder."
+  },
+  {
+    "id": "primary-smile",
+    "word": "smile",
+    "phonetic": "smaɪl",
+    "pos": "n.",
+    "zh": "微笑",
+    "category": "身体",
+    "unit": 2,
+    "example": "This is my smile."
+  },
+  {
+    "id": "primary-school",
+    "word": "school",
+    "phonetic": "skuːl",
+    "pos": "n.",
+    "zh": "学校",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the school in this picture?"
+  },
+  {
+    "id": "primary-classroom",
+    "word": "classroom",
+    "phonetic": "ˈklɑːsruːm",
+    "pos": "n.",
+    "zh": "教室",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the classroom in this picture?"
+  },
+  {
+    "id": "primary-desk",
+    "word": "desk",
+    "phonetic": "desk",
+    "pos": "n.",
+    "zh": "书桌",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the desk in this picture?"
+  },
+  {
+    "id": "primary-pen",
+    "word": "pen",
+    "phonetic": "pen",
+    "pos": "n.",
+    "zh": "钢笔",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the pen in this picture?"
+  },
+  {
+    "id": "primary-ruler",
+    "word": "ruler",
+    "phonetic": "ˈruːlə",
+    "pos": "n.",
+    "zh": "尺子",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the ruler in this picture?"
+  },
+  {
+    "id": "primary-eraser",
+    "word": "eraser",
+    "phonetic": "iˈreɪsə",
+    "pos": "n.",
+    "zh": "橡皮",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the eraser in this picture?"
+  },
+  {
+    "id": "primary-paper",
+    "word": "paper",
+    "phonetic": "ˈpeɪpə",
+    "pos": "n.",
+    "zh": "纸",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the paper in this picture?"
+  },
+  {
+    "id": "primary-letter",
+    "word": "letter",
+    "phonetic": "ˈletə",
+    "pos": "n.",
+    "zh": "信件",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the letter in this picture?"
+  },
+  {
+    "id": "primary-number",
+    "word": "number",
+    "phonetic": "ˈnʌmbə",
+    "pos": "n.",
+    "zh": "数字",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the number in this picture?"
+  },
+  {
+    "id": "primary-music",
+    "word": "music",
+    "phonetic": "ˈmjuːzik",
+    "pos": "n.",
+    "zh": "音乐",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the music in this picture?"
+  },
+  {
+    "id": "primary-art",
+    "word": "art",
+    "phonetic": "ɑːt",
+    "pos": "n.",
+    "zh": "艺术",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the art in this picture?"
+  },
+  {
+    "id": "primary-lesson",
+    "word": "lesson",
+    "phonetic": "ˈlesn",
+    "pos": "n.",
+    "zh": "课",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the lesson in this picture?"
+  },
+  {
+    "id": "primary-story",
+    "word": "story",
+    "phonetic": "ˈstɔːri",
+    "pos": "n.",
+    "zh": "故事",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the story in this picture?"
+  },
+  {
+    "id": "primary-picture",
+    "word": "picture",
+    "phonetic": "ˈpiktʃə",
+    "pos": "n.",
+    "zh": "图片",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the picture in this picture?"
+  },
+  {
+    "id": "primary-map",
+    "word": "map",
+    "phonetic": "mæp",
+    "pos": "n.",
+    "zh": "地图",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the map in this picture?"
+  },
+  {
+    "id": "primary-dictionary",
+    "word": "dictionary",
+    "phonetic": "ˈdikʃənəri",
+    "pos": "n.",
+    "zh": "词典",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the dictionary in this picture?"
+  },
+  {
+    "id": "primary-library",
+    "word": "library",
+    "phonetic": "ˈlaɪbrəri",
+    "pos": "n.",
+    "zh": "图书馆",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the library in this picture?"
+  },
+  {
+    "id": "primary-computer",
+    "word": "computer",
+    "phonetic": "kəmˈpjuːtə",
+    "pos": "n.",
+    "zh": "电脑",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the computer in this picture?"
+  },
+  {
+    "id": "primary-window",
+    "word": "window",
+    "phonetic": "ˈwindəʊ",
+    "pos": "n.",
+    "zh": "窗户",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the window in this picture?"
+  },
+  {
+    "id": "primary-door",
+    "word": "door",
+    "phonetic": "dɔː",
+    "pos": "n.",
+    "zh": "门",
+    "category": "学校",
+    "unit": 3,
+    "example": "Can you find the door in this picture?"
+  },
+  {
+    "id": "primary-sun",
+    "word": "sun",
+    "phonetic": "sʌn",
+    "pos": "n.",
+    "zh": "太阳",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the sun in this picture?"
+  },
+  {
+    "id": "primary-moon",
+    "word": "moon",
+    "phonetic": "muːn",
+    "pos": "n.",
+    "zh": "月亮",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the moon in this picture?"
+  },
+  {
+    "id": "primary-star",
+    "word": "star",
+    "phonetic": "stɑː",
+    "pos": "n.",
+    "zh": "星星",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the star in this picture?"
+  },
+  {
+    "id": "primary-sky",
+    "word": "sky",
+    "phonetic": "skaɪ",
+    "pos": "n.",
+    "zh": "天空",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the sky in this picture?"
+  },
+  {
+    "id": "primary-cloud",
+    "word": "cloud",
+    "phonetic": "klaʊd",
+    "pos": "n.",
+    "zh": "云",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the cloud in this picture?"
+  },
+  {
+    "id": "primary-rain",
+    "word": "rain",
+    "phonetic": "reɪn",
+    "pos": "n.",
+    "zh": "雨",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the rain in this picture?"
+  },
+  {
+    "id": "primary-snow",
+    "word": "snow",
+    "phonetic": "snəʊ",
+    "pos": "n.",
+    "zh": "雪",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the snow in this picture?"
+  },
+  {
+    "id": "primary-wind",
+    "word": "wind",
+    "phonetic": "wind",
+    "pos": "n.",
+    "zh": "风",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the wind in this picture?"
+  },
+  {
+    "id": "primary-tree",
+    "word": "tree",
+    "phonetic": "triː",
+    "pos": "n.",
+    "zh": "树",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the tree in this picture?"
+  },
+  {
+    "id": "primary-flower",
+    "word": "flower",
+    "phonetic": "ˈflaʊə",
+    "pos": "n.",
+    "zh": "花",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the flower in this picture?"
+  },
+  {
+    "id": "primary-grass",
+    "word": "grass",
+    "phonetic": "ɡræs",
+    "pos": "n.",
+    "zh": "草",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the grass in this picture?"
+  },
+  {
+    "id": "primary-river",
+    "word": "river",
+    "phonetic": "ˈrivə",
+    "pos": "n.",
+    "zh": "河流",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the river in this picture?"
+  },
+  {
+    "id": "primary-lake",
+    "word": "lake",
+    "phonetic": "leɪk",
+    "pos": "n.",
+    "zh": "湖",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the lake in this picture?"
+  },
+  {
+    "id": "primary-sea",
+    "word": "sea",
+    "phonetic": "siː",
+    "pos": "n.",
+    "zh": "海",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the sea in this picture?"
+  },
+  {
+    "id": "primary-beach",
+    "word": "beach",
+    "phonetic": "biːtʃ",
+    "pos": "n.",
+    "zh": "海滩",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the beach in this picture?"
+  },
+  {
+    "id": "primary-island",
+    "word": "island",
+    "phonetic": "ˈaɪlənd",
+    "pos": "n.",
+    "zh": "岛屿",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the island in this picture?"
+  },
+  {
+    "id": "primary-mountain",
+    "word": "mountain",
+    "phonetic": "ˈmaʊntin",
+    "pos": "n.",
+    "zh": "山",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the mountain in this picture?"
+  },
+  {
+    "id": "primary-park",
+    "word": "park",
+    "phonetic": "pɑːk",
+    "pos": "n.",
+    "zh": "公园",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the park in this picture?"
+  },
+  {
+    "id": "primary-garden",
+    "word": "garden",
+    "phonetic": "ˈɡɑːdn",
+    "pos": "n.",
+    "zh": "花园",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the garden in this picture?"
+  },
+  {
+    "id": "primary-forest",
+    "word": "forest",
+    "phonetic": "ˈfɒrist",
+    "pos": "n.",
+    "zh": "森林",
+    "category": "大自然",
+    "unit": 4,
+    "example": "Can you find the forest in this picture?"
+  },
+  {
+    "id": "primary-bird",
+    "word": "bird",
+    "phonetic": "bəːd",
+    "pos": "n.",
+    "zh": "鸟",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the bird in this picture?"
+  },
+  {
+    "id": "primary-fish",
+    "word": "fish",
+    "phonetic": "fiʃ",
+    "pos": "n.",
+    "zh": "鱼",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the fish in this picture?"
+  },
+  {
+    "id": "primary-elephant",
+    "word": "elephant",
+    "phonetic": "ˈelifənt",
+    "pos": "n.",
+    "zh": "大象",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the elephant in this picture?"
+  },
+  {
+    "id": "primary-monkey",
+    "word": "monkey",
+    "phonetic": "ˈmʌŋki",
+    "pos": "n.",
+    "zh": "猴子",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the monkey in this picture?"
+  },
+  {
+    "id": "primary-panda",
+    "word": "panda",
+    "phonetic": "ˈpændə",
+    "pos": "n.",
+    "zh": "熊猫",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the panda in this picture?"
+  },
+  {
+    "id": "primary-lion",
+    "word": "lion",
+    "phonetic": "ˈlaɪən",
+    "pos": "n.",
+    "zh": "狮子",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the lion in this picture?"
+  },
+  {
+    "id": "primary-tiger",
+    "word": "tiger",
+    "phonetic": "ˈtaɪɡə",
+    "pos": "n.",
+    "zh": "老虎",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the tiger in this picture?"
+  },
+  {
+    "id": "primary-bear",
+    "word": "bear",
+    "phonetic": "bєə",
+    "pos": "n.",
+    "zh": "熊",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the bear in this picture?"
+  },
+  {
+    "id": "primary-zoo",
+    "word": "zoo",
+    "phonetic": "zuː",
+    "pos": "n.",
+    "zh": "动物园",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the zoo in this picture?"
+  },
+  {
+    "id": "primary-fox",
+    "word": "fox",
+    "phonetic": "fɒks",
+    "pos": "n.",
+    "zh": "狐狸",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the fox in this picture?"
+  },
+  {
+    "id": "primary-frog",
+    "word": "frog",
+    "phonetic": "frɒɡ",
+    "pos": "n.",
+    "zh": "青蛙",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the frog in this picture?"
+  },
+  {
+    "id": "primary-bee",
+    "word": "bee",
+    "phonetic": "biː",
+    "pos": "n.",
+    "zh": "蜜蜂",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the bee in this picture?"
+  },
+  {
+    "id": "primary-butterfly",
+    "word": "butterfly",
+    "phonetic": "ˈbʌtəflaɪ",
+    "pos": "n.",
+    "zh": "蝴蝶",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the butterfly in this picture?"
+  },
+  {
+    "id": "primary-snake",
+    "word": "snake",
+    "phonetic": "sneɪk",
+    "pos": "n.",
+    "zh": "蛇",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the snake in this picture?"
+  },
+  {
+    "id": "primary-turtle",
+    "word": "turtle",
+    "phonetic": "ˈtəːtl",
+    "pos": "n.",
+    "zh": "乌龟",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the turtle in this picture?"
+  },
+  {
+    "id": "primary-animal",
+    "word": "animal",
+    "phonetic": "ˈæniməl",
+    "pos": "n.",
+    "zh": "动物",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the animal in this picture?"
+  },
+  {
+    "id": "primary-tail",
+    "word": "tail",
+    "phonetic": "teɪl",
+    "pos": "n.",
+    "zh": "尾巴",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the tail in this picture?"
+  },
+  {
+    "id": "primary-wing",
+    "word": "wing",
+    "phonetic": "wiŋ",
+    "pos": "n.",
+    "zh": "翅膀",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the wing in this picture?"
+  },
+  {
+    "id": "primary-feather",
+    "word": "feather",
+    "phonetic": "ˈfeðə",
+    "pos": "n.",
+    "zh": "羽毛",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the feather in this picture?"
+  },
+  {
+    "id": "primary-pet",
+    "word": "pet",
+    "phonetic": "pet",
+    "pos": "n.",
+    "zh": "宠物",
+    "category": "动物",
+    "unit": 5,
+    "example": "Can you find the pet in this picture?"
+  },
+  {
+    "id": "primary-one",
+    "word": "one",
+    "phonetic": "wʌn",
+    "pos": "num.",
+    "zh": "一",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to one."
+  },
+  {
+    "id": "primary-two",
+    "word": "two",
+    "phonetic": "tuː",
+    "pos": "num.",
+    "zh": "二",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to two."
+  },
+  {
+    "id": "primary-three",
+    "word": "three",
+    "phonetic": "θriː",
+    "pos": "num.",
+    "zh": "三",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to three."
+  },
+  {
+    "id": "primary-four",
+    "word": "four",
+    "phonetic": "fɔː",
+    "pos": "num.",
+    "zh": "四",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to four."
+  },
+  {
+    "id": "primary-five",
+    "word": "five",
+    "phonetic": "faɪv",
+    "pos": "num.",
+    "zh": "五",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to five."
+  },
+  {
+    "id": "primary-six",
+    "word": "six",
+    "phonetic": "siks",
+    "pos": "num.",
+    "zh": "六",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to six."
+  },
+  {
+    "id": "primary-seven",
+    "word": "seven",
+    "phonetic": "ˈsevn",
+    "pos": "num.",
+    "zh": "七",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to seven."
+  },
+  {
+    "id": "primary-eight",
+    "word": "eight",
+    "phonetic": "eɪt",
+    "pos": "num.",
+    "zh": "八",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to eight."
+  },
+  {
+    "id": "primary-nine",
+    "word": "nine",
+    "phonetic": "naɪn",
+    "pos": "num.",
+    "zh": "九",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to nine."
+  },
+  {
+    "id": "primary-ten",
+    "word": "ten",
+    "phonetic": "ten",
+    "pos": "num.",
+    "zh": "十",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "I can count to ten."
+  },
+  {
+    "id": "primary-red",
+    "word": "red",
+    "phonetic": "red",
+    "pos": "n.",
+    "zh": "红色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is red."
+  },
+  {
+    "id": "primary-blue",
+    "word": "blue",
+    "phonetic": "bluː",
+    "pos": "n.",
+    "zh": "蓝色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is blue."
+  },
+  {
+    "id": "primary-green",
+    "word": "green",
+    "phonetic": "ɡriːn",
+    "pos": "n.",
+    "zh": "绿色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is green."
+  },
+  {
+    "id": "primary-yellow",
+    "word": "yellow",
+    "phonetic": "ˈjeləʊ",
+    "pos": "n.",
+    "zh": "黄色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is yellow."
+  },
+  {
+    "id": "primary-white",
+    "word": "white",
+    "phonetic": "hwaɪt",
+    "pos": "n.",
+    "zh": "白色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is white."
+  },
+  {
+    "id": "primary-black",
+    "word": "black",
+    "phonetic": "blæk",
+    "pos": "n.",
+    "zh": "黑色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is black."
+  },
+  {
+    "id": "primary-pink",
+    "word": "pink",
+    "phonetic": "piŋk",
+    "pos": "n.",
+    "zh": "粉色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is pink."
+  },
+  {
+    "id": "primary-purple",
+    "word": "purple",
+    "phonetic": "ˈpəːpl",
+    "pos": "n.",
+    "zh": "紫色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is purple."
+  },
+  {
+    "id": "primary-brown",
+    "word": "brown",
+    "phonetic": "braʊn",
+    "pos": "n.",
+    "zh": "棕色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is brown."
+  },
+  {
+    "id": "primary-orange",
+    "word": "orange",
+    "phonetic": "ˈɔːrindʒ",
+    "pos": "n.",
+    "zh": "橙色",
+    "category": "数字与颜色",
+    "unit": 6,
+    "example": "My favorite color is orange."
+  },
+  {
+    "id": "primary-morning",
+    "word": "morning",
+    "phonetic": "ˈmɔːniŋ",
+    "pos": "n.",
+    "zh": "早晨",
+    "category": "时间",
+    "unit": 7,
+    "example": "I read in the morning."
+  },
+  {
+    "id": "primary-afternoon",
+    "word": "afternoon",
+    "phonetic": "ˈɑːftəˈnuːn",
+    "pos": "n.",
+    "zh": "下午",
+    "category": "时间",
+    "unit": 7,
+    "example": "See you this afternoon."
+  },
+  {
+    "id": "primary-evening",
+    "word": "evening",
+    "phonetic": "ˈiːvniŋ",
+    "pos": "n.",
+    "zh": "傍晚",
+    "category": "时间",
+    "unit": 7,
+    "example": "We walk in the evening."
+  },
+  {
+    "id": "primary-night",
+    "word": "night",
+    "phonetic": "naɪt",
+    "pos": "n.",
+    "zh": "夜晚",
+    "category": "时间",
+    "unit": 7,
+    "example": "Stars shine at night."
+  },
+  {
+    "id": "primary-day",
+    "word": "day",
+    "phonetic": "deɪ",
+    "pos": "n.",
+    "zh": "白天",
+    "category": "时间",
+    "unit": 7,
+    "example": "It is a sunny day."
+  },
+  {
+    "id": "primary-week",
+    "word": "week",
+    "phonetic": "wiːk",
+    "pos": "n.",
+    "zh": "星期",
+    "category": "时间",
+    "unit": 7,
+    "example": "We have a test next week."
+  },
+  {
+    "id": "primary-year",
+    "word": "year",
+    "phonetic": "jiə",
+    "pos": "n.",
+    "zh": "年",
+    "category": "时间",
+    "unit": 7,
+    "example": "A year has twelve months."
+  },
+  {
+    "id": "primary-today",
+    "word": "today",
+    "phonetic": "təˈdeɪ",
+    "pos": "n.",
+    "zh": "今天",
+    "category": "时间",
+    "unit": 7,
+    "example": "We have music class today."
+  },
+  {
+    "id": "primary-tomorrow",
+    "word": "tomorrow",
+    "phonetic": "təˈmɔːrəʊ",
+    "pos": "n.",
+    "zh": "明天",
+    "category": "时间",
+    "unit": 7,
+    "example": "We will swim tomorrow."
+  },
+  {
+    "id": "primary-yesterday",
+    "word": "yesterday",
+    "phonetic": "ˈjestədi",
+    "pos": "n.",
+    "zh": "昨天",
+    "category": "时间",
+    "unit": 7,
+    "example": "It rained yesterday."
+  },
+  {
+    "id": "primary-breakfast",
+    "word": "breakfast",
+    "phonetic": "ˈbrekfəst",
+    "pos": "n.",
+    "zh": "早餐",
+    "category": "时间",
+    "unit": 7,
+    "example": "I have eggs for breakfast."
+  },
+  {
+    "id": "primary-lunch",
+    "word": "lunch",
+    "phonetic": "lʌntʃ",
+    "pos": "n.",
+    "zh": "午餐",
+    "category": "时间",
+    "unit": 7,
+    "example": "We eat lunch at school."
+  },
+  {
+    "id": "primary-dinner",
+    "word": "dinner",
+    "phonetic": "ˈdinə",
+    "pos": "n.",
+    "zh": "晚餐",
+    "category": "时间",
+    "unit": 7,
+    "example": "We cook dinner together."
+  },
+  {
+    "id": "primary-time",
+    "word": "time",
+    "phonetic": "taɪm",
+    "pos": "n.",
+    "zh": "时间",
+    "category": "时间",
+    "unit": 7,
+    "example": "What time is it?"
+  },
+  {
+    "id": "primary-spring",
+    "word": "spring",
+    "phonetic": "spriŋ",
+    "pos": "n.",
+    "zh": "春天",
+    "category": "时间",
+    "unit": 7,
+    "example": "Birds sing in spring."
+  },
+  {
+    "id": "primary-summer",
+    "word": "summer",
+    "phonetic": "ˈsʌmə",
+    "pos": "n.",
+    "zh": "夏天",
+    "category": "时间",
+    "unit": 7,
+    "example": "We swim in summer."
+  },
+  {
+    "id": "primary-autumn",
+    "word": "autumn",
+    "phonetic": "ˈɔːtəm",
+    "pos": "n.",
+    "zh": "秋天",
+    "category": "时间",
+    "unit": 7,
+    "example": "Leaves fall in autumn."
+  },
+  {
+    "id": "primary-winter",
+    "word": "winter",
+    "phonetic": "ˈwintə",
+    "pos": "n.",
+    "zh": "冬天",
+    "category": "时间",
+    "unit": 7,
+    "example": "It is cold in winter."
+  },
+  {
+    "id": "primary-month",
+    "word": "month",
+    "phonetic": "mʌnθ",
+    "pos": "n.",
+    "zh": "月份",
+    "category": "时间",
+    "unit": 7,
+    "example": "We travel next month."
+  },
+  {
+    "id": "primary-birthday",
+    "word": "birthday",
+    "phonetic": "ˈbəːθdeɪ",
+    "pos": "n.",
+    "zh": "生日",
+    "category": "时间",
+    "unit": 7,
+    "example": "Today is my birthday."
+  },
+  {
+    "id": "primary-read",
+    "word": "read",
+    "phonetic": "riːd",
+    "pos": "v.",
+    "zh": "阅读",
+    "category": "动作",
+    "unit": 8,
+    "example": "I read a book every day."
+  },
+  {
+    "id": "primary-write",
+    "word": "write",
+    "phonetic": "raɪt",
+    "pos": "v.",
+    "zh": "书写",
+    "category": "动作",
+    "unit": 8,
+    "example": "Please write your name."
+  },
+  {
+    "id": "primary-sing",
+    "word": "sing",
+    "phonetic": "siŋ",
+    "pos": "v.",
+    "zh": "唱歌",
+    "category": "动作",
+    "unit": 8,
+    "example": "We sing a song."
+  },
+  {
+    "id": "primary-dance",
+    "word": "dance",
+    "phonetic": "dæns. dɑːns",
+    "pos": "v.",
+    "zh": "跳舞",
+    "category": "动作",
+    "unit": 8,
+    "example": "I can dance."
+  },
+  {
+    "id": "primary-jump",
+    "word": "jump",
+    "phonetic": "dʒʌmp",
+    "pos": "v.",
+    "zh": "跳跃",
+    "category": "动作",
+    "unit": 8,
+    "example": "Can you jump high?"
+  },
+  {
+    "id": "primary-swim",
+    "word": "swim",
+    "phonetic": "swim",
+    "pos": "v.",
+    "zh": "游泳",
+    "category": "动作",
+    "unit": 8,
+    "example": "We swim in the sea."
+  },
+  {
+    "id": "primary-walk",
+    "word": "walk",
+    "phonetic": "wɔːk",
+    "pos": "v.",
+    "zh": "行走",
+    "category": "动作",
+    "unit": 8,
+    "example": "I walk to school."
+  },
+  {
+    "id": "primary-run",
+    "word": "run",
+    "phonetic": "rʌn",
+    "pos": "v.",
+    "zh": "跑步",
+    "category": "动作",
+    "unit": 8,
+    "example": "We run in the park."
+  },
+  {
+    "id": "primary-play",
+    "word": "play",
+    "phonetic": "pleɪ",
+    "pos": "v.",
+    "zh": "玩耍",
+    "category": "动作",
+    "unit": 8,
+    "example": "We play outside."
+  },
+  {
+    "id": "primary-draw",
+    "word": "draw",
+    "phonetic": "drɔː",
+    "pos": "v.",
+    "zh": "画画",
+    "category": "动作",
+    "unit": 8,
+    "example": "I draw a tree."
+  },
+  {
+    "id": "primary-open",
+    "word": "open",
+    "phonetic": "ˈəʊpən",
+    "pos": "v.",
+    "zh": "打开",
+    "category": "动作",
+    "unit": 8,
+    "example": "Please open the window."
+  },
+  {
+    "id": "primary-close",
+    "word": "close",
+    "phonetic": "kləʊz",
+    "pos": "v.",
+    "zh": "关闭",
+    "category": "动作",
+    "unit": 8,
+    "example": "Please close the door."
+  },
+  {
+    "id": "primary-look",
+    "word": "look",
+    "phonetic": "luk",
+    "pos": "v.",
+    "zh": "看",
+    "category": "动作",
+    "unit": 8,
+    "example": "Look at the sky."
+  },
+  {
+    "id": "primary-listen",
+    "word": "listen",
+    "phonetic": "ˈlisn",
+    "pos": "v.",
+    "zh": "听",
+    "category": "动作",
+    "unit": 8,
+    "example": "Listen to the birds."
+  },
+  {
+    "id": "primary-eat",
+    "word": "eat",
+    "phonetic": "iːt",
+    "pos": "v.",
+    "zh": "吃",
+    "category": "动作",
+    "unit": 8,
+    "example": "We eat lunch at noon."
+  },
+  {
+    "id": "primary-drink",
+    "word": "drink",
+    "phonetic": "driŋk",
+    "pos": "v.",
+    "zh": "喝",
+    "category": "动作",
+    "unit": 8,
+    "example": "I drink milk."
+  },
+  {
+    "id": "primary-come",
+    "word": "come",
+    "phonetic": "kʌm",
+    "pos": "v.",
+    "zh": "来",
+    "category": "动作",
+    "unit": 8,
+    "example": "Come and see my cat."
+  },
+  {
+    "id": "primary-go",
+    "word": "go",
+    "phonetic": "ɡou",
+    "pos": "v.",
+    "zh": "去",
+    "category": "动作",
+    "unit": 8,
+    "example": "We go home together."
+  },
+  {
+    "id": "primary-help",
+    "word": "help",
+    "phonetic": "help",
+    "pos": "v.",
+    "zh": "帮助",
+    "category": "动作",
+    "unit": 8,
+    "example": "Can you help me?"
+  },
+  {
+    "id": "primary-learn",
+    "word": "learn",
+    "phonetic": "ləːn",
+    "pos": "v.",
+    "zh": "学习",
+    "category": "动作",
+    "unit": 8,
+    "example": "We learn new words."
+  }
+]

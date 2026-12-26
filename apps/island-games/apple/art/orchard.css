@@ -1,0 +1,18 @@
+/* Visual treatment retains every original label, control, option and value. */
+.play-apple{--ink:#254c3a;--ink-soft:#52735e;--leaf-deep:#328565;--leaf:#4ca475;--leaf-light:#b9d992;--gold:#f4c965;--glass:rgba(255,250,232,.94)}
+.play-apple .hud-card{background:linear-gradient(150deg,rgba(255,253,238,.97),rgba(255,242,212,.95));border:1px solid #fffce8;border-bottom:3px solid rgba(184,145,82,.34);box-shadow:0 7px 22px rgba(51,91,57,.14)}
+.play-apple .hud-value{color:#284e3a}.play-apple .timer .bar{background:#e4e9d1}.play-apple .timer .bar>i{background:linear-gradient(90deg,#a3ce6b,#55a97f)}
+.play-apple .btn-primary{background:linear-gradient(180deg,#60af7c,#36835e);border:1px solid #c6e4aa;box-shadow:0 4px 0 rgba(37,99,67,.23),0 8px 20px rgba(43,106,70,.17)}
+.play-apple .btn-secondary{background:#fff9e8;color:#3b7658;box-shadow:inset 0 0 0 2px #ced7b5,0 5px 15px rgba(61,101,66,.10)}
+.play-apple .combo-chip{background:linear-gradient(180deg,#ffe4a0,#f6c65e);color:#805829;border:1px solid #fff2b9}
+.play-apple .mirror{border-color:#fff2d0;box-shadow:0 8px 26px rgba(44,101,66,.18)}
+.play-apple .hint-pill{color:#4d6d45;background:#fff9e6ed;border:1px solid #f6dda3}
+.play-apple .overlay{background:rgba(39,75,56,.28);backdrop-filter:blur(4px)}
+.play-apple .overlay-card{background:linear-gradient(145deg,#fffbea,#f5ead2);border:2px solid #fff9dc;box-shadow:0 15px 60px rgba(44,84,49,.22)}
+.play-apple .countdown .ready{background:rgba(63,119,73,.8);color:#fff8dc}
+.orchard-theme{--leaf-deep:#3b8863;--leaf:#5bab78;--leaf-light:#bbda92;--ink:#31573e;--ink-soft:#5f7b61;--gold:#f3c865;--line:rgba(69,122,74,.19)}
+.orchard-theme body{background:linear-gradient(180deg,#b4e9ed,#e3efce 66%,#f2e9c8)}
+.orchard-theme .panel,.orchard-theme .result-card{background:linear-gradient(140deg,rgba(255,252,234,.98),rgba(249,239,213,.98));border:1px solid #fffce8;box-shadow:0 18px 44px rgba(72,115,69,.17)}
+.orchard-theme .btn-primary{background:linear-gradient(180deg,#64b27e,#3a8964)}
+.orchard-theme .seg button[aria-pressed=true]{background:#e0efd1;box-shadow:inset 0 0 0 3px #76ad7b}
+.orchard-theme .stepper span.on{background:#559e72}

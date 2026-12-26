@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300">
+  <defs>
+    <linearGradient id="palm" x2=".2" y2="1">
+      <stop stop-color="#ffedbd"/><stop offset="1" stop-color="#f6975a"/>
+    </linearGradient>
+    <g id="hand">
+      <path fill="url(#palm)" stroke="#ffe5aa" stroke-width="3"
+        d="M62 239q2-21-6-39Q32 159 30 141L18 84Q17 69 30 73q5 1 9 13l14 40
+        -10-72q0-16 13-13 7 1 9 16l9 55-1-82q0-14 11-14 12 0 12 18l1 77
+        9-65q3-17 14-12 9 1 7 18l-7 85 21-23q12-13 20-5 9 7-3 24
+        l-16 24q-7 28-23 46l4 36z"/>
+      <path fill="none" stroke="#b55e3b" stroke-linecap="round"
+        stroke-width="3" d="M58 146q12-15 43-10m19 1q-21 9-22 39m-39-16q20-14 38-8"/>
+      <path fill="#44748b" stroke="#9fe5d1" stroke-width="3"
+        d="M54 217h75l4 34H50z"/>
+      <circle cx="89" cy="172" r="19" fill="#fff3b6" fill-opacity=".55"
+        stroke="white" stroke-width="3"/>
+      <circle cx="89" cy="172" r="7" fill="#9c472c"/>
+      <path d="M44 8H9v36M9 216v38h23M137 8h31v36M168 216v38h-23"
+        stroke="#fff0c4" opacity=".75" fill="none" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#hand"/>
+  <use href="#hand" transform="translate(380 0) scale(-1 1)"/>
+  <g fill="#fff2cb" font-size="23" font-family="sans-serif" font-weight="bold">
+    <text x="65" y="285">左手</text><text x="268" y="285">右手</text>
+  </g>
+</svg>

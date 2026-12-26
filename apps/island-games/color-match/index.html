@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>同色出击 · 海岛色彩集市</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <main>
+      <section id="world" hidden>
+        <div id="hud"></div>
+        <button id="cancelLoad" hidden>返回首页</button>
+        <nav id="controls">
+          <button id="sound">声音开</button><button id="review">色词</button
+          ><button id="help">玩法</button><button id="pause">暂停</button>
+        </nav>
+        <div id="task" hidden></div>
+        <div id="rope"><div id="board"></div></div>
+        <div id="area"></div>
+        <div id="tip" role="status"></div>
+        <i id="finger" hidden></i>
+        <details open>
+          <summary>取景</summary>
+          <video muted autoplay playsinline></video
+          ><canvas width="240" height="180"></canvas>
+        </details>
+      </section>
+      <section id="cover">
+        <div class="sign">
+          <small>海 岛 色 彩 集 市</small>
+          <h1>同色出击</h1>
+          <div class="en">COLOR MATCH</div>
+        </div>
+        <div id="trio"></div>
+        <div class="settings">
+          <label
+            >训练模式<select id="mode">
+              <option value="standard">标准模式</option>
+              <option value="beginner">入门模式</option>
+              <option value="switch">规则切换模式</option>
+              <option value="timed">限时挑战模式</option>
+            </select></label
+          >
+          <label
+            >色词包<select id="pack">
+              <option value="basic">基础 9 色</option>
+              <option value="advanced">进阶英语 12 色</option>
+            </select></label
+          >
+          <label id="counts"
+            >每轮题量<select id="count">
+              <option value="5">5 题 · 共 15 题</option>
+              <option value="8">8 题 · 共 24 题</option>
+            </select></label
+          >
+          <label id="durations" hidden
+            >挑战时长<select id="duration">
+              <option value="60">60 秒</option>
+              <option value="120">120 秒</option>
+            </select></label
+          >
+        </div>
+        <div class="rule" id="description"></div>
+        <div>
+          <button id="history">训练记录</button
+          ><button id="start" disabled>正在布置集市…</button
+          ><button id="learn">色词回顾</button>
+        </div>
+      </section>
+      <dialog aria-labelledby="title"></dialog>
+    </main>
+    <img id="atlas" hidden alt="" src="src/items.webp" /><script src="src/vocab.js"></script>
+<script src="src/art.js"></script>
+<script src="src/cards.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/stats.js"></script>
+<script src="src/modes.js"></script>
+<script src="src/game.js"></script>
+<script src="src/camera.js"></script>
+  </body>
+</html>

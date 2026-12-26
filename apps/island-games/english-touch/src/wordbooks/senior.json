@@ -1,0 +1,4002 @@
+[
+  {
+    "id": "senior-system",
+    "word": "system",
+    "phonetic": "ˈsistəm",
+    "pos": "n.",
+    "zh": "系统",
+    "category": "高考",
+    "unit": 1,
+    "example": "The body has a system of organs for digestion."
+  },
+  {
+    "id": "senior-effect",
+    "word": "effect",
+    "phonetic": "iˈfekt",
+    "pos": "n.",
+    "zh": "结果",
+    "category": "高考",
+    "unit": 1,
+    "example": "The law is still in effect."
+  },
+  {
+    "id": "senior-later",
+    "word": "later",
+    "phonetic": "ˈleɪtə",
+    "pos": "adv.",
+    "zh": "以后",
+    "category": "高考",
+    "unit": 1,
+    "example": "He stayed later than you did."
+  },
+  {
+    "id": "senior-authority",
+    "word": "authority",
+    "phonetic": "ɔːˈθɒriti",
+    "pos": "n.",
+    "zh": "权力",
+    "category": "高考",
+    "unit": 1,
+    "example": "He has the authority to issue warrants."
+  },
+  {
+    "id": "senior-political",
+    "word": "political",
+    "phonetic": "pəˈlitikl",
+    "pos": "adj.",
+    "zh": "政治的",
+    "category": "高考",
+    "unit": 1,
+    "example": "Calling a meeting is a political act in itself."
+  },
+  {
+    "id": "senior-rate",
+    "word": "rate",
+    "phonetic": "reɪt",
+    "pos": "n.",
+    "zh": "比率",
+    "category": "高考",
+    "unit": 1,
+    "example": "The rate of change was faster than expected."
+  },
+  {
+    "id": "senior-view",
+    "word": "view",
+    "phonetic": "vjuː",
+    "pos": "n.",
+    "zh": "视野",
+    "category": "高考",
+    "unit": 1,
+    "example": "He tried to get a better view of it."
+  },
+  {
+    "id": "senior-figure",
+    "word": "figure",
+    "phonetic": "ˈfiɡə",
+    "pos": "n.",
+    "zh": "数字",
+    "category": "高考",
+    "unit": 1,
+    "example": "She is an important figure in modern music."
+  },
+  {
+    "id": "senior-process",
+    "word": "process",
+    "phonetic": "ˈprɒses",
+    "pos": "n.",
+    "zh": "程序",
+    "category": "高考",
+    "unit": 1,
+    "example": "It was a process of trial and error."
+  },
+  {
+    "id": "senior-type",
+    "word": "type",
+    "phonetic": "taɪp",
+    "pos": "n.",
+    "zh": "类型",
+    "category": "高考",
+    "unit": 1,
+    "example": "What type of sculpture do you prefer?"
+  },
+  {
+    "id": "senior-subject",
+    "word": "subject",
+    "phonetic": "ˈsʌbdʒekt",
+    "pos": "n.",
+    "zh": "科目",
+    "category": "高考",
+    "unit": 1,
+    "example": "Teachers should be well trained in their subject."
+  },
+  {
+    "id": "senior-matter",
+    "word": "matter",
+    "phonetic": "ˈmætə",
+    "pos": "n.",
+    "zh": "事件",
+    "category": "高考",
+    "unit": 1,
+    "example": "They were friends and it was no matter who won the games."
+  },
+  {
+    "id": "senior-major",
+    "word": "major",
+    "phonetic": "ˈmeɪdʒə",
+    "pos": "n.",
+    "zh": "主修课",
+    "category": "高考",
+    "unit": 1,
+    "example": "She is a linguistics major."
+  },
+  {
+    "id": "senior-section",
+    "word": "section",
+    "phonetic": "ˈsekʃən",
+    "pos": "n.",
+    "zh": "区段",
+    "category": "高考",
+    "unit": 1,
+    "example": "There are three synagogues in the Jewish section."
+  },
+  {
+    "id": "senior-likely",
+    "word": "likely",
+    "phonetic": "ˈlaɪkli",
+    "pos": "adj.",
+    "zh": "有可能的",
+    "category": "高考",
+    "unit": 1,
+    "example": "The broken limb is likely to fall."
+  },
+  {
+    "id": "senior-staff",
+    "word": "staff",
+    "phonetic": "stɑːf",
+    "pos": "n.",
+    "zh": "全体人员",
+    "category": "高考",
+    "unit": 1,
+    "example": "He walked with the help of a wooden staff."
+  },
+  {
+    "id": "senior-particular",
+    "word": "particular",
+    "phonetic": "pəˈtikjulə",
+    "pos": "adj.",
+    "zh": "特别的",
+    "category": "高考",
+    "unit": 1,
+    "example": "Very particular about how her food was prepared."
+  },
+  {
+    "id": "senior-department",
+    "word": "department",
+    "phonetic": "diˈpɑːtmənt",
+    "pos": "n.",
+    "zh": "部门",
+    "category": "高考",
+    "unit": 1,
+    "example": "Baking is not my department."
+  },
+  {
+    "id": "senior-committee",
+    "word": "committee",
+    "phonetic": "kəˈmiti",
+    "pos": "n.",
+    "zh": "委员会",
+    "category": "高考",
+    "unit": 1,
+    "example": "A committee is a group that keeps minutes and loses hours."
+  },
+  {
+    "id": "senior-product",
+    "word": "product",
+    "phonetic": "ˈprɒdʌkt",
+    "pos": "n.",
+    "zh": "产品",
+    "category": "高考",
+    "unit": 1,
+    "example": "Skill is the product of hours of practice."
+  },
+  {
+    "id": "senior-evidence",
+    "word": "evidence",
+    "phonetic": "ˈevidəns",
+    "pos": "n.",
+    "zh": "根据",
+    "category": "高考",
+    "unit": 2,
+    "example": "His trembling was evidence of his fear."
+  },
+  {
+    "id": "senior-union",
+    "word": "union",
+    "phonetic": "ˈjuːnjən",
+    "pos": "n.",
+    "zh": "联盟",
+    "category": "高考",
+    "unit": 2,
+    "example": "You have to join the union in order to get a job."
+  },
+  {
+    "id": "senior-event",
+    "word": "event",
+    "phonetic": "iˈvent",
+    "pos": "n.",
+    "zh": "事件",
+    "category": "高考",
+    "unit": 2,
+    "example": "He acted very wise after the event."
+  },
+  {
+    "id": "senior-thus",
+    "word": "thus",
+    "phonetic": "ðʌs",
+    "pos": "adv.",
+    "zh": "如此",
+    "category": "高考",
+    "unit": 2,
+    "example": "It is late and thus we must go."
+  },
+  {
+    "id": "senior-support",
+    "word": "support",
+    "phonetic": "səˈpɔːt",
+    "pos": "n.",
+    "zh": "支持",
+    "category": "高考",
+    "unit": 2,
+    "example": "His faith was all the support he needed."
+  },
+  {
+    "id": "senior-stage",
+    "word": "stage",
+    "phonetic": "steɪdʒ",
+    "pos": "n.",
+    "zh": "阶段",
+    "category": "高考",
+    "unit": 2,
+    "example": "At what stage are the social sciences?"
+  },
+  {
+    "id": "senior-account",
+    "word": "account",
+    "phonetic": "əˈkaʊnt",
+    "pos": "n.",
+    "zh": "报告",
+    "category": "高考",
+    "unit": 2,
+    "example": "She turned her writing skills to good account."
+  },
+  {
+    "id": "senior-material",
+    "word": "material",
+    "phonetic": "məˈtiəriəl",
+    "pos": "n.",
+    "zh": "材料",
+    "category": "高考",
+    "unit": 2,
+    "example": "She measured off enough material for a dress."
+  },
+  {
+    "id": "senior-base",
+    "word": "base",
+    "phonetic": "beɪs",
+    "pos": "n.",
+    "zh": "底部",
+    "category": "高考",
+    "unit": 2,
+    "example": "It was built on a base of solid rock."
+  },
+  {
+    "id": "senior-usually",
+    "word": "usually",
+    "phonetic": "ˈjuːʒuəli",
+    "pos": "adv.",
+    "zh": "通常",
+    "category": "高考",
+    "unit": 2,
+    "example": "Usually she was late."
+  },
+  {
+    "id": "senior-indeed",
+    "word": "indeed",
+    "phonetic": "inˈdiːd",
+    "pos": "adv.",
+    "zh": "的确",
+    "category": "高考",
+    "unit": 2,
+    "example": "They said the car would break down and indeed it did."
+  },
+  {
+    "id": "senior-quality",
+    "word": "quality",
+    "phonetic": "ˈkwɒləti",
+    "pos": "n.",
+    "zh": "品质",
+    "category": "高考",
+    "unit": 2,
+    "example": "The quality of mercy is not strained."
+  },
+  {
+    "id": "senior-certainly",
+    "word": "certainly",
+    "phonetic": "ˈsəːtənli",
+    "pos": "adv.",
+    "zh": "确定地",
+    "category": "高考",
+    "unit": 2,
+    "example": "She certainly is a hard worker."
+  },
+  {
+    "id": "senior-movement",
+    "word": "movement",
+    "phonetic": "ˈmuːvmənt",
+    "pos": "n.",
+    "zh": "运动",
+    "category": "高考",
+    "unit": 2,
+    "example": "The second movement is slow and melodic."
+  },
+  {
+    "id": "senior-reduce",
+    "word": "reduce",
+    "phonetic": "riˈdjuːs",
+    "pos": "vt.",
+    "zh": "减少",
+    "category": "高考",
+    "unit": 2,
+    "example": "The sauce should reduce to one cup."
+  },
+  {
+    "id": "senior-simply",
+    "word": "simply",
+    "phonetic": "ˈsimpli",
+    "pos": "adv.",
+    "zh": "简单地",
+    "category": "高考",
+    "unit": 2,
+    "example": "It is simply a matter of time."
+  },
+  {
+    "id": "senior-approach",
+    "word": "approach",
+    "phonetic": "əˈprəʊtʃ",
+    "pos": "n.",
+    "zh": "接近",
+    "category": "高考",
+    "unit": 2,
+    "example": "The hunter's approach scattered the geese."
+  },
+  {
+    "id": "senior-amount",
+    "word": "amount",
+    "phonetic": "əˈmaʊnt",
+    "pos": "n.",
+    "zh": "总数",
+    "category": "高考",
+    "unit": 2,
+    "example": "The amount he had in cash was insufficient."
+  },
+  {
+    "id": "senior-theory",
+    "word": "theory",
+    "phonetic": "ˈθiəri",
+    "pos": "n.",
+    "zh": "理论",
+    "category": "高考",
+    "unit": 2,
+    "example": "The architect has a theory that more is less."
+  },
+  {
+    "id": "senior-production",
+    "word": "production",
+    "phonetic": "prəˈdʌkʃən",
+    "pos": "n.",
+    "zh": "制造",
+    "category": "高考",
+    "unit": 2,
+    "example": "Production was up in the second quarter."
+  },
+  {
+    "id": "senior-security",
+    "word": "security",
+    "phonetic": "siˈkjuriti",
+    "pos": "n.",
+    "zh": "安全",
+    "category": "高考",
+    "unit": 3,
+    "example": "The head of security was a former policeman."
+  },
+  {
+    "id": "senior-loss",
+    "word": "loss",
+    "phonetic": "lɒs",
+    "pos": "n.",
+    "zh": "损失",
+    "category": "高考",
+    "unit": 3,
+    "example": "The company operated at a loss last year."
+  },
+  {
+    "id": "senior-clearly",
+    "word": "clearly",
+    "phonetic": "ˈkliəli",
+    "pos": "adv.",
+    "zh": "清楚地",
+    "category": "高考",
+    "unit": 3,
+    "example": "Could be seen clearly under the microscope."
+  },
+  {
+    "id": "senior-charge",
+    "word": "charge",
+    "phonetic": "tʃɑːdʒ",
+    "pos": "n.",
+    "zh": "指控",
+    "category": "高考",
+    "unit": 3,
+    "example": "He was arrested on a charge of larceny."
+  },
+  {
+    "id": "senior-pattern",
+    "word": "pattern",
+    "phonetic": "ˈpætən",
+    "pos": "n.",
+    "zh": "模范",
+    "category": "高考",
+    "unit": 3,
+    "example": "They changed their dietary pattern."
+  },
+  {
+    "id": "senior-design",
+    "word": "design",
+    "phonetic": "diˈzaɪn",
+    "pos": "n.",
+    "zh": "设计",
+    "category": "高考",
+    "unit": 3,
+    "example": "It was an excellent design for living."
+  },
+  {
+    "id": "senior-performance",
+    "word": "performance",
+    "phonetic": "pəˈfɔːməns",
+    "pos": "n.",
+    "zh": "施行",
+    "category": "高考",
+    "unit": 3,
+    "example": "They criticised his performance as mayor."
+  },
+  {
+    "id": "senior-basis",
+    "word": "basis",
+    "phonetic": "ˈbeɪsis",
+    "pos": "n.",
+    "zh": "基础",
+    "category": "高考",
+    "unit": 3,
+    "example": "The basis of this drink is orange juice."
+  },
+  {
+    "id": "senior-better",
+    "word": "better",
+    "phonetic": "ˈbetə",
+    "pos": "adj.",
+    "zh": "较好的",
+    "category": "高考",
+    "unit": 3,
+    "example": "Argued for the better part of an hour."
+  },
+  {
+    "id": "senior-statement",
+    "word": "statement",
+    "phonetic": "ˈsteɪtmənt",
+    "pos": "n.",
+    "zh": "陈述",
+    "category": "高考",
+    "unit": 3,
+    "example": "A Cadillac makes a statement about who you are."
+  },
+  {
+    "id": "senior-demand",
+    "word": "demand",
+    "phonetic": "diˈmɑːnd",
+    "pos": "n.",
+    "zh": "要求",
+    "category": "高考",
+    "unit": 3,
+    "example": "The automobile reduced the demand for buggywhips."
+  },
+  {
+    "id": "senior-player",
+    "word": "player",
+    "phonetic": "ˈpleɪə",
+    "pos": "n.",
+    "zh": "竞赛者",
+    "category": "高考",
+    "unit": 3,
+    "example": "He was a major player in setting up the corporation."
+  },
+  {
+    "id": "senior-growth",
+    "word": "growth",
+    "phonetic": "ɡrəʊθ",
+    "pos": "n.",
+    "zh": "生长",
+    "category": "高考",
+    "unit": 3,
+    "example": "The only growth was some salt grass."
+  },
+  {
+    "id": "senior-function",
+    "word": "function",
+    "phonetic": "ˈfʌŋkʃən",
+    "pos": "n.",
+    "zh": "功能",
+    "category": "高考",
+    "unit": 3,
+    "example": "What is the function of this key?"
+  },
+  {
+    "id": "senior-style",
+    "word": "style",
+    "phonetic": "staɪl",
+    "pos": "n.",
+    "zh": "风格",
+    "category": "高考",
+    "unit": 3,
+    "example": "This style of shoe is in demand."
+  },
+  {
+    "id": "senior-obtain",
+    "word": "obtain",
+    "phonetic": "əbˈteɪn",
+    "pos": "vt.",
+    "zh": "获得",
+    "category": "高考",
+    "unit": 3,
+    "example": "How did you obtain the visa?"
+  },
+  {
+    "id": "senior-argument",
+    "word": "argument",
+    "phonetic": "ˈɑːɡjumənt",
+    "pos": "n.",
+    "zh": "争论",
+    "category": "高考",
+    "unit": 3,
+    "example": "The editor added the argument to the poem."
+  },
+  {
+    "id": "senior-concern",
+    "word": "concern",
+    "phonetic": "kənˈsəːn",
+    "pos": "n.",
+    "zh": "关心",
+    "category": "高考",
+    "unit": 3,
+    "example": "New York traffic is a constant concern."
+  },
+  {
+    "id": "senior-title",
+    "word": "title",
+    "phonetic": "ˈtaɪtl",
+    "pos": "n.",
+    "zh": "头衔",
+    "category": "高考",
+    "unit": 3,
+    "example": "He had no documents confirming his title to his father's estate."
+  },
+  {
+    "id": "senior-exist",
+    "word": "exist",
+    "phonetic": "iɡˈzist",
+    "pos": "vi.",
+    "zh": "存在",
+    "category": "高考",
+    "unit": 3,
+    "example": "He could barely exist on such a low wage."
+  },
+  {
+    "id": "senior-specific",
+    "word": "specific",
+    "phonetic": "spiˈsifik",
+    "pos": "adj.",
+    "zh": "具体的",
+    "category": "高考",
+    "unit": 4,
+    "example": "Please give a specific example."
+  },
+  {
+    "id": "senior-appropriate",
+    "word": "appropriate",
+    "phonetic": "əˈprəʊpriət",
+    "pos": "adj.",
+    "zh": "适当的",
+    "category": "高考",
+    "unit": 4,
+    "example": "It seems that an apology is appropriate."
+  },
+  {
+    "id": "senior-assume",
+    "word": "assume",
+    "phonetic": "əˈsjuːm",
+    "pos": "vt.",
+    "zh": "假定",
+    "category": "高考",
+    "unit": 4,
+    "example": "When will the new President assume office?"
+  },
+  {
+    "id": "senior-admit",
+    "word": "admit",
+    "phonetic": "ədˈmit",
+    "pos": "vt.",
+    "zh": "承认",
+    "category": "高考",
+    "unit": 4,
+    "example": "This ticket will admit one adult to the show."
+  },
+  {
+    "id": "senior-replace",
+    "word": "replace",
+    "phonetic": "riˈpleɪs",
+    "pos": "vt.",
+    "zh": "代替",
+    "category": "高考",
+    "unit": 4,
+    "example": "The insurance will replace the lost income."
+  },
+  {
+    "id": "senior-attitude",
+    "word": "attitude",
+    "phonetic": "ˈætitjuːd",
+    "pos": "n.",
+    "zh": "态度",
+    "category": "高考",
+    "unit": 4,
+    "example": "He had the attitude that work was fun."
+  },
+  {
+    "id": "senior-appeal",
+    "word": "appeal",
+    "phonetic": "əˈpiːl",
+    "pos": "n.",
+    "zh": "恳求",
+    "category": "高考",
+    "unit": 4,
+    "example": "His smile was part of his appeal to her."
+  },
+  {
+    "id": "senior-medium",
+    "word": "medium",
+    "phonetic": "ˈmiːdiəm",
+    "pos": "n.",
+    "zh": "媒体",
+    "category": "高考",
+    "unit": 4,
+    "example": "The dissolving medium is called a solvent."
+  },
+  {
+    "id": "senior-version",
+    "word": "version",
+    "phonetic": "ˈvəːʒən",
+    "pos": "n.",
+    "zh": "版本",
+    "category": "高考",
+    "unit": 4,
+    "example": "I prefer the original version."
+  },
+  {
+    "id": "senior-campaign",
+    "word": "campaign",
+    "phonetic": "kæmˈpeɪn",
+    "pos": "n.",
+    "zh": "战役",
+    "category": "高考",
+    "unit": 4,
+    "example": "I managed his campaign for governor."
+  },
+  {
+    "id": "senior-advantage",
+    "word": "advantage",
+    "phonetic": "ədˈvɑːntidʒ",
+    "pos": "n.",
+    "zh": "优点",
+    "category": "高考",
+    "unit": 4,
+    "example": "It turned out to my advantage."
+  },
+  {
+    "id": "senior-cold",
+    "word": "cold",
+    "phonetic": "kəʊld",
+    "pos": "n.",
+    "zh": "感冒",
+    "category": "高考",
+    "unit": 4,
+    "example": "The cold helped clear his head."
+  },
+  {
+    "id": "senior-immediately",
+    "word": "immediately",
+    "phonetic": "iˈmiːdiətli",
+    "pos": "adv.",
+    "zh": "直接地",
+    "category": "高考",
+    "unit": 4,
+    "example": "He passed immediately behind her."
+  },
+  {
+    "id": "senior-variety",
+    "word": "variety",
+    "phonetic": "vəˈraɪəti",
+    "pos": "n.",
+    "zh": "多样",
+    "category": "高考",
+    "unit": 4,
+    "example": "The range and variety of his work is amazing."
+  },
+  {
+    "id": "senior-memory",
+    "word": "memory",
+    "phonetic": "ˈmeməri",
+    "pos": "n.",
+    "zh": "记忆",
+    "category": "高考",
+    "unit": 4,
+    "example": "Search as he would, the memory was lost."
+  },
+  {
+    "id": "senior-check",
+    "word": "check",
+    "phonetic": "tʃek",
+    "pos": "n.",
+    "zh": "检查",
+    "category": "高考",
+    "unit": 4,
+    "example": "He asked the waiter for the check."
+  },
+  {
+    "id": "senior-complete",
+    "word": "complete",
+    "phonetic": "kəmˈpliːt",
+    "pos": "adj.",
+    "zh": "完全的",
+    "category": "高考",
+    "unit": 4,
+    "example": "The harvesting was complete."
+  },
+  {
+    "id": "senior-access",
+    "word": "access",
+    "phonetic": "ˈækses",
+    "pos": "n.",
+    "zh": "通路",
+    "category": "高考",
+    "unit": 4,
+    "example": "He gained access to the building."
+  },
+  {
+    "id": "senior-text",
+    "word": "text",
+    "phonetic": "tekst",
+    "pos": "n.",
+    "zh": "文本",
+    "category": "高考",
+    "unit": 4,
+    "example": "There were more than a thousand words of text."
+  },
+  {
+    "id": "senior-easily",
+    "word": "easily",
+    "phonetic": "ˈiːzili",
+    "pos": "adv.",
+    "zh": "容易地",
+    "category": "高考",
+    "unit": 4,
+    "example": "A mistake that could easily have ended in disaster."
+  },
+  {
+    "id": "senior-trouble",
+    "word": "trouble",
+    "phonetic": "ˈtrʌbl",
+    "pos": "n.",
+    "zh": "烦恼",
+    "category": "高考",
+    "unit": 5,
+    "example": "One trouble after another delayed the job."
+  },
+  {
+    "id": "senior-traditional",
+    "word": "traditional",
+    "phonetic": "trəˈdiʃənl",
+    "pos": "adj.",
+    "zh": "传统的",
+    "category": "高考",
+    "unit": 5,
+    "example": "The simple security of traditional assumptions has vanished."
+  },
+  {
+    "id": "senior-reference",
+    "word": "reference",
+    "phonetic": "ˈrefərəns",
+    "pos": "n.",
+    "zh": "参考",
+    "category": "高考",
+    "unit": 5,
+    "example": "Reference to an encyclopedia produced the answer."
+  },
+  {
+    "id": "senior-deep",
+    "word": "deep",
+    "phonetic": "diːp",
+    "pos": "adj.",
+    "zh": "深的",
+    "category": "高考",
+    "unit": 5,
+    "example": "Surrounded by a deep yard."
+  },
+  {
+    "id": "senior-importance",
+    "word": "importance",
+    "phonetic": "imˈpɔːtəns",
+    "pos": "n.",
+    "zh": "重要",
+    "category": "高考",
+    "unit": 5,
+    "example": "The importance of a well-balanced diet."
+  },
+  {
+    "id": "senior-object",
+    "word": "object",
+    "phonetic": "ˈɒbdʒekt",
+    "pos": "n.",
+    "zh": "物体",
+    "category": "高考",
+    "unit": 5,
+    "example": "The sole object of her trip was to see her children."
+  },
+  {
+    "id": "senior-means",
+    "word": "means",
+    "phonetic": "miːnz",
+    "pos": "n.",
+    "zh": "方法",
+    "category": "高考",
+    "unit": 5,
+    "example": "He is a man of means."
+  },
+  {
+    "id": "senior-notice",
+    "word": "notice",
+    "phonetic": "ˈnəʊtis",
+    "pos": "n.",
+    "zh": "注意",
+    "category": "高考",
+    "unit": 5,
+    "example": "He gave notice two months before he moved."
+  },
+  {
+    "id": "senior-card",
+    "word": "card",
+    "phonetic": "kɑːd",
+    "pos": "n.",
+    "zh": "卡片",
+    "category": "高考",
+    "unit": 5,
+    "example": "He had to show his card to get in."
+  },
+  {
+    "id": "senior-agency",
+    "word": "agency",
+    "phonetic": "ˈeɪdʒənsi",
+    "pos": "n.",
+    "zh": "代理机构",
+    "category": "高考",
+    "unit": 5,
+    "example": "An example is the best agency of instruction."
+  },
+  {
+    "id": "senior-fit",
+    "word": "fit",
+    "phonetic": "fit",
+    "pos": "n.",
+    "zh": "适宜",
+    "category": "高考",
+    "unit": 5,
+    "example": "I admired the fit of her coat."
+  },
+  {
+    "id": "senior-physical",
+    "word": "physical",
+    "phonetic": "ˈfizikl",
+    "pos": "adj.",
+    "zh": "身体的",
+    "category": "高考",
+    "unit": 5,
+    "example": "A real cop would get physical."
+  },
+  {
+    "id": "senior-hot",
+    "word": "hot",
+    "phonetic": "hɒt",
+    "pos": "adj.",
+    "zh": "热的",
+    "category": "高考",
+    "unit": 5,
+    "example": "Cabbage patch dolls were hot last season."
+  },
+  {
+    "id": "senior-influence",
+    "word": "influence",
+    "phonetic": "ˈinfluəns",
+    "pos": "n.",
+    "zh": "影响力",
+    "category": "高考",
+    "unit": 5,
+    "example": "He was a bad influence on the children."
+  },
+  {
+    "id": "senior-budget",
+    "word": "budget",
+    "phonetic": "ˈbʌdʒit",
+    "pos": "n.",
+    "zh": "预算",
+    "category": "高考",
+    "unit": 5,
+    "example": "The president submitted the annual budget to Congress."
+  },
+  {
+    "id": "senior-fear",
+    "word": "fear",
+    "phonetic": "fiə",
+    "pos": "n.",
+    "zh": "恐怖",
+    "category": "高考",
+    "unit": 5,
+    "example": "They hushed it up out of fear of public reaction."
+  },
+  {
+    "id": "senior-opinion",
+    "word": "opinion",
+    "phonetic": "əˈpinjən",
+    "pos": "n.",
+    "zh": "意见",
+    "category": "高考",
+    "unit": 5,
+    "example": "He asked for a poll of public opinion."
+  },
+  {
+    "id": "senior-hang",
+    "word": "hang",
+    "phonetic": "hæŋ",
+    "pos": "n.",
+    "zh": "悬挂",
+    "category": "高考",
+    "unit": 5,
+    "example": "He adjusted the hang of his coat."
+  },
+  {
+    "id": "senior-rock",
+    "word": "rock",
+    "phonetic": "rɒk",
+    "pos": "n.",
+    "zh": "岩石",
+    "category": "高考",
+    "unit": 5,
+    "example": "He was her rock during the crisis."
+  },
+  {
+    "id": "senior-edge",
+    "word": "edge",
+    "phonetic": "edʒ",
+    "pos": "n.",
+    "zh": "边缘",
+    "category": "高考",
+    "unit": 5,
+    "example": "He had an edge on the competition."
+  },
+  {
+    "id": "senior-exchange",
+    "word": "exchange",
+    "phonetic": "iksˈtʃeɪndʒ",
+    "pos": "n.",
+    "zh": "交换",
+    "category": "高考",
+    "unit": 6,
+    "example": "They had a bitter exchange."
+  },
+  {
+    "id": "senior-quarter",
+    "word": "quarter",
+    "phonetic": "ˈkwɔːtə",
+    "pos": "n.",
+    "zh": "四分之一",
+    "category": "高考",
+    "unit": 6,
+    "example": "He dropped a word in the right quarter."
+  },
+  {
+    "id": "senior-arrangement",
+    "word": "arrangement",
+    "phonetic": "əˈreɪndʒmənt",
+    "pos": "n.",
+    "zh": "排列",
+    "category": "高考",
+    "unit": 6,
+    "example": "He changed the arrangement of the topics."
+  },
+  {
+    "id": "senior-match",
+    "word": "match",
+    "phonetic": "mætʃ",
+    "pos": "n.",
+    "zh": "比赛",
+    "category": "高考",
+    "unit": 6,
+    "example": "When a match is found an entry is made in the notebook."
+  },
+  {
+    "id": "senior-attend",
+    "word": "attend",
+    "phonetic": "əˈtend",
+    "pos": "vt.",
+    "zh": "参加",
+    "category": "高考",
+    "unit": 6,
+    "example": "I must attend to this matter."
+  },
+  {
+    "id": "senior-network",
+    "word": "network",
+    "phonetic": "ˈnetwəːk",
+    "pos": "n.",
+    "zh": "网络",
+    "category": "高考",
+    "unit": 6,
+    "example": "He owned a network of shops."
+  },
+  {
+    "id": "senior-lack",
+    "word": "lack",
+    "phonetic": "læk",
+    "pos": "n.",
+    "zh": "缺乏",
+    "category": "高考",
+    "unit": 6,
+    "example": "There is a serious lack of insight into the problem."
+  },
+  {
+    "id": "senior-corner",
+    "word": "corner",
+    "phonetic": "ˈkɔːnə",
+    "pos": "n.",
+    "zh": "角落",
+    "category": "高考",
+    "unit": 6,
+    "example": "A piano was in one corner of the room."
+  },
+  {
+    "id": "senior-gain",
+    "word": "gain",
+    "phonetic": "ɡeɪn",
+    "pos": "n.",
+    "zh": "增益",
+    "category": "高考",
+    "unit": 6,
+    "example": "They recorded the cattle's gain in weight over a period of weeks."
+  },
+  {
+    "id": "senior-speech",
+    "word": "speech",
+    "phonetic": "spiːtʃ",
+    "pos": "n.",
+    "zh": "演讲",
+    "category": "高考",
+    "unit": 6,
+    "example": "I detected a slight accent in his speech."
+  },
+  {
+    "id": "senior-peace",
+    "word": "peace",
+    "phonetic": "piːs",
+    "pos": "n.",
+    "zh": "和平",
+    "category": "高考",
+    "unit": 6,
+    "example": "He was arrested for disturbing the peace."
+  },
+  {
+    "id": "senior-otherwise",
+    "word": "otherwise",
+    "phonetic": "ˈʌðəwaɪz",
+    "pos": "adv.",
+    "zh": "否则",
+    "category": "高考",
+    "unit": 6,
+    "example": "The funds are not otherwise available."
+  },
+  {
+    "id": "senior-hardly",
+    "word": "hardly",
+    "phonetic": "ˈhɑːdli",
+    "pos": "adv.",
+    "zh": "几乎不",
+    "category": "高考",
+    "unit": 6,
+    "example": "I can hardly hear you."
+  },
+  {
+    "id": "senior-status",
+    "word": "status",
+    "phonetic": "ˈsteɪtəs",
+    "pos": "n.",
+    "zh": "状态",
+    "category": "高考",
+    "unit": 6,
+    "example": "The novel attained the status of a classic."
+  },
+  {
+    "id": "senior-perform",
+    "word": "perform",
+    "phonetic": "pəˈfɔːm",
+    "pos": "vt.",
+    "zh": "进行",
+    "category": "高考",
+    "unit": 6,
+    "example": "Who will perform the wedding?"
+  },
+  {
+    "id": "senior-expression",
+    "word": "expression",
+    "phonetic": "ikˈspreʃən",
+    "pos": "n.",
+    "zh": "表达",
+    "category": "高考",
+    "unit": 6,
+    "example": "Tears are an expression of grief."
+  },
+  {
+    "id": "senior-sale",
+    "word": "sale",
+    "phonetic": "seɪl",
+    "pos": "n.",
+    "zh": "出售",
+    "category": "高考",
+    "unit": 6,
+    "example": "The new line of cars will soon be on sale."
+  },
+  {
+    "id": "senior-band",
+    "word": "band",
+    "phonetic": "bænd",
+    "pos": "n.",
+    "zh": "带子",
+    "category": "高考",
+    "unit": 6,
+    "example": "He noted that she wore a wedding band."
+  },
+  {
+    "id": "senior-failure",
+    "word": "failure",
+    "phonetic": "ˈfeɪljə",
+    "pos": "n.",
+    "zh": "失败",
+    "category": "高考",
+    "unit": 6,
+    "example": "He resented my failure to return his call."
+  },
+  {
+    "id": "senior-truth",
+    "word": "truth",
+    "phonetic": "truːθ",
+    "pos": "n.",
+    "zh": "事实",
+    "category": "高考",
+    "unit": 6,
+    "example": "The truth is that he didn't want to do it."
+  },
+  {
+    "id": "senior-owner",
+    "word": "owner",
+    "phonetic": "ˈəʊnə",
+    "pos": "n.",
+    "zh": "拥有者",
+    "category": "高考",
+    "unit": 7,
+    "example": "Who is the owner of that friendly smile?"
+  },
+  {
+    "id": "senior-civil",
+    "word": "civil",
+    "phonetic": "ˈsivəl",
+    "pos": "adj.",
+    "zh": "市民的",
+    "category": "高考",
+    "unit": 7,
+    "example": "Even if he didn't like them he should have been civil."
+  },
+  {
+    "id": "senior-trust",
+    "word": "trust",
+    "phonetic": "trʌst",
+    "pos": "n.",
+    "zh": "信任",
+    "category": "高考",
+    "unit": 7,
+    "example": "The doctor-patient relationship is based on trust."
+  },
+  {
+    "id": "senior-safety",
+    "word": "safety",
+    "phonetic": "ˈseɪfti",
+    "pos": "n.",
+    "zh": "安全",
+    "category": "高考",
+    "unit": 7,
+    "example": "The reciprocal of safety is risk."
+  },
+  {
+    "id": "senior-trial",
+    "word": "trial",
+    "phonetic": "ˈtraɪəl",
+    "pos": "n.",
+    "zh": "审判",
+    "category": "高考",
+    "unit": 7,
+    "example": "He called each flip of the coin a new trial."
+  },
+  {
+    "id": "senior-length",
+    "word": "length",
+    "phonetic": "leŋθ",
+    "pos": "n.",
+    "zh": "长度",
+    "category": "高考",
+    "unit": 7,
+    "example": "He complained about the length of time required."
+  },
+  {
+    "id": "senior-copy",
+    "word": "copy",
+    "phonetic": "ˈkɒpi",
+    "pos": "n.",
+    "zh": "副本",
+    "category": "高考",
+    "unit": 7,
+    "example": "The clone was a copy of its ancestor."
+  },
+  {
+    "id": "senior-balance",
+    "word": "balance",
+    "phonetic": "ˈbæləns",
+    "pos": "n.",
+    "zh": "平衡",
+    "category": "高考",
+    "unit": 7,
+    "example": "He took what he wanted and I got the balance."
+  },
+  {
+    "id": "senior-nation",
+    "word": "nation",
+    "phonetic": "ˈneɪʃən",
+    "pos": "n.",
+    "zh": "国家",
+    "category": "高考",
+    "unit": 7,
+    "example": "The news was announced to the nation."
+  },
+  {
+    "id": "senior-branch",
+    "word": "branch",
+    "phonetic": "bræntʃ",
+    "pos": "n.",
+    "zh": "树枝",
+    "category": "高考",
+    "unit": 7,
+    "example": "Botany is a branch of biology."
+  },
+  {
+    "id": "senior-none",
+    "word": "none",
+    "phonetic": "nʌn",
+    "pos": "adv.",
+    "zh": "一点也不",
+    "category": "高考",
+    "unit": 7,
+    "example": "Seemed none too pleased with his dinner."
+  },
+  {
+    "id": "senior-pain",
+    "word": "pain",
+    "phonetic": "peɪn",
+    "pos": "n.",
+    "zh": "痛苦",
+    "category": "高考",
+    "unit": 7,
+    "example": "The patient developed severe pain and distension."
+  },
+  {
+    "id": "senior-front",
+    "word": "front",
+    "phonetic": "frʌnt",
+    "pos": "n.",
+    "zh": "前面",
+    "category": "高考",
+    "unit": 7,
+    "example": "He was well behaved in front of company."
+  },
+  {
+    "id": "senior-train",
+    "word": "train",
+    "phonetic": "treɪn",
+    "pos": "n.",
+    "zh": "火车",
+    "category": "高考",
+    "unit": 7,
+    "example": "They joined the wagon train for safety."
+  },
+  {
+    "id": "senior-accident",
+    "word": "accident",
+    "phonetic": "ˈæksidənt",
+    "pos": "n.",
+    "zh": "意外事件",
+    "category": "高考",
+    "unit": 7,
+    "example": "Winning the lottery was a happy accident."
+  },
+  {
+    "id": "senior-strength",
+    "word": "strength",
+    "phonetic": "streŋθ",
+    "pos": "n.",
+    "zh": "力量",
+    "category": "高考",
+    "unit": 7,
+    "example": "They measured the station's signal strength."
+  },
+  {
+    "id": "senior-imagine",
+    "word": "imagine",
+    "phonetic": "iˈmædʒin",
+    "pos": "vt.",
+    "zh": "想像",
+    "category": "高考",
+    "unit": 7,
+    "example": "I imagine she earned a lot of money with her new novel."
+  },
+  {
+    "id": "senior-official",
+    "word": "official",
+    "phonetic": "əˈfiʃəl",
+    "pos": "n.",
+    "zh": "官员",
+    "category": "高考",
+    "unit": 7,
+    "example": "The golfer asked for an official who could give him a ruling."
+  },
+  {
+    "id": "senior-shape",
+    "word": "shape",
+    "phonetic": "ʃeɪp",
+    "pos": "n.",
+    "zh": "形状",
+    "category": "高考",
+    "unit": 7,
+    "example": "Geometry is the mathematical science of shape."
+  },
+  {
+    "id": "senior-cash",
+    "word": "cash",
+    "phonetic": "kæʃ",
+    "pos": "n.",
+    "zh": "现金",
+    "category": "高考",
+    "unit": 7,
+    "example": "There is a desperate shortage of hard cash."
+  },
+  {
+    "id": "senior-gas",
+    "word": "gas",
+    "phonetic": "ɡæs",
+    "pos": "n.",
+    "zh": "气体",
+    "category": "高考",
+    "unit": 8,
+    "example": "He stepped on the gas."
+  },
+  {
+    "id": "senior-born",
+    "word": "born",
+    "phonetic": "bɔːn",
+    "pos": "adj.",
+    "zh": "天生的",
+    "category": "高考",
+    "unit": 8,
+    "example": "He was a child born of adultery."
+  },
+  {
+    "id": "senior-reform",
+    "word": "reform",
+    "phonetic": "riˈfɔːm",
+    "pos": "n.",
+    "zh": "改革",
+    "category": "高考",
+    "unit": 8,
+    "example": "The family rejoiced in the drunkard's reform."
+  },
+  {
+    "id": "senior-associate",
+    "word": "associate",
+    "phonetic": "əˈsəʊʃieɪt",
+    "pos": "n.",
+    "zh": "同伴",
+    "category": "高考",
+    "unit": 8,
+    "example": "He had to consult his associate before continuing."
+  },
+  {
+    "id": "senior-protection",
+    "word": "protection",
+    "phonetic": "prəˈtekʃən",
+    "pos": "n.",
+    "zh": "保护",
+    "category": "高考",
+    "unit": 8,
+    "example": "They had no protection from the fallout."
+  },
+  {
+    "id": "senior-queen",
+    "word": "queen",
+    "phonetic": "ˈkwiːn",
+    "pos": "n.",
+    "zh": "王后",
+    "category": "高考",
+    "unit": 8,
+    "example": "Paris is the queen of cities."
+  },
+  {
+    "id": "senior-meaning",
+    "word": "meaning",
+    "phonetic": "ˈmiːniŋ",
+    "pos": "n.",
+    "zh": "意义",
+    "category": "高考",
+    "unit": 8,
+    "example": "What is the meaning of this sentence."
+  },
+  {
+    "id": "senior-vote",
+    "word": "vote",
+    "phonetic": "vəʊt",
+    "pos": "n.",
+    "zh": "投票",
+    "category": "高考",
+    "unit": 8,
+    "example": "They allowed just one vote per person."
+  },
+  {
+    "id": "senior-rich",
+    "word": "rich",
+    "phonetic": "riːtʃ",
+    "pos": "adj.",
+    "zh": "富裕的",
+    "category": "高考",
+    "unit": 8,
+    "example": "Many fond hopes are pinned on rich uncles."
+  },
+  {
+    "id": "senior-employ",
+    "word": "employ",
+    "phonetic": "imˈplɒi",
+    "pos": "n.",
+    "zh": "雇用",
+    "category": "高考",
+    "unit": 8,
+    "example": "He was in the employ of the city."
+  },
+  {
+    "id": "senior-exercise",
+    "word": "exercise",
+    "phonetic": "ˈeksəsaɪz",
+    "pos": "n.",
+    "zh": "行使",
+    "category": "高考",
+    "unit": 8,
+    "example": "The doctor recommended regular exercise."
+  },
+  {
+    "id": "senior-consequence",
+    "word": "consequence",
+    "phonetic": "ˈkɒnsikwəns",
+    "pos": "n.",
+    "zh": "结果",
+    "category": "高考",
+    "unit": 8,
+    "example": "That result is of no consequence."
+  },
+  {
+    "id": "senior-beginning",
+    "word": "beginning",
+    "phonetic": "biˈɡiniŋ",
+    "pos": "n.",
+    "zh": "开始",
+    "category": "高考",
+    "unit": 8,
+    "example": "He was responsible for the beginning of negotiations."
+  },
+  {
+    "id": "senior-speed",
+    "word": "speed",
+    "phonetic": "spiːd",
+    "pos": "n.",
+    "zh": "速率",
+    "category": "高考",
+    "unit": 8,
+    "example": "The project advanced with gratifying speed."
+  },
+  {
+    "id": "senior-assessment",
+    "word": "assessment",
+    "phonetic": "əˈsesmənt",
+    "pos": "n.",
+    "zh": "评估",
+    "category": "高考",
+    "unit": 8,
+    "example": "The assessment for repairs outraged the club's membership."
+  },
+  {
+    "id": "senior-mark",
+    "word": "mark",
+    "phonetic": "mɑːk",
+    "pos": "n.",
+    "zh": "标志",
+    "category": "高考",
+    "unit": 8,
+    "example": "It was in London that he made his mark."
+  },
+  {
+    "id": "senior-practical",
+    "word": "practical",
+    "phonetic": "ˈpræktikl",
+    "pos": "adj.",
+    "zh": "实际的",
+    "category": "高考",
+    "unit": 8,
+    "example": "The idea had no practical application."
+  },
+  {
+    "id": "senior-aim",
+    "word": "aim",
+    "phonetic": "eɪm",
+    "pos": "n.",
+    "zh": "目标",
+    "category": "高考",
+    "unit": 8,
+    "example": "He took aim and fired."
+  },
+  {
+    "id": "senior-credit",
+    "word": "credit",
+    "phonetic": "ˈkredit",
+    "pos": "n.",
+    "zh": "信用",
+    "category": "高考",
+    "unit": 8,
+    "example": "He was given credit for his work."
+  },
+  {
+    "id": "senior-danger",
+    "word": "danger",
+    "phonetic": "ˈdeɪndʒə",
+    "pos": "n.",
+    "zh": "危险",
+    "category": "高考",
+    "unit": 8,
+    "example": "There was widespread danger of disease."
+  },
+  {
+    "id": "senior-progress",
+    "word": "progress",
+    "phonetic": "ˈprəʊɡres",
+    "pos": "n.",
+    "zh": "进步",
+    "category": "高考",
+    "unit": 9,
+    "example": "He listened for the progress of the troops."
+  },
+  {
+    "id": "senior-path",
+    "word": "path",
+    "phonetic": "pɑːθ",
+    "pos": "n.",
+    "zh": "路径",
+    "category": "高考",
+    "unit": 9,
+    "example": "The hurricane demolished houses in its path."
+  },
+  {
+    "id": "senior-key",
+    "word": "key",
+    "phonetic": "kiː",
+    "pos": "n.",
+    "zh": "钥匙",
+    "category": "高考",
+    "unit": 9,
+    "example": "The key to development is economic integration."
+  },
+  {
+    "id": "senior-video",
+    "word": "video",
+    "phonetic": "ˈvidiəʊ",
+    "pos": "n.",
+    "zh": "影像",
+    "category": "高考",
+    "unit": 9,
+    "example": "She is a star of screen and video."
+  },
+  {
+    "id": "senior-distance",
+    "word": "distance",
+    "phonetic": "ˈdistəns",
+    "pos": "n.",
+    "zh": "距离",
+    "category": "高考",
+    "unit": 9,
+    "example": "I could see it in the distance."
+  },
+  {
+    "id": "senior-gold",
+    "word": "gold",
+    "phonetic": "ɡəʊld",
+    "pos": "n.",
+    "zh": "黄金",
+    "category": "高考",
+    "unit": 9,
+    "example": "He admired the gold of her hair."
+  },
+  {
+    "id": "senior-comment",
+    "word": "comment",
+    "phonetic": "ˈkɒment",
+    "pos": "n.",
+    "zh": "注解",
+    "category": "高考",
+    "unit": 9,
+    "example": "He wrote an extended comment on the proposal."
+  },
+  {
+    "id": "senior-content",
+    "word": "content",
+    "phonetic": "kənˈtent",
+    "pos": "n.",
+    "zh": "内容",
+    "category": "高考",
+    "unit": 9,
+    "example": "The two groups were similar in content."
+  },
+  {
+    "id": "senior-politics",
+    "word": "politics",
+    "phonetic": "ˈpɒlitiks",
+    "pos": "n.",
+    "zh": "政治",
+    "category": "高考",
+    "unit": 9,
+    "example": "Office politics is often counterproductive."
+  },
+  {
+    "id": "senior-reply",
+    "word": "reply",
+    "phonetic": "riˈplaɪ",
+    "pos": "n.",
+    "zh": "答复",
+    "category": "高考",
+    "unit": 9,
+    "example": "He growled his reply."
+  },
+  {
+    "id": "senior-skin",
+    "word": "skin",
+    "phonetic": "skin",
+    "pos": "n.",
+    "zh": "皮肤",
+    "category": "高考",
+    "unit": 9,
+    "example": "Your skin is the largest organ of your body."
+  },
+  {
+    "id": "senior-belief",
+    "word": "belief",
+    "phonetic": "biˈliːf",
+    "pos": "n.",
+    "zh": "信念",
+    "category": "高考",
+    "unit": 9,
+    "example": "It strengthened my belief in his sincerity."
+  },
+  {
+    "id": "senior-strike",
+    "word": "strike",
+    "phonetic": "straɪk",
+    "pos": "n.",
+    "zh": "罢工",
+    "category": "高考",
+    "unit": 9,
+    "example": "The strike was scheduled to begin at dawn."
+  },
+  {
+    "id": "senior-sight",
+    "word": "sight",
+    "phonetic": "saɪt",
+    "pos": "n.",
+    "zh": "景观",
+    "category": "高考",
+    "unit": 9,
+    "example": "He was a familiar sight on the television."
+  },
+  {
+    "id": "senior-reality",
+    "word": "reality",
+    "phonetic": "riˈæliti",
+    "pos": "n.",
+    "zh": "实在",
+    "category": "高考",
+    "unit": 9,
+    "example": "The reality of his situation slowly dawned on him."
+  },
+  {
+    "id": "senior-active",
+    "word": "active",
+    "phonetic": "ˈæktiv",
+    "pos": "adj.",
+    "zh": "活跃的",
+    "category": "高考",
+    "unit": 9,
+    "example": "An active man is a man of action."
+  },
+  {
+    "id": "senior-vehicle",
+    "word": "vehicle",
+    "phonetic": "ˈviːikl",
+    "pos": "n.",
+    "zh": "交通工具",
+    "category": "高考",
+    "unit": 9,
+    "example": "A congregation is a vehicle of group identity."
+  },
+  {
+    "id": "senior-debt",
+    "word": "debt",
+    "phonetic": "det",
+    "pos": "n.",
+    "zh": "债务",
+    "category": "高考",
+    "unit": 9,
+    "example": "He paid off his debt."
+  },
+  {
+    "id": "senior-telephone",
+    "word": "telephone",
+    "phonetic": "ˈtelifəʊn",
+    "pos": "n.",
+    "zh": "电话",
+    "category": "高考",
+    "unit": 9,
+    "example": "I talked to him on the telephone."
+  },
+  {
+    "id": "senior-complex",
+    "word": "complex",
+    "phonetic": "kəmˈpleks",
+    "pos": "n.",
+    "zh": "综合体",
+    "category": "高考",
+    "unit": 9,
+    "example": "The complex of shopping malls, houses, and roads created a new town."
+  },
+  {
+    "id": "senior-lift",
+    "word": "lift",
+    "phonetic": "lift",
+    "pos": "n.",
+    "zh": "举起",
+    "category": "高考",
+    "unit": 10,
+    "example": "He responded with a lift of his eyebrow."
+  },
+  {
+    "id": "senior-cross",
+    "word": "cross",
+    "phonetic": "krɒs",
+    "pos": "n.",
+    "zh": "十字架",
+    "category": "高考",
+    "unit": 10,
+    "example": "A mule is a cross between a horse and a donkey."
+  },
+  {
+    "id": "senior-warm",
+    "word": "warm",
+    "phonetic": "wɔːm",
+    "pos": "adj.",
+    "zh": "暖和的",
+    "category": "高考",
+    "unit": 10,
+    "example": "The scent is warm."
+  },
+  {
+    "id": "senior-conflict",
+    "word": "conflict",
+    "phonetic": "ˈkɒnflikt",
+    "pos": "n.",
+    "zh": "战斗",
+    "category": "高考",
+    "unit": 10,
+    "example": "He was immobilized by conflict and indecision."
+  },
+  {
+    "id": "senior-manner",
+    "word": "manner",
+    "phonetic": "ˈmænə",
+    "pos": "n.",
+    "zh": "样子",
+    "category": "高考",
+    "unit": 10,
+    "example": "What manner of man are you?"
+  },
+  {
+    "id": "senior-fresh",
+    "word": "fresh",
+    "phonetic": "freʃ",
+    "pos": "adj.",
+    "zh": "新鲜的",
+    "category": "高考",
+    "unit": 10,
+    "example": "The cow is fresh."
+  },
+  {
+    "id": "senior-background",
+    "word": "background",
+    "phonetic": "ˈbækɡraʊnd",
+    "pos": "n.",
+    "zh": "背景",
+    "category": "高考",
+    "unit": 10,
+    "example": "He is a lawyer with a sports background."
+  },
+  {
+    "id": "senior-touch",
+    "word": "touch",
+    "phonetic": "tʌtʃ",
+    "pos": "n.",
+    "zh": "触觉",
+    "category": "高考",
+    "unit": 10,
+    "example": "At his touch the room filled with lights."
+  },
+  {
+    "id": "senior-cheap",
+    "word": "cheap",
+    "phonetic": "tʃiːp",
+    "pos": "adj.",
+    "zh": "便宜的",
+    "category": "高考",
+    "unit": 10,
+    "example": "It would have been cheap at twice the price."
+  },
+  {
+    "id": "senior-relief",
+    "word": "relief",
+    "phonetic": "riˈliːf",
+    "pos": "n.",
+    "zh": "减轻",
+    "category": "高考",
+    "unit": 10,
+    "example": "He enjoyed his relief from responsibility."
+  },
+  {
+    "id": "senior-technical",
+    "word": "technical",
+    "phonetic": "ˈteknikl",
+    "pos": "adj.",
+    "zh": "技术上的",
+    "category": "高考",
+    "unit": 10,
+    "example": "The fall is only a technical correction."
+  },
+  {
+    "id": "senior-actual",
+    "word": "actual",
+    "phonetic": "ˈæktʃuəl",
+    "pos": "adj.",
+    "zh": "真实的",
+    "category": "高考",
+    "unit": 10,
+    "example": "Actual and imagined conditions."
+  },
+  {
+    "id": "senior-strange",
+    "word": "strange",
+    "phonetic": "streɪndʒ",
+    "pos": "adj.",
+    "zh": "奇怪的",
+    "category": "高考",
+    "unit": 10,
+    "example": "A strange exaltation that was indefinable."
+  },
+  {
+    "id": "senior-repeat",
+    "word": "repeat",
+    "phonetic": "riˈpiːt",
+    "pos": "n.",
+    "zh": "重复",
+    "category": "高考",
+    "unit": 10,
+    "example": "The events today were a repeat of yesterday's."
+  },
+  {
+    "id": "senior-bus",
+    "word": "bus",
+    "phonetic": "bʌs",
+    "pos": "n.",
+    "zh": "公共汽车",
+    "category": "高考",
+    "unit": 10,
+    "example": "The fenders had fallen off that old bus."
+  },
+  {
+    "id": "senior-coffee",
+    "word": "coffee",
+    "phonetic": "ˈkɒfi",
+    "pos": "n.",
+    "zh": "咖啡",
+    "category": "高考",
+    "unit": 10,
+    "example": "He ordered a cup of coffee."
+  },
+  {
+    "id": "senior-sleep",
+    "word": "sleep",
+    "phonetic": "sliːp",
+    "pos": "n.",
+    "zh": "睡眠",
+    "category": "高考",
+    "unit": 10,
+    "example": "They had to put their family pet to sleep."
+  },
+  {
+    "id": "senior-excellent",
+    "word": "excellent",
+    "phonetic": "ˈekslənt",
+    "pos": "adj.",
+    "zh": "优良的",
+    "category": "高考",
+    "unit": 10,
+    "example": "The school has excellent teachers."
+  },
+  {
+    "id": "senior-tour",
+    "word": "tour",
+    "phonetic": "tuə",
+    "pos": "n.",
+    "zh": "旅游",
+    "category": "高考",
+    "unit": 10,
+    "example": "They took an extended tour of Europe."
+  },
+  {
+    "id": "senior-traffic",
+    "word": "traffic",
+    "phonetic": "ˈtræfik",
+    "pos": "n.",
+    "zh": "交通",
+    "category": "高考",
+    "unit": 10,
+    "example": "Heavy traffic overloaded the trunk lines."
+  },
+  {
+    "id": "senior-quick",
+    "word": "quick",
+    "phonetic": "kwik",
+    "pos": "adj.",
+    "zh": "快的",
+    "category": "高考",
+    "unit": 11,
+    "example": "His quick reaction prevented an accident."
+  },
+  {
+    "id": "senior-appearance",
+    "word": "appearance",
+    "phonetic": "əˈpiərəns",
+    "pos": "n.",
+    "zh": "出现",
+    "category": "高考",
+    "unit": 11,
+    "example": "It was Bernhardt's last appearance in America."
+  },
+  {
+    "id": "senior-soft",
+    "word": "soft",
+    "phonetic": "sɒft",
+    "pos": "adj.",
+    "zh": "软的",
+    "category": "高考",
+    "unit": 11,
+    "example": "The market for computers is soft."
+  },
+  {
+    "id": "senior-quiet",
+    "word": "quiet",
+    "phonetic": "ˈkwaɪət",
+    "pos": "n.",
+    "zh": "安静",
+    "category": "高考",
+    "unit": 11,
+    "example": "The street was quiet."
+  },
+  {
+    "id": "senior-description",
+    "word": "description",
+    "phonetic": "diˈskripʃən",
+    "pos": "n.",
+    "zh": "描述",
+    "category": "高考",
+    "unit": 11,
+    "example": "Every description of book was there."
+  },
+  {
+    "id": "senior-construction",
+    "word": "construction",
+    "phonetic": "kənˈstrʌkʃən",
+    "pos": "n.",
+    "zh": "建筑",
+    "category": "高考",
+    "unit": 11,
+    "example": "Their main business is home construction."
+  },
+  {
+    "id": "senior-session",
+    "word": "session",
+    "phonetic": "ˈseʃən",
+    "pos": "n.",
+    "zh": "期间",
+    "category": "高考",
+    "unit": 11,
+    "example": "It was the opening session of the legislature."
+  },
+  {
+    "id": "senior-flat",
+    "word": "flat",
+    "phonetic": "flæt",
+    "pos": "adj.",
+    "zh": "平坦的",
+    "category": "高考",
+    "unit": 11,
+    "example": "Prices remained flat."
+  },
+  {
+    "id": "senior-broad",
+    "word": "broad",
+    "phonetic": "brɔːd",
+    "pos": "adj.",
+    "zh": "宽广的",
+    "category": "高考",
+    "unit": 11,
+    "example": "Gave us a broad hint that it was time to leave."
+  },
+  {
+    "id": "senior-audience",
+    "word": "audience",
+    "phonetic": "ˈɔːdiəns",
+    "pos": "n.",
+    "zh": "听众",
+    "category": "高考",
+    "unit": 11,
+    "example": "He requested an audience with the king."
+  },
+  {
+    "id": "senior-promise",
+    "word": "promise",
+    "phonetic": "ˈprɒmis",
+    "pos": "n.",
+    "zh": "诺言",
+    "category": "高考",
+    "unit": 11,
+    "example": "There is little or no promise that he will recover."
+  },
+  {
+    "id": "senior-writing",
+    "word": "writing",
+    "phonetic": "ˈraɪtiŋ",
+    "pos": "n.",
+    "zh": "书写",
+    "category": "高考",
+    "unit": 11,
+    "example": "The writing in her novels is excellent."
+  },
+  {
+    "id": "senior-flight",
+    "word": "flight",
+    "phonetic": "flaɪt",
+    "pos": "n.",
+    "zh": "飞行",
+    "category": "高考",
+    "unit": 11,
+    "example": "His flight was an indication of his guilt."
+  },
+  {
+    "id": "senior-consist",
+    "word": "consist",
+    "phonetic": "kənˈsist",
+    "pos": "vi.",
+    "zh": "组成",
+    "category": "高考",
+    "unit": 11,
+    "example": "What does this dish consist of?"
+  },
+  {
+    "id": "senior-twice",
+    "word": "twice",
+    "phonetic": "twaɪs",
+    "pos": "adv.",
+    "zh": "两次",
+    "category": "高考",
+    "unit": 11,
+    "example": "I called her twice."
+  },
+  {
+    "id": "senior-challenge",
+    "word": "challenge",
+    "phonetic": "ˈtʃælindʒ",
+    "pos": "n.",
+    "zh": "挑战",
+    "category": "高考",
+    "unit": 11,
+    "example": "They reacted irrationally to the challenge of Russian power."
+  },
+  {
+    "id": "senior-victory",
+    "word": "victory",
+    "phonetic": "ˈviktəri",
+    "pos": "n.",
+    "zh": "胜利",
+    "category": "高考",
+    "unit": 11,
+    "example": "Clinched a victory."
+  },
+  {
+    "id": "senior-cry",
+    "word": "cry",
+    "phonetic": "kraɪ",
+    "pos": "n.",
+    "zh": "叫声",
+    "category": "高考",
+    "unit": 11,
+    "example": "Had a good cry."
+  },
+  {
+    "id": "senior-address",
+    "word": "address",
+    "phonetic": "əˈdres",
+    "pos": "n.",
+    "zh": "住址",
+    "category": "高考",
+    "unit": 11,
+    "example": "He listened to an address on minor Roman poets."
+  },
+  {
+    "id": "senior-intention",
+    "word": "intention",
+    "phonetic": "inˈtenʃən",
+    "pos": "n.",
+    "zh": "意图",
+    "category": "高考",
+    "unit": 11,
+    "example": "My intention changed once I saw her."
+  },
+  {
+    "id": "senior-bright",
+    "word": "bright",
+    "phonetic": "braɪt",
+    "pos": "adj.",
+    "zh": "明亮的",
+    "category": "高考",
+    "unit": 12,
+    "example": "Had a bright future in publishing."
+  },
+  {
+    "id": "senior-average",
+    "word": "average",
+    "phonetic": "ˈævəridʒ",
+    "pos": "n.",
+    "zh": "平均",
+    "category": "高考",
+    "unit": 12,
+    "example": "The snowfall this month is below average."
+  },
+  {
+    "id": "senior-worry",
+    "word": "worry",
+    "phonetic": "ˈwʌri",
+    "pos": "n.",
+    "zh": "担心",
+    "category": "高考",
+    "unit": 12,
+    "example": "His worry over the prospect of being fired."
+  },
+  {
+    "id": "senior-stick",
+    "word": "stick",
+    "phonetic": "stik",
+    "pos": "vt.",
+    "zh": "插进",
+    "category": "高考",
+    "unit": 12,
+    "example": "Stick around and you will learn something!"
+  },
+  {
+    "id": "senior-bottom",
+    "word": "bottom",
+    "phonetic": "ˈbɒtəm",
+    "pos": "n.",
+    "zh": "底部",
+    "category": "高考",
+    "unit": 12,
+    "example": "They started at the bottom of the hill."
+  },
+  {
+    "id": "senior-appointment",
+    "word": "appointment",
+    "phonetic": "əˈpɒintmənt",
+    "pos": "n.",
+    "zh": "约会",
+    "category": "高考",
+    "unit": 12,
+    "example": "He applied for an appointment in the treasury."
+  },
+  {
+    "id": "senior-tape",
+    "word": "tape",
+    "phonetic": "teɪp",
+    "pos": "n.",
+    "zh": "带子",
+    "category": "高考",
+    "unit": 12,
+    "example": "He wrapped a tape around the package."
+  },
+  {
+    "id": "senior-afraid",
+    "word": "afraid",
+    "phonetic": "əˈfreɪd",
+    "pos": "adj.",
+    "zh": "害怕的",
+    "category": "高考",
+    "unit": 12,
+    "example": "He was afraid he would have to let her go."
+  },
+  {
+    "id": "senior-enterprise",
+    "word": "enterprise",
+    "phonetic": "ˈentəpraɪz",
+    "pos": "n.",
+    "zh": "企业",
+    "category": "高考",
+    "unit": 12,
+    "example": "He had doubts about the whole enterprise."
+  },
+  {
+    "id": "senior-spread",
+    "word": "spread",
+    "phonetic": "spred",
+    "pos": "n.",
+    "zh": "传播",
+    "category": "高考",
+    "unit": 12,
+    "example": "She exercised to avoid that middle-aged spread."
+  },
+  {
+    "id": "senior-handle",
+    "word": "handle",
+    "phonetic": "hændl",
+    "pos": "vt.",
+    "zh": "触摸",
+    "category": "高考",
+    "unit": 12,
+    "example": "This blender can't handle nuts."
+  },
+  {
+    "id": "senior-absence",
+    "word": "absence",
+    "phonetic": "ˈæbsəns",
+    "pos": "n.",
+    "zh": "缺席",
+    "category": "高考",
+    "unit": 12,
+    "example": "He was surprised by the absence of any explanation."
+  },
+  {
+    "id": "senior-wave",
+    "word": "wave",
+    "phonetic": "weɪv",
+    "pos": "vi.",
+    "zh": "波动",
+    "category": "高考",
+    "unit": 12,
+    "example": "She asked the hairdresser to wave her hair."
+  },
+  {
+    "id": "senior-birth",
+    "word": "birth",
+    "phonetic": "bəːθ",
+    "pos": "n.",
+    "zh": "出生",
+    "category": "高考",
+    "unit": 12,
+    "example": "His election signaled the birth of a new age."
+  },
+  {
+    "id": "senior-instruction",
+    "word": "instruction",
+    "phonetic": "inˈstrʌkʃən",
+    "pos": "n.",
+    "zh": "指令",
+    "category": "高考",
+    "unit": 12,
+    "example": "Our instruction was carefully programmed."
+  },
+  {
+    "id": "senior-settlement",
+    "word": "settlement",
+    "phonetic": "ˈsetlmənt",
+    "pos": "n.",
+    "zh": "安顿",
+    "category": "高考",
+    "unit": 12,
+    "example": "They finally reached a settlement with the union."
+  },
+  {
+    "id": "senior-dangerous",
+    "word": "dangerous",
+    "phonetic": "ˈdeɪndʒərəs",
+    "pos": "adj.",
+    "zh": "危险的",
+    "category": "高考",
+    "unit": 12,
+    "example": "Unemployment reached dangerous proportions."
+  },
+  {
+    "id": "senior-weather",
+    "word": "weather",
+    "phonetic": "ˈweðə",
+    "pos": "n.",
+    "zh": "天气",
+    "category": "高考",
+    "unit": 12,
+    "example": "They were hoping for good weather."
+  },
+  {
+    "id": "senior-pleasure",
+    "word": "pleasure",
+    "phonetic": "ˈpleʒə",
+    "pos": "n.",
+    "zh": "快乐",
+    "category": "高考",
+    "unit": 12,
+    "example": "He was tingling with pleasure."
+  },
+  {
+    "id": "senior-channel",
+    "word": "channel",
+    "phonetic": "ˈtʃænəl",
+    "pos": "n.",
+    "zh": "海峡",
+    "category": "高考",
+    "unit": 12,
+    "example": "We sailed across the channel."
+  },
+  {
+    "id": "senior-waste",
+    "word": "waste",
+    "phonetic": "weɪst",
+    "pos": "n.",
+    "zh": "浪费",
+    "category": "高考",
+    "unit": 13,
+    "example": "A life characterized by thriftlessness and waste."
+  },
+  {
+    "id": "senior-component",
+    "word": "component",
+    "phonetic": "kəmˈpəʊnənt",
+    "pos": "n.",
+    "zh": "元件",
+    "category": "高考",
+    "unit": 13,
+    "example": "The smaller component is hard to reach."
+  },
+  {
+    "id": "senior-republic",
+    "word": "republic",
+    "phonetic": "riˈpʌblik",
+    "pos": "n.",
+    "zh": "共和国",
+    "category": "高考",
+    "unit": 13,
+    "example": "The head of state in a republic is usually a president."
+  },
+  {
+    "id": "senior-familiar",
+    "word": "familiar",
+    "phonetic": "fəˈmiljə",
+    "pos": "adj.",
+    "zh": "熟悉的",
+    "category": "高考",
+    "unit": 13,
+    "example": "A day like any other filled with familiar duties and experiences."
+  },
+  {
+    "id": "senior-double",
+    "word": "double",
+    "phonetic": "ˈdʌbl",
+    "pos": "n.",
+    "zh": "两倍",
+    "category": "高考",
+    "unit": 13,
+    "example": "I decided his double was a bluff."
+  },
+  {
+    "id": "senior-block",
+    "word": "block",
+    "phonetic": "blɒk",
+    "pos": "n.",
+    "zh": "街区",
+    "category": "高考",
+    "unit": 13,
+    "example": "He reserved a large block of seats."
+  },
+  {
+    "id": "senior-experiment",
+    "word": "experiment",
+    "phonetic": "ikˈsperimənt",
+    "pos": "n.",
+    "zh": "实验",
+    "category": "高考",
+    "unit": 13,
+    "example": "As an experiment he decided to grow a beard."
+  },
+  {
+    "id": "senior-silence",
+    "word": "silence",
+    "phonetic": "ˈsaɪləns",
+    "pos": "n.",
+    "zh": "沉默",
+    "category": "高考",
+    "unit": 13,
+    "example": "He needed silence in order to sleep."
+  },
+  {
+    "id": "senior-secure",
+    "word": "secure",
+    "phonetic": "siˈkjuə",
+    "pos": "adj.",
+    "zh": "安全的",
+    "category": "高考",
+    "unit": 13,
+    "example": "Keep your bag in a secure place."
+  },
+  {
+    "id": "senior-slow",
+    "word": "slow",
+    "phonetic": "sləʊ",
+    "pos": "adj.",
+    "zh": "慢的",
+    "category": "高考",
+    "unit": 13,
+    "example": "He was slow in reacting to the news."
+  },
+  {
+    "id": "senior-trip",
+    "word": "trip",
+    "phonetic": "trip",
+    "pos": "n.",
+    "zh": "旅行",
+    "category": "高考",
+    "unit": 13,
+    "example": "He recited the whole poem without a single trip."
+  },
+  {
+    "id": "senior-dry",
+    "word": "dry",
+    "phonetic": "draɪ",
+    "pos": "adj.",
+    "zh": "干的",
+    "category": "高考",
+    "unit": 13,
+    "example": "A very dry martini is almost straight gin."
+  },
+  {
+    "id": "senior-noise",
+    "word": "noise",
+    "phonetic": "nɒiz",
+    "pos": "n.",
+    "zh": "噪音",
+    "category": "高考",
+    "unit": 13,
+    "example": "Modern music is just noise to me."
+  },
+  {
+    "id": "senior-connection",
+    "word": "connection",
+    "phonetic": "kəˈnekʃən",
+    "pos": "n.",
+    "zh": "连接",
+    "category": "高考",
+    "unit": 13,
+    "example": "There was a connection via the internet."
+  },
+  {
+    "id": "senior-thin",
+    "word": "thin",
+    "phonetic": "θin",
+    "pos": "adj.",
+    "zh": "薄的",
+    "category": "高考",
+    "unit": 13,
+    "example": "You can't be too rich or too thin."
+  },
+  {
+    "id": "senior-crowd",
+    "word": "crowd",
+    "phonetic": "kraʊd",
+    "pos": "n.",
+    "zh": "群众",
+    "category": "高考",
+    "unit": 13,
+    "example": "A crowd of insects assembled around the flowers."
+  },
+  {
+    "id": "senior-search",
+    "word": "search",
+    "phonetic": "səːtʃ",
+    "pos": "n.",
+    "zh": "搜寻",
+    "category": "高考",
+    "unit": 13,
+    "example": "The outcome justified the search."
+  },
+  {
+    "id": "senior-assumption",
+    "word": "assumption",
+    "phonetic": "əˈsʌmpʃən",
+    "pos": "n.",
+    "zh": "假定",
+    "category": "高考",
+    "unit": 13,
+    "example": "Your assumption that I would agree was unwarranted."
+  },
+  {
+    "id": "senior-escape",
+    "word": "escape",
+    "phonetic": "iˈskeɪp",
+    "pos": "n.",
+    "zh": "逃亡",
+    "category": "高考",
+    "unit": 13,
+    "example": "They installed a second hatch as an escape."
+  },
+  {
+    "id": "senior-wild",
+    "word": "wild",
+    "phonetic": "waɪld",
+    "pos": "n.",
+    "zh": "荒野",
+    "category": "高考",
+    "unit": 13,
+    "example": "They collected mushrooms in the wild."
+  },
+  {
+    "id": "senior-reading",
+    "word": "reading",
+    "phonetic": "ˈriːdiŋ",
+    "pos": "n.",
+    "zh": "阅读",
+    "category": "高考",
+    "unit": 14,
+    "example": "He was famous for his reading of Mozart."
+  },
+  {
+    "id": "senior-theme",
+    "word": "theme",
+    "phonetic": "θiːm",
+    "pos": "n.",
+    "zh": "主题",
+    "category": "高考",
+    "unit": 14,
+    "example": "The theme is announced in the first measures."
+  },
+  {
+    "id": "senior-instrument",
+    "word": "instrument",
+    "phonetic": "ˈinstrumənt",
+    "pos": "n.",
+    "zh": "工具",
+    "category": "高考",
+    "unit": 14,
+    "example": "My greed was the instrument of my destruction."
+  },
+  {
+    "id": "senior-afford",
+    "word": "afford",
+    "phonetic": "əˈfɔːd",
+    "pos": "vt.",
+    "zh": "买得起",
+    "category": "高考",
+    "unit": 14,
+    "example": "We can't afford to send our children to college."
+  },
+  {
+    "id": "senior-spot",
+    "word": "spot",
+    "phonetic": "spɒt",
+    "pos": "n.",
+    "zh": "污点",
+    "category": "高考",
+    "unit": 14,
+    "example": "They changed his spot on the program."
+  },
+  {
+    "id": "senior-opening",
+    "word": "opening",
+    "phonetic": "ˈəʊpəniŋ",
+    "pos": "n.",
+    "zh": "开始",
+    "category": "高考",
+    "unit": 14,
+    "example": "The opening established the basic theme."
+  },
+  {
+    "id": "senior-empty",
+    "word": "empty",
+    "phonetic": "ˈempti",
+    "pos": "adj.",
+    "zh": "空的",
+    "category": "高考",
+    "unit": 14,
+    "example": "After skipped lunch the men were empty by suppertime."
+  },
+  {
+    "id": "senior-faith",
+    "word": "faith",
+    "phonetic": "feɪθ",
+    "pos": "n.",
+    "zh": "信心",
+    "category": "高考",
+    "unit": 14,
+    "example": "He cherished the faith of a good woman."
+  },
+  {
+    "id": "senior-succeed",
+    "word": "succeed",
+    "phonetic": "səkˈsiːd",
+    "pos": "vi.",
+    "zh": "成功",
+    "category": "高考",
+    "unit": 14,
+    "example": "Will Charles succeed to the throne?"
+  },
+  {
+    "id": "senior-married",
+    "word": "married",
+    "phonetic": "ˈmærid",
+    "pos": "adj.",
+    "zh": "已婚的",
+    "category": "高考",
+    "unit": 14,
+    "example": "A married couple."
+  },
+  {
+    "id": "senior-busy",
+    "word": "busy",
+    "phonetic": "ˈbizi",
+    "pos": "adj.",
+    "zh": "忙碌的",
+    "category": "高考",
+    "unit": 14,
+    "example": "Her line is busy."
+  },
+  {
+    "id": "senior-burn",
+    "word": "burn",
+    "phonetic": "bəːn",
+    "pos": "vi.",
+    "zh": "燃烧",
+    "category": "高考",
+    "unit": 14,
+    "example": "He has money to burn."
+  },
+  {
+    "id": "senior-flow",
+    "word": "flow",
+    "phonetic": "fləʊ",
+    "pos": "n.",
+    "zh": "流程",
+    "category": "高考",
+    "unit": 14,
+    "example": "The museum had planned carefully for the flow of visitors."
+  },
+  {
+    "id": "senior-literature",
+    "word": "literature",
+    "phonetic": "ˈlitərətʃə",
+    "pos": "n.",
+    "zh": "文学",
+    "category": "高考",
+    "unit": 14,
+    "example": "Her place in literature is secure."
+  },
+  {
+    "id": "senior-breath",
+    "word": "breath",
+    "phonetic": "breθ",
+    "pos": "n.",
+    "zh": "呼吸",
+    "category": "高考",
+    "unit": 14,
+    "example": "Not a breath of scandal ever touched her."
+  },
+  {
+    "id": "senior-suggestion",
+    "word": "suggestion",
+    "phonetic": "səˈdʒestʃən",
+    "pos": "n.",
+    "zh": "提议",
+    "category": "高考",
+    "unit": 14,
+    "example": "It was a suggestion we couldn't refuse."
+  },
+  {
+    "id": "senior-clean",
+    "word": "clean",
+    "phonetic": "kliːn",
+    "pos": "adj.",
+    "zh": "干净的",
+    "category": "高考",
+    "unit": 14,
+    "example": "He landed a clean left on his opponent's cheek."
+  },
+  {
+    "id": "senior-attractive",
+    "word": "attractive",
+    "phonetic": "əˈtræktiv",
+    "pos": "adj.",
+    "zh": "吸引人的",
+    "category": "高考",
+    "unit": 14,
+    "example": "The job is attractive because of the pay."
+  },
+  {
+    "id": "senior-pocket",
+    "word": "pocket",
+    "phonetic": "ˈpɒkit",
+    "pos": "n.",
+    "zh": "口袋",
+    "category": "高考",
+    "unit": 14,
+    "example": "The trapped miners found a pocket of air."
+  },
+  {
+    "id": "senior-border",
+    "word": "border",
+    "phonetic": "ˈbɔːdə",
+    "pos": "n.",
+    "zh": "边缘",
+    "category": "高考",
+    "unit": 14,
+    "example": "The rug had a wide blue border."
+  },
+  {
+    "id": "senior-elect",
+    "word": "elect",
+    "phonetic": "iˈlekt",
+    "pos": "v.",
+    "zh": "选举",
+    "category": "高考",
+    "unit": 15,
+    "example": "We elect a new leader each year."
+  },
+  {
+    "id": "senior-thick",
+    "word": "thick",
+    "phonetic": "θik",
+    "pos": "adj.",
+    "zh": "厚的",
+    "category": "高考",
+    "unit": 15,
+    "example": "The top was thick with dust."
+  },
+  {
+    "id": "senior-fruit",
+    "word": "fruit",
+    "phonetic": "fruːt",
+    "pos": "n.",
+    "zh": "水果",
+    "category": "高考",
+    "unit": 15,
+    "example": "He lived long enough to see the fruit of his policies."
+  },
+  {
+    "id": "senior-score",
+    "word": "score",
+    "phonetic": "skɔː",
+    "pos": "n.",
+    "zh": "得分",
+    "category": "高考",
+    "unit": 15,
+    "example": "What was your score on your homework?"
+  },
+  {
+    "id": "senior-count",
+    "word": "count",
+    "phonetic": "kaʊnt",
+    "pos": "vt.",
+    "zh": "计算",
+    "category": "高考",
+    "unit": 15,
+    "example": "You can count on me to help you any time."
+  },
+  {
+    "id": "senior-circle",
+    "word": "circle",
+    "phonetic": "ˈsəːkl",
+    "pos": "n.",
+    "zh": "圆周",
+    "category": "高考",
+    "unit": 15,
+    "example": "The chairs were arranged in a circle."
+  },
+  {
+    "id": "senior-fast",
+    "word": "fast",
+    "phonetic": "fɑːst",
+    "pos": "adj.",
+    "zh": "快速的",
+    "category": "高考",
+    "unit": 15,
+    "example": "The band played a fast fox trot."
+  },
+  {
+    "id": "senior-shot",
+    "word": "shot",
+    "phonetic": "ʃɒt",
+    "pos": "n.",
+    "zh": "照片",
+    "category": "高考",
+    "unit": 15,
+    "example": "This is a great shot of the bay."
+  },
+  {
+    "id": "senior-impression",
+    "word": "impression",
+    "phonetic": "imˈpreʃən",
+    "pos": "n.",
+    "zh": "印象",
+    "category": "高考",
+    "unit": 15,
+    "example": "He did a funny impression of a politician."
+  },
+  {
+    "id": "senior-typical",
+    "word": "typical",
+    "phonetic": "ˈtipikl",
+    "pos": "adj.",
+    "zh": "典型的",
+    "category": "高考",
+    "unit": 15,
+    "example": "That is typical of you!"
+  },
+  {
+    "id": "senior-grand",
+    "word": "grand",
+    "phonetic": "ɡrænd",
+    "pos": "adj.",
+    "zh": "庄重的",
+    "category": "高考",
+    "unit": 15,
+    "example": "The bridge is a grand structure."
+  },
+  {
+    "id": "senior-wash",
+    "word": "wash",
+    "phonetic": "wɒʃ",
+    "pos": "vi.",
+    "zh": "洗涤",
+    "category": "高考",
+    "unit": 15,
+    "example": "He managed to wash out the stains."
+  },
+  {
+    "id": "senior-coast",
+    "word": "coast",
+    "phonetic": "kəʊst",
+    "pos": "n.",
+    "zh": "海岸",
+    "category": "高考",
+    "unit": 15,
+    "example": "When it snowed they made a coast on the golf course."
+  },
+  {
+    "id": "senior-atmosphere",
+    "word": "atmosphere",
+    "phonetic": "ˈætməsfiə",
+    "pos": "n.",
+    "zh": "大气",
+    "category": "高考",
+    "unit": 15,
+    "example": "There was an atmosphere of excitement."
+  },
+  {
+    "id": "senior-distinction",
+    "word": "distinction",
+    "phonetic": "disˈtiŋkʃən",
+    "pos": "n.",
+    "zh": "区别",
+    "category": "高考",
+    "unit": 15,
+    "example": "He learned the distinction between gold and lead."
+  },
+  {
+    "id": "senior-roof",
+    "word": "roof",
+    "phonetic": "ruːf",
+    "pos": "n.",
+    "zh": "屋顶",
+    "category": "高考",
+    "unit": 15,
+    "example": "I could see the roof of the bear's mouth."
+  },
+  {
+    "id": "senior-advance",
+    "word": "advance",
+    "phonetic": "ədˈvɑːns",
+    "pos": "n.",
+    "zh": "前进",
+    "category": "高考",
+    "unit": 15,
+    "example": "The news caused a general advance on the stock market."
+  },
+  {
+    "id": "senior-meanwhile",
+    "word": "meanwhile",
+    "phonetic": "ˈmiːnhwaɪl",
+    "pos": "n.",
+    "zh": "其时",
+    "category": "高考",
+    "unit": 15,
+    "example": "Meanwhile the socialists are running the government."
+  },
+  {
+    "id": "senior-drawing",
+    "word": "drawing",
+    "phonetic": "ˈdrɔːiŋ",
+    "pos": "n.",
+    "zh": "图画",
+    "category": "高考",
+    "unit": 15,
+    "example": "He learned drawing from his father."
+  },
+  {
+    "id": "senior-soil",
+    "word": "soil",
+    "phonetic": "sɒil",
+    "pos": "n.",
+    "zh": "土壤",
+    "category": "高考",
+    "unit": 15,
+    "example": "American troops were stationed on Japanese soil."
+  },
+  {
+    "id": "senior-motor",
+    "word": "motor",
+    "phonetic": "ˈməʊtə",
+    "pos": "n.",
+    "zh": "马达",
+    "category": "高考",
+    "unit": 16,
+    "example": "Happiness is the aim of all men and the motor of all action."
+  },
+  {
+    "id": "senior-origin",
+    "word": "origin",
+    "phonetic": "ˈɒridʒin",
+    "pos": "n.",
+    "zh": "起源",
+    "category": "高考",
+    "unit": 16,
+    "example": "Jupiter was the origin of the radiation."
+  },
+  {
+    "id": "senior-unfortunately",
+    "word": "unfortunately",
+    "phonetic": "ʌnˈfɔːtjjnətli",
+    "pos": "adv.",
+    "zh": "不幸地",
+    "category": "高考",
+    "unit": 16,
+    "example": "Unfortunately, the shop is closed."
+  },
+  {
+    "id": "senior-warning",
+    "word": "warning",
+    "phonetic": "ˈwɔːniŋ",
+    "pos": "n.",
+    "zh": "警告",
+    "category": "高考",
+    "unit": 16,
+    "example": "The warning was to beware of surprises."
+  },
+  {
+    "id": "senior-constant",
+    "word": "constant",
+    "phonetic": "ˈkɒnstənt",
+    "pos": "n.",
+    "zh": "常数",
+    "category": "高考",
+    "unit": 16,
+    "example": "The velocity of light is a constant."
+  },
+  {
+    "id": "senior-focus",
+    "word": "focus",
+    "phonetic": "ˈfəʊkəs",
+    "pos": "n.",
+    "zh": "焦点",
+    "category": "高考",
+    "unit": 16,
+    "example": "The focus of activity shifted to molecular biology."
+  },
+  {
+    "id": "senior-severe",
+    "word": "severe",
+    "phonetic": "siˈviə",
+    "pos": "adj.",
+    "zh": "严格的",
+    "category": "高考",
+    "unit": 16,
+    "example": "The house suffered severe damage."
+  },
+  {
+    "id": "senior-fuel",
+    "word": "fuel",
+    "phonetic": "ˈfjuəl",
+    "pos": "n.",
+    "zh": "燃料",
+    "category": "高考",
+    "unit": 16,
+    "example": "More fuel is needed during the winter months."
+  },
+  {
+    "id": "senior-funny",
+    "word": "funny",
+    "phonetic": "ˈfʌni",
+    "pos": "adj.",
+    "zh": "好笑的",
+    "category": "高考",
+    "unit": 16,
+    "example": "Her speech has a funny twang."
+  },
+  {
+    "id": "senior-trend",
+    "word": "trend",
+    "phonetic": "trend",
+    "pos": "n.",
+    "zh": "趋势",
+    "category": "高考",
+    "unit": 16,
+    "example": "Not openly liberal but that is the trend of the book."
+  },
+  {
+    "id": "senior-ill",
+    "word": "ill",
+    "phonetic": "il",
+    "pos": "adj.",
+    "zh": "生病的",
+    "category": "高考",
+    "unit": 16,
+    "example": "I was ill last week."
+  },
+  {
+    "id": "senior-signal",
+    "word": "signal",
+    "phonetic": "ˈsiɡnl",
+    "pos": "n.",
+    "zh": "信号",
+    "category": "高考",
+    "unit": 16,
+    "example": "The victory was a signal for wild celebration."
+  },
+  {
+    "id": "senior-rail",
+    "word": "rail",
+    "phonetic": "reɪl",
+    "pos": "n.",
+    "zh": "横杆",
+    "category": "高考",
+    "unit": 16,
+    "example": "He was concerned with rail safety."
+  },
+  {
+    "id": "senior-plenty",
+    "word": "plenty",
+    "phonetic": "ˈplenti",
+    "pos": "n.",
+    "zh": "充分",
+    "category": "高考",
+    "unit": 16,
+    "example": "There was plenty of food for everyone."
+  },
+  {
+    "id": "senior-shock",
+    "word": "shock",
+    "phonetic": "ʃɒk",
+    "pos": "n.",
+    "zh": "震动",
+    "category": "高考",
+    "unit": 16,
+    "example": "It came as a shock to learn that he was injured."
+  },
+  {
+    "id": "senior-plane",
+    "word": "plane",
+    "phonetic": "pleɪn",
+    "pos": "n.",
+    "zh": "平面",
+    "category": "高考",
+    "unit": 16,
+    "example": "He lived on a worldly plane."
+  },
+  {
+    "id": "senior-shadow",
+    "word": "shadow",
+    "phonetic": "ˈʃædəʊ",
+    "pos": "n.",
+    "zh": "阴影",
+    "category": "高考",
+    "unit": 16,
+    "example": "The poor child was his mother's shadow."
+  },
+  {
+    "id": "senior-least",
+    "word": "least",
+    "phonetic": "liːst",
+    "pos": "n.",
+    "zh": "最少",
+    "category": "高考",
+    "unit": 16,
+    "example": "That is the least of my concerns."
+  },
+  {
+    "id": "senior-connect",
+    "word": "connect",
+    "phonetic": "kəˈnekt",
+    "pos": "v.",
+    "zh": "连接",
+    "category": "高考",
+    "unit": 16,
+    "example": "Did you finally connect with your long-lost cousin?"
+  },
+  {
+    "id": "senior-struggle",
+    "word": "struggle",
+    "phonetic": "ˈstrʌɡl",
+    "pos": "n.",
+    "zh": "斗争",
+    "category": "高考",
+    "unit": 16,
+    "example": "Getting through the crowd was a real struggle."
+  },
+  {
+    "id": "senior-topic",
+    "word": "topic",
+    "phonetic": "ˈtɒpik",
+    "pos": "n.",
+    "zh": "主题",
+    "category": "高考",
+    "unit": 17,
+    "example": "It was a very sensitive topic."
+  },
+  {
+    "id": "senior-identity",
+    "word": "identity",
+    "phonetic": "aɪˈdentiti",
+    "pos": "n.",
+    "zh": "身份",
+    "category": "高考",
+    "unit": 17,
+    "example": "It was too dark to determine his identity."
+  },
+  {
+    "id": "senior-kingdom",
+    "word": "kingdom",
+    "phonetic": "ˈkiŋdəm",
+    "pos": "n.",
+    "zh": "王国",
+    "category": "高考",
+    "unit": 17,
+    "example": "The untroubled kingdom of reason."
+  },
+  {
+    "id": "senior-fault",
+    "word": "fault",
+    "phonetic": "fɔːlt",
+    "pos": "n.",
+    "zh": "过错",
+    "category": "高考",
+    "unit": 17,
+    "example": "It was John's fault."
+  },
+  {
+    "id": "senior-taste",
+    "word": "taste",
+    "phonetic": "teɪst",
+    "pos": "n.",
+    "zh": "味道",
+    "category": "高考",
+    "unit": 17,
+    "example": "His cold deprived him of his sense of taste."
+  },
+  {
+    "id": "senior-badly",
+    "word": "badly",
+    "phonetic": "ˈbædli",
+    "pos": "adv.",
+    "zh": "严重地",
+    "category": "高考",
+    "unit": 17,
+    "example": "I wanted it badly enough to work hard for it."
+  },
+  {
+    "id": "senior-camp",
+    "word": "camp",
+    "phonetic": "kæmp",
+    "pos": "n.",
+    "zh": "露营",
+    "category": "高考",
+    "unit": 17,
+    "example": "The whole camp laughed at his mistake."
+  },
+  {
+    "id": "senior-alive",
+    "word": "alive",
+    "phonetic": "əˈlaɪv",
+    "pos": "adj.",
+    "zh": "活着的",
+    "category": "高考",
+    "unit": 17,
+    "example": "The volcano is very much alive."
+  },
+  {
+    "id": "senior-emergency",
+    "word": "emergency",
+    "phonetic": "iˈməːdʒənsi",
+    "pos": "n.",
+    "zh": "紧急状况",
+    "category": "高考",
+    "unit": 17,
+    "example": "He never knew what to do in an emergency."
+  },
+  {
+    "id": "senior-mirror",
+    "word": "mirror",
+    "phonetic": "ˈmirə",
+    "pos": "n.",
+    "zh": "镜子",
+    "category": "高考",
+    "unit": 17,
+    "example": "The best mirror is an old friend."
+  },
+  {
+    "id": "senior-unique",
+    "word": "unique",
+    "phonetic": "juːˈniːk",
+    "pos": "adj.",
+    "zh": "独一无二的",
+    "category": "高考",
+    "unit": 17,
+    "example": "Had unique ability in raising funds."
+  },
+  {
+    "id": "senior-tension",
+    "word": "tension",
+    "phonetic": "ˈtenʃən",
+    "pos": "n.",
+    "zh": "紧张",
+    "category": "高考",
+    "unit": 17,
+    "example": "He suffered from fatigue and emotional tension."
+  },
+  {
+    "id": "senior-stress",
+    "word": "stress",
+    "phonetic": "stres",
+    "pos": "n.",
+    "zh": "压力",
+    "category": "高考",
+    "unit": 17,
+    "example": "The stress was more on accuracy than on speed."
+  },
+  {
+    "id": "senior-assistance",
+    "word": "assistance",
+    "phonetic": "əˈsistəns",
+    "pos": "n.",
+    "zh": "协助",
+    "category": "高考",
+    "unit": 17,
+    "example": "Could not walk without assistance."
+  },
+  {
+    "id": "senior-acknowledge",
+    "word": "acknowledge",
+    "phonetic": "əkˈnɒlidʒ",
+    "pos": "vt.",
+    "zh": "承认",
+    "category": "高考",
+    "unit": 17,
+    "example": "We must acknowledge the kindness she showed towards us."
+  },
+  {
+    "id": "senior-minority",
+    "word": "minority",
+    "phonetic": "maɪˈnɒriti",
+    "pos": "n.",
+    "zh": "少数",
+    "category": "高考",
+    "unit": 17,
+    "example": "When the vote was taken they were in the minority."
+  },
+  {
+    "id": "senior-tie",
+    "word": "tie",
+    "phonetic": "taɪ",
+    "pos": "n.",
+    "zh": "带子",
+    "category": "高考",
+    "unit": 17,
+    "example": "He needed a tie for the packages."
+  },
+  {
+    "id": "senior-extension",
+    "word": "extension",
+    "phonetic": "ikˈstenʃən",
+    "pos": "n.",
+    "zh": "延长",
+    "category": "高考",
+    "unit": 17,
+    "example": "They applied for an extension of the loan."
+  },
+  {
+    "id": "senior-prize",
+    "word": "prize",
+    "phonetic": "praɪz",
+    "pos": "n.",
+    "zh": "奖赏",
+    "category": "高考",
+    "unit": 17,
+    "example": "The prize was a free trip to Europe."
+  },
+  {
+    "id": "senior-arrest",
+    "word": "arrest",
+    "phonetic": "əˈrest",
+    "pos": "n.",
+    "zh": "逮捕",
+    "category": "高考",
+    "unit": 17,
+    "example": "The negotiations were in arrest."
+  },
+  {
+    "id": "senior-heavily",
+    "word": "heavily",
+    "phonetic": "ˈhevili",
+    "pos": "adv.",
+    "zh": "很重地",
+    "category": "高考",
+    "unit": 18,
+    "example": "He relied heavily on others' data."
+  },
+  {
+    "id": "senior-ice",
+    "word": "ice",
+    "phonetic": "aɪs",
+    "pos": "vt.",
+    "zh": "使结冰",
+    "category": "高考",
+    "unit": 18,
+    "example": "Ice your sprained limbs."
+  },
+  {
+    "id": "senior-command",
+    "word": "command",
+    "phonetic": "kəˈmɑːnd",
+    "pos": "n.",
+    "zh": "命令",
+    "category": "高考",
+    "unit": 18,
+    "example": "The corporation has just undergone a change in command."
+  },
+  {
+    "id": "senior-string",
+    "word": "string",
+    "phonetic": "striŋ",
+    "pos": "vt.",
+    "zh": "串起",
+    "category": "高考",
+    "unit": 18,
+    "example": "String up these songs and you'll have a musical."
+  },
+  {
+    "id": "senior-wake",
+    "word": "wake",
+    "phonetic": "weɪk",
+    "pos": "vt.",
+    "zh": "叫醒",
+    "category": "高考",
+    "unit": 18,
+    "example": "Wake old feelings of hatred."
+  },
+  {
+    "id": "senior-glad",
+    "word": "glad",
+    "phonetic": "ɡlæd",
+    "pos": "adj.",
+    "zh": "高兴的",
+    "category": "高考",
+    "unit": 18,
+    "example": "Glad that they succeeded."
+  },
+  {
+    "id": "senior-comfortable",
+    "word": "comfortable",
+    "phonetic": "ˈkʌmfətəbl",
+    "pos": "adj.",
+    "zh": "舒服的",
+    "category": "高考",
+    "unit": 18,
+    "example": "The home team had a comfortable lead."
+  },
+  {
+    "id": "senior-firmly",
+    "word": "firmly",
+    "phonetic": "ˈfəːmli",
+    "pos": "adv.",
+    "zh": "坚固",
+    "category": "高考",
+    "unit": 18,
+    "example": "We firmly believed it."
+  },
+  {
+    "id": "senior-tired",
+    "word": "tired",
+    "phonetic": "taɪəd",
+    "pos": "adj.",
+    "zh": "疲累的",
+    "category": "高考",
+    "unit": 18,
+    "example": "Tired mothers with crying babies."
+  },
+  {
+    "id": "senior-load",
+    "word": "load",
+    "phonetic": "ləʊd",
+    "pos": "n.",
+    "zh": "负荷",
+    "category": "高考",
+    "unit": 18,
+    "example": "He got a load on and started a brawl."
+  },
+  {
+    "id": "senior-boss",
+    "word": "boss",
+    "phonetic": "bɒs",
+    "pos": "n.",
+    "zh": "老板",
+    "category": "高考",
+    "unit": 18,
+    "example": "The boss hired three more men for the new job."
+  },
+  {
+    "id": "senior-habit",
+    "word": "habit",
+    "phonetic": "ˈhæbit",
+    "pos": "n.",
+    "zh": "习惯",
+    "category": "高考",
+    "unit": 18,
+    "example": "She had a habit twirling the ends of her hair."
+  },
+  {
+    "id": "senior-abroad",
+    "word": "abroad",
+    "phonetic": "əˈbrɔːd",
+    "pos": "adv.",
+    "zh": "往国外",
+    "category": "高考",
+    "unit": 18,
+    "example": "They had never travelled abroad."
+  },
+  {
+    "id": "senior-guard",
+    "word": "guard",
+    "phonetic": "ɡɑːd",
+    "pos": "n.",
+    "zh": "守卫者",
+    "category": "高考",
+    "unit": 18,
+    "example": "The left guard was injured on the play."
+  },
+  {
+    "id": "senior-empire",
+    "word": "empire",
+    "phonetic": "ˈempaɪə",
+    "pos": "n.",
+    "zh": "帝国",
+    "category": "高考",
+    "unit": 18,
+    "example": "The British created a great empire."
+  },
+  {
+    "id": "senior-conventional",
+    "word": "conventional",
+    "phonetic": "kənˈvenʃənl",
+    "pos": "adj.",
+    "zh": "传统的",
+    "category": "高考",
+    "unit": 18,
+    "example": "She had strayed from the path of conventional behavior."
+  },
+  {
+    "id": "senior-purchase",
+    "word": "purchase",
+    "phonetic": "ˈpəːtʃəs",
+    "pos": "n.",
+    "zh": "购买",
+    "category": "高考",
+    "unit": 18,
+    "example": "They closed the purchase with a handshake."
+  },
+  {
+    "id": "senior-submit",
+    "word": "submit",
+    "phonetic": "səbˈmit",
+    "pos": "v.",
+    "zh": "提交",
+    "category": "高考",
+    "unit": 18,
+    "example": "Please submit your work by Friday."
+  },
+  {
+    "id": "senior-voluntary",
+    "word": "voluntary",
+    "phonetic": "ˈvɒləntəri",
+    "pos": "adj.",
+    "zh": "自愿的",
+    "category": "高考",
+    "unit": 18,
+    "example": "This activity is voluntary."
+  },
+  {
+    "id": "senior-shortly",
+    "word": "shortly",
+    "phonetic": "ˈʃɔːtli",
+    "pos": "adv.",
+    "zh": "不久",
+    "category": "高考",
+    "unit": 18,
+    "example": "The book will appear shortly."
+  },
+  {
+    "id": "senior-arrival",
+    "word": "arrival",
+    "phonetic": "əˈraɪvl",
+    "pos": "n.",
+    "zh": "到达",
+    "category": "高考",
+    "unit": 19,
+    "example": "They awaited her arrival."
+  },
+  {
+    "id": "senior-worried",
+    "word": "worried",
+    "phonetic": "ˈwʌrid",
+    "pos": "adj.",
+    "zh": "担心的",
+    "category": "高考",
+    "unit": 19,
+    "example": "One last worried check of the sleeping children."
+  },
+  {
+    "id": "senior-soul",
+    "word": "soul",
+    "phonetic": "səʊl",
+    "pos": "n.",
+    "zh": "灵魂",
+    "category": "高考",
+    "unit": 19,
+    "example": "Soul was politically significant during the Civil Rights movement."
+  },
+  {
+    "id": "senior-silent",
+    "word": "silent",
+    "phonetic": "ˈsaɪlənt",
+    "pos": "adj.",
+    "zh": "沉默的",
+    "category": "高考",
+    "unit": 19,
+    "example": "The witness remained silent."
+  },
+  {
+    "id": "senior-temporary",
+    "word": "temporary",
+    "phonetic": "ˈtempərəri",
+    "pos": "adj.",
+    "zh": "暂时的",
+    "category": "高考",
+    "unit": 19,
+    "example": "Employed on a temporary basis."
+  },
+  {
+    "id": "senior-wealth",
+    "word": "wealth",
+    "phonetic": "welθ",
+    "pos": "n.",
+    "zh": "财富",
+    "category": "高考",
+    "unit": 19,
+    "example": "Great wealth is not a sign of great intelligence."
+  },
+  {
+    "id": "senior-dollar",
+    "word": "dollar",
+    "phonetic": "ˈdɒlə",
+    "pos": "n.",
+    "zh": "美元",
+    "category": "高考",
+    "unit": 19,
+    "example": "The dollar coin has never been popular in the United States."
+  },
+  {
+    "id": "senior-wet",
+    "word": "wet",
+    "phonetic": "wet",
+    "pos": "n.",
+    "zh": "湿气",
+    "category": "高考",
+    "unit": 19,
+    "example": "Drops of wet gleamed on the window."
+  },
+  {
+    "id": "senior-custom",
+    "word": "custom",
+    "phonetic": "ˈkʌstəm",
+    "pos": "n.",
+    "zh": "习惯",
+    "category": "高考",
+    "unit": 19,
+    "example": "I have given this tailor my custom for many years."
+  },
+  {
+    "id": "senior-sensitive",
+    "word": "sensitive",
+    "phonetic": "ˈsensitiv",
+    "pos": "adj.",
+    "zh": "敏感的",
+    "category": "高考",
+    "unit": 19,
+    "example": "A mimosa's leaves are sensitive to touch."
+  },
+  {
+    "id": "senior-sad",
+    "word": "sad",
+    "phonetic": "sæd",
+    "pos": "adj.",
+    "zh": "忧愁的",
+    "category": "高考",
+    "unit": 19,
+    "example": "Her clothes were in sad shape."
+  },
+  {
+    "id": "senior-secret",
+    "word": "secret",
+    "phonetic": "ˈsiːkrit",
+    "pos": "n.",
+    "zh": "秘密",
+    "category": "高考",
+    "unit": 19,
+    "example": "The combination to the safe was a secret."
+  },
+  {
+    "id": "senior-deposit",
+    "word": "deposit",
+    "phonetic": "diˈpɒzit",
+    "pos": "n.",
+    "zh": "存款",
+    "category": "高考",
+    "unit": 19,
+    "example": "His deposit was refunded when he returned the car."
+  },
+  {
+    "id": "senior-pure",
+    "word": "pure",
+    "phonetic": "pjuə",
+    "pos": "adj.",
+    "zh": "纯的",
+    "category": "高考",
+    "unit": 19,
+    "example": "Men have decreed that their women must be pure and virginal."
+  },
+  {
+    "id": "senior-adequate",
+    "word": "adequate",
+    "phonetic": "ˈædikwət",
+    "pos": "adj.",
+    "zh": "适当的",
+    "category": "高考",
+    "unit": 19,
+    "example": "She was adequate to the job."
+  },
+  {
+    "id": "senior-apart",
+    "word": "apart",
+    "phonetic": "əˈpɑːt",
+    "pos": "adv.",
+    "zh": "分开",
+    "category": "高考",
+    "unit": 19,
+    "example": "The houses are far apart."
+  },
+  {
+    "id": "senior-routine",
+    "word": "routine",
+    "phonetic": "ruːˈtiːn",
+    "pos": "n.",
+    "zh": "常规",
+    "category": "高考",
+    "unit": 19,
+    "example": "She had a catchy little routine."
+  },
+  {
+    "id": "senior-furniture",
+    "word": "furniture",
+    "phonetic": "ˈfənitʃə",
+    "pos": "n.",
+    "zh": "家具",
+    "category": "高考",
+    "unit": 19,
+    "example": "There was only one piece of furniture in the room."
+  },
+  {
+    "id": "senior-print",
+    "word": "print",
+    "phonetic": "print",
+    "pos": "n.",
+    "zh": "打印",
+    "category": "高考",
+    "unit": 19,
+    "example": "His book is no longer in print."
+  },
+  {
+    "id": "senior-breathe",
+    "word": "breathe",
+    "phonetic": "briːð",
+    "pos": "vi.",
+    "zh": "呼吸",
+    "category": "高考",
+    "unit": 19,
+    "example": "I can breathe better when the air is clean."
+  },
+  {
+    "id": "senior-bend",
+    "word": "bend",
+    "phonetic": "bend",
+    "pos": "vi.",
+    "zh": "变弯曲",
+    "category": "高考",
+    "unit": 20,
+    "example": "The stick does not bend."
+  },
+  {
+    "id": "senior-wooden",
+    "word": "wooden",
+    "phonetic": "ˈwudn",
+    "pos": "adj.",
+    "zh": "木制的",
+    "category": "高考",
+    "unit": 20,
+    "example": "The actor's performance was wooden."
+  },
+  {
+    "id": "senior-pace",
+    "word": "pace",
+    "phonetic": "peɪs",
+    "pos": "n.",
+    "zh": "速度",
+    "category": "高考",
+    "unit": 20,
+    "example": "The pace of events accelerated."
+  },
+  {
+    "id": "senior-behave",
+    "word": "behave",
+    "phonetic": "biˈheɪv",
+    "pos": "vi.",
+    "zh": "举止端正",
+    "category": "高考",
+    "unit": 20,
+    "example": "The children must learn to behave."
+  },
+  {
+    "id": "senior-rank",
+    "word": "rank",
+    "phonetic": "ræŋk",
+    "pos": "n.",
+    "zh": "等级",
+    "category": "高考",
+    "unit": 20,
+    "example": "The strike was supported by the union rank and file."
+  },
+  {
+    "id": "senior-entrance",
+    "word": "entrance",
+    "phonetic": "ˈentrəns",
+    "pos": "n.",
+    "zh": "入口",
+    "category": "高考",
+    "unit": 20,
+    "example": "They waited at the entrance to the garden."
+  },
+  {
+    "id": "senior-disaster",
+    "word": "disaster",
+    "phonetic": "diˈzɑːstə",
+    "pos": "n.",
+    "zh": "灾祸",
+    "category": "高考",
+    "unit": 20,
+    "example": "The earthquake was a disaster."
+  },
+  {
+    "id": "senior-stream",
+    "word": "stream",
+    "phonetic": "striːm",
+    "pos": "n.",
+    "zh": "水流",
+    "category": "高考",
+    "unit": 20,
+    "example": "The hose ejected a stream of water."
+  },
+  {
+    "id": "senior-permission",
+    "word": "permission",
+    "phonetic": "pəˈmiʃən",
+    "pos": "n.",
+    "zh": "许可",
+    "category": "高考",
+    "unit": 20,
+    "example": "He asked permission to leave."
+  },
+  {
+    "id": "senior-allowance",
+    "word": "allowance",
+    "phonetic": "əˈlaʊəns",
+    "pos": "n.",
+    "zh": "津贴",
+    "category": "高考",
+    "unit": 20,
+    "example": "A child's allowance should not be too generous."
+  },
+  {
+    "id": "senior-mail",
+    "word": "mail",
+    "phonetic": "meɪl",
+    "pos": "n.",
+    "zh": "邮件",
+    "category": "高考",
+    "unit": 20,
+    "example": "Your mail is on the table."
+  },
+  {
+    "id": "senior-platform",
+    "word": "platform",
+    "phonetic": "ˈplætfɔːm",
+    "pos": "n.",
+    "zh": "站台",
+    "category": "高考",
+    "unit": 20,
+    "example": "The speaker mounted the platform."
+  },
+  {
+    "id": "senior-fun",
+    "word": "fun",
+    "phonetic": "fʌn",
+    "pos": "n.",
+    "zh": "乐趣",
+    "category": "高考",
+    "unit": 20,
+    "example": "She asked for money and then the fun began."
+  },
+  {
+    "id": "senior-darkness",
+    "word": "darkness",
+    "phonetic": "ˈdɑːknis",
+    "pos": "n.",
+    "zh": "黑暗",
+    "category": "高考",
+    "unit": 20,
+    "example": "His lectures dispelled the darkness."
+  },
+  {
+    "id": "senior-literary",
+    "word": "literary",
+    "phonetic": "ˈlitərəri",
+    "pos": "adj.",
+    "zh": "文学的",
+    "category": "高考",
+    "unit": 20,
+    "example": "When trying to impress someone she spoke in an affected literary style."
+  },
+  {
+    "id": "senior-delay",
+    "word": "delay",
+    "phonetic": "diˈleɪ",
+    "pos": "n.",
+    "zh": "耽搁",
+    "category": "高考",
+    "unit": 20,
+    "example": "Instant replay caused too long a delay."
+  },
+  {
+    "id": "senior-rush",
+    "word": "rush",
+    "phonetic": "rʌʃ",
+    "pos": "n.",
+    "zh": "匆促",
+    "category": "高考",
+    "unit": 20,
+    "example": "The linebackers were ready to stop a rush."
+  },
+  {
+    "id": "senior-joke",
+    "word": "joke",
+    "phonetic": "dʒəʊk",
+    "pos": "n.",
+    "zh": "笑话",
+    "category": "高考",
+    "unit": 20,
+    "example": "I regarded his campaign for mayor as a joke."
+  },
+  {
+    "id": "senior-edition",
+    "word": "edition",
+    "phonetic": "iˈdiʃən",
+    "pos": "n.",
+    "zh": "版本",
+    "category": "高考",
+    "unit": 20,
+    "example": "It was too late for the morning edition."
+  },
+  {
+    "id": "senior-host",
+    "word": "host",
+    "phonetic": "həʊst",
+    "pos": "n.",
+    "zh": "主人",
+    "category": "高考",
+    "unit": 20,
+    "example": "Atlanta was chosen to be host for the Olympic Games."
+  }
+]

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 330">
+  <defs>
+    <linearGradient id="shirt" x2=".2" y2="1">
+      <stop stop-color="#fff1bb"/>
+      <stop offset="1" stop-color="#f5a04e"/>
+    </linearGradient>
+    <linearGradient id="trousers" x2="0" y2="1">
+      <stop stop-color="#34647c"/>
+      <stop offset="1" stop-color="#1a364d"/>
+    </linearGradient>
+    <g id="spot">
+      <circle r="14" fill="#ffb435" opacity=".25"/>
+      <circle r="8" fill="#ffd46a" stroke="#fff8d6" stroke-width="3"/>
+      <circle r="3.4" fill="#ae512c"/>
+    </g>
+    <g id="arm">
+      <path fill="#ffbd81" d="M134 103l19 4-23 47 1 12-6 9-1-7-6 7-3-9z"/>
+      <path fill="#e68a44" d="M156 63q-12 2-19 21l-12 26 24 10 13-21z"/>
+    </g>
+  </defs>
+  <ellipse cx="190" cy="303" rx="102" ry="13" fill="#8adebd" opacity=".16"/>
+  <path d="M146 13h-43v36M234 13h43v36M103 264v43h30M277 264v43h-30"
+    stroke="#d2f9e6" opacity=".57" fill="none" stroke-width="3"/>
+  <path fill="#ffc88d" d="M165 266h18v24h-22zM197 266h18l4 24h-22z"/>
+  <path fill="#f4874c" stroke="#ffe5a7" stroke-width="4"
+    d="M161 279l-23 11q-7 8-3 11h46l1-21zM219 279l23 11q7 8 3 11h-46l-1-21z"/>
+  <path fill="url(#trousers)" stroke="#a9e6da" stroke-width="2"
+    d="M153 145q-7 21-5 47l10 83h25l7-91 7 91h25l10-83q2-26-5-47z"/>
+  <path stroke="#69b2bc" fill="none" stroke-width="3"
+    d="M155 162l10 105M225 162l-10 105"/>
+  <use href="#arm"/><use href="#arm" transform="translate(380 0) scale(-1 1)"/>
+  <path fill="url(#shirt)" stroke="#ffdc8c" stroke-width="2"
+    d="M176 56l-21 7-6 91q44 11 82 0l-6-91-21-7z"/>
+  <path d="M178 42v16q12 19 24 0V42" fill="#d98156"/>
+  <ellipse cx="190" cy="32" rx="21" ry="24" fill="#ffc08a"/>
+  <path d="M169 37q-10-17 3-26 15-14 35-1 12 7 4 27l-10-16q-15 9-28 5z"
+    fill="#3e2c37" stroke="#ffc581" stroke-width="1.6"/>
+  <path d="M211 89q-12-6-21 2t-21 2m7 8q12 6 21-2t17-1"
+    stroke="#b75d33" fill="none" stroke-width="4"/>
+  <g stroke="#ffdd97" fill="none" stroke-width="2.5">
+    <path d="M156 160H65m159 0h91M171 270l-26-31H65m144 31 26-31h80"/>
+    <path d="M151 293H65m164 0h86"/>
+  </g>
+  <g fill="#ffedbe" font-size="23" font-family="sans-serif" font-weight="bold">
+    <text x="25" y="167">髋</text><text x="331" y="167">髋</text>
+    <text x="25" y="246">踝</text><text x="331" y="246">踝</text>
+    <text x="25" y="301">脚</text><text x="331" y="301">脚</text>
+  </g>
+  <use href="#spot" x="156" y="160"/><use href="#spot" x="224" y="160"/>
+  <use href="#spot" x="171" y="270"/><use href="#spot" x="209" y="270"/>
+  <use href="#spot" x="151" y="293"/><use href="#spot" x="229" y="293"/>
+</svg>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#243b35" />
+  <title>万物归匣 · 职业工作台</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section class="flow-screen" id="flow" aria-live="polite">
+    <div class="flow-card entry-card" id="entry-screen">
+      <div class="flow-mark">匣</div><small class="flow-kicker">2.5D 体感整理游戏</small><h1>万物归匣</h1>
+      <p>把画家、木工与裁缝的工具，送回各自的工作箱。</p>
+      <div class="entry-scene"><img src="assets/tools/soft_brush.png" alt="软毛画笔"><img src="assets/tools/axe.png" alt="斧头"><img src="assets/tools/sewing_machine.png" alt="缝纫机"></div>
+      <button class="flow-primary" id="enter-game">开启归匣之旅</button><small class="flow-note">摄像头手势与触屏操作均可体验</small>
+    </div>
+    <div class="flow-card calibration-card hidden" id="calibration-screen">
+      <div class="flow-step">01 / 02 · 摄像头校准</div><h2>先让归匣人看见你的手</h2><p class="flow-copy">将一只手放进取景框，保持光线均匀。基础识别会在本地完成。</p>
+      <div class="camera-frame"><video id="camera-video" autoplay muted playsinline></video><div class="camera-guide"><span></span><i></i><b>手部取景区</b></div><div class="camera-state" id="camera-state">等待摄像头权限</div></div>
+      <div class="check-list"><div id="permission-check"><span>○</span>摄像头权限</div><div id="framing-check"><span>○</span>手部在画面内</div><div id="tracking-check"><span>○</span>本地识别状态</div></div>
+      <div class="flow-actions"><button class="flow-secondary" id="retry-camera">请求摄像头</button><button class="flow-primary" id="skip-camera">使用触屏备用</button></div>
+    </div>
+    <div class="flow-card tutorial-card hidden" id="tutorial-screen">
+      <div class="flow-step">02 / 02 · 实操引导</div><h2>先亲手完成一次分类</h2><p class="flow-copy">把软毛画笔放进画家工作箱。跟随实时提示完成引导后，正式委托会自动开始。</p>
+      <div class="lesson-preview"><img src="assets/tools/soft_brush.png" alt="软毛画笔"><span>→</span><b>画家</b></div>
+      <button class="flow-primary" id="start-round">开始实操引导</button>
+    </div>
+  </section>
+  <main class="game hidden" id="game" aria-label="万物归匣整理游戏">
+    <header class="topbar">
+     <div class="topbar-main">
+      <a class="brand" href="#" aria-label="万物归匣首页"><span class="brand-mark">匣</span><span><b>万物归匣</b></span></a>
+      <div class="chapter"><span id="chapter-title">第一章 · 匠心小屋</span><b id="chapter-mode">职业工作台</b></div>
+      <div class="topbar-hints" aria-label="操作提示">
+        <div class="gesture-hint" id="interaction-hint" data-mode="touch"><span class="hand-icon" id="interaction-icon" aria-hidden="true"></span><span><b id="interaction-title">触屏操作</b><small id="interaction-detail">点击工具选中，拖到对应分类箱；也可点箱归位</small></span><button type="button" class="hint-shortcut" id="help-open" aria-label="打开操作帮助">?</button></div>
+        <div class="combo-card"><span class="combo-icon">✧</span><div><b>整套归位</b><small>连续收好同一套工具，点亮匠心徽章</small></div></div>
+      </div>
+      <div class="top-actions"><span class="clock"><i></i>悠闲整理</span><button id="recalibrate-game" class="icon-btn" aria-label="重新校准">◎</button><button id="pause" class="icon-btn" aria-label="暂停" aria-pressed="false">Ⅱ</button></div>
+     </div>
+     <div class="camera-dock hidden" id="camera-dock" aria-label="摄像头人物对照画面"><video id="game-camera-video" autoplay muted playsinline></video><canvas id="hand-points" aria-hidden="true"></canvas><span><i></i>动作对照</span></div>
+    </header>
+
+    <section class="play-layout">
+      <section class="stage" aria-label="工作台场景">
+       <div class="hand-cursors hidden" id="hand-cursors" aria-hidden="true"><i></i><i></i></div>
+       <div class="task-hud">
+        <div class="panel-heading"><div><small class="eyebrow">今日委托</small><h1 id="task-title">三位匠人的工具</h1></div><span class="order-seal">✦</span></div>
+        <div class="priority-note"><span>✦</span><div><b>分类任务</b><small id="category-summary">画家 · 木工 · 裁缝</small></div><span class="priority-count" id="remaining-count">10 件</span></div>
+        <div class="order-progress"><div class="progress-copy"><span>整理进度</span><b id="progress-copy">0 / 10</b></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+        <div class="order-list" id="orders"></div>
+       </div>
+        <div class="stage-topline"><span><i class="live-dot"></i><span id="stage-label">工作台 · 午后</span></span><span class="sound-note">轻轻整理，不赶时间</span></div>
+        <div class="tutorial-guide hidden" id="tutorial-guide" aria-live="polite"><span class="guide-step-dot"></span><b>实操引导</b><span>按照顶部步骤提示完成分类</span></div>
+        <div class="object-area" id="objects" aria-label="待整理物品"></div>
+        <div class="storage-row" id="storage" aria-label="收纳分类"></div>
+      </section>
+    </section>
+    <footer class="footer"><span>归匣人手册 <b id="footer-chapter">1 / 4</b></span><span>任何时候都可以暂停休息</span><button id="hint">给我一点提示 <span>✦</span></button></footer>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal hidden" id="modal" role="dialog" aria-modal="true"></div>
+  </main>
+  <script src="content.js"></script>
+  <script src="hand-motion.js"></script>
+  <script src="camera.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

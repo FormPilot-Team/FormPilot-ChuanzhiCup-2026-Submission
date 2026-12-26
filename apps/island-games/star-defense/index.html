@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指尖星防 - Isleward</title>
+    <style>
+        :root {
+            /* 由 main.js 从 CONFIG 注入，集中管理配色与圆角 */
+            --accent: #e8c47a;
+            --panel-bg: rgba(10,20,38,0.92);
+            --panel-border: rgba(232,196,122,0.62);
+            --btn-top: #f6dc9c;
+            --btn-bottom: #d4a652;
+            --btn-text: #162238;
+            --text-soft: #c2d0e2;
+            --font-ui: 'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;
+            --font-title: 'STKaiti','KaiTi','Songti SC','Microsoft YaHei',serif;
+            --card-radius: 16px;
+            --btn-radius: 10px;
+            --card-shadow: 0 18px 48px rgba(0,0,0,0.55);
+            --inner-glow: inset 0 1px 0 rgba(255,240,205,0.20);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        [hidden] { display: none !important; }
+        body {
+            overflow: hidden;
+            background: #070f1e;
+            font-family: var(--font-ui);
+            color: #f4ead6;
+        }
+        /* 游戏画布由 main.js 独占；摄像头预览是独立层，两者互不干扰 */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            object-fit: cover;
+            transform: scaleX(-1);
+            z-index: 5;
+            pointer-events: none;
+        }
+        /* 通用卡片皮肤：深蓝暖金、圆角、细金描边与柔和内发光 */
+        .ui-card {
+            background: linear-gradient(160deg, rgba(20,36,64,0.96), var(--panel-bg));
+            border: 1.5px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            box-shadow: var(--card-shadow), var(--inner-glow);
+            color: #f4ead6;
+        }
+        .ui-card h2 {
+            color: var(--accent);
+            font-family: var(--font-title);
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+        }
+        /* 通用按钮皮肤：暖金渐变、圆角、深蓝墨字、hover 辉光 */
+        .ui-gold-btn {
+            cursor: pointer;
+            background: linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+            border: 1px solid rgba(255,244,214,0.85);
+            border-radius: var(--btn-radius);
+            color: var(--btn-text);
+            font-family: var(--font-ui);
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+            transition: filter 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .ui-gold-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(232,196,122,0.38), inset 0 1px 0 rgba(255,255,255,0.65);
+        }
+        .ui-gold-btn:active:not(:disabled) { transform: translateY(0); }
+        .ui-gold-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.6);
+        }
+
+        #fatal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 320px;
+            max-width: 80vw;
+            padding: 22px 26px;
+            font: 14px/1.7 var(--font-ui);
+            text-align: center;
+            z-index: 20;
+        }
+        #fatal small {
+            display: block;
+            margin-top: 8px;
+            color: var(--text-soft);
+            white-space: pre-line;
+        }
+        #fatal button {
+            margin: 12px 6px 0;
+            padding: 8px 18px;
+        }
+        #pauseBtn, #homeBtn {
+            position: absolute;
+            z-index: 15;
+            padding: 0 12px;
+        }
+        #homeBtn { white-space: nowrap; }
+
+        /* W5 通用按钮：尺寸由 CONFIG 注入，皮肤统一用暖金渐变 */
+        .ui-btn {
+            display: block;
+            margin: 9px auto;
+        }
+
+        /* W5 主界面：最高层级，进入对局后整体隐藏；底图与按钮分离 */
+        #mainMenu {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 46%, rgba(6,14,28,0.20) 0%, rgba(6,14,28,0.58) 100%);
+            color: #f4ead6;
+            text-align: center;
+        }
+        #mainMenu h1 {
+            font-family: var(--font-title);
+            font-size: 52px;
+            letter-spacing: 8px;
+            color: var(--accent);
+            text-shadow: 0 3px 18px rgba(0,0,0,0.7), 0 0 30px rgba(232,196,122,0.35);
+        }
+        #menuSubtitle {
+            margin: 10px 0 22px;
+            color: var(--text-soft);
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+        #menuStats {
+            margin-bottom: 18px;
+            font-size: 18px;
+            color: #f4ead6;
+            padding: 6px 20px;
+            border-radius: 999px;
+            background: rgba(10,20,38,0.55);
+            border: 1px solid var(--panel-border);
+        }
+        #exitHint {
+            margin-top: 12px;
+            color: #f4c58a;
+            font-size: 13px;
+        }
+
+        /* W7 操作说明面板：从主界面打开，层级高于主界面 */
+        #helpPanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 24px 32px;
+            max-width: 88vw;
+            font: 15px/1.8 var(--font-ui);
+            text-align: left;
+            z-index: 34;
+        }
+        #helpPanel h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        #helpBody { white-space: pre-line; }
+
+        /* 手势图示网格：说明页与教学页共用 */
+        .gesture-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 14px 0 8px;
+        }
+        .gesture-card {
+            width: 128px;
+            padding: 10px 8px 8px;
+            text-align: center;
+            border-radius: 12px;
+            background: rgba(10,20,38,0.72);
+            border: 1px solid rgba(232,196,122,0.38);
+            box-shadow: inset 0 1px 0 rgba(255,240,205,0.12);
+        }
+        .gesture-card svg,
+        .gesture-stage svg {
+            width: 84px;
+            height: 84px;
+            display: block;
+            margin: 0 auto;
+        }
+        .gesture-card span {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+        .gesture-stage {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0 10px;
+        }
+        .gesture-stage .gesture-card { width: 152px; }
+        .gesture-stage .gesture-card svg { width: 96px; height: 96px; }
+        /* 原创手绘风手势矢量样式：暖金描边 + 深蓝填充 */
+        .g-line { fill: none; stroke: #e8c47a; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+        .g-fill { fill: rgba(232,196,122,0.22); stroke: #e8c47a; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+        .g-accent { fill: none; stroke: #8ed6ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .g-forbid { fill: none; stroke: #ff9f8a; stroke-width: 4; stroke-linecap: round; }
+        .g-dot { fill: #f6dc9c; }
+        /* 手势动态示意 */
+        @keyframes gSlideLeft { 0%,100% { transform: translateX(5px); } 50% { transform: translateX(-7px); } }
+        @keyframes gSlideRight { 0%,100% { transform: translateX(-5px); } 50% { transform: translateX(7px); } }
+        @keyframes gPulse { 0%,100% { opacity: 0.45; transform: scale(0.88); } 50% { opacity: 1; transform: scale(1.12); } }
+        @keyframes gSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .g-anim-left { animation: gSlideLeft 1.6s ease-in-out infinite; }
+        .g-anim-right { animation: gSlideRight 1.6s ease-in-out infinite; }
+        .g-anim-pulse { transform-box: fill-box; transform-origin: center; animation: gPulse 1.2s ease-in-out infinite; }
+        .g-anim-spin { transform-box: fill-box; transform-origin: center; animation: gSpin 3s linear infinite; }
+
+        /* W7 校准/教学引导面板：对局内、正式战斗开始前显示 */
+        #guidePanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 22px 30px;
+            font: 15px/1.8 var(--font-ui);
+            text-align: center;
+            z-index: 13;
+        }
+        #guidePanel h2 { font-family: var(--font-title); font-size: 24px; letter-spacing: 2px; }
+        #guidePanel #guideStep { margin-top: 6px; color: var(--accent); font-size: 14px; }
+        #guidePanel #guideStatus { margin-top: 10px; font-size: 14px; white-space: pre-line; }
+
+        /* W5 商店面板 */
+        #shopPanel, #pausePanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 24px 28px;
+            font: 15px/1.7 var(--font-ui);
+            text-align: center;
+        }
+        #shopPanel {
+            z-index: 32;
+            min-width: 360px;
+        }
+        #shopPanel h2, #pausePanel h2 { margin-bottom: 12px; font-size: 22px; }
+        #shopInfo { margin-bottom: 14px; color: var(--text-soft); }
+
+        /* W5 暂停弹窗：低于结算面板与错误层 */
+        #pausePanel {
+            z-index: 14;
+            min-width: 320px;
+        }
+
+        /* W4 结算面板：z-index 介于画布与暂停按钮之间，避免盖住错误层 */
+        #resultPanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 80vw;
+            font: 15px/1.7 var(--font-ui);
+            text-align: center;
+            z-index: 12;
+        }
+        #resultPanel h2 {
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-family: var(--font-title);
+            letter-spacing: 2px;
+        }
+        #resultPanel p { margin: 4px 0; }
+        #resultPanel #resultCountdown {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        #resultAction {
+            margin-top: 14px;
+            padding: 0;
+        }
+
+        /* 正式游玩大字 + 图标实时指引条 */
+        #playGuide {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 11;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        #playGuide .play-guide-icon { width: 44px; height: 44px; flex: none; }
+        #playGuide .play-guide-text { color: #f4ead6; font-weight: 700; text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+    </style>
+</head>
+<body>
+    <!-- 原创手绘风手势矢量定义：仅供 <use> 引用，不直接渲染 -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <!-- 平掌左右移动 -->
+            <symbol id="gesture-move" viewBox="0 0 120 120">
+                <path class="g-fill" d="M40 100 L40 62 C40 57 47 57 47 62 L47 44 C47 39 54 39 54 44 L54 38 C54 33 61 33 61 38 L61 41 C61 36 68 36 68 41 L68 48 C68 44 75 44 75 49 L75 66 C75 84 70 100 58 100 Z"/>
+                <path class="g-line" d="M40 74 C32 72 27 66 28 58 C29 53 35 53 36 58 L40 66"/>
+                <g class="g-anim-left"><path class="g-accent" d="M26 24 L12 24 M17 19 L12 24 L17 29"/></g>
+                <g class="g-anim-right"><path class="g-accent" d="M94 24 L108 24 M103 19 L108 24 L103 29"/></g>
+                <circle class="g-dot" cx="60" cy="108" r="2"/>
+            </symbol>
+            <!-- 单抬食指开火 -->
+            <symbol id="gesture-fire" viewBox="0 0 120 120">
+                <path class="g-fill" d="M42 100 L42 72 C36 72 34 66 38 62 L44 58 L44 40 C44 35 52 35 52 40 L52 22 C52 17 60 17 60 22 L60 54 C66 52 70 55 70 60 L70 56 C70 51 77 51 77 56 L77 64 C77 60 84 60 84 65 L84 78 C84 92 76 100 64 100 Z"/>
+                <path class="g-line" d="M42 78 C34 76 30 70 31 64 C32 59 38 59 39 64 L42 70"/>
+                <g class="g-anim-pulse">
+                    <path class="g-accent" d="M56 8 L56 2 M44 12 L40 7 M68 12 L72 7"/>
+                    <circle class="g-dot" cx="56" cy="10" r="3"/>
+                </g>
+            </symbol>
+            <!-- 单抬小指装填 -->
+            <symbol id="gesture-reload" viewBox="0 0 120 120">
+                <path class="g-fill" d="M40 100 L40 66 C40 61 47 61 47 66 L47 56 C47 51 54 51 54 56 L54 52 C54 47 61 47 61 52 L61 56 C61 51 68 51 68 56 L68 62 C68 58 75 58 75 63 L75 34 C75 29 82 29 82 34 L82 76 C82 92 74 100 62 100 Z"/>
+                <path class="g-line" d="M40 74 C32 72 27 66 28 59 C29 54 35 54 36 59 L40 66"/>
+                <g class="g-anim-spin"><path class="g-accent" d="M92 62 A30 30 0 1 1 78 38 M78 38 L79 47 M78 38 L87 40"/></g>
+                <circle class="g-dot" cx="82" cy="28" r="2.5"/>
+            </symbol>
+            <!-- 食指小指同抬互斥 -->
+            <symbol id="gesture-both" viewBox="0 0 120 120">
+                <path class="g-fill" d="M40 100 L40 70 C34 70 32 64 36 60 L42 56 L42 40 C42 35 50 35 50 40 L50 22 C50 17 58 17 58 22 L58 56 C63 54 68 56 68 61 L68 58 C68 53 75 53 75 58 L75 66 C75 62 82 62 82 66 L82 32 C82 27 89 27 89 32 L89 76 C89 92 80 100 66 100 Z"/>
+                <path class="g-line" d="M40 76 C32 74 28 68 29 62 C30 57 36 57 37 62 L40 68"/>
+                <circle class="g-forbid" cx="60" cy="62" r="46"/>
+                <path class="g-forbid" d="M27 29 L93 95"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <canvas id="canvas"></canvas>
+    <video id="video" autoplay playsinline muted></video>
+    <div id="fatal" class="ui-card" hidden></div>
+
+    <button id="pauseBtn" class="ui-gold-btn" type="button" hidden>暂停</button>
+    <button id="homeBtn" class="ui-gold-btn" type="button" hidden>返回主界面</button>
+
+    <div id="pausePanel" class="ui-card" hidden>
+        <h2 id="pausePanelTitle"></h2>
+        <button id="resumeBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="recalibrateBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="pauseHomeBtn" class="ui-btn ui-gold-btn" type="button"></button>
+    </div>
+
+    <!-- W7 引导层：校准与动作教学，位于画布之上、错误层之下 -->
+    <div id="guidePanel" class="ui-card" hidden>
+        <h2 id="guideTitle"></h2>
+        <p id="guideStep"></p>
+        <div id="guideGesture" class="gesture-stage" hidden></div>
+        <p id="guideText"></p>
+        <p id="guideStatus"></p>
+        <button id="guideHomeBtn" class="ui-btn ui-gold-btn" type="button"></button>
+    </div>
+
+    <!-- W7 操作说明：从主界面打开 -->
+    <div id="helpPanel" class="ui-card" hidden>
+        <h2 id="helpTitle"></h2>
+        <p id="helpBody"></p>
+        <div id="helpGestures" class="gesture-grid"></div>
+        <button id="helpBackBtn" class="ui-btn ui-gold-btn" type="button"></button>
+    </div>
+
+    <div id="resultPanel" class="ui-card" hidden>
+        <h2 id="resultTitle"></h2>
+        <p id="resultBody"></p>
+        <p id="resultCountdown"></p>
+        <button id="resultAction" class="ui-gold-btn" type="button"></button>
+        <button id="resultHomeBtn" class="ui-btn ui-gold-btn" type="button"></button>
+    </div>
+
+    <div id="shopPanel" class="ui-card" hidden>
+        <h2 id="shopTitle"></h2>
+        <p id="shopInfo"></p>
+        <button id="buyAmmoBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="shopBackBtn" class="ui-btn ui-gold-btn" type="button"></button>
+    </div>
+
+    <div id="mainMenu">
+        <h1 id="menuTitle"></h1>
+        <p id="menuSubtitle"></p>
+        <p id="menuStats"></p>
+        <button id="startBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="openHelpBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="openShopBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <button id="exitBtn" class="ui-btn ui-gold-btn" type="button"></button>
+        <p id="exitHint" hidden></p>
+    </div>
+
+    <!-- 正式游玩大字 + 图标实时指引 -->
+    <div id="playGuide" class="ui-card" hidden>
+        <svg class="play-guide-icon" viewBox="0 0 120 120" aria-hidden="true"><use id="playGuideUse" href="#gesture-move"/></svg>
+        <span id="playGuideText" class="play-guide-text"></span>
+    </div>
+
+    <!-- ES Module 单入口：config / handinput 由 main 的 import 图加载，顺序由依赖决定 -->
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>

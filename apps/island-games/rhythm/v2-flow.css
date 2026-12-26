@@ -1,0 +1,1263 @@
+/* V2 soft-copyright cleanup, guided flow and warm coastal skin. */
+html:not([data-debug='1']) .app-version,
+html:not([data-debug='1']) #poseDiagnostics {
+  display: none !important;
+}
+html[data-debug='1'] #poseDiagnostics {
+  display: block !important;
+}
+
+:root {
+  --v2-ink: #2a211c;
+  --v2-cream: #fff8ec;
+  --v2-sand: #ead7b7;
+  --v2-wood: #8b5a35;
+  --v2-sea: #2f6f79;
+  --v2-lantern: #e9a04a;
+  --v2-radius: 20px;
+}
+body[data-v2-stage='landing'] main > *:not(#v2Landing) {
+  display: none !important;
+}
+#v2Landing {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: linear-gradient(
+    180deg,
+    #173f49 0%,
+    #2f6f79 42%,
+    #e9b984 42.2%,
+    #f7dcb4 100%
+  );
+  color: var(--v2-ink);
+  padding: 24px 16px;
+  text-align: center;
+}
+#v2Landing[hidden] {
+  display: none !important;
+}
+.v2-landing-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+@keyframes v2-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.v2-landing-content {
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+.v2-kicker {
+  letter-spacing: 0.35em;
+  font-size: 12px;
+  color: #ffe9c4;
+  margin: 0;
+}
+.v2-brand-title {
+  margin: 0;
+  font-size: clamp(34px, 8vw, 64px);
+  line-height: 1.05;
+  color: #fff8ec;
+  text-shadow: 0 3px 20px #0006;
+  font-weight: 800;
+}
+.v2-brand-sub {
+  margin: 0;
+  color: #ffe9c4;
+  font-size: 15px;
+  max-width: 36em;
+}
+.v2-entries {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin-top: 12px;
+}
+.v2-entry {
+  appearance: none;
+  border: 1px solid #ffffff7a;
+  border-radius: 22px;
+  padding: 20px 14px;
+  background: #fff8ec;
+  color: #2a211c;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 18px 40px #1b1a2655;
+  display: grid;
+  gap: 8px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.v2-entry:hover,
+.v2-entry:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 50px #10142066;
+}
+.v2-entry b {
+  font-size: 19px;
+}
+.v2-entry small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #5a4633;
+}
+.v2-entry .v2-icon {
+  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #2f6f7920;
+}
+.v2-entry.hand .v2-icon {
+  background: #8b5a3520;
+}
+.v2-entry.workshop .v2-icon {
+  background: #a05a8b20;
+}
+.v2-landing-note {
+  color: #5a4633;
+  font-size: 12px;
+  background: #fff8ecb8;
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+.v2-secondary {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+.v2-secondary button {
+  border: 1px solid #ffffff80;
+  background: #173f49cc;
+  color: #fff1d6;
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 12px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .v2-entries {
+    grid-template-columns: 1fr;
+  }
+  .v2-entry {
+    padding: 16px;
+  }
+  .v2-landing-content {
+    align-content: center;
+  }
+  .v2-brand-title {
+    font-size: 38px;
+  }
+}
+
+body[data-v2-stage='select'] .page-intro,
+body[data-v2-stage='select'] .stage,
+body[data-v2-stage='select'] .history,
+body[data-v2-stage='select'] .tips,
+body[data-v2-stage='select'] .flow-navigation,
+body[data-v2-stage='select'] .flow-records,
+body[data-v2-stage='select'] .flow-settings {
+  display: none !important;
+}
+body[data-v2-stage='select'] .camera-card {
+  display: none !important;
+}
+body[data-v2-stage='select'] main {
+  padding-top: 20px;
+}
+body[data-v2-stage='select'] nav button.v2-hidden {
+  display: none !important;
+}
+body[data-v2-stage='select'] nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+#v2Back {
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  z-index: 70;
+  border: 1px solid #8b5a3566;
+  background: #fff8ece8;
+  color: #3b2d20;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#v2Back[hidden] {
+  display: none;
+}
+body[data-v2-stage='secondary'] #v2Back {
+  display: inline-flex;
+}
+body[data-v2-stage='select'] header .brand {
+  pointer-events: none;
+}
+
+/* Calibration / warm-up is its own full-screen stage. */
+#v2Stage {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 12px;
+  padding: 14px;
+  background: linear-gradient(
+    180deg,
+    #123942,
+    #1e5861 55%,
+    #c58c57 55.2%,
+    #e8bd88
+  );
+  color: #fff8ec;
+  overflow: auto;
+}
+#v2Stage[hidden] {
+  display: none !important;
+}
+body:not([data-v2-stage='calibration']) #v2Stage {
+  display: none !important;
+}
+.v2-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0a2228a8;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+.v2-stage-head h2 {
+  margin: 0;
+  font-size: clamp(18px, 4vw, 26px);
+}
+.v2-stage-head small {
+  color: #ffe6bc;
+  font-size: 12px;
+}
+#v2CalibrationBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.v2-pose-guide {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  max-height: 240px;
+  border: 1px solid #ffffff38;
+  border-radius: 22px;
+  background: #0b2a31a8;
+  overflow: hidden;
+}
+.v2-pose-guide svg {
+  width: auto;
+  height: min(230px, 30vh);
+  max-width: 100%;
+  filter: drop-shadow(0 10px 30px #0006);
+}
+.v2-guide-copy {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+}
+.v2-guide-copy h3 {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 28px);
+  color: #fff;
+}
+.v2-guide-copy p {
+  margin: 0;
+  color: #ffe8c8;
+  line-height: 1.7;
+}
+.v2-camera-slot {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+body[data-v2-stage='calibration'] #v2Stage .camera-card.active {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  height: auto !important;
+  max-height: 25vh !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 30px #0006;
+  margin: 0;
+  display: block !important;
+  z-index: 1;
+}
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  .framing-guide,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  #cameraStatus,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  #poseDiagnostics,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  #reacquirePlayer,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  .camera-size-controls,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  .camera-resize-handle,
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  .framing-checklist {
+  display: none !important;
+}
+body[data-v2-stage='calibration']
+  #v2Stage
+  .camera-card.active
+  .camera-viewport {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-height: 25vh !important;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 16px;
+}
+body[data-v2-stage='calibration'] #v2Stage .camera-card.active video {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.v2-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  background: #0a2228a8;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  padding: 10px;
+}
+.v2-stage-actions button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #ffe7bd;
+  color: #3b2d20;
+}
+.v2-stage-actions button.primary {
+  background: linear-gradient(135deg, #f3b665, #e07c37);
+  color: #2a1810;
+}
+.v2-stage-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.v2-warmup {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.v2-warmup-discs {
+  display: flex;
+  gap: 14px;
+}
+.v2-warmup-discs i {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #ffe7bd88;
+  background: #1e5861;
+  color: #fff8ec;
+  font-weight: 800;
+  font-size: 17px;
+  font-style: normal;
+  display: grid;
+  place-items: center;
+}
+.v2-warmup-discs i.pulse {
+  animation: v2-pulse 0.5s ease infinite alternate;
+  background: #c66d36;
+  color: #fff;
+}
+@keyframes v2-pulse {
+  to {
+    transform: scale(1.08);
+    box-shadow: 0 0 26px #ffd68e;
+  }
+}
+.v2-warmup-progress {
+  font-size: 13px;
+  color: #ffe6bc;
+}
+@media (max-width: 760px) {
+  #v2CalibrationBody {
+    grid-template-columns: 1fr;
+  }
+  .v2-pose-guide {
+    min-height: 150px;
+  }
+  .v2-pose-guide svg {
+    width: 150px;
+  }
+  body[data-v2-stage='calibration'] #v2Stage .camera-card.active {
+    width: 100% !important;
+    max-height: 30vh !important;
+  }
+}
+
+/* Warm coastal skin for daily/minzheng/balance; dynamic modes keep their neon stage. */
+/* Unified cards/buttons for V2 */
+.v2-card {
+  background: #fffaf1e6;
+  border: 1px solid #8b5a3540;
+  border-radius: var(--v2-radius);
+  box-shadow: 0 14px 36px #1b100c33;
+}
+body[data-v2-stage='select'] #v2Back {
+  display: inline-flex;
+}
+#v2HelpOpen {
+  position: fixed;
+  right: 10px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 36;
+  display: none;
+  border: 1px solid #ffffff55;
+  background: #182430e6;
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+body[data-flow-screen='play'] #v2HelpOpen {
+  display: inline-flex;
+}
+#v2HelpModal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: none;
+  place-items: center;
+  background: #071117bb;
+  padding: 18px;
+}
+#v2HelpModal.open {
+  display: grid;
+}
+.v2-help-card {
+  width: min(460px, 100%);
+  background: linear-gradient(160deg, #fff8ec, #f0d9bf);
+  color: #2a211c;
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 24px 60px #000a;
+  display: grid;
+  gap: 14px;
+}
+.v2-help-card h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.v2-help-card p {
+  margin: 0;
+  line-height: 1.7;
+  color: #5b4635;
+}
+.v2-help-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.v2-help-actions button {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #e8c69e;
+  color: #2a211c;
+}
+.v2-help-actions button.primary {
+  background: #c66d36;
+  color: #fff;
+}
+.v2-help-actions button.wide {
+  grid-column: 1/-1;
+}
+
+/* Coastal artwork: sky and foreground share a horizon. */
+:root {
+  --dawn: url('./art/dawn.svg');
+  --pier: url('./art/pier.svg');
+  --ink: #163f46;
+  --paper: #fff8e8;
+}
+#v2Landing {
+  background: #5eb3b4;
+  color: var(--ink);
+}
+.v2-landing-art {
+  background:
+    var(--pier) center/cover,
+    var(--dawn) center/cover;
+  position: fixed;
+}
+.v2-lantern {
+  position: absolute;
+  left: 5%;
+  top: -2px;
+  width: clamp(32px, 6vw, 85px);
+  aspect-ratio: 13/22;
+  background: url('./art/lantern.svg') center/contain no-repeat;
+  transform-origin: 50% 0;
+  animation: v2-sway 5s ease-in-out infinite;
+}
+.v2-lantern.l2 {
+  left: 13%;
+  width: 4%;
+  animation-delay: -2s;
+}
+.v2-lantern.l3 {
+  left: auto;
+  right: 6%;
+  animation-delay: -3s;
+}
+#v2Landing .v2-landing-content {
+  gap: 14px;
+  align-self: start;
+  margin-top: clamp(8px, 8vh, 115px);
+}
+#v2Landing :is(h1, p) {
+  color: var(--ink);
+  text-shadow: 0 1px 8px #fff9db;
+}
+.v2-brand-title {
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+#v2Landing .v2-entry {
+  color: var(--ink);
+  background: #fffaed;
+  border: 1px solid white;
+  box-shadow:
+    0 5px 0 #dcc098,
+    0 12px 24px #18454c44;
+  align-content: start;
+  min-width: 0;
+  white-space: normal;
+}
+.v2-icon::before {
+  content: '';
+  width: 34px;
+  height: 34px;
+  background: center/contain no-repeat var(--icon);
+}
+.step {
+  --icon: url('./art/step.svg');
+}
+.hand {
+  --icon: url('./art/hand.svg');
+}
+.workshop {
+  --icon: url('./art/workshop.svg');
+}
+#v2Landing small {
+  font-size: 14px;
+  color: #385557;
+}
+#v2Landing .v2-landing-note {
+  background: var(--paper);
+  color: var(--ink);
+  margin-top: 8px;
+}
+.v2-secondary {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#v2Landing .v2-secondary button {
+  font-size: 14px;
+  background: #143e43;
+  min-height: 44px;
+}
+body:is(
+  [data-v2-stage='select'],
+  [data-v2-stage='secondary'],
+  [data-v2-stage='result']
+) {
+  background:
+    linear-gradient(#0e333eb0, #123536e8),
+    var(--dawn) center/cover fixed;
+}
+body[data-v2-stage]
+  :is(
+    aside,
+    .flow-settings,
+    .flow-records,
+    .history,
+    .result-dialog,
+    header
+  ) {
+  background: #103840f5 !important;
+  border: 1px solid #a2cbc680;
+  border-radius: 20px;
+  color: var(--paper);
+}
+body[data-v2-stage]
+  :is(aside, .flow-settings, .history, .result-dialog)
+  :is(p, label, small, output) {
+  color: #d9f3ed;
+}
+body[data-v2-stage]
+  :is(aside, .flow-settings, .result-dialog, header, nav)
+  :is(button, select, .upload) {
+  background: #21535b !important;
+  color: var(--paper) !important;
+  border: 1px solid #aacdc8aa;
+  border-radius: 14px;
+  min-height: 44px;
+}
+body[data-v2-stage]
+  :is(aside, nav, .result-dialog)
+  :is(button.primary, button.selected, #start) {
+  background: #ffdb9d !important;
+  color: #253939 !important;
+}
+body[data-v2-stage] button:focus-visible {
+  outline: 3px solid #ffbe63;
+  outline-offset: 2px;
+}
+body[data-v2-stage] button:active {
+  filter: brightness(0.9);
+}
+body[data-v2-stage] button:disabled {
+  cursor: not-allowed;
+}
+body[data-v2-stage='select'] main,
+body[data-v2-stage='secondary'] main {
+  padding-top: 68px !important;
+  max-width: 960px;
+}
+body[data-v2-stage='secondary']
+  :is(.flow-navigation, header, .page-intro, .readiness-notice),
+body:has(.chart-editor:not([hidden])) #v2Back {
+  display: none !important;
+}
+#v2Back {
+  top: 8px;
+  min-height: 44px;
+  background: var(--paper);
+}
+#v2Stage {
+  background:
+    linear-gradient(#0e3541df, #11383bea),
+    var(--dawn) center/cover #143e46;
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+}
+#v2CalibrationBody {
+  display: grid;
+  width: min(1100px, 100%);
+  margin: auto;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+}
+#v2CameraSlot {
+  grid-column: 1;
+  grid-row: 1/3;
+  min-width: 0;
+  background: #092932;
+  border-radius: 20px;
+  overflow: hidden;
+  height: min(55dvh, 480px);
+}
+#v2PoseGuide {
+  background: url('./art/stance.svg') center/contain no-repeat;
+  height: min(30dvh, 300px);
+  min-height: 0;
+  border: none;
+}
+#v2PoseGuide.hands {
+  background-image: url('./art/palms.svg');
+}
+body[data-v2-stage='calibration']
+  #v2Stage
+  #v2CameraSlot
+  .camera-card.active,
+body[data-v2-stage='calibration'] #v2Stage #v2CameraSlot .camera-viewport {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  max-width: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+body #v2Stage #v2CameraSlot video {
+  object-fit: contain !important;
+  max-height: none !important;
+}
+.v2-guide-copy {
+  text-align: center;
+}
+.v2-guide-copy .v2-warmup-progress {
+  font-size: 18px;
+  color: white;
+}
+.v2-warmup-discs i.pulse {
+  animation: none;
+  background: #ffe5ad;
+  color: var(--ink);
+}
+.v2-warmup-discs i.current {
+  border-color: #79ffe2;
+  box-shadow: 0 0 0 3px #65f5da44;
+}
+.v2-stage-actions button,
+.v2-help-actions button {
+  min-height: 44px;
+}
+.v2-help-actions button.primary {
+  background: #18525a;
+}
+.v2-help-card {
+  max-height: 95dvh;
+  overflow: auto;
+}
+body[data-v2-skin='coast'] .stage {
+  background:
+    var(--pier) center/cover,
+    var(--dawn) center/cover !important;
+}
+body[data-active-mode='minzheng'] .stage {
+  background:
+    url('./art/pavilion.svg') center/100% 100%,
+    var(--pier) center/cover,
+    var(--dawn) center/cover !important;
+}
+body[data-active-mode='balance'] .stage {
+  background:
+    url('./art/shallows.svg') center/cover,
+    var(--dawn) center/cover !important;
+}
+body[data-v2-stage='play'] .stage-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #12373df5;
+  color: #fff8e8;
+  min-height: 56px;
+}
+body[data-v2-stage='play'] #label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-v2-stage='play'] .stage-top :is(#exitPlay, #v2HelpOpen) {
+  display: flex;
+  position: static;
+  align-items: center;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid #98c8c8;
+  background: #204c52;
+  color: var(--paper);
+  border-radius: 14px;
+}
+#pause[hidden] {
+  display: none !important;
+}
+body[data-v2-stage='play'] .stats {
+  background: #143d43dc;
+  color: white;
+}
+body[data-v2-stage='play'] .stats :is(strong, small) {
+  color: #fff9df;
+}
+body[data-v2-skin='coast'] .track {
+  background: linear-gradient(#06293380, #113739dd) !important;
+}
+body[data-v2-skin='coast'] .pads button {
+  background: #12323af5 !important;
+  border: 2px solid #ffe6af !important;
+}
+body[data-v2-skin='coast'] .pads :is(button, small) {
+  color: #fff3cf !important;
+  opacity: 1;
+}
+body[data-v2-stage='play'] .stage footer {
+  background: #112f37 !important;
+  color: white;
+}
+body[data-v2-stage='play'] #status {
+  color: #fff4d8;
+}
+body[data-v2-stage='play'] .stage .progress {
+  height: 6px !important;
+  background: #a87953 !important;
+  padding: 0;
+  overflow: hidden;
+}
+body[data-v2-stage='play'] .lattice-progress {
+  display: none !important;
+}
+body[data-v2-stage='play'] #progress {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  height: 6px;
+  background: #ffe493;
+}
+.water-drop {
+  background:
+    radial-gradient(ellipse at 32% 25%, white, transparent 35%),
+    currentColor;
+}
+.firework-spark {
+  border-radius: 80%;
+  box-shadow:
+    0 0 3px white,
+    0 0 8px #ffbd52;
+}
+body[data-v2-stage='play'] #scoreFeedback {
+  background: #13383f;
+  color: white;
+}
+body[data-v2-stage='play'] .stage {
+  min-width: 0;
+}
+body[data-v2-stage='play'][data-camera-minimized='1'] .camera-card.active {
+  top: 76px;
+  bottom: auto;
+  right: 18px;
+  width: min(12vw, 88px) !important;
+  max-height: 62px !important;
+}
+@media (max-width: 700px) {
+  #v2Landing .v2-landing-content {
+    margin-top: 0;
+    gap: 10px;
+    max-width: 430px;
+  }
+  #v2Landing .v2-entry {
+    grid-template-columns: auto 1fr;
+    padding: 12px;
+    gap: 4px 12px;
+  }
+  .v2-icon {
+    grid-row: 1/3;
+  }
+  .v2-lantern.l2 {
+    left: 1%;
+    top: 50px;
+  }
+  .v2-brand-sub {
+    max-width: 80%;
+    font-size: 14px;
+  }
+  #v2CalibrationBody {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  #v2CameraSlot {
+    grid-row: 1;
+    height: 29dvh;
+  }
+  #v2PoseGuide {
+    height: 16dvh;
+  }
+  .v2-guide-copy {
+    gap: 2px;
+  }
+  .v2-guide-copy p {
+    font-size: 14px;
+  }
+  .v2-stage-head small {
+    font-size: 12px;
+  }
+  .v2-stage-head button {
+    flex-shrink: 0;
+  }
+  #v2Stage {
+    padding: 8px;
+    gap: 5px;
+  }
+  .v2-stage-actions {
+    padding: 8px;
+  }
+  .v2-stage-actions button {
+    padding: 8px 12px;
+  }
+  body[data-v2-stage='play'] .stage-top {
+    gap: 5px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  body[data-v2-stage='play'] .stage-top :is(#exitPlay, #v2HelpOpen) {
+    font-size: 13px;
+    padding: 4px 7px;
+  }
+  body[data-v2-stage='play'][data-camera-minimized='1']
+    .camera-card.active {
+    top: 78px !important;
+    right: 10px !important;
+    width: 42px !important;
+  }
+}
+@media (max-height: 530px) and (min-width: 650px) {
+  #v2Landing .v2-landing-content {
+    margin: 0;
+    gap: 4px;
+  }
+  #v2Landing {
+    padding: 8px 18px;
+  }
+  #v2Landing .v2-brand-title {
+    font-size: 34px;
+  }
+  #v2Landing .v2-entry {
+    padding: 10px;
+    grid-template-columns: 40px auto;
+    align-items: center;
+    gap: 3px;
+  }
+  .v2-entries {
+    margin-top: 0;
+  }
+  .v2-entry small {
+    grid-column: 1/-1;
+  }
+  .v2-entry .v2-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .v2-lantern.l2 {
+    left: 2%;
+    top: 42px;
+  }
+  #v2Stage {
+    padding: 4px;
+    gap: 3px;
+  }
+  #v2CalibrationBody {
+    grid-template-columns: 1fr 0.5fr 1fr;
+    grid-template-rows: auto;
+  }
+  #v2CameraSlot {
+    grid-row: 1;
+    height: 54dvh;
+  }
+  #v2PoseGuide {
+    height: 46dvh;
+  }
+  .v2-stage-head,
+  .v2-stage-actions {
+    padding: 4px 12px;
+  }
+  .v2-guide-copy {
+    gap: 0;
+  }
+  .v2-guide-copy p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .v2-warmup-discs i {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  body[data-v2-stage='play'] .stats > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  body[data-v2-stage='play'] .stats strong {
+    font-size: 18px;
+  }
+  body[data-v2-stage='play'] .stage footer {
+    min-height: 32px;
+  }
+}
+body.reduce-feedback .v2-lantern {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-lantern {
+    animation: none;
+  }
+}
+
+#v2Stage .v2-stage-actions button {
+  width: auto !important;
+  flex: 0 1 auto;
+  color: #163f46 !important;
+  background: #fff3d7 !important;
+}
+#v2Stage .v2-stage-actions button.primary {
+  background: #ffd18b !important;
+}
+#v2Stage .v2-stage-actions button:disabled {
+  opacity: 0.72;
+}
+#v2Stage .v2-stage-head button {
+  width: auto;
+  min-height: 44px;
+  color: white;
+}
+#v2HelpModal .v2-help-actions button:not(.primary) {
+  background: #f6dfbd !important;
+  color: #143942 !important;
+}
+body[data-v2-stage='secondary'] .page-intro {
+  display: none !important;
+}
+body[data-v2-stage='play'] #judge {
+  color: #fff6d4;
+  text-shadow: 0 2px 6px #12373d;
+}
+@media (max-height: 530px) and (min-width: 650px) {
+  #v2Stage .v2-stage-actions button {
+    padding: 4px 12px;
+    min-height: 40px;
+  }
+  #v2Stage .v2-stage-head h2 {
+    font-size: 19px;
+  }
+  #v2Stage .v2-guide-copy h3 {
+    font-size: 22px;
+  }
+  body[data-v2-stage='play'] .track #judge {
+    top: 14% !important;
+    font-size: 18px !important;
+  }
+  body[data-v2-stage='play'] .pads button {
+    min-height: 44px !important;
+    height: 48px !important;
+    padding: 1px !important;
+  }
+}
+
+@media (max-height: 530px) and (min-width: 650px) {
+  body[data-v2-stage='play'] .pads button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 18px;
+    line-height: 1;
+  }
+  body[data-v2-stage='play'] .pads button small {
+    margin: 0;
+    position: static;
+    line-height: 1;
+  }
+}
+body[data-v2-stage='play'][data-camera-minimized='1']
+  .camera-card.active
+  > :not(.camera-viewport) {
+  display: none !important;
+}
+body[data-v2-stage='play'][data-camera-minimized='1']
+  .camera-card.active
+  .camera-viewport {
+  width: 100%;
+  height: 100%;
+  max-height: 62px;
+}
+body[data-v2-stage='play'][data-camera-minimized='1']
+  .camera-card.active
+  video {
+  height: 100%;
+  object-fit: contain;
+}
+body[data-v2-stage='play'][data-camera-minimized='1'] .camera-card.active {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: 4/3;
+}
+body[data-v2-stage='play'][data-active-mode='jump'] .stage {
+  background:
+    url('./art/shallows.svg') center/cover,
+    var(--pier) center/cover,
+    var(--dawn) center/cover !important;
+}
+
+body[data-v2-stage='play'] .stats {
+  padding-inline-end: clamp(58px, 11vw, 112px) !important;
+}
+body[data-v2-stage='play'] .stats > div {
+  min-width: 0;
+}
+body[data-v2-stage='play'] .stats strong {
+  font-variant-numeric: tabular-nums;
+}
+body[data-v2-stage='play'] .stage-top #state {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 29%;
+}
+body[data-v2-stage='play'] .pads button small {
+  color: #fff8ed !important;
+}
+@media (max-height: 530px) {
+  body[data-v2-stage='play'][data-camera-minimized='1']
+    .camera-card.active {
+    width: 52px !important;
+    top: 73px !important;
+    right: 16px !important;
+    max-height: 37px !important;
+  }
+}
+body[data-v2-stage='select'] .chart-editor {
+  background: #12383d;
+  border-color: #539190;
+  color: #f3f8ec;
+}
+body[data-v2-stage='select'] .chart-editor :is(button, select, input) {
+  background: #194b53;
+  color: #fffbec;
+  border-color: #74a9a2;
+}
+body[data-v2-stage='select'] .chart-editor .editor-note {
+  background: #227575;
+}
+body[data-v2-stage='select'] .chart-editor .editor-note.right {
+  background: #924e37;
+}
+body[data-v2-stage='select'] .chart-editor .editor-note.chosen {
+  outline: 3px solid #ffd692;
+}
+body[data-v2-stage='select'] .editor-scroll {
+  background: #0d2730;
+}
+body[data-v2-stage='select'] .editor-timeline {
+  background-color: #0e3037;
+}
+body[data-v2-stage='select'] .editor-lane-highlight {
+  background-color: #689a9340;
+}
+body[data-v2-stage='secondary'] .flow-summary {
+  display: block !important;
+}
+body[data-v2-stage='result'] .result-dialog {
+  background: linear-gradient(
+    135deg,
+    #123a41,
+    #164649 50%,
+    #16393d
+  ) !important;
+}
+body[data-v2-stage='result'] .result-numbers {
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid #ffe0ab70;
+  background: linear-gradient(#67462b77, #132f31);
+}
+body[data-v2-stage='result'] .result-score {
+  font-variant-numeric: tabular-nums;
+  color: #ffe2af;
+}
+body[data-v2-stage='result'] .result-grades > * {
+  color: #fff6dc;
+  border-color: #f0d1ad55;
+}
+body[data-v2-stage='secondary'] input {
+  accent-color: #ffcf85;
+}
+@media (max-width: 600px) {
+  body[data-v2-stage='result'] .result-numbers {
+    padding: 8px;
+  }
+}
+
+#v2PoseGuide.ready {
+  box-shadow: inset 0 0 0 2px #87e5bb;
+  background-color: #1c5b5a;
+}
+body[data-v2-stage='play'] .stage-top button {
+  white-space: nowrap;
+}
+.v2-stage-head small {
+  overflow-wrap: anywhere;
+}
+body[data-v2-stage='secondary'] .flow-settings label {
+  min-height: 44px;
+}
+body[data-v2-stage='select'] .chart-editor .editor-note[data-type='jump'] {
+  background: #925d24;
+}
+@media (max-width: 700px) {
+  #v2Stage .v2-stage-head {
+    padding: 10px;
+    gap: 6px;
+  }
+  #v2Stage .v2-stage-head button {
+    padding: 8px;
+  }
+  #v2Stage .v2-stage-actions {
+    gap: 6px;
+  }
+  #v2Stage .v2-stage-actions button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  #v2Stage .v2-warmup-discs i {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+  #v2PoseGuide {
+    height: 13dvh;
+  }
+  #v2CameraSlot {
+    height: 26dvh;
+  }
+}

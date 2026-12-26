@@ -1,0 +1,8002 @@
+[
+  {
+    "id": "cet4-community",
+    "word": "community",
+    "phonetic": "kəˈmjuːniti",
+    "pos": "n.",
+    "zh": "社区",
+    "category": "四级",
+    "unit": 1,
+    "example": "They shared a community of possessions."
+  },
+  {
+    "id": "cet4-actually",
+    "word": "actually",
+    "phonetic": "ˈæktʃuəli",
+    "pos": "adv.",
+    "zh": "事实上",
+    "category": "四级",
+    "unit": 1,
+    "example": "I'm not all that surprised actually."
+  },
+  {
+    "id": "cet4-particularly",
+    "word": "particularly",
+    "phonetic": "pəˈtikjjləli",
+    "pos": "adv.",
+    "zh": "特别",
+    "category": "四级",
+    "unit": 1,
+    "example": "He was particularly fussy about spelling."
+  },
+  {
+    "id": "cet4-management",
+    "word": "management",
+    "phonetic": "ˈmænidʒmənt",
+    "pos": "n.",
+    "zh": "经营",
+    "category": "四级",
+    "unit": 1,
+    "example": "He was given overall management of the program."
+  },
+  {
+    "id": "cet4-structure",
+    "word": "structure",
+    "phonetic": "ˈstrʌktʃə",
+    "pos": "n.",
+    "zh": "结构",
+    "category": "四级",
+    "unit": 1,
+    "example": "The structure consisted of a series of arches."
+  },
+  {
+    "id": "cet4-detail",
+    "word": "detail",
+    "phonetic": "ˈdiːteɪl",
+    "pos": "n.",
+    "zh": "细节",
+    "category": "四级",
+    "unit": 1,
+    "example": "The essay contained too much detail."
+  },
+  {
+    "id": "cet4-property",
+    "word": "property",
+    "phonetic": "ˈprɒpəti",
+    "pos": "n.",
+    "zh": "财产",
+    "category": "四级",
+    "unit": 1,
+    "example": "Self-confidence is not an endearing property."
+  },
+  {
+    "id": "cet4-source",
+    "word": "source",
+    "phonetic": "sɔːs",
+    "pos": "n.",
+    "zh": "来源",
+    "category": "四级",
+    "unit": 1,
+    "example": "Pittsburgh is the source of the Ohio River."
+  },
+  {
+    "id": "cet4-election",
+    "word": "election",
+    "phonetic": "iˈlekʃən",
+    "pos": "n.",
+    "zh": "选举",
+    "category": "四级",
+    "unit": 1,
+    "example": "They celebrated his election."
+  },
+  {
+    "id": "cet4-site",
+    "word": "site",
+    "phonetic": "saɪt",
+    "pos": "n.",
+    "zh": "位置",
+    "category": "四级",
+    "unit": 1,
+    "example": "The Israeli web site was damaged by hostile hackers."
+  },
+  {
+    "id": "cet4-despite",
+    "word": "despite",
+    "phonetic": "diˈspaɪt",
+    "pos": "prep.",
+    "zh": "尽管",
+    "category": "四级",
+    "unit": 1,
+    "example": "Despite the rain, we went out."
+  },
+  {
+    "id": "cet4-further",
+    "word": "further",
+    "phonetic": "ˈfəːðə",
+    "pos": "adj.",
+    "zh": "更远的",
+    "category": "四级",
+    "unit": 1,
+    "example": "Nothing could be further from the truth."
+  },
+  {
+    "id": "cet4-series",
+    "word": "series",
+    "phonetic": "ˈsiəriːz",
+    "pos": "n.",
+    "zh": "串联",
+    "category": "四级",
+    "unit": 1,
+    "example": "They were investigating a series of bank robberies."
+  },
+  {
+    "id": "cet4-ensure",
+    "word": "ensure",
+    "phonetic": "inˈʃuə",
+    "pos": "vt.",
+    "zh": "确定",
+    "category": "四级",
+    "unit": 1,
+    "example": "This nest egg will ensure a nice retirement for us."
+  },
+  {
+    "id": "cet4-current",
+    "word": "current",
+    "phonetic": "ˈkʌrənt",
+    "pos": "adj.",
+    "zh": "当前的",
+    "category": "四级",
+    "unit": 1,
+    "example": "What is your current address?"
+  },
+  {
+    "id": "cet4-resource",
+    "word": "resource",
+    "phonetic": "riˈsɔːs",
+    "pos": "n.",
+    "zh": "资源",
+    "category": "四级",
+    "unit": 1,
+    "example": "The local library is a valuable resource."
+  },
+  {
+    "id": "cet4-response",
+    "word": "response",
+    "phonetic": "riˈspɒns",
+    "pos": "n.",
+    "zh": "反应",
+    "category": "四级",
+    "unit": 1,
+    "example": "This situation developed in response to events in Africa."
+  },
+  {
+    "id": "cet4-economy",
+    "word": "economy",
+    "phonetic": "iˈkɒnəmi",
+    "pos": "n.",
+    "zh": "经济",
+    "category": "四级",
+    "unit": 1,
+    "example": "The Scots are famous for their economy."
+  },
+  {
+    "id": "cet4-recently",
+    "word": "recently",
+    "phonetic": "ˈriːsntli",
+    "pos": "adv.",
+    "zh": "最近",
+    "category": "四级",
+    "unit": 1,
+    "example": "He was in Paris recently."
+  },
+  {
+    "id": "cet4-significant",
+    "word": "significant",
+    "phonetic": "siɡˈnifikənt",
+    "pos": "adj.",
+    "zh": "重要的",
+    "category": "四级",
+    "unit": 1,
+    "example": "No significant difference was found."
+  },
+  {
+    "id": "cet4-element",
+    "word": "element",
+    "phonetic": "ˈelimənt",
+    "pos": "n.",
+    "zh": "元件",
+    "category": "四级",
+    "unit": 2,
+    "example": "Water is the element of fishes."
+  },
+  {
+    "id": "cet4-suddenly",
+    "word": "suddenly",
+    "phonetic": "ˈsʌdənli",
+    "pos": "adv.",
+    "zh": "突然",
+    "category": "四级",
+    "unit": 2,
+    "example": "He stopped suddenly."
+  },
+  {
+    "id": "cet4-commission",
+    "word": "commission",
+    "phonetic": "kəˈmiʃən",
+    "pos": "n.",
+    "zh": "委任状",
+    "category": "四级",
+    "unit": 2,
+    "example": "The motor was out of commission."
+  },
+  {
+    "id": "cet4-proposal",
+    "word": "proposal",
+    "phonetic": "prəˈpəʊzl",
+    "pos": "n.",
+    "zh": "提议",
+    "category": "四级",
+    "unit": 2,
+    "example": "They listened to her proposal."
+  },
+  {
+    "id": "cet4-image",
+    "word": "image",
+    "phonetic": "ˈimidʒ",
+    "pos": "n.",
+    "zh": "影像",
+    "category": "四级",
+    "unit": 2,
+    "example": "A public image is as fragile as Humpty Dumpty."
+  },
+  {
+    "id": "cet4-obviously",
+    "word": "obviously",
+    "phonetic": "ˈɔbviəsli",
+    "pos": "adv.",
+    "zh": "显而易见地",
+    "category": "四级",
+    "unit": 2,
+    "example": "The answer is obviously wrong."
+  },
+  {
+    "id": "cet4-original",
+    "word": "original",
+    "phonetic": "əˈridʒənl",
+    "pos": "adj.",
+    "zh": "最初的",
+    "category": "四级",
+    "unit": 2,
+    "example": "The book still has its original binding."
+  },
+  {
+    "id": "cet4-employment",
+    "word": "employment",
+    "phonetic": "imˈplɒimənt",
+    "pos": "n.",
+    "zh": "雇用",
+    "category": "四级",
+    "unit": 2,
+    "example": "They are looking for employment."
+  },
+  {
+    "id": "cet4-item",
+    "word": "item",
+    "phonetic": "ˈaɪtəm",
+    "pos": "n.",
+    "zh": "项目",
+    "category": "四级",
+    "unit": 2,
+    "example": "He noticed an item in the New York Times."
+  },
+  {
+    "id": "cet4-reveal",
+    "word": "reveal",
+    "phonetic": "riˈviːl",
+    "pos": "vt.",
+    "zh": "露出",
+    "category": "四级",
+    "unit": 2,
+    "example": "The actress won't reveal how old she is."
+  },
+  {
+    "id": "cet4-extent",
+    "word": "extent",
+    "phonetic": "ikˈstent",
+    "pos": "n.",
+    "zh": "范围",
+    "category": "四级",
+    "unit": 2,
+    "example": "To a certain extent she was right."
+  },
+  {
+    "id": "cet4-enable",
+    "word": "enable",
+    "phonetic": "iˈneɪbl",
+    "pos": "vt.",
+    "zh": "使能够",
+    "category": "四级",
+    "unit": 2,
+    "example": "This skill will enable you to find a job on Wall Street."
+  },
+  {
+    "id": "cet4-effective",
+    "word": "effective",
+    "phonetic": "iˈfektiv",
+    "pos": "adj.",
+    "zh": "有效的",
+    "category": "四级",
+    "unit": 2,
+    "example": "The law is effective immediately."
+  },
+  {
+    "id": "cet4-facility",
+    "word": "facility",
+    "phonetic": "fəˈsiliti",
+    "pos": "n.",
+    "zh": "设施",
+    "category": "四级",
+    "unit": 2,
+    "example": "The school has a new sports facility."
+  },
+  {
+    "id": "cet4-survey",
+    "word": "survey",
+    "phonetic": "səˈveɪ",
+    "pos": "n.",
+    "zh": "纵览",
+    "category": "四级",
+    "unit": 2,
+    "example": "His survey of the battlefield was limited."
+  },
+  {
+    "id": "cet4-considerable",
+    "word": "considerable",
+    "phonetic": "kənˈsidərəbl",
+    "pos": "adj.",
+    "zh": "相当的",
+    "category": "四级",
+    "unit": 2,
+    "example": "The economy was a considerable issue in the campaign."
+  },
+  {
+    "id": "cet4-define",
+    "word": "define",
+    "phonetic": "diˈfaɪn",
+    "pos": "vt.",
+    "zh": "定义",
+    "category": "四级",
+    "unit": 2,
+    "example": "The camera could define the smallest object."
+  },
+  {
+    "id": "cet4-responsible",
+    "word": "responsible",
+    "phonetic": "riˈspɒnsəbl",
+    "pos": "adj.",
+    "zh": "有责任的",
+    "category": "四级",
+    "unit": 2,
+    "example": "Determined who was the responsible party."
+  },
+  {
+    "id": "cet4-career",
+    "word": "career",
+    "phonetic": "kəˈriə",
+    "pos": "n.",
+    "zh": "事业",
+    "category": "四级",
+    "unit": 2,
+    "example": "The general had had a distinguished career."
+  },
+  {
+    "id": "cet4-solution",
+    "word": "solution",
+    "phonetic": "səˈluːʃən",
+    "pos": "n.",
+    "zh": "解决",
+    "category": "四级",
+    "unit": 2,
+    "example": "They were trying to find a peaceful solution."
+  },
+  {
+    "id": "cet4-stock",
+    "word": "stock",
+    "phonetic": "stɒk",
+    "pos": "n.",
+    "zh": "库存",
+    "category": "四级",
+    "unit": 3,
+    "example": "The store has no milk in stock."
+  },
+  {
+    "id": "cet4-option",
+    "word": "option",
+    "phonetic": "ˈɒpʃən",
+    "pos": "n.",
+    "zh": "选择权",
+    "category": "四级",
+    "unit": 3,
+    "example": "What option did I have?"
+  },
+  {
+    "id": "cet4-occasion",
+    "word": "occasion",
+    "phonetic": "əˈkeɪʒən",
+    "pos": "n.",
+    "zh": "场合",
+    "category": "四级",
+    "unit": 3,
+    "example": "An occasion arranged to honor the president."
+  },
+  {
+    "id": "cet4-highly",
+    "word": "highly",
+    "phonetic": "ˈhaɪli",
+    "pos": "adv.",
+    "zh": "非常",
+    "category": "四级",
+    "unit": 3,
+    "example": "Does not think highly of his writing."
+  },
+  {
+    "id": "cet4-scale",
+    "word": "scale",
+    "phonetic": "skeɪl",
+    "pos": "n.",
+    "zh": "刻度",
+    "category": "四级",
+    "unit": 3,
+    "example": "They entertained on a grand scale."
+  },
+  {
+    "id": "cet4-directly",
+    "word": "directly",
+    "phonetic": "diˈrektli",
+    "pos": "adv.",
+    "zh": "径直地",
+    "category": "四级",
+    "unit": 3,
+    "example": "These two factors are directly related."
+  },
+  {
+    "id": "cet4-completely",
+    "word": "completely",
+    "phonetic": "kəmˈpliːtli",
+    "pos": "adv.",
+    "zh": "完全地",
+    "category": "四级",
+    "unit": 3,
+    "example": "The apartment was completely furnished."
+  },
+  {
+    "id": "cet4-contact",
+    "word": "contact",
+    "phonetic": "ˈkɒntækt",
+    "pos": "n.",
+    "zh": "联系",
+    "category": "四级",
+    "unit": 3,
+    "example": "Contact with the pier scraped paint from the hull."
+  },
+  {
+    "id": "cet4-positive",
+    "word": "positive",
+    "phonetic": "ˈpɒzitiv",
+    "pos": "adj.",
+    "zh": "肯定的",
+    "category": "四级",
+    "unit": 3,
+    "example": "The reviews were all positive."
+  },
+  {
+    "id": "cet4-presence",
+    "word": "presence",
+    "phonetic": "ˈprezns",
+    "pos": "n.",
+    "zh": "出席",
+    "category": "四级",
+    "unit": 3,
+    "example": "He tested for the presence of radon."
+  },
+  {
+    "id": "cet4-release",
+    "word": "release",
+    "phonetic": "riˈliːs",
+    "pos": "n.",
+    "zh": "释放",
+    "category": "四级",
+    "unit": 3,
+    "example": "There was a sudden release of oxygen."
+  },
+  {
+    "id": "cet4-relatively",
+    "word": "relatively",
+    "phonetic": "ˈrelətivli",
+    "pos": "adv.",
+    "zh": "相对地",
+    "category": "四级",
+    "unit": 3,
+    "example": "The situation is relatively calm now."
+  },
+  {
+    "id": "cet4-proportion",
+    "word": "proportion",
+    "phonetic": "prəˈpɔːʃən",
+    "pos": "n.",
+    "zh": "比例",
+    "category": "四级",
+    "unit": 3,
+    "example": "A dry martini has a large proportion of gin."
+  },
+  {
+    "id": "cet4-impact",
+    "word": "impact",
+    "phonetic": "ˈimpækt",
+    "pos": "n.",
+    "zh": "冲击",
+    "category": "四级",
+    "unit": 3,
+    "example": "The book had an important impact on my thinking."
+  },
+  {
+    "id": "cet4-reaction",
+    "word": "reaction",
+    "phonetic": "riˈækʃən",
+    "pos": "n.",
+    "zh": "反应",
+    "category": "四级",
+    "unit": 3,
+    "example": "The forces of reaction carried the election."
+  },
+  {
+    "id": "cet4-estate",
+    "word": "estate",
+    "phonetic": "iˈsteɪt",
+    "pos": "n.",
+    "zh": "不动产",
+    "category": "四级",
+    "unit": 3,
+    "example": "The family owned a large estate on Long Island."
+  },
+  {
+    "id": "cet4-additional",
+    "word": "additional",
+    "phonetic": "əˈdiʃənəl",
+    "pos": "adj.",
+    "zh": "附加的",
+    "category": "四级",
+    "unit": 3,
+    "example": "Called for additional troops."
+  },
+  {
+    "id": "cet4-possibly",
+    "word": "possibly",
+    "phonetic": "ˈpɒsəbli",
+    "pos": "adv.",
+    "zh": "可能",
+    "category": "四级",
+    "unit": 3,
+    "example": "We may possibly run into them at the concert."
+  },
+  {
+    "id": "cet4-largely",
+    "word": "largely",
+    "phonetic": "ˈlɑːdʒli",
+    "pos": "adv.",
+    "zh": "大量地",
+    "category": "四级",
+    "unit": 3,
+    "example": "These accounts are largely inactive."
+  },
+  {
+    "id": "cet4-confidence",
+    "word": "confidence",
+    "phonetic": "ˈkɒnfidəns",
+    "pos": "n.",
+    "zh": "信心",
+    "category": "四级",
+    "unit": 3,
+    "example": "Confidence is always borrowed, never owned."
+  },
+  {
+    "id": "cet4-mainly",
+    "word": "mainly",
+    "phonetic": "ˈmeɪnli",
+    "pos": "adv.",
+    "zh": "主要地",
+    "category": "四级",
+    "unit": 4,
+    "example": "He is mainly interested in butterflies."
+  },
+  {
+    "id": "cet4-threat",
+    "word": "threat",
+    "phonetic": "θret",
+    "pos": "n.",
+    "zh": "恐吓",
+    "category": "四级",
+    "unit": 4,
+    "example": "Earthquakes are a constant threat in Japan."
+  },
+  {
+    "id": "cet4-stuff",
+    "word": "stuff",
+    "phonetic": "stʌf",
+    "pos": "n.",
+    "zh": "原料",
+    "category": "四级",
+    "unit": 4,
+    "example": "Suspense is the very stuff of narrative."
+  },
+  {
+    "id": "cet4-domestic",
+    "word": "domestic",
+    "phonetic": "dəʊˈmestik",
+    "pos": "adj.",
+    "zh": "家庭的",
+    "category": "四级",
+    "unit": 4,
+    "example": "Everything sounded very peaceful and domestic."
+  },
+  {
+    "id": "cet4-discipline",
+    "word": "discipline",
+    "phonetic": "ˈdisiplin",
+    "pos": "n.",
+    "zh": "训练",
+    "category": "四级",
+    "unit": 4,
+    "example": "He insisted on discipline among the troops."
+  },
+  {
+    "id": "cet4-increasingly",
+    "word": "increasingly",
+    "phonetic": "inˈkriːsiŋli",
+    "pos": "adv.",
+    "zh": "逐渐地",
+    "category": "四级",
+    "unit": 4,
+    "example": "She became increasingly depressed."
+  },
+  {
+    "id": "cet4-limited",
+    "word": "limited",
+    "phonetic": "ˈlimitid",
+    "pos": "adj.",
+    "zh": "有限制的",
+    "category": "四级",
+    "unit": 4,
+    "example": "A limited circle of friends."
+  },
+  {
+    "id": "cet4-formal",
+    "word": "formal",
+    "phonetic": "ˈfɔːməl",
+    "pos": "adj.",
+    "zh": "正式的",
+    "category": "四级",
+    "unit": 4,
+    "example": "The paper was written in formal English."
+  },
+  {
+    "id": "cet4-capacity",
+    "word": "capacity",
+    "phonetic": "kəˈpæsiti",
+    "pos": "n.",
+    "zh": "容量",
+    "category": "四级",
+    "unit": 4,
+    "example": "He was employed in the capacity of director."
+  },
+  {
+    "id": "cet4-selection",
+    "word": "selection",
+    "phonetic": "siˈlekʃən",
+    "pos": "n.",
+    "zh": "选择",
+    "category": "四级",
+    "unit": 4,
+    "example": "The store carried a large selection of shoes."
+  },
+  {
+    "id": "cet4-surely",
+    "word": "surely",
+    "phonetic": "ˈʃuəli",
+    "pos": "adv.",
+    "zh": "的确地",
+    "category": "四级",
+    "unit": 4,
+    "example": "The results are surely encouraging."
+  },
+  {
+    "id": "cet4-rural",
+    "word": "rural",
+    "phonetic": "ˈruərəl",
+    "pos": "adj.",
+    "zh": "乡下的",
+    "category": "四级",
+    "unit": 4,
+    "example": "An economy that is basically rural."
+  },
+  {
+    "id": "cet4-weapon",
+    "word": "weapon",
+    "phonetic": "ˈwepən",
+    "pos": "n.",
+    "zh": "武器",
+    "category": "四级",
+    "unit": 4,
+    "example": "The old weapon is in a museum."
+  },
+  {
+    "id": "cet4-recognize",
+    "word": "recognize",
+    "phonetic": "ˈrekəɡnaɪz",
+    "pos": "vt.",
+    "zh": "认出",
+    "category": "四级",
+    "unit": 4,
+    "example": "We do not recognize your gods."
+  },
+  {
+    "id": "cet4-criticism",
+    "word": "criticism",
+    "phonetic": "ˈkritisizm",
+    "pos": "n.",
+    "zh": "批评",
+    "category": "四级",
+    "unit": 4,
+    "example": "Constructive criticism is always appreciated."
+  },
+  {
+    "id": "cet4-teaching",
+    "word": "teaching",
+    "phonetic": "ˈtiːtʃiŋ",
+    "pos": "n.",
+    "zh": "教学",
+    "category": "四级",
+    "unit": 4,
+    "example": "Good classroom teaching is seldom rewarded."
+  },
+  {
+    "id": "cet4-transfer",
+    "word": "transfer",
+    "phonetic": "trænsˈfəː",
+    "pos": "n.",
+    "zh": "迁移",
+    "category": "四级",
+    "unit": 4,
+    "example": "The best student was a transfer from LSU."
+  },
+  {
+    "id": "cet4-assembly",
+    "word": "assembly",
+    "phonetic": "əˈsembli",
+    "pos": "n.",
+    "zh": "与会者",
+    "category": "四级",
+    "unit": 4,
+    "example": "They demanded the right of assembly."
+  },
+  {
+    "id": "cet4-realize",
+    "word": "realize",
+    "phonetic": "ˈriəlaɪz",
+    "pos": "vt.",
+    "zh": "了解",
+    "category": "四级",
+    "unit": 4,
+    "example": "Does she realize how important this decision is?"
+  },
+  {
+    "id": "cet4-absolutely",
+    "word": "absolutely",
+    "phonetic": "ˈæbsəluːtli",
+    "pos": "adv.",
+    "zh": "完全地",
+    "category": "四级",
+    "unit": 4,
+    "example": "We are absolutely opposed to the idea."
+  },
+  {
+    "id": "cet4-seriously",
+    "word": "seriously",
+    "phonetic": "ˈsiəriəsli",
+    "pos": "adv.",
+    "zh": "严肃地",
+    "category": "四级",
+    "unit": 5,
+    "example": "Was seriously ill."
+  },
+  {
+    "id": "cet4-recall",
+    "word": "recall",
+    "phonetic": "riˈkɔːl",
+    "pos": "n.",
+    "zh": "回忆",
+    "category": "四级",
+    "unit": 5,
+    "example": "He has total recall of the episode."
+  },
+  {
+    "id": "cet4-necessarily",
+    "word": "necessarily",
+    "phonetic": "ˈnesisərili",
+    "pos": "adv.",
+    "zh": "必然地",
+    "category": "四级",
+    "unit": 5,
+    "example": "Such expenses are necessarily incurred."
+  },
+  {
+    "id": "cet4-household",
+    "word": "household",
+    "phonetic": "ˈhaʊshəʊld",
+    "pos": "n.",
+    "zh": "一家人",
+    "category": "四级",
+    "unit": 5,
+    "example": "It was a good Christian household."
+  },
+  {
+    "id": "cet4-program",
+    "word": "program",
+    "phonetic": "ˈprəʊɡræm",
+    "pos": "n.",
+    "zh": "节目",
+    "category": "四级",
+    "unit": 5,
+    "example": "The program lasted more than two hours."
+  },
+  {
+    "id": "cet4-sum",
+    "word": "sum",
+    "phonetic": "sʌm",
+    "pos": "n.",
+    "zh": "总数",
+    "category": "四级",
+    "unit": 5,
+    "example": "He borrowed a large sum."
+  },
+  {
+    "id": "cet4-historical",
+    "word": "historical",
+    "phonetic": "hiˈstɒrikəl",
+    "pos": "adj.",
+    "zh": "历史的",
+    "category": "四级",
+    "unit": 5,
+    "example": "Doubt that a historical Camelot every existed."
+  },
+  {
+    "id": "cet4-sequence",
+    "word": "sequence",
+    "phonetic": "ˈsiːkwəns",
+    "pos": "n.",
+    "zh": "序列",
+    "category": "四级",
+    "unit": 5,
+    "example": "The sequence of names was alphabetical."
+  },
+  {
+    "id": "cet4-widely",
+    "word": "widely",
+    "phonetic": "ˈwaɪdli",
+    "pos": "adv.",
+    "zh": "广泛地",
+    "category": "四级",
+    "unit": 5,
+    "example": "Her work is widely known."
+  },
+  {
+    "id": "cet4-closely",
+    "word": "closely",
+    "phonetic": "ˈkləʊsli",
+    "pos": "adv.",
+    "zh": "接近地",
+    "category": "四级",
+    "unit": 5,
+    "example": "The onsets were closely timed."
+  },
+  {
+    "id": "cet4-generate",
+    "word": "generate",
+    "phonetic": "ˈdʒenəreɪt",
+    "pos": "vt.",
+    "zh": "产生",
+    "category": "四级",
+    "unit": 5,
+    "example": "We can't generate enough power for the entire city."
+  },
+  {
+    "id": "cet4-emphasis",
+    "word": "emphasis",
+    "phonetic": "ˈemfəsis",
+    "pos": "n.",
+    "zh": "强调",
+    "category": "四级",
+    "unit": 5,
+    "example": "The red light gave the central figure increased emphasis."
+  },
+  {
+    "id": "cet4-crown",
+    "word": "crown",
+    "phonetic": "kraʊn",
+    "pos": "n.",
+    "zh": "王冠",
+    "category": "四级",
+    "unit": 5,
+    "example": "Tomorrow my dentist will fit me for a crown."
+  },
+  {
+    "id": "cet4-motion",
+    "word": "motion",
+    "phonetic": "ˈməʊʃən",
+    "pos": "n.",
+    "zh": "移动",
+    "category": "四级",
+    "unit": 5,
+    "example": "They were in a state of steady motion."
+  },
+  {
+    "id": "cet4-tone",
+    "word": "tone",
+    "phonetic": "təʊn",
+    "pos": "n.",
+    "zh": "音调",
+    "category": "四级",
+    "unit": 5,
+    "example": "A clergyman improved the tone of the meeting."
+  },
+  {
+    "id": "cet4-foundation",
+    "word": "foundation",
+    "phonetic": "faʊnˈdeɪʃən",
+    "pos": "n.",
+    "zh": "基础",
+    "category": "四级",
+    "unit": 5,
+    "example": "There is little foundation for his objections."
+  },
+  {
+    "id": "cet4-device",
+    "word": "device",
+    "phonetic": "diˈvaɪs",
+    "pos": "n.",
+    "zh": "装置",
+    "category": "四级",
+    "unit": 5,
+    "example": "He would stoop to any device to win a point."
+  },
+  {
+    "id": "cet4-estimate",
+    "word": "estimate",
+    "phonetic": "ˈestimeɪt",
+    "pos": "n.",
+    "zh": "估计",
+    "category": "四级",
+    "unit": 5,
+    "example": "An estimate of what it would cost."
+  },
+  {
+    "id": "cet4-panel",
+    "word": "panel",
+    "phonetic": "ˈpænl",
+    "pos": "n.",
+    "zh": "嵌板",
+    "category": "四级",
+    "unit": 5,
+    "example": "He checked the instrument panel."
+  },
+  {
+    "id": "cet4-leadership",
+    "word": "leadership",
+    "phonetic": "ˈliːdəʃip",
+    "pos": "n.",
+    "zh": "领导能力",
+    "category": "四级",
+    "unit": 5,
+    "example": "The national leadership adopted his plan."
+  },
+  {
+    "id": "cet4-bind",
+    "word": "bind",
+    "phonetic": "baɪnd",
+    "pos": "vi.",
+    "zh": "凝固",
+    "category": "四级",
+    "unit": 6,
+    "example": "The Chinese would bind the feet of their women."
+  },
+  {
+    "id": "cet4-grey",
+    "word": "grey",
+    "phonetic": "ɡreɪ",
+    "pos": "n.",
+    "zh": "灰色",
+    "category": "四级",
+    "unit": 6,
+    "example": "He was dressed in grey."
+  },
+  {
+    "id": "cet4-establishment",
+    "word": "establishment",
+    "phonetic": "iˈstæbliʃmənt",
+    "pos": "n.",
+    "zh": "确立",
+    "category": "四级",
+    "unit": 6,
+    "example": "It was the establishment of his reputation."
+  },
+  {
+    "id": "cet4-hence",
+    "word": "hence",
+    "phonetic": "hens",
+    "pos": "adv.",
+    "zh": "因此",
+    "category": "四级",
+    "unit": 6,
+    "example": "The eggs were fresh and hence satisfactory."
+  },
+  {
+    "id": "cet4-vision",
+    "word": "vision",
+    "phonetic": "ˈviʒən",
+    "pos": "n.",
+    "zh": "远见",
+    "category": "四级",
+    "unit": 6,
+    "example": "A leader needs vision."
+  },
+  {
+    "id": "cet4-stretch",
+    "word": "stretch",
+    "phonetic": "stretʃ",
+    "pos": "n.",
+    "zh": "伸展",
+    "category": "四级",
+    "unit": 6,
+    "example": "He did a stretch in the federal penitentiary."
+  },
+  {
+    "id": "cet4-strongly",
+    "word": "strongly",
+    "phonetic": "ˈstrɒŋli",
+    "pos": "adv.",
+    "zh": "强有力地",
+    "category": "四级",
+    "unit": 6,
+    "example": "He was strongly opposed to the government."
+  },
+  {
+    "id": "cet4-gap",
+    "word": "gap",
+    "phonetic": "ɡæp",
+    "pos": "n.",
+    "zh": "缝隙",
+    "category": "四级",
+    "unit": 6,
+    "example": "There was a gap in his account."
+  },
+  {
+    "id": "cet4-occupy",
+    "word": "occupy",
+    "phonetic": "ˈɒkjupaɪ",
+    "pos": "vt.",
+    "zh": "占领",
+    "category": "四级",
+    "unit": 6,
+    "example": "The young prince will soon occupy the throne."
+  },
+  {
+    "id": "cet4-odd",
+    "word": "odd",
+    "phonetic": "ɒd",
+    "pos": "adj.",
+    "zh": "奇数的",
+    "category": "四级",
+    "unit": 6,
+    "example": "It is odd that his name is never mentioned."
+  },
+  {
+    "id": "cet4-somehow",
+    "word": "somehow",
+    "phonetic": "ˈsʌmhaʊ",
+    "pos": "adv.",
+    "zh": "不知何故",
+    "category": "四级",
+    "unit": 6,
+    "example": "They managed somehow."
+  },
+  {
+    "id": "cet4-column",
+    "word": "column",
+    "phonetic": "ˈkɒləm",
+    "pos": "n.",
+    "zh": "专栏",
+    "category": "四级",
+    "unit": 6,
+    "example": "He added a column of numbers."
+  },
+  {
+    "id": "cet4-territory",
+    "word": "territory",
+    "phonetic": "ˈteritəri",
+    "pos": "n.",
+    "zh": "领土",
+    "category": "四级",
+    "unit": 6,
+    "example": "His questions covered a lot of territory."
+  },
+  {
+    "id": "cet4-negative",
+    "word": "negative",
+    "phonetic": "ˈneɡətiv",
+    "pos": "n.",
+    "zh": "否定",
+    "category": "四级",
+    "unit": 6,
+    "example": "He answered in the negative."
+  },
+  {
+    "id": "cet4-similarly",
+    "word": "similarly",
+    "phonetic": "ˈsimiləli",
+    "pos": "adv.",
+    "zh": "相像地",
+    "category": "四级",
+    "unit": 6,
+    "example": "He was similarly affected."
+  },
+  {
+    "id": "cet4-tenant",
+    "word": "tenant",
+    "phonetic": "ˈtenənt",
+    "pos": "n.",
+    "zh": "承租人",
+    "category": "四级",
+    "unit": 6,
+    "example": "The landlord can evict a tenant who doesn't pay the rent."
+  },
+  {
+    "id": "cet4-virtually",
+    "word": "virtually",
+    "phonetic": "ˈvəːtʃuəli",
+    "pos": "adv.",
+    "zh": "事实上",
+    "category": "四级",
+    "unit": 6,
+    "example": "The strike virtually paralyzed the city."
+  },
+  {
+    "id": "cet4-perfectly",
+    "word": "perfectly",
+    "phonetic": "ˈpəːfiktli",
+    "pos": "adv.",
+    "zh": "完全地",
+    "category": "四级",
+    "unit": 6,
+    "example": "She performed perfectly on the balance beam."
+  },
+  {
+    "id": "cet4-massive",
+    "word": "massive",
+    "phonetic": "ˈmæsiv",
+    "pos": "adj.",
+    "zh": "大而重的",
+    "category": "四级",
+    "unit": 6,
+    "example": "Earth is the most massive of the terrestrial planets."
+  },
+  {
+    "id": "cet4-exception",
+    "word": "exception",
+    "phonetic": "ikˈsepʃən",
+    "pos": "n.",
+    "zh": "例外",
+    "category": "四级",
+    "unit": 6,
+    "example": "His authority is beyond exception."
+  },
+  {
+    "id": "cet4-resident",
+    "word": "resident",
+    "phonetic": "ˈrezidənt",
+    "pos": "n.",
+    "zh": "居民",
+    "category": "四级",
+    "unit": 7,
+    "example": "The resident was receiving special clinical training at the hospital."
+  },
+  {
+    "id": "cet4-naturally",
+    "word": "naturally",
+    "phonetic": "ˈnætʃərəli",
+    "pos": "adv.",
+    "zh": "自然地",
+    "category": "四级",
+    "unit": 7,
+    "example": "He was naturally lazy."
+  },
+  {
+    "id": "cet4-interpret",
+    "word": "interpret",
+    "phonetic": "inˈtəːprit",
+    "pos": "vt.",
+    "zh": "解释",
+    "category": "四级",
+    "unit": 7,
+    "example": "How do you interpret his behavior?"
+  },
+  {
+    "id": "cet4-secondary",
+    "word": "secondary",
+    "phonetic": "ˈsekəndəri",
+    "pos": "adj.",
+    "zh": "中级的",
+    "category": "四级",
+    "unit": 7,
+    "example": "Played a secondary role in world events."
+  },
+  {
+    "id": "cet4-saving",
+    "word": "saving",
+    "phonetic": "ˈseɪviŋ",
+    "pos": "n.",
+    "zh": "存款",
+    "category": "四级",
+    "unit": 7,
+    "example": "A surgeon's job is the saving of lives."
+  },
+  {
+    "id": "cet4-delivery",
+    "word": "delivery",
+    "phonetic": "diˈlivəri",
+    "pos": "n.",
+    "zh": "递送",
+    "category": "四级",
+    "unit": 7,
+    "example": "She had a difficult delivery."
+  },
+  {
+    "id": "cet4-extensive",
+    "word": "extensive",
+    "phonetic": "ikˈstensiv",
+    "pos": "adj.",
+    "zh": "广的",
+    "category": "四级",
+    "unit": 7,
+    "example": "They suffered extensive damage."
+  },
+  {
+    "id": "cet4-setting",
+    "word": "setting",
+    "phonetic": "ˈsetiŋ",
+    "pos": "n.",
+    "zh": "环境",
+    "category": "四级",
+    "unit": 7,
+    "example": "He changed the setting on the thermostat."
+  },
+  {
+    "id": "cet4-occasionally",
+    "word": "occasionally",
+    "phonetic": "əˈkeɪʒənli",
+    "pos": "adv.",
+    "zh": "有时候",
+    "category": "四级",
+    "unit": 7,
+    "example": "He was arrogant and occasionally callous."
+  },
+  {
+    "id": "cet4-mode",
+    "word": "mode",
+    "phonetic": "məʊd",
+    "pos": "n.",
+    "zh": "模态",
+    "category": "四级",
+    "unit": 7,
+    "example": "Switched from keyboard to voice mode."
+  },
+  {
+    "id": "cet4-gently",
+    "word": "gently",
+    "phonetic": "ˈdʒentli",
+    "pos": "adv.",
+    "zh": "温和地",
+    "category": "四级",
+    "unit": 7,
+    "example": "He talked gently to the injured animal."
+  },
+  {
+    "id": "cet4-approval",
+    "word": "approval",
+    "phonetic": "əˈpruːvl",
+    "pos": "n.",
+    "zh": "赞成",
+    "category": "四级",
+    "unit": 7,
+    "example": "Words of approval seldom passed his lips."
+  },
+  {
+    "id": "cet4-protest",
+    "word": "protest",
+    "phonetic": "prəˈtest",
+    "pos": "n.",
+    "zh": "抗议",
+    "category": "四级",
+    "unit": 7,
+    "example": "A shower of protest was heard from the rear of the hall."
+  },
+  {
+    "id": "cet4-regularly",
+    "word": "regularly",
+    "phonetic": "ˈreɡjuləli",
+    "pos": "adv.",
+    "zh": "有规则地",
+    "category": "四级",
+    "unit": 7,
+    "example": "Letters arrived regularly from his children."
+  },
+  {
+    "id": "cet4-layer",
+    "word": "layer",
+    "phonetic": "ˈleɪə",
+    "pos": "vt.",
+    "zh": "分层堆积",
+    "category": "四级",
+    "unit": 7,
+    "example": "Layer the different colored sands."
+  },
+  {
+    "id": "cet4-recovery",
+    "word": "recovery",
+    "phonetic": "riˈkʌvəri",
+    "pos": "n.",
+    "zh": "恢复",
+    "category": "四级",
+    "unit": 7,
+    "example": "The recovery of the forest after the fire was surprisingly rapid."
+  },
+  {
+    "id": "cet4-solve",
+    "word": "solve",
+    "phonetic": "sɒlv",
+    "pos": "vt.",
+    "zh": "解决",
+    "category": "四级",
+    "unit": 7,
+    "example": "Did you solve the problem?"
+  },
+  {
+    "id": "cet4-efficiency",
+    "word": "efficiency",
+    "phonetic": "iˈfiʃənsi",
+    "pos": "n.",
+    "zh": "效率",
+    "category": "四级",
+    "unit": 7,
+    "example": "She did the work with great efficiency."
+  },
+  {
+    "id": "cet4-frank",
+    "word": "frank",
+    "phonetic": "fræŋk",
+    "pos": "adj.",
+    "zh": "坦白的",
+    "category": "四级",
+    "unit": 7,
+    "example": "Tell me what you think--and you may just as well be frank."
+  },
+  {
+    "id": "cet4-resistance",
+    "word": "resistance",
+    "phonetic": "riˈzistəns",
+    "pos": "n.",
+    "zh": "抵抗力",
+    "category": "四级",
+    "unit": 7,
+    "example": "He encountered a general feeling of resistance from many citizens."
+  },
+  {
+    "id": "cet4-peak",
+    "word": "peak",
+    "phonetic": "piːk",
+    "pos": "n.",
+    "zh": "山峰",
+    "category": "四级",
+    "unit": 8,
+    "example": "The view from the peak was magnificent."
+  },
+  {
+    "id": "cet4-federal",
+    "word": "federal",
+    "phonetic": "ˈfedərəl",
+    "pos": "adj.",
+    "zh": "联邦的",
+    "category": "四级",
+    "unit": 8,
+    "example": "Federal governments often evolved out of confederations."
+  },
+  {
+    "id": "cet4-mood",
+    "word": "mood",
+    "phonetic": "muːd",
+    "pos": "n.",
+    "zh": "心情",
+    "category": "四级",
+    "unit": 8,
+    "example": "The national mood had changed radically since the last election."
+  },
+  {
+    "id": "cet4-philosophy",
+    "word": "philosophy",
+    "phonetic": "fiˈlɒsəfi",
+    "pos": "n.",
+    "zh": "哲学",
+    "category": "四级",
+    "unit": 8,
+    "example": "Self-indulgence was his only philosophy."
+  },
+  {
+    "id": "cet4-acceptable",
+    "word": "acceptable",
+    "phonetic": "əkˈseptəbl",
+    "pos": "adj.",
+    "zh": "可接受的",
+    "category": "四级",
+    "unit": 8,
+    "example": "The water was acceptable for drinking."
+  },
+  {
+    "id": "cet4-emotional",
+    "word": "emotional",
+    "phonetic": "iˈməʊʃənəl",
+    "pos": "adj.",
+    "zh": "情绪的",
+    "category": "四级",
+    "unit": 8,
+    "example": "He would become emotional over nothing at all."
+  },
+  {
+    "id": "cet4-frequency",
+    "word": "frequency",
+    "phonetic": "ˈfriːkwənsi",
+    "pos": "n.",
+    "zh": "频率",
+    "category": "四级",
+    "unit": 8,
+    "example": "The frequency of his seizures increased as he grew older."
+  },
+  {
+    "id": "cet4-surprising",
+    "word": "surprising",
+    "phonetic": "səˈpraɪziŋ",
+    "pos": "adj.",
+    "zh": "令人惊讶的",
+    "category": "四级",
+    "unit": 8,
+    "example": "She earned a surprising amount of money."
+  },
+  {
+    "id": "cet4-substance",
+    "word": "substance",
+    "phonetic": "ˈsʌbstəns",
+    "pos": "n.",
+    "zh": "物质",
+    "category": "四级",
+    "unit": 8,
+    "example": "DNA is the substance of our genes."
+  },
+  {
+    "id": "cet4-instance",
+    "word": "instance",
+    "phonetic": "ˈinstəns",
+    "pos": "n.",
+    "zh": "例子",
+    "category": "四级",
+    "unit": 8,
+    "example": "For instance, we could go by bus."
+  },
+  {
+    "id": "cet4-successfully",
+    "word": "successfully",
+    "phonetic": "səkˈsesfjli",
+    "pos": "adv.",
+    "zh": "成功",
+    "category": "四级",
+    "unit": 8,
+    "example": "She performed the surgery successfully."
+  },
+  {
+    "id": "cet4-consent",
+    "word": "consent",
+    "phonetic": "kənˈsent",
+    "pos": "n.",
+    "zh": "同意",
+    "category": "四级",
+    "unit": 8,
+    "example": "He indicated his consent."
+  },
+  {
+    "id": "cet4-advanced",
+    "word": "advanced",
+    "phonetic": "ədˈvɑːnst",
+    "pos": "adj.",
+    "zh": "在前的",
+    "category": "四级",
+    "unit": 8,
+    "example": "An advanced country technologically."
+  },
+  {
+    "id": "cet4-oppose",
+    "word": "oppose",
+    "phonetic": "əˈpəʊz",
+    "pos": "vt.",
+    "zh": "反对",
+    "category": "四级",
+    "unit": 8,
+    "example": "The senator said he would oppose the bill."
+  },
+  {
+    "id": "cet4-defeat",
+    "word": "defeat",
+    "phonetic": "diˈfiːt",
+    "pos": "n.",
+    "zh": "败北",
+    "category": "四级",
+    "unit": 8,
+    "example": "It was a narrow defeat."
+  },
+  {
+    "id": "cet4-consumption",
+    "word": "consumption",
+    "phonetic": "kənˈsʌmpʃən",
+    "pos": "n.",
+    "zh": "消费",
+    "category": "四级",
+    "unit": 8,
+    "example": "The consumption of energy has increased steadily."
+  },
+  {
+    "id": "cet4-split",
+    "word": "split",
+    "phonetic": "split",
+    "pos": "n.",
+    "zh": "劈开",
+    "category": "四级",
+    "unit": 8,
+    "example": "He demanded his split before they disbanded."
+  },
+  {
+    "id": "cet4-opposite",
+    "word": "opposite",
+    "phonetic": "ˈɒpəzit",
+    "pos": "adj.",
+    "zh": "相对的",
+    "category": "四级",
+    "unit": 8,
+    "example": "We lived on opposite sides of the street."
+  },
+  {
+    "id": "cet4-truly",
+    "word": "truly",
+    "phonetic": "ˈtruːli",
+    "pos": "adv.",
+    "zh": "真实地",
+    "category": "四级",
+    "unit": 8,
+    "example": "We are truly sorry for the inconvenience."
+  },
+  {
+    "id": "cet4-confident",
+    "word": "confident",
+    "phonetic": "ˈkɒnfidənt",
+    "pos": "adj.",
+    "zh": "有信心的",
+    "category": "四级",
+    "unit": 8,
+    "example": "His manner is more confident these days."
+  },
+  {
+    "id": "cet4-remark",
+    "word": "remark",
+    "phonetic": "riˈmɑːk",
+    "pos": "n.",
+    "zh": "评论",
+    "category": "四级",
+    "unit": 9,
+    "example": "It passed without remark."
+  },
+  {
+    "id": "cet4-sink",
+    "word": "sink",
+    "phonetic": "siŋk",
+    "pos": "n.",
+    "zh": "洗涤池",
+    "category": "四级",
+    "unit": 9,
+    "example": "The dishes are in the sink."
+  },
+  {
+    "id": "cet4-lecture",
+    "word": "lecture",
+    "phonetic": "ˈlektʃə",
+    "pos": "n.",
+    "zh": "演讲",
+    "category": "四级",
+    "unit": 9,
+    "example": "He attended a lecture on telecommunications."
+  },
+  {
+    "id": "cet4-mad",
+    "word": "mad",
+    "phonetic": "mæd",
+    "pos": "adj.",
+    "zh": "疯狂的",
+    "category": "四级",
+    "unit": 9,
+    "example": "A man who had gone mad."
+  },
+  {
+    "id": "cet4-mount",
+    "word": "mount",
+    "phonetic": "maʊnt",
+    "pos": "v.",
+    "zh": "登上",
+    "category": "四级",
+    "unit": 9,
+    "example": "We watched her mount the horse."
+  },
+  {
+    "id": "cet4-numerous",
+    "word": "numerous",
+    "phonetic": "ˈnjuːmərəs",
+    "pos": "adj.",
+    "zh": "很多的",
+    "category": "四级",
+    "unit": 9,
+    "example": "The family was numerous."
+  },
+  {
+    "id": "cet4-luck",
+    "word": "luck",
+    "phonetic": "lʌk",
+    "pos": "n.",
+    "zh": "运气",
+    "category": "四级",
+    "unit": 9,
+    "example": "It was my good luck to be there."
+  },
+  {
+    "id": "cet4-distinct",
+    "word": "distinct",
+    "phonetic": "disˈtiŋkt",
+    "pos": "adj.",
+    "zh": "清楚的",
+    "category": "四级",
+    "unit": 9,
+    "example": "The ship appeared as a distinct silhouette."
+  },
+  {
+    "id": "cet4-respectively",
+    "word": "respectively",
+    "phonetic": "riˈspektivli",
+    "pos": "adv.",
+    "zh": "各自地",
+    "category": "四级",
+    "unit": 9,
+    "example": "The brothers were called Felix and Max, respectively."
+  },
+  {
+    "id": "cet4-fortune",
+    "word": "fortune",
+    "phonetic": "ˈfɔːtʃən",
+    "pos": "n.",
+    "zh": "财富",
+    "category": "四级",
+    "unit": 9,
+    "example": "It was as if fortune guided his hand."
+  },
+  {
+    "id": "cet4-deserve",
+    "word": "deserve",
+    "phonetic": "diˈzəːv",
+    "pos": "vt.",
+    "zh": "该得到",
+    "category": "四级",
+    "unit": 9,
+    "example": "You deserve a promotion after all the hard work you have done."
+  },
+  {
+    "id": "cet4-barrier",
+    "word": "barrier",
+    "phonetic": "ˈbæriə",
+    "pos": "n.",
+    "zh": "障碍",
+    "category": "四级",
+    "unit": 9,
+    "example": "Intolerance is a barrier to understanding."
+  },
+  {
+    "id": "cet4-nervous",
+    "word": "nervous",
+    "phonetic": "ˈnəːvəs",
+    "pos": "adj.",
+    "zh": "神经紧张的",
+    "category": "四级",
+    "unit": 9,
+    "example": "A nervous thoroughbred."
+  },
+  {
+    "id": "cet4-conscious",
+    "word": "conscious",
+    "phonetic": "ˈkɒnʃəs",
+    "pos": "adj.",
+    "zh": "有意识的",
+    "category": "四级",
+    "unit": 9,
+    "example": "Remained conscious during the operation."
+  },
+  {
+    "id": "cet4-symbol",
+    "word": "symbol",
+    "phonetic": "ˈsimbl",
+    "pos": "n.",
+    "zh": "符号",
+    "category": "四级",
+    "unit": 9,
+    "example": "The eagle is a symbol of the United States."
+  },
+  {
+    "id": "cet4-preference",
+    "word": "preference",
+    "phonetic": "ˈprefərəns",
+    "pos": "n.",
+    "zh": "偏爱",
+    "category": "四级",
+    "unit": 9,
+    "example": "My own preference is for good literature."
+  },
+  {
+    "id": "cet4-basically",
+    "word": "basically",
+    "phonetic": "ˈbeɪsikli",
+    "pos": "adv.",
+    "zh": "基本上",
+    "category": "四级",
+    "unit": 9,
+    "example": "He is basically dishonest."
+  },
+  {
+    "id": "cet4-bury",
+    "word": "bury",
+    "phonetic": "ˈberi",
+    "pos": "vt.",
+    "zh": "埋葬",
+    "category": "四级",
+    "unit": 9,
+    "example": "I tried to bury these unpleasant memories."
+  },
+  {
+    "id": "cet4-pitch",
+    "word": "pitch",
+    "phonetic": "pitʃ",
+    "pos": "n.",
+    "zh": "程度",
+    "category": "四级",
+    "unit": 9,
+    "example": "His pitch fell short and his hat landed on the floor."
+  },
+  {
+    "id": "cet4-crop",
+    "word": "crop",
+    "phonetic": "krɒp",
+    "pos": "n.",
+    "zh": "农作物",
+    "category": "四级",
+    "unit": 9,
+    "example": "The latest crop of fashions is about to hit the stores."
+  },
+  {
+    "id": "cet4-awful",
+    "word": "awful",
+    "phonetic": "ˈɔːful",
+    "pos": "adj.",
+    "zh": "可怕的",
+    "category": "四级",
+    "unit": 10,
+    "example": "Awful worshippers with bowed heads."
+  },
+  {
+    "id": "cet4-enhance",
+    "word": "enhance",
+    "phonetic": "inˈhæns",
+    "pos": "vt.",
+    "zh": "提高",
+    "category": "四级",
+    "unit": 10,
+    "example": "This will enhance your enjoyment."
+  },
+  {
+    "id": "cet4-consistent",
+    "word": "consistent",
+    "phonetic": "kənˈsistənt",
+    "pos": "adj.",
+    "zh": "一致的",
+    "category": "四级",
+    "unit": 10,
+    "example": "Bituminous coal is often treated as a consistent and homogeneous product."
+  },
+  {
+    "id": "cet4-primarily",
+    "word": "primarily",
+    "phonetic": "ˈpraɪmərili",
+    "pos": "adv.",
+    "zh": "主要地",
+    "category": "四级",
+    "unit": 10,
+    "example": "This is primarily a question of economics."
+  },
+  {
+    "id": "cet4-enthusiasm",
+    "word": "enthusiasm",
+    "phonetic": "inˈθjuːziæzəm",
+    "pos": "n.",
+    "zh": "巨大的热情",
+    "category": "四级",
+    "unit": 10,
+    "example": "Enthusiasm for his program is growing."
+  },
+  {
+    "id": "cet4-honest",
+    "word": "honest",
+    "phonetic": "ˈɒnist",
+    "pos": "adj.",
+    "zh": "诚实的",
+    "category": "四级",
+    "unit": 10,
+    "example": "Worked at an honest trade."
+  },
+  {
+    "id": "cet4-smooth",
+    "word": "smooth",
+    "phonetic": "smuːð",
+    "pos": "adj.",
+    "zh": "平滑的",
+    "category": "四级",
+    "unit": 10,
+    "example": "The bill's path through the legislature was smooth and orderly."
+  },
+  {
+    "id": "cet4-shell",
+    "word": "shell",
+    "phonetic": "ʃel",
+    "pos": "n.",
+    "zh": "贝壳",
+    "category": "四级",
+    "unit": 10,
+    "example": "The satellite is covered with a smooth shell of ice."
+  },
+  {
+    "id": "cet4-operator",
+    "word": "operator",
+    "phonetic": "ˈɒpəreɪtə",
+    "pos": "n.",
+    "zh": "操作员",
+    "category": "四级",
+    "unit": 10,
+    "example": "Who is the operator of this franchise?"
+  },
+  {
+    "id": "cet4-storage",
+    "word": "storage",
+    "phonetic": "ˈstɔːridʒ",
+    "pos": "n.",
+    "zh": "存储器",
+    "category": "四级",
+    "unit": 10,
+    "example": "My car is in storage."
+  },
+  {
+    "id": "cet4-strengthen",
+    "word": "strengthen",
+    "phonetic": "ˈstreŋθən",
+    "pos": "vt.",
+    "zh": "加强",
+    "category": "四级",
+    "unit": 10,
+    "example": "This exercise will strengthen your upper body."
+  },
+  {
+    "id": "cet4-strategic",
+    "word": "strategic",
+    "phonetic": "strəˈtiːdʒik",
+    "pos": "adj.",
+    "zh": "战略的",
+    "category": "四级",
+    "unit": 10,
+    "example": "The islands are of strategic importance."
+  },
+  {
+    "id": "cet4-complicated",
+    "word": "complicated",
+    "phonetic": "ˈkɒmplikeɪtid",
+    "pos": "adj.",
+    "zh": "复杂的",
+    "category": "四级",
+    "unit": 10,
+    "example": "Complicated Middle East politics."
+  },
+  {
+    "id": "cet4-accurate",
+    "word": "accurate",
+    "phonetic": "ˈækjurət",
+    "pos": "adj.",
+    "zh": "正确的",
+    "category": "四级",
+    "unit": 10,
+    "example": "The accounting was accurate."
+  },
+  {
+    "id": "cet4-proof",
+    "word": "proof",
+    "phonetic": "pruːf",
+    "pos": "n.",
+    "zh": "证据",
+    "category": "四级",
+    "unit": 10,
+    "example": "If you have any proof for what you say, now is the time to produce it."
+  },
+  {
+    "id": "cet4-broken",
+    "word": "broken",
+    "phonetic": "ˈbrəʊkən",
+    "pos": "adj.",
+    "zh": "坏掉的",
+    "category": "四级",
+    "unit": 10,
+    "example": "This old nag is well broken in."
+  },
+  {
+    "id": "cet4-strain",
+    "word": "strain",
+    "phonetic": "streɪn",
+    "pos": "n.",
+    "zh": "紧张",
+    "category": "四级",
+    "unit": 10,
+    "example": "His responsibilities were a constant strain."
+  },
+  {
+    "id": "cet4-leisure",
+    "word": "leisure",
+    "phonetic": "ˈliːʒə",
+    "pos": "n.",
+    "zh": "空闲",
+    "category": "四级",
+    "unit": 10,
+    "example": "He lacked the leisure for golf."
+  },
+  {
+    "id": "cet4-import",
+    "word": "import",
+    "phonetic": "imˈpɔːt",
+    "pos": "n.",
+    "zh": "进口货",
+    "category": "四级",
+    "unit": 10,
+    "example": "The import of his announcement was ambiguous."
+  },
+  {
+    "id": "cet4-extraordinary",
+    "word": "extraordinary",
+    "phonetic": "ikˈstrɔːdənəri",
+    "pos": "adj.",
+    "zh": "非常的",
+    "category": "四级",
+    "unit": 10,
+    "example": "Enjoyed extraordinary popularity."
+  },
+  {
+    "id": "cet4-precise",
+    "word": "precise",
+    "phonetic": "priˈsaɪs",
+    "pos": "adj.",
+    "zh": "精确的",
+    "category": "四级",
+    "unit": 11,
+    "example": "Arrived at the precise moment."
+  },
+  {
+    "id": "cet4-plain",
+    "word": "plain",
+    "phonetic": "pleɪn",
+    "pos": "n.",
+    "zh": "平原",
+    "category": "四级",
+    "unit": 11,
+    "example": "They emerged from the woods onto a vast open plain."
+  },
+  {
+    "id": "cet4-shopping",
+    "word": "shopping",
+    "phonetic": "ˈʃɒpiŋ",
+    "pos": "n.",
+    "zh": "买东西",
+    "category": "四级",
+    "unit": 11,
+    "example": "She loaded her shopping into the car."
+  },
+  {
+    "id": "cet4-label",
+    "word": "label",
+    "phonetic": "ˈleɪbl",
+    "pos": "n.",
+    "zh": "标签",
+    "category": "四级",
+    "unit": 11,
+    "example": "The label Modern is applied to many different kinds of architecture."
+  },
+  {
+    "id": "cet4-admission",
+    "word": "admission",
+    "phonetic": "ədˈmiʃən",
+    "pos": "n.",
+    "zh": "准许进入",
+    "category": "四级",
+    "unit": 11,
+    "example": "The surgery was performed on his second admission to the clinic."
+  },
+  {
+    "id": "cet4-stake",
+    "word": "stake",
+    "phonetic": "steɪk",
+    "pos": "vt.",
+    "zh": "打桩",
+    "category": "四级",
+    "unit": 11,
+    "example": "I will stake my good reputation for this."
+  },
+  {
+    "id": "cet4-tunnel",
+    "word": "tunnel",
+    "phonetic": "ˈtʌnl",
+    "pos": "n.",
+    "zh": "隧道",
+    "category": "四级",
+    "unit": 11,
+    "example": "The tunnel reduced congestion at that intersection."
+  },
+  {
+    "id": "cet4-fabric",
+    "word": "fabric",
+    "phonetic": "ˈfæbrik",
+    "pos": "n.",
+    "zh": "织物",
+    "category": "四级",
+    "unit": 11,
+    "example": "It is part of the fabric of society."
+  },
+  {
+    "id": "cet4-sustain",
+    "word": "sustain",
+    "phonetic": "səˈsteɪn",
+    "pos": "vt.",
+    "zh": "承受",
+    "category": "四级",
+    "unit": 11,
+    "example": "The money will sustain our good cause."
+  },
+  {
+    "id": "cet4-perceive",
+    "word": "perceive",
+    "phonetic": "pəˈsiːv",
+    "pos": "vt.",
+    "zh": "感觉",
+    "category": "四级",
+    "unit": 11,
+    "example": "I could perceive the ship coming over the horizon."
+  },
+  {
+    "id": "cet4-gentle",
+    "word": "gentle",
+    "phonetic": "ˈdʒentl",
+    "pos": "adj.",
+    "zh": "温和的",
+    "category": "四级",
+    "unit": 11,
+    "example": "Her gentle manner was comforting."
+  },
+  {
+    "id": "cet4-ultimately",
+    "word": "ultimately",
+    "phonetic": "ˈʌltimətli",
+    "pos": "adv.",
+    "zh": "最后",
+    "category": "四级",
+    "unit": 11,
+    "example": "Ultimately he had to give in."
+  },
+  {
+    "id": "cet4-silly",
+    "word": "silly",
+    "phonetic": "ˈsili",
+    "pos": "adj.",
+    "zh": "傻的",
+    "category": "四级",
+    "unit": 11,
+    "example": "What a silly mistake!"
+  },
+  {
+    "id": "cet4-tight",
+    "word": "tight",
+    "phonetic": "taɪt",
+    "pos": "adj.",
+    "zh": "紧的",
+    "category": "四级",
+    "unit": 11,
+    "example": "Fingers closed in a tight fist."
+  },
+  {
+    "id": "cet4-deliberately",
+    "word": "deliberately",
+    "phonetic": "diˈlibərətli",
+    "pos": "adv.",
+    "zh": "故意地",
+    "category": "四级",
+    "unit": 11,
+    "example": "She was working deliberately."
+  },
+  {
+    "id": "cet4-sensible",
+    "word": "sensible",
+    "phonetic": "ˈsensəbl",
+    "pos": "adj.",
+    "zh": "明智的",
+    "category": "四级",
+    "unit": 11,
+    "example": "That is a sensible plan."
+  },
+  {
+    "id": "cet4-adjust",
+    "word": "adjust",
+    "phonetic": "əˈdʒʌst",
+    "pos": "vt.",
+    "zh": "调整",
+    "category": "四级",
+    "unit": 11,
+    "example": "We must adjust to the bad economic situation."
+  },
+  {
+    "id": "cet4-mystery",
+    "word": "mystery",
+    "phonetic": "ˈmistəri",
+    "pos": "n.",
+    "zh": "秘密",
+    "category": "四级",
+    "unit": 11,
+    "example": "How it got out is a mystery."
+  },
+  {
+    "id": "cet4-headquarters",
+    "word": "headquarters",
+    "phonetic": "hedˈkwɔːtəz",
+    "pos": "n.",
+    "zh": "总部",
+    "category": "四级",
+    "unit": 11,
+    "example": "Many companies have their headquarters in New York."
+  },
+  {
+    "id": "cet4-reward",
+    "word": "reward",
+    "phonetic": "riˈwɔːd",
+    "pos": "n.",
+    "zh": "报酬",
+    "category": "四级",
+    "unit": 11,
+    "example": "Virtue is its own reward."
+  },
+  {
+    "id": "cet4-junior",
+    "word": "junior",
+    "phonetic": "ˈdʒuːnjə",
+    "pos": "n.",
+    "zh": "年少者",
+    "category": "四级",
+    "unit": 12,
+    "example": "She is two years my junior."
+  },
+  {
+    "id": "cet4-consult",
+    "word": "consult",
+    "phonetic": "kənˈsʌlt",
+    "pos": "vi.",
+    "zh": "商讨",
+    "category": "四级",
+    "unit": 12,
+    "example": "You should consult the dictionary."
+  },
+  {
+    "id": "cet4-comfort",
+    "word": "comfort",
+    "phonetic": "ˈkʌmfət",
+    "pos": "n.",
+    "zh": "舒适",
+    "category": "四级",
+    "unit": 12,
+    "example": "He is a man who enjoys his comfort."
+  },
+  {
+    "id": "cet4-surgery",
+    "word": "surgery",
+    "phonetic": "ˈsəːdʒəri",
+    "pos": "n.",
+    "zh": "外科",
+    "category": "四级",
+    "unit": 12,
+    "example": "He is professor of surgery at the Harvard Medical School."
+  },
+  {
+    "id": "cet4-addition",
+    "word": "addition",
+    "phonetic": "əˈdiʃən",
+    "pos": "n.",
+    "zh": "加法",
+    "category": "四级",
+    "unit": 12,
+    "example": "The addition of cinnamon improved the flavor."
+  },
+  {
+    "id": "cet4-readily",
+    "word": "readily",
+    "phonetic": "ˈredili",
+    "pos": "adv.",
+    "zh": "迅速地",
+    "category": "四级",
+    "unit": 12,
+    "example": "These snakes can be identified readily."
+  },
+  {
+    "id": "cet4-approximately",
+    "word": "approximately",
+    "phonetic": "əˈprɒksimətli",
+    "pos": "adv.",
+    "zh": "大约",
+    "category": "四级",
+    "unit": 12,
+    "example": "Lasted approximately an hour."
+  },
+  {
+    "id": "cet4-highlight",
+    "word": "highlight",
+    "phonetic": "ˈhaɪlaɪt",
+    "pos": "v.",
+    "zh": "强调",
+    "category": "四级",
+    "unit": 12,
+    "example": "We should highlight the main points."
+  },
+  {
+    "id": "cet4-weakness",
+    "word": "weakness",
+    "phonetic": "ˈwiːknis",
+    "pos": "n.",
+    "zh": "虚弱",
+    "category": "四级",
+    "unit": 12,
+    "example": "His weakness increased as he became older."
+  },
+  {
+    "id": "cet4-newly",
+    "word": "newly",
+    "phonetic": "ˈnjuːli",
+    "pos": "adv.",
+    "zh": "重新",
+    "category": "四级",
+    "unit": 12,
+    "example": "Newly raised objections."
+  },
+  {
+    "id": "cet4-ceiling",
+    "word": "ceiling",
+    "phonetic": "ˈsiːliŋ",
+    "pos": "n.",
+    "zh": "天花板",
+    "category": "四级",
+    "unit": 12,
+    "example": "He put a ceiling on the number of women who worked for him."
+  },
+  {
+    "id": "cet4-pleasant",
+    "word": "pleasant",
+    "phonetic": "ˈpleznt",
+    "pos": "adj.",
+    "zh": "愉快的",
+    "category": "四级",
+    "unit": 12,
+    "example": "We had a pleasant evening together."
+  },
+  {
+    "id": "cet4-pretend",
+    "word": "pretend",
+    "phonetic": "priˈtend",
+    "pos": "v.",
+    "zh": "假装",
+    "category": "四级",
+    "unit": 12,
+    "example": "I cannot pretend to say that you are wrong."
+  },
+  {
+    "id": "cet4-encounter",
+    "word": "encounter",
+    "phonetic": "inˈkaʊntə",
+    "pos": "n.",
+    "zh": "相会",
+    "category": "四级",
+    "unit": 12,
+    "example": "There was a brief encounter in the hallway."
+  },
+  {
+    "id": "cet4-excitement",
+    "word": "excitement",
+    "phonetic": "ikˈsaɪtmənt",
+    "pos": "n.",
+    "zh": "刺激",
+    "category": "四级",
+    "unit": 12,
+    "example": "He could hardly conceal his excitement when she agreed."
+  },
+  {
+    "id": "cet4-acceptance",
+    "word": "acceptance",
+    "phonetic": "əkˈseptəns",
+    "pos": "n.",
+    "zh": "接受",
+    "category": "四级",
+    "unit": 12,
+    "example": "Her acceptance of the gift encouraged him."
+  },
+  {
+    "id": "cet4-summit",
+    "word": "summit",
+    "phonetic": "ˈsʌmit",
+    "pos": "n.",
+    "zh": "顶点",
+    "category": "四级",
+    "unit": 12,
+    "example": "The region is a few molecules wide at the summit."
+  },
+  {
+    "id": "cet4-composition",
+    "word": "composition",
+    "phonetic": "kɒmpəˈziʃən",
+    "pos": "n.",
+    "zh": "作文",
+    "category": "四级",
+    "unit": 12,
+    "example": "He envied the composition of their faculty."
+  },
+  {
+    "id": "cet4-blind",
+    "word": "blind",
+    "phonetic": "blaɪnd",
+    "pos": "adj.",
+    "zh": "失明的",
+    "category": "四级",
+    "unit": 12,
+    "example": "This library has books for blind readers."
+  },
+  {
+    "id": "cet4-reception",
+    "word": "reception",
+    "phonetic": "riˈsepʃən",
+    "pos": "n.",
+    "zh": "接待",
+    "category": "四级",
+    "unit": 12,
+    "example": "She did not expect the cold reception she received from her superiors."
+  },
+  {
+    "id": "cet4-dust",
+    "word": "dust",
+    "phonetic": "dʌst",
+    "pos": "n.",
+    "zh": "灰尘",
+    "category": "四级",
+    "unit": 13,
+    "example": "The furniture was covered with dust."
+  },
+  {
+    "id": "cet4-continuous",
+    "word": "continuous",
+    "phonetic": "kənˈtinjuəs",
+    "pos": "adj.",
+    "zh": "连续的",
+    "category": "四级",
+    "unit": 13,
+    "example": "A continuous line has no gaps or breaks in it."
+  },
+  {
+    "id": "cet4-horror",
+    "word": "horror",
+    "phonetic": "ˈhɒrə",
+    "pos": "n.",
+    "zh": "惊骇",
+    "category": "四级",
+    "unit": 13,
+    "example": "The painting that others found so beautiful was a horror to him."
+  },
+  {
+    "id": "cet4-bench",
+    "word": "bench",
+    "phonetic": "bentʃ",
+    "pos": "n.",
+    "zh": "长椅子",
+    "category": "四级",
+    "unit": 13,
+    "example": "Our team has a strong bench."
+  },
+  {
+    "id": "cet4-fellow",
+    "word": "fellow",
+    "phonetic": "ˈfeləʊ",
+    "pos": "n.",
+    "zh": "男人",
+    "category": "四级",
+    "unit": 13,
+    "example": "One eye was blue but its fellow was brown."
+  },
+  {
+    "id": "cet4-cap",
+    "word": "cap",
+    "phonetic": "kæp",
+    "pos": "n.",
+    "zh": "盖子",
+    "category": "四级",
+    "unit": 13,
+    "example": "They established a cap for prices."
+  },
+  {
+    "id": "cet4-passion",
+    "word": "passion",
+    "phonetic": "ˈpæʃən",
+    "pos": "n.",
+    "zh": "热爱",
+    "category": "四级",
+    "unit": 13,
+    "example": "She has a passion for painting."
+  },
+  {
+    "id": "cet4-margin",
+    "word": "margin",
+    "phonetic": "ˈmɑːdʒin",
+    "pos": "n.",
+    "zh": "页边的空白",
+    "category": "四级",
+    "unit": 13,
+    "example": "He jotted a note in the margin."
+  },
+  {
+    "id": "cet4-sufficiently",
+    "word": "sufficiently",
+    "phonetic": "səˈfiʃəntli",
+    "pos": "adv.",
+    "zh": "足够",
+    "category": "四级",
+    "unit": 13,
+    "example": "She was sufficiently fluent in Mandarin."
+  },
+  {
+    "id": "cet4-consciousness",
+    "word": "consciousness",
+    "phonetic": "ˈkɒnʃəsnis",
+    "pos": "n.",
+    "zh": "意识",
+    "category": "四级",
+    "unit": 13,
+    "example": "His sudden consciousness of the problem he faced."
+  },
+  {
+    "id": "cet4-funeral",
+    "word": "funeral",
+    "phonetic": "ˈfjuːnərəl",
+    "pos": "n.",
+    "zh": "葬礼",
+    "category": "四级",
+    "unit": 13,
+    "example": "Hundreds of people attended his funeral."
+  },
+  {
+    "id": "cet4-reflection",
+    "word": "reflection",
+    "phonetic": "riˈflekʃən",
+    "pos": "n.",
+    "zh": "反映",
+    "category": "四级",
+    "unit": 13,
+    "example": "He studied his reflection in the mirror."
+  },
+  {
+    "id": "cet4-sophisticated",
+    "word": "sophisticated",
+    "phonetic": "səˈfistikeɪtid",
+    "pos": "adj.",
+    "zh": "复杂的",
+    "category": "四级",
+    "unit": 13,
+    "example": "A sophisticated electronic control system."
+  },
+  {
+    "id": "cet4-craft",
+    "word": "craft",
+    "phonetic": "kræft",
+    "pos": "n.",
+    "zh": "技艺",
+    "category": "四级",
+    "unit": 13,
+    "example": "He represented the craft of brewers."
+  },
+  {
+    "id": "cet4-clever",
+    "word": "clever",
+    "phonetic": "ˈklevə",
+    "pos": "adj.",
+    "zh": "聪明的",
+    "category": "四级",
+    "unit": 13,
+    "example": "You are a clever man...you reason well and your wit is bold."
+  },
+  {
+    "id": "cet4-sharply",
+    "word": "sharply",
+    "phonetic": "ˈʃɑːpli",
+    "pos": "adv.",
+    "zh": "锐利地",
+    "category": "四级",
+    "unit": 13,
+    "example": "She was being sharply questioned."
+  },
+  {
+    "id": "cet4-disorder",
+    "word": "disorder",
+    "phonetic": "disˈɔːdə",
+    "pos": "n.",
+    "zh": "杂乱",
+    "category": "四级",
+    "unit": 13,
+    "example": "The files are in complete disorder."
+  },
+  {
+    "id": "cet4-specimen",
+    "word": "specimen",
+    "phonetic": "ˈspesimən",
+    "pos": "n.",
+    "zh": "样品",
+    "category": "四级",
+    "unit": 13,
+    "example": "They collected a urine specimen for urinalysis."
+  },
+  {
+    "id": "cet4-softly",
+    "word": "softly",
+    "phonetic": "ˈsɒftli",
+    "pos": "adv.",
+    "zh": "柔和地",
+    "category": "四级",
+    "unit": 13,
+    "example": "The radio was playing softly."
+  },
+  {
+    "id": "cet4-sympathy",
+    "word": "sympathy",
+    "phonetic": "ˈsimpəθi",
+    "pos": "n.",
+    "zh": "同情",
+    "category": "四级",
+    "unit": 13,
+    "example": "The two of them were in close sympathy."
+  },
+  {
+    "id": "cet4-strip",
+    "word": "strip",
+    "phonetic": "strip",
+    "pos": "n.",
+    "zh": "长条",
+    "category": "四级",
+    "unit": 14,
+    "example": "Cut a strip of paper."
+  },
+  {
+    "id": "cet4-ease",
+    "word": "ease",
+    "phonetic": "iːz",
+    "pos": "n.",
+    "zh": "安乐",
+    "category": "四级",
+    "unit": 14,
+    "example": "I am never at ease with strangers."
+  },
+  {
+    "id": "cet4-collapse",
+    "word": "collapse",
+    "phonetic": "kəˈlæps",
+    "pos": "n.",
+    "zh": "崩溃",
+    "category": "四级",
+    "unit": 14,
+    "example": "The roof is in danger of collapse."
+  },
+  {
+    "id": "cet4-bitter",
+    "word": "bitter",
+    "phonetic": "ˈbitə",
+    "pos": "adj.",
+    "zh": "苦的",
+    "category": "四级",
+    "unit": 14,
+    "example": "Quinine is bitter."
+  },
+  {
+    "id": "cet4-plot",
+    "word": "plot",
+    "phonetic": "plɒt",
+    "pos": "n.",
+    "zh": "小块土地",
+    "category": "四级",
+    "unit": 14,
+    "example": "They concocted a plot to discredit the governor."
+  },
+  {
+    "id": "cet4-organ",
+    "word": "organ",
+    "phonetic": "ˈɔːɡən",
+    "pos": "n.",
+    "zh": "风琴",
+    "category": "四级",
+    "unit": 14,
+    "example": "The Census Bureau is an organ of the Commerce Department."
+  },
+  {
+    "id": "cet4-slope",
+    "word": "slope",
+    "phonetic": "sləʊp",
+    "pos": "n.",
+    "zh": "倾斜",
+    "category": "四级",
+    "unit": 14,
+    "example": "He climbed the steep slope."
+  },
+  {
+    "id": "cet4-native",
+    "word": "native",
+    "phonetic": "ˈneɪtiv",
+    "pos": "n.",
+    "zh": "本地人",
+    "category": "四级",
+    "unit": 14,
+    "example": "He is a native of Brazil."
+  },
+  {
+    "id": "cet4-exposure",
+    "word": "exposure",
+    "phonetic": "ikˈspəʊʒə",
+    "pos": "n.",
+    "zh": "暴露",
+    "category": "四级",
+    "unit": 14,
+    "example": "The exposure of his anger was shocking."
+  },
+  {
+    "id": "cet4-evaluate",
+    "word": "evaluate",
+    "phonetic": "iˈvæljueɪt",
+    "pos": "vt.",
+    "zh": "评估",
+    "category": "四级",
+    "unit": 14,
+    "example": "How do you evaluate this grant proposal?"
+  },
+  {
+    "id": "cet4-bound",
+    "word": "bound",
+    "phonetic": "baʊnd",
+    "pos": "adj.",
+    "zh": "受约束的",
+    "category": "四级",
+    "unit": 14,
+    "example": "Bound and gagged hostages."
+  },
+  {
+    "id": "cet4-reverse",
+    "word": "reverse",
+    "phonetic": "riˈvəːs",
+    "pos": "n.",
+    "zh": "相反",
+    "category": "四级",
+    "unit": 14,
+    "example": "We thought Sue was older than Bill but just the reverse was true."
+  },
+  {
+    "id": "cet4-fate",
+    "word": "fate",
+    "phonetic": "feɪt",
+    "pos": "n.",
+    "zh": "命运",
+    "category": "四级",
+    "unit": 14,
+    "example": "Deserved a better fate."
+  },
+  {
+    "id": "cet4-trick",
+    "word": "trick",
+    "phonetic": "trik",
+    "pos": "n.",
+    "zh": "诡计",
+    "category": "四级",
+    "unit": 14,
+    "example": "That offer was a dirty trick."
+  },
+  {
+    "id": "cet4-roughly",
+    "word": "roughly",
+    "phonetic": "ˈrʌfli",
+    "pos": "adv.",
+    "zh": "概略地",
+    "category": "四级",
+    "unit": 14,
+    "example": "He was pushed roughly aside."
+  },
+  {
+    "id": "cet4-ambition",
+    "word": "ambition",
+    "phonetic": "æmˈbiʃən",
+    "pos": "n.",
+    "zh": "野心",
+    "category": "四级",
+    "unit": 14,
+    "example": "His ambition is to own his own business."
+  },
+  {
+    "id": "cet4-logical",
+    "word": "logical",
+    "phonetic": "ˈlɒdʒikəl",
+    "pos": "adj.",
+    "zh": "合乎逻辑的",
+    "category": "四级",
+    "unit": 14,
+    "example": "Rain was a logical expectation, given the time of year."
+  },
+  {
+    "id": "cet4-inspection",
+    "word": "inspection",
+    "phonetic": "inˈspekʃən",
+    "pos": "n.",
+    "zh": "检验",
+    "category": "四级",
+    "unit": 14,
+    "example": "We had to wait for the inspection before we could use the elevator."
+  },
+  {
+    "id": "cet4-crash",
+    "word": "crash",
+    "phonetic": "kræʃ",
+    "pos": "n.",
+    "zh": "哗啦声",
+    "category": "四级",
+    "unit": 14,
+    "example": "They are still investigating the crash of the TWA plane."
+  },
+  {
+    "id": "cet4-accordingly",
+    "word": "accordingly",
+    "phonetic": "əˈkɔːdiŋli",
+    "pos": "adv.",
+    "zh": "相应地",
+    "category": "四级",
+    "unit": 14,
+    "example": "She acted accordingly."
+  },
+  {
+    "id": "cet4-resort",
+    "word": "resort",
+    "phonetic": "riˈzɔːt",
+    "pos": "n.",
+    "zh": "度假胜地",
+    "category": "四级",
+    "unit": 15,
+    "example": "An appeal to his uncle was his last resort."
+  },
+  {
+    "id": "cet4-loud",
+    "word": "loud",
+    "phonetic": "laʊd",
+    "pos": "adj.",
+    "zh": "大声的",
+    "category": "四级",
+    "unit": 15,
+    "example": "Her voice was too loud."
+  },
+  {
+    "id": "cet4-valid",
+    "word": "valid",
+    "phonetic": "ˈvælid",
+    "pos": "adj.",
+    "zh": "有确实根据的",
+    "category": "四级",
+    "unit": 15,
+    "example": "The license is still valid."
+  },
+  {
+    "id": "cet4-suspicion",
+    "word": "suspicion",
+    "phonetic": "səˈspiʃən",
+    "pos": "n.",
+    "zh": "怀疑",
+    "category": "四级",
+    "unit": 15,
+    "example": "He tried to shield me from suspicion."
+  },
+  {
+    "id": "cet4-prominent",
+    "word": "prominent",
+    "phonetic": "ˈprɒminənt",
+    "pos": "adj.",
+    "zh": "卓越的",
+    "category": "四级",
+    "unit": 15,
+    "example": "A new theory is the most prominent feature of the book."
+  },
+  {
+    "id": "cet4-grain",
+    "word": "grain",
+    "phonetic": "ɡreɪn",
+    "pos": "n.",
+    "zh": "谷粒",
+    "category": "四级",
+    "unit": 15,
+    "example": "Wheat is a grain that is grown in Kansas."
+  },
+  {
+    "id": "cet4-bet",
+    "word": "bet",
+    "phonetic": "bet",
+    "pos": "n.",
+    "zh": "打赌",
+    "category": "四级",
+    "unit": 15,
+    "example": "He did it on a bet."
+  },
+  {
+    "id": "cet4-gaze",
+    "word": "gaze",
+    "phonetic": "ɡeɪz",
+    "pos": "n.",
+    "zh": "注视",
+    "category": "四级",
+    "unit": 15,
+    "example": "He fixed his paternal gaze on me."
+  },
+  {
+    "id": "cet4-identical",
+    "word": "identical",
+    "phonetic": "aɪˈdentikəl",
+    "pos": "adj.",
+    "zh": "同一的",
+    "category": "四级",
+    "unit": 15,
+    "example": "This is the identical room we stayed in before."
+  },
+  {
+    "id": "cet4-translate",
+    "word": "translate",
+    "phonetic": "trænsˈleɪt",
+    "pos": "vt.",
+    "zh": "翻译",
+    "category": "四级",
+    "unit": 15,
+    "example": "Poetry often does not translate."
+  },
+  {
+    "id": "cet4-swallow",
+    "word": "swallow",
+    "phonetic": "ˈswɒləʊ",
+    "pos": "n.",
+    "zh": "燕子",
+    "category": "四级",
+    "unit": 15,
+    "example": "One swallow of the liquid was enough."
+  },
+  {
+    "id": "cet4-curious",
+    "word": "curious",
+    "phonetic": "ˈkjuəriəs",
+    "pos": "adj.",
+    "zh": "好奇的",
+    "category": "四级",
+    "unit": 15,
+    "example": "A curious child is a teacher's delight."
+  },
+  {
+    "id": "cet4-removal",
+    "word": "removal",
+    "phonetic": "riˈmuːvl",
+    "pos": "n.",
+    "zh": "移动",
+    "category": "四级",
+    "unit": 15,
+    "example": "He had surgery for the removal of a malignancy."
+  },
+  {
+    "id": "cet4-ceremony",
+    "word": "ceremony",
+    "phonetic": "ˈseriməni",
+    "pos": "n.",
+    "zh": "典礼",
+    "category": "四级",
+    "unit": 15,
+    "example": "He disposed of it without ceremony."
+  },
+  {
+    "id": "cet4-wholly",
+    "word": "wholly",
+    "phonetic": "ˈhəʊli",
+    "pos": "adv.",
+    "zh": "完全地",
+    "category": "四级",
+    "unit": 15,
+    "example": "He was wholly convinced."
+  },
+  {
+    "id": "cet4-render",
+    "word": "render",
+    "phonetic": "ˈrendə",
+    "pos": "vt.",
+    "zh": "回报",
+    "category": "四级",
+    "unit": 15,
+    "example": "They had to render the estate."
+  },
+  {
+    "id": "cet4-nearby",
+    "word": "nearby",
+    "phonetic": "ˈniəbaɪ",
+    "pos": "adj.",
+    "zh": "附近的",
+    "category": "四级",
+    "unit": 15,
+    "example": "Concentrated his study on the nearby planet Venus."
+  },
+  {
+    "id": "cet4-pond",
+    "word": "pond",
+    "phonetic": "pɒnd",
+    "pos": "n.",
+    "zh": "池塘",
+    "category": "四级",
+    "unit": 15,
+    "example": "The pond was too small for sailing."
+  },
+  {
+    "id": "cet4-bulk",
+    "word": "bulk",
+    "phonetic": "bʌlk",
+    "pos": "n.",
+    "zh": "大小",
+    "category": "四级",
+    "unit": 15,
+    "example": "The bulk of the work is finished."
+  },
+  {
+    "id": "cet4-trap",
+    "word": "trap",
+    "phonetic": "træp",
+    "pos": "n.",
+    "zh": "圈套",
+    "category": "四级",
+    "unit": 15,
+    "example": "The exam was full of trap questions."
+  },
+  {
+    "id": "cet4-grip",
+    "word": "grip",
+    "phonetic": "ɡrip",
+    "pos": "n.",
+    "zh": "紧握",
+    "category": "四级",
+    "unit": 16,
+    "example": "He was in the grip of a powerful emotion."
+  },
+  {
+    "id": "cet4-exclusive",
+    "word": "exclusive",
+    "phonetic": "ikˈskluːsiv",
+    "pos": "adj.",
+    "zh": "排外的",
+    "category": "四级",
+    "unit": 16,
+    "example": "They have exclusive use of the machine."
+  },
+  {
+    "id": "cet4-spell",
+    "word": "spell",
+    "phonetic": "spel",
+    "pos": "v.",
+    "zh": "拼写",
+    "category": "四级",
+    "unit": 16,
+    "example": "Can you spell your name?"
+  },
+  {
+    "id": "cet4-squeeze",
+    "word": "squeeze",
+    "phonetic": "skwiːz",
+    "pos": "n.",
+    "zh": "紧握",
+    "category": "四级",
+    "unit": 16,
+    "example": "Increased expenses put a squeeze on profits."
+  },
+  {
+    "id": "cet4-delight",
+    "word": "delight",
+    "phonetic": "diˈlaɪt",
+    "pos": "n.",
+    "zh": "高兴",
+    "category": "四级",
+    "unit": 16,
+    "example": "His delight to see her was obvious to all."
+  },
+  {
+    "id": "cet4-toy",
+    "word": "toy",
+    "phonetic": "tɒi",
+    "pos": "n.",
+    "zh": "玩具",
+    "category": "四级",
+    "unit": 16,
+    "example": "Private airplanes are a rich man's toy."
+  },
+  {
+    "id": "cet4-rhythm",
+    "word": "rhythm",
+    "phonetic": "ˈriðəm",
+    "pos": "n.",
+    "zh": "旋律",
+    "category": "四级",
+    "unit": 16,
+    "example": "The piece has a fast rhythm."
+  },
+  {
+    "id": "cet4-innocent",
+    "word": "innocent",
+    "phonetic": "ˈinəsənt",
+    "pos": "adj.",
+    "zh": "无罪的",
+    "category": "四级",
+    "unit": 16,
+    "example": "The principle that one is innocent until proved guilty."
+  },
+  {
+    "id": "cet4-mess",
+    "word": "mess",
+    "phonetic": "mes",
+    "pos": "n.",
+    "zh": "杂乱",
+    "category": "四级",
+    "unit": 16,
+    "example": "My room is a mess."
+  },
+  {
+    "id": "cet4-temple",
+    "word": "temple",
+    "phonetic": "templ",
+    "pos": "n.",
+    "zh": "圣堂",
+    "category": "四级",
+    "unit": 16,
+    "example": "The veins in his temple throbbed."
+  },
+  {
+    "id": "cet4-organic",
+    "word": "organic",
+    "phonetic": "ɔːˈɡænik",
+    "pos": "adj.",
+    "zh": "有机的",
+    "category": "四级",
+    "unit": 16,
+    "example": "This farm grows organic vegetables."
+  },
+  {
+    "id": "cet4-specially",
+    "word": "specially",
+    "phonetic": "ˈspeʃəli",
+    "pos": "adv.",
+    "zh": "特别地",
+    "category": "四级",
+    "unit": 16,
+    "example": "A specially arranged dinner."
+  },
+  {
+    "id": "cet4-hire",
+    "word": "hire",
+    "phonetic": "haɪə",
+    "pos": "n.",
+    "zh": "租金",
+    "category": "四级",
+    "unit": 16,
+    "example": "He signed up for a week's car hire."
+  },
+  {
+    "id": "cet4-heating",
+    "word": "heating",
+    "phonetic": "ˈhiːtiŋ",
+    "pos": "n.",
+    "zh": "加热",
+    "category": "四级",
+    "unit": 16,
+    "example": "They have radiant heating."
+  },
+  {
+    "id": "cet4-reluctant",
+    "word": "reluctant",
+    "phonetic": "riˈlʌktənt",
+    "pos": "adj.",
+    "zh": "不情愿的",
+    "category": "四级",
+    "unit": 16,
+    "example": "They were usually reluctant to socialize."
+  },
+  {
+    "id": "cet4-strictly",
+    "word": "strictly",
+    "phonetic": "ˈstriktli",
+    "pos": "adv.",
+    "zh": "严格地",
+    "category": "四级",
+    "unit": 16,
+    "example": "We talked strictly business."
+  },
+  {
+    "id": "cet4-echo",
+    "word": "echo",
+    "phonetic": "ˈekəʊ",
+    "pos": "n.",
+    "zh": "回声",
+    "category": "四级",
+    "unit": 16,
+    "example": "The flower arrangement was created as an echo of a client's still life."
+  },
+  {
+    "id": "cet4-mechanical",
+    "word": "mechanical",
+    "phonetic": "miˈkænikəl",
+    "pos": "adj.",
+    "zh": "机械的",
+    "category": "四级",
+    "unit": 16,
+    "example": "His smile was very mechanical."
+  },
+  {
+    "id": "cet4-lightly",
+    "word": "lightly",
+    "phonetic": "ˈlaɪtli",
+    "pos": "adv.",
+    "zh": "轻轻地",
+    "category": "四级",
+    "unit": 16,
+    "example": "Her speech is only lightly accented."
+  },
+  {
+    "id": "cet4-dock",
+    "word": "dock",
+    "phonetic": "dɒk",
+    "pos": "n.",
+    "zh": "码头",
+    "category": "四级",
+    "unit": 16,
+    "example": "The ship arrived at the dock more than a day late."
+  },
+  {
+    "id": "cet4-landing",
+    "word": "landing",
+    "phonetic": "ˈlændiŋ",
+    "pos": "n.",
+    "zh": "登陆",
+    "category": "四级",
+    "unit": 17,
+    "example": "His landing on his feet was catlike."
+  },
+  {
+    "id": "cet4-triumph",
+    "word": "triumph",
+    "phonetic": "ˈtraɪəmf",
+    "pos": "n.",
+    "zh": "凯旋",
+    "category": "四级",
+    "unit": 17,
+    "example": "The agreement was a triumph for common sense."
+  },
+  {
+    "id": "cet4-toilet",
+    "word": "toilet",
+    "phonetic": "ˈtɒilit",
+    "pos": "n.",
+    "zh": "厕所",
+    "category": "四级",
+    "unit": 17,
+    "example": "Pensions are in the toilet."
+  },
+  {
+    "id": "cet4-stroke",
+    "word": "stroke",
+    "phonetic": "strəʊk",
+    "pos": "n.",
+    "zh": "笔划",
+    "category": "四级",
+    "unit": 17,
+    "example": "The pregnancy was a stroke of bad luck."
+  },
+  {
+    "id": "cet4-intelligent",
+    "word": "intelligent",
+    "phonetic": "inˈtelidʒənt",
+    "pos": "adj.",
+    "zh": "聪明的",
+    "category": "四级",
+    "unit": 17,
+    "example": "Is there intelligent life in the universe?"
+  },
+  {
+    "id": "cet4-continent",
+    "word": "continent",
+    "phonetic": "ˈkɒntinənt",
+    "pos": "n.",
+    "zh": "大陆",
+    "category": "四级",
+    "unit": 17,
+    "example": "Pioneers had to cross the continent on foot."
+  },
+  {
+    "id": "cet4-avenue",
+    "word": "avenue",
+    "phonetic": "ˈævənjuː",
+    "pos": "n.",
+    "zh": "大街",
+    "category": "四级",
+    "unit": 17,
+    "example": "They explored every avenue they could think of."
+  },
+  {
+    "id": "cet4-midnight",
+    "word": "midnight",
+    "phonetic": "ˈmidnaɪt",
+    "pos": "n.",
+    "zh": "午夜",
+    "category": "四级",
+    "unit": 17,
+    "example": "Young children should not be allowed to stay up until midnight."
+  },
+  {
+    "id": "cet4-carrier",
+    "word": "carrier",
+    "phonetic": "ˈkæriə",
+    "pos": "n.",
+    "zh": "运送者",
+    "category": "四级",
+    "unit": 17,
+    "example": "The bonds were transmitted by carrier."
+  },
+  {
+    "id": "cet4-painful",
+    "word": "painful",
+    "phonetic": "ˈpeɪnful",
+    "pos": "adj.",
+    "zh": "痛苦的",
+    "category": "四级",
+    "unit": 17,
+    "example": "Worked with painful slowness."
+  },
+  {
+    "id": "cet4-residence",
+    "word": "residence",
+    "phonetic": "ˈrezidəns",
+    "pos": "n.",
+    "zh": "住宅",
+    "category": "四级",
+    "unit": 17,
+    "example": "He refused to live in the governor's residence."
+  },
+  {
+    "id": "cet4-heading",
+    "word": "heading",
+    "phonetic": "ˈhediŋ",
+    "pos": "n.",
+    "zh": "标题",
+    "category": "四级",
+    "unit": 17,
+    "example": "The heading seemed to have little to do with the text."
+  },
+  {
+    "id": "cet4-educate",
+    "word": "educate",
+    "phonetic": "ˈedjukeɪt",
+    "pos": "vt.",
+    "zh": "教育",
+    "category": "四级",
+    "unit": 17,
+    "example": "We must educate our youngsters better."
+  },
+  {
+    "id": "cet4-sadly",
+    "word": "sadly",
+    "phonetic": "ˈsædli",
+    "pos": "adv.",
+    "zh": "悲痛地",
+    "category": "四级",
+    "unit": 17,
+    "example": "He was sadly neglected."
+  },
+  {
+    "id": "cet4-envelope",
+    "word": "envelope",
+    "phonetic": "ˈenvələʊp",
+    "pos": "n.",
+    "zh": "信封",
+    "category": "四级",
+    "unit": 17,
+    "example": "The spacecraft detected an envelope of gas around the comet."
+  },
+  {
+    "id": "cet4-twist",
+    "word": "twist",
+    "phonetic": "twist",
+    "pos": "n.",
+    "zh": "一扭",
+    "category": "四级",
+    "unit": 17,
+    "example": "They liked to dance the twist."
+  },
+  {
+    "id": "cet4-crack",
+    "word": "crack",
+    "phonetic": "kræk",
+    "pos": "n.",
+    "zh": "裂缝",
+    "category": "四级",
+    "unit": 17,
+    "example": "There was a crack in the mirror."
+  },
+  {
+    "id": "cet4-duration",
+    "word": "duration",
+    "phonetic": "djuˈreɪʃən",
+    "pos": "n.",
+    "zh": "持续时间",
+    "category": "四级",
+    "unit": 17,
+    "example": "The ceremony was of short duration."
+  },
+  {
+    "id": "cet4-accent",
+    "word": "accent",
+    "phonetic": "ˈæksənt",
+    "pos": "n.",
+    "zh": "重音",
+    "category": "四级",
+    "unit": 17,
+    "example": "He has a strong German accent."
+  },
+  {
+    "id": "cet4-execute",
+    "word": "execute",
+    "phonetic": "ˈeksikjuːt",
+    "pos": "vt.",
+    "zh": "执行",
+    "category": "四级",
+    "unit": 17,
+    "example": "Execute a will or a deed."
+  },
+  {
+    "id": "cet4-shower",
+    "word": "shower",
+    "phonetic": "ˈʃaʊə",
+    "pos": "n.",
+    "zh": "阵雨",
+    "category": "四级",
+    "unit": 18,
+    "example": "They installed a shower in the bathroom."
+  },
+  {
+    "id": "cet4-physics",
+    "word": "physics",
+    "phonetic": "ˈfiziks",
+    "pos": "n.",
+    "zh": "物理学",
+    "category": "四级",
+    "unit": 18,
+    "example": "He studied the physics of radiation."
+  },
+  {
+    "id": "cet4-breed",
+    "word": "breed",
+    "phonetic": "briːd",
+    "pos": "n.",
+    "zh": "种类",
+    "category": "四级",
+    "unit": 18,
+    "example": "Google represents a new breed of entrepreneurs."
+  },
+  {
+    "id": "cet4-tune",
+    "word": "tune",
+    "phonetic": "tjuːn",
+    "pos": "n.",
+    "zh": "歌曲",
+    "category": "四级",
+    "unit": 18,
+    "example": "The clarinet was out of tune."
+  },
+  {
+    "id": "cet4-mild",
+    "word": "mild",
+    "phonetic": "maɪld",
+    "pos": "adj.",
+    "zh": "温和的",
+    "category": "四级",
+    "unit": 18,
+    "example": "Fortunately the pain was mild."
+  },
+  {
+    "id": "cet4-casual",
+    "word": "casual",
+    "phonetic": "ˈkæʒjuəl",
+    "pos": "adj.",
+    "zh": "偶然的",
+    "category": "四级",
+    "unit": 18,
+    "example": "Showed a casual disregard for cold weather."
+  },
+  {
+    "id": "cet4-glory",
+    "word": "glory",
+    "phonetic": "ˈɡlɔːri",
+    "pos": "n.",
+    "zh": "光荣",
+    "category": "四级",
+    "unit": 18,
+    "example": "He valued glory above life itself."
+  },
+  {
+    "id": "cet4-forever",
+    "word": "forever",
+    "phonetic": "fəˈrevə",
+    "pos": "adv.",
+    "zh": "永远",
+    "category": "四级",
+    "unit": 18,
+    "example": "We had to wait forever and a day."
+  },
+  {
+    "id": "cet4-dull",
+    "word": "dull",
+    "phonetic": "dʌl",
+    "pos": "adj.",
+    "zh": "暗淡的",
+    "category": "四级",
+    "unit": 18,
+    "example": "The sky is dull and gray."
+  },
+  {
+    "id": "cet4-brave",
+    "word": "brave",
+    "phonetic": "breɪv",
+    "pos": "adj.",
+    "zh": "勇敢的",
+    "category": "四级",
+    "unit": 18,
+    "example": "Girls decked out in brave new dresses."
+  },
+  {
+    "id": "cet4-skilled",
+    "word": "skilled",
+    "phonetic": "ˈskild",
+    "pos": "adj.",
+    "zh": "熟练的",
+    "category": "四级",
+    "unit": 18,
+    "example": "A skilled reconstruction of her damaged elbow."
+  },
+  {
+    "id": "cet4-assignment",
+    "word": "assignment",
+    "phonetic": "əˈsaɪnmənt",
+    "pos": "n.",
+    "zh": "分配",
+    "category": "四级",
+    "unit": 18,
+    "example": "The first task is the assignment of an address to each datum."
+  },
+  {
+    "id": "cet4-severely",
+    "word": "severely",
+    "phonetic": "siˈviəli",
+    "pos": "adv.",
+    "zh": "严格",
+    "category": "四级",
+    "unit": 18,
+    "example": "Peered severely over her glasses."
+  },
+  {
+    "id": "cet4-intensive",
+    "word": "intensive",
+    "phonetic": "inˈtensiv",
+    "pos": "adj.",
+    "zh": "加强的",
+    "category": "四级",
+    "unit": 18,
+    "example": "The questioning was intensive."
+  },
+  {
+    "id": "cet4-isolate",
+    "word": "isolate",
+    "phonetic": "ˈaɪsəleɪt",
+    "pos": "vt.",
+    "zh": "使隔离",
+    "category": "四级",
+    "unit": 18,
+    "example": "The chemist managed to isolate the compound."
+  },
+  {
+    "id": "cet4-horizon",
+    "word": "horizon",
+    "phonetic": "həˈraɪzən",
+    "pos": "n.",
+    "zh": "地平线",
+    "category": "四级",
+    "unit": 18,
+    "example": "It is beyond the horizon of present knowledge."
+  },
+  {
+    "id": "cet4-preliminary",
+    "word": "preliminary",
+    "phonetic": "priˈliminəri",
+    "pos": "n.",
+    "zh": "初步做法",
+    "category": "四级",
+    "unit": 18,
+    "example": "Training is a necessary preliminary to employment."
+  },
+  {
+    "id": "cet4-safely",
+    "word": "safely",
+    "phonetic": "ˈseɪfli",
+    "pos": "adv.",
+    "zh": "安全地",
+    "category": "四级",
+    "unit": 18,
+    "example": "We are safely out of there."
+  },
+  {
+    "id": "cet4-harsh",
+    "word": "harsh",
+    "phonetic": "hɑːʃ",
+    "pos": "adj.",
+    "zh": "粗糙的",
+    "category": "四级",
+    "unit": 18,
+    "example": "Had harsh words."
+  },
+  {
+    "id": "cet4-blanket",
+    "word": "blanket",
+    "phonetic": "ˈblæŋkit",
+    "pos": "n.",
+    "zh": "毛毯",
+    "category": "四级",
+    "unit": 18,
+    "example": "There was a blanket of snow."
+  },
+  {
+    "id": "cet4-beam",
+    "word": "beam",
+    "phonetic": "biːm",
+    "pos": "n.",
+    "zh": "横梁",
+    "category": "四级",
+    "unit": 19,
+    "example": "They sighted land on the port beam."
+  },
+  {
+    "id": "cet4-accuracy",
+    "word": "accuracy",
+    "phonetic": "ˈækjurəsi",
+    "pos": "n.",
+    "zh": "精确",
+    "category": "四级",
+    "unit": 19,
+    "example": "He was beginning to doubt the accuracy of his compass."
+  },
+  {
+    "id": "cet4-grasp",
+    "word": "grasp",
+    "phonetic": "ɡræsp",
+    "pos": "n.",
+    "zh": "把握",
+    "category": "四级",
+    "unit": 19,
+    "example": "A terrible power had her in its grasp."
+  },
+  {
+    "id": "cet4-translation",
+    "word": "translation",
+    "phonetic": "trænsˈleɪʃən",
+    "pos": "n.",
+    "zh": "翻译",
+    "category": "四级",
+    "unit": 19,
+    "example": "A photograph is a translation of a scene onto a two-dimensional surface."
+  },
+  {
+    "id": "cet4-steadily",
+    "word": "steadily",
+    "phonetic": "ˈstedili",
+    "pos": "adv.",
+    "zh": "稳定地",
+    "category": "四级",
+    "unit": 19,
+    "example": "His interest eroded steadily."
+  },
+  {
+    "id": "cet4-solely",
+    "word": "solely",
+    "phonetic": "ˈsəʊlli",
+    "pos": "adv.",
+    "zh": "仅仅",
+    "category": "四级",
+    "unit": 19,
+    "example": "Did it solely for money."
+  },
+  {
+    "id": "cet4-flash",
+    "word": "flash",
+    "phonetic": "flæʃ",
+    "pos": "n.",
+    "zh": "闪光",
+    "category": "四级",
+    "unit": 19,
+    "example": "If I had the chance I'd do it in a flash."
+  },
+  {
+    "id": "cet4-intensity",
+    "word": "intensity",
+    "phonetic": "inˈtensəti",
+    "pos": "n.",
+    "zh": "强烈",
+    "category": "四级",
+    "unit": 19,
+    "example": "He adjusted the intensity of the sound."
+  },
+  {
+    "id": "cet4-scarcely",
+    "word": "scarcely",
+    "phonetic": "ˈskɑːsli",
+    "pos": "adv.",
+    "zh": "简直不",
+    "category": "四级",
+    "unit": 19,
+    "example": "Had scarcely rung the bell when the door flew open."
+  },
+  {
+    "id": "cet4-criticize",
+    "word": "criticize",
+    "phonetic": "ˈkritisaɪz",
+    "pos": "v.",
+    "zh": "批评",
+    "category": "四级",
+    "unit": 19,
+    "example": "Those who criticize others often are not perfect, either."
+  },
+  {
+    "id": "cet4-freely",
+    "word": "freely",
+    "phonetic": "ˈfriːli",
+    "pos": "adv.",
+    "zh": "自由地",
+    "category": "四级",
+    "unit": 19,
+    "example": "The painting featured freely brushed strokes."
+  },
+  {
+    "id": "cet4-fortunately",
+    "word": "fortunately",
+    "phonetic": "ˈfɒitʃənitli",
+    "pos": "adv.",
+    "zh": "幸运地",
+    "category": "四级",
+    "unit": 19,
+    "example": "Fortunately the weather was good."
+  },
+  {
+    "id": "cet4-definite",
+    "word": "definite",
+    "phonetic": "ˈdefinit",
+    "pos": "adj.",
+    "zh": "明确的",
+    "category": "四级",
+    "unit": 19,
+    "example": "It is definite that they have won."
+  },
+  {
+    "id": "cet4-pursuit",
+    "word": "pursuit",
+    "phonetic": "pəˈsjuːt",
+    "pos": "n.",
+    "zh": "追踪",
+    "category": "四级",
+    "unit": 19,
+    "example": "The culprit started to run and the cop took off in pursuit."
+  },
+  {
+    "id": "cet4-advertise",
+    "word": "advertise",
+    "phonetic": "ˈædvətaɪz",
+    "pos": "vt.",
+    "zh": "做广告",
+    "category": "四级",
+    "unit": 19,
+    "example": "Please don't advertise the fact that he has AIDS."
+  },
+  {
+    "id": "cet4-upwards",
+    "word": "upwards",
+    "phonetic": "ˈʌpwədz",
+    "pos": "adv.",
+    "zh": "以上",
+    "category": "四级",
+    "unit": 19,
+    "example": "Prices soared upwards."
+  },
+  {
+    "id": "cet4-endless",
+    "word": "endless",
+    "phonetic": "ˈendlis",
+    "pos": "adj.",
+    "zh": "不停的",
+    "category": "四级",
+    "unit": 19,
+    "example": "Time is endless."
+  },
+  {
+    "id": "cet4-awkward",
+    "word": "awkward",
+    "phonetic": "ˈɔːkwəd",
+    "pos": "adj.",
+    "zh": "笨拙的",
+    "category": "四级",
+    "unit": 19,
+    "example": "An awkward pause followed his remark."
+  },
+  {
+    "id": "cet4-smart",
+    "word": "smart",
+    "phonetic": "smɑːt",
+    "pos": "adj.",
+    "zh": "聪明的",
+    "category": "四级",
+    "unit": 19,
+    "example": "We walked at a smart pace."
+  },
+  {
+    "id": "cet4-affection",
+    "word": "affection",
+    "phonetic": "əˈfekʃən",
+    "pos": "n.",
+    "zh": "喜爱",
+    "category": "四级",
+    "unit": 19,
+    "example": "The puppy shows great affection."
+  },
+  {
+    "id": "cet4-grace",
+    "word": "grace",
+    "phonetic": "ɡreɪs",
+    "pos": "n.",
+    "zh": "优雅",
+    "category": "四级",
+    "unit": 20,
+    "example": "The dancer moves with grace."
+  },
+  {
+    "id": "cet4-precious",
+    "word": "precious",
+    "phonetic": "ˈpreʃəs",
+    "pos": "adj.",
+    "zh": "宝贵的",
+    "category": "四级",
+    "unit": 20,
+    "example": "Children are precious."
+  },
+  {
+    "id": "cet4-stiff",
+    "word": "stiff",
+    "phonetic": "stif",
+    "pos": "adj.",
+    "zh": "坚硬的",
+    "category": "四级",
+    "unit": 20,
+    "example": "The letter was stiff and formal."
+  },
+  {
+    "id": "cet4-mature",
+    "word": "mature",
+    "phonetic": "məˈtjuə",
+    "pos": "adj.",
+    "zh": "成熟的",
+    "category": "四级",
+    "unit": 20,
+    "example": "Full-bodied mature wines."
+  },
+  {
+    "id": "cet4-lap",
+    "word": "lap",
+    "phonetic": "læp",
+    "pos": "n.",
+    "zh": "膝盖",
+    "category": "四级",
+    "unit": 20,
+    "example": "His lap was covered with food stains."
+  },
+  {
+    "id": "cet4-tent",
+    "word": "tent",
+    "phonetic": "tent",
+    "pos": "n.",
+    "zh": "帐篷",
+    "category": "四级",
+    "unit": 20,
+    "example": "He pitched his tent near the creek."
+  },
+  {
+    "id": "cet4-classify",
+    "word": "classify",
+    "phonetic": "ˈklæsifaɪ",
+    "pos": "vt.",
+    "zh": "分类",
+    "category": "四级",
+    "unit": 20,
+    "example": "How would you classify these pottery shards--are they prehistoric?"
+  },
+  {
+    "id": "cet4-turkey",
+    "word": "turkey",
+    "phonetic": "ˈtəːki",
+    "pos": "n.",
+    "zh": "火鸡",
+    "category": "四级",
+    "unit": 20,
+    "example": "The first experiment was a real turkey."
+  },
+  {
+    "id": "cet4-collar",
+    "word": "collar",
+    "phonetic": "ˈkɒlə",
+    "pos": "n.",
+    "zh": "衣领",
+    "category": "四级",
+    "unit": 20,
+    "example": "The thief was forced to wear a heavy wooden collar."
+  },
+  {
+    "id": "cet4-gay",
+    "word": "gay",
+    "phonetic": "ɡeɪ",
+    "pos": "adj.",
+    "zh": "欢快的",
+    "category": "四级",
+    "unit": 20,
+    "example": "The old song has a gay tune."
+  },
+  {
+    "id": "cet4-decrease",
+    "word": "decrease",
+    "phonetic": "ˈdiːkriːs",
+    "pos": "n.",
+    "zh": "减少",
+    "category": "四级",
+    "unit": 20,
+    "example": "There was a decrease in his temperature as the fever subsided."
+  },
+  {
+    "id": "cet4-relieve",
+    "word": "relieve",
+    "phonetic": "riˈliːv",
+    "pos": "vt.",
+    "zh": "减轻",
+    "category": "四级",
+    "unit": 20,
+    "example": "This pill will relieve your headaches."
+  },
+  {
+    "id": "cet4-handful",
+    "word": "handful",
+    "phonetic": "ˈhændful",
+    "pos": "n.",
+    "zh": "少数",
+    "category": "四级",
+    "unit": 20,
+    "example": "Only a handful of responses were received."
+  },
+  {
+    "id": "cet4-portion",
+    "word": "portion",
+    "phonetic": "ˈpɔːʃən",
+    "pos": "n.",
+    "zh": "部分",
+    "category": "四级",
+    "unit": 20,
+    "example": "His portion was larger than hers."
+  },
+  {
+    "id": "cet4-conscience",
+    "word": "conscience",
+    "phonetic": "ˈkɒnʃəns",
+    "pos": "n.",
+    "zh": "良心",
+    "category": "四级",
+    "unit": 20,
+    "example": "He has no conscience about his cruelty."
+  },
+  {
+    "id": "cet4-certainty",
+    "word": "certainty",
+    "phonetic": "ˈsəːtənti",
+    "pos": "n.",
+    "zh": "确定",
+    "category": "四级",
+    "unit": 20,
+    "example": "His certainty reassured the others."
+  },
+  {
+    "id": "cet4-praise",
+    "word": "praise",
+    "phonetic": "preɪz",
+    "pos": "n.",
+    "zh": "赞美",
+    "category": "四级",
+    "unit": 20,
+    "example": "He always appreciated praise for his work."
+  },
+  {
+    "id": "cet4-inspect",
+    "word": "inspect",
+    "phonetic": "inˈspekt",
+    "pos": "vt.",
+    "zh": "检查",
+    "category": "四级",
+    "unit": 20,
+    "example": "Please inspect your father's will carefully."
+  },
+  {
+    "id": "cet4-distress",
+    "word": "distress",
+    "phonetic": "diˈstres",
+    "pos": "n.",
+    "zh": "苦恼",
+    "category": "四级",
+    "unit": 20,
+    "example": "The patient appeared to be in distress."
+  },
+  {
+    "id": "cet4-absent",
+    "word": "absent",
+    "phonetic": "ˈæbsənt",
+    "pos": "adj.",
+    "zh": "缺席的",
+    "category": "四级",
+    "unit": 20,
+    "example": "The thumb is absent."
+  },
+  {
+    "id": "cet4-mask",
+    "word": "mask",
+    "phonetic": "mæsk",
+    "pos": "n.",
+    "zh": "面具",
+    "category": "四级",
+    "unit": 21,
+    "example": "They moved in under a mask of friendship."
+  },
+  {
+    "id": "cet4-restraint",
+    "word": "restraint",
+    "phonetic": "riˈstreɪnt",
+    "pos": "n.",
+    "zh": "抑制",
+    "category": "四级",
+    "unit": 21,
+    "example": "Dogs should be kept under restraint."
+  },
+  {
+    "id": "cet4-dawn",
+    "word": "dawn",
+    "phonetic": "dɔːn",
+    "pos": "n.",
+    "zh": "破晓",
+    "category": "四级",
+    "unit": 21,
+    "example": "It was the dawn of the Roman Empire."
+  },
+  {
+    "id": "cet4-defect",
+    "word": "defect",
+    "phonetic": "diˈfekt",
+    "pos": "n.",
+    "zh": "缺点",
+    "category": "四级",
+    "unit": 21,
+    "example": "That interpretation is an unfortunate defect of our lack of information."
+  },
+  {
+    "id": "cet4-segment",
+    "word": "segment",
+    "phonetic": "ˈseɡmənt",
+    "pos": "n.",
+    "zh": "片段",
+    "category": "四级",
+    "unit": 21,
+    "example": "Finished the final segment of the road."
+  },
+  {
+    "id": "cet4-breeze",
+    "word": "breeze",
+    "phonetic": "briːz",
+    "pos": "n.",
+    "zh": "微风",
+    "category": "四级",
+    "unit": 21,
+    "example": "The breeze was cooled by the lake."
+  },
+  {
+    "id": "cet4-practically",
+    "word": "practically",
+    "phonetic": "ˈpræktikli",
+    "pos": "adv.",
+    "zh": "几乎",
+    "category": "四级",
+    "unit": 21,
+    "example": "There was practically no garden at all."
+  },
+  {
+    "id": "cet4-fatal",
+    "word": "fatal",
+    "phonetic": "ˈfeɪtəl",
+    "pos": "adj.",
+    "zh": "致命的",
+    "category": "四级",
+    "unit": 21,
+    "example": "The fatal day of the election finally arrived."
+  },
+  {
+    "id": "cet4-mobile",
+    "word": "mobile",
+    "phonetic": "ˈməʊbil",
+    "pos": "adj.",
+    "zh": "移动的",
+    "category": "四级",
+    "unit": 21,
+    "example": "The tongue is...the most mobile articulator."
+  },
+  {
+    "id": "cet4-bold",
+    "word": "bold",
+    "phonetic": "bəʊld",
+    "pos": "adj.",
+    "zh": "大胆的",
+    "category": "四级",
+    "unit": 21,
+    "example": "A figure carved in bold relief."
+  },
+  {
+    "id": "cet4-neglect",
+    "word": "neglect",
+    "phonetic": "niˈɡlekt",
+    "pos": "n.",
+    "zh": "疏忽",
+    "category": "四级",
+    "unit": 21,
+    "example": "The house was in a terrible state of neglect."
+  },
+  {
+    "id": "cet4-spill",
+    "word": "spill",
+    "phonetic": "spil",
+    "pos": "v.",
+    "zh": "洒出",
+    "category": "四级",
+    "unit": 21,
+    "example": "Do not spill the milk."
+  },
+  {
+    "id": "cet4-crude",
+    "word": "crude",
+    "phonetic": "kruːd",
+    "pos": "adj.",
+    "zh": "天然的",
+    "category": "四级",
+    "unit": 21,
+    "example": "Managed to make a crude splint."
+  },
+  {
+    "id": "cet4-outlet",
+    "word": "outlet",
+    "phonetic": "ˈaʊtlet",
+    "pos": "n.",
+    "zh": "出口",
+    "category": "四级",
+    "unit": 21,
+    "example": "She had no other outlet for her feelings."
+  },
+  {
+    "id": "cet4-rear",
+    "word": "rear",
+    "phonetic": "riə",
+    "pos": "n.",
+    "zh": "后面",
+    "category": "四级",
+    "unit": 21,
+    "example": "It was hidden in the rear of the store."
+  },
+  {
+    "id": "cet4-obstacle",
+    "word": "obstacle",
+    "phonetic": "ˈɒbstəkl",
+    "pos": "n.",
+    "zh": "障碍",
+    "category": "四级",
+    "unit": 21,
+    "example": "Lack of imagination is an obstacle to one's advancement."
+  },
+  {
+    "id": "cet4-melt",
+    "word": "melt",
+    "phonetic": "melt",
+    "pos": "n.",
+    "zh": "熔化",
+    "category": "四级",
+    "unit": 21,
+    "example": "The power failure caused a refrigerator melt that was a disaster."
+  },
+  {
+    "id": "cet4-lid",
+    "word": "lid",
+    "phonetic": "lid",
+    "pos": "n.",
+    "zh": "盖子",
+    "category": "四级",
+    "unit": 21,
+    "example": "He raised the piano lid."
+  },
+  {
+    "id": "cet4-canvas",
+    "word": "canvas",
+    "phonetic": "ˈkænvəs",
+    "pos": "n.",
+    "zh": "帆布",
+    "category": "四级",
+    "unit": 21,
+    "example": "The boxer picked himself up off the canvas."
+  },
+  {
+    "id": "cet4-frontier",
+    "word": "frontier",
+    "phonetic": "ˈfrʌntjə",
+    "pos": "n.",
+    "zh": "边界",
+    "category": "四级",
+    "unit": 21,
+    "example": "He worked at the frontier of brain science."
+  },
+  {
+    "id": "cet4-charming",
+    "word": "charming",
+    "phonetic": "ˈtʃɑːmiŋ",
+    "pos": "adj.",
+    "zh": "迷人的",
+    "category": "四级",
+    "unit": 22,
+    "example": "Endowed with charming manners."
+  },
+  {
+    "id": "cet4-moderate",
+    "word": "moderate",
+    "phonetic": "ˈmɒdərət",
+    "pos": "adj.",
+    "zh": "适度的",
+    "category": "四级",
+    "unit": 22,
+    "example": "The X-ray showed moderate enlargement of the heart."
+  },
+  {
+    "id": "cet4-thrust",
+    "word": "thrust",
+    "phonetic": "θrʌst",
+    "pos": "vt.",
+    "zh": "插入",
+    "category": "四级",
+    "unit": 22,
+    "example": "The front of the trains that had collided head-on thrust up into the air."
+  },
+  {
+    "id": "cet4-doubtful",
+    "word": "doubtful",
+    "phonetic": "ˈdaʊtful",
+    "pos": "adj.",
+    "zh": "可疑的",
+    "category": "四级",
+    "unit": 22,
+    "example": "They were doubtful that the cord would hold."
+  },
+  {
+    "id": "cet4-useless",
+    "word": "useless",
+    "phonetic": "ˈjuːslis",
+    "pos": "adj.",
+    "zh": "无用的",
+    "category": "四级",
+    "unit": 22,
+    "example": "She is useless in an emergency."
+  },
+  {
+    "id": "cet4-promising",
+    "word": "promising",
+    "phonetic": "ˈprɒmisiŋ",
+    "pos": "adj.",
+    "zh": "有希望的",
+    "category": "四级",
+    "unit": 22,
+    "example": "The scandal threatened an abrupt end to a promising political career."
+  },
+  {
+    "id": "cet4-illusion",
+    "word": "illusion",
+    "phonetic": "iˈljuːʒən",
+    "pos": "n.",
+    "zh": "幻影",
+    "category": "四级",
+    "unit": 22,
+    "example": "They have the illusion that I am very wealthy."
+  },
+  {
+    "id": "cet4-behalf",
+    "word": "behalf",
+    "phonetic": "biˈhɑːf",
+    "pos": "n.",
+    "zh": "利益",
+    "category": "四级",
+    "unit": 22,
+    "example": "This letter is written on behalf of my client."
+  },
+  {
+    "id": "cet4-temptation",
+    "word": "temptation",
+    "phonetic": "tempˈteɪʃən",
+    "pos": "n.",
+    "zh": "诱惑",
+    "category": "四级",
+    "unit": 22,
+    "example": "He felt the temptation and his will power weakened."
+  },
+  {
+    "id": "cet4-punish",
+    "word": "punish",
+    "phonetic": "ˈpʌniʃ",
+    "pos": "vt.",
+    "zh": "处罚",
+    "category": "四级",
+    "unit": 22,
+    "example": "We had to punish the dog for soiling the floor again."
+  },
+  {
+    "id": "cet4-sacred",
+    "word": "sacred",
+    "phonetic": "ˈseɪkrid",
+    "pos": "adj.",
+    "zh": "神圣的",
+    "category": "四级",
+    "unit": 22,
+    "example": "A private office sacred to the President."
+  },
+  {
+    "id": "cet4-calendar",
+    "word": "calendar",
+    "phonetic": "ˈkælində",
+    "pos": "n.",
+    "zh": "日历",
+    "category": "四级",
+    "unit": 22,
+    "example": "I have you on my calendar for next Monday."
+  },
+  {
+    "id": "cet4-deliberate",
+    "word": "deliberate",
+    "phonetic": "diˈlibərət",
+    "pos": "adj.",
+    "zh": "深思熟虑的",
+    "category": "四级",
+    "unit": 22,
+    "example": "With all deliberate speed."
+  },
+  {
+    "id": "cet4-elaborate",
+    "word": "elaborate",
+    "phonetic": "iˈlæbəreɪt",
+    "pos": "adj.",
+    "zh": "精细的",
+    "category": "四级",
+    "unit": 22,
+    "example": "The elaborate register of the inhabitants prevented tax evasion."
+  },
+  {
+    "id": "cet4-repeatedly",
+    "word": "repeatedly",
+    "phonetic": "riˈpiːtidli",
+    "pos": "adv.",
+    "zh": "重复地",
+    "category": "四级",
+    "unit": 22,
+    "example": "It must be washed repeatedly."
+  },
+  {
+    "id": "cet4-partially",
+    "word": "partially",
+    "phonetic": "ˈpɑːʃəli",
+    "pos": "adv.",
+    "zh": "部分地",
+    "category": "四级",
+    "unit": 22,
+    "example": "He was partially paralyzed."
+  },
+  {
+    "id": "cet4-proclaim",
+    "word": "proclaim",
+    "phonetic": "prəˈkleɪm",
+    "pos": "vt.",
+    "zh": "宣布",
+    "category": "四级",
+    "unit": 22,
+    "example": "The King will proclaim an amnesty."
+  },
+  {
+    "id": "cet4-deed",
+    "word": "deed",
+    "phonetic": "diːd",
+    "pos": "n.",
+    "zh": "行为",
+    "category": "四级",
+    "unit": 22,
+    "example": "He signed the deed."
+  },
+  {
+    "id": "cet4-contempt",
+    "word": "contempt",
+    "phonetic": "kənˈtempt",
+    "pos": "n.",
+    "zh": "轻视",
+    "category": "四级",
+    "unit": 22,
+    "example": "He was held in contempt."
+  },
+  {
+    "id": "cet4-bat",
+    "word": "bat",
+    "phonetic": "bæt",
+    "pos": "n.",
+    "zh": "蝙蝠",
+    "category": "四级",
+    "unit": 22,
+    "example": "He was at bat when it happened."
+  },
+  {
+    "id": "cet4-mysterious",
+    "word": "mysterious",
+    "phonetic": "misˈtiəriəs",
+    "pos": "adj.",
+    "zh": "神秘的",
+    "category": "四级",
+    "unit": 23,
+    "example": "The new insurance policy is written without cryptic or mysterious terms."
+  },
+  {
+    "id": "cet4-usage",
+    "word": "usage",
+    "phonetic": "ˈjuːsidʒ",
+    "pos": "n.",
+    "zh": "用法",
+    "category": "四级",
+    "unit": 23,
+    "example": "A usage borrowed from French."
+  },
+  {
+    "id": "cet4-realm",
+    "word": "realm",
+    "phonetic": "relm",
+    "pos": "n.",
+    "zh": "王国",
+    "category": "四级",
+    "unit": 23,
+    "example": "It was a limited realm of discourse."
+  },
+  {
+    "id": "cet4-favorable",
+    "word": "favorable",
+    "phonetic": "ˈfeɪvərəbl",
+    "pos": "adj.",
+    "zh": "有利的",
+    "category": "四级",
+    "unit": 23,
+    "example": "The days were fair and the winds were favorable."
+  },
+  {
+    "id": "cet4-rage",
+    "word": "rage",
+    "phonetic": "reɪdʒ",
+    "pos": "n.",
+    "zh": "愤怒",
+    "category": "四级",
+    "unit": 23,
+    "example": "She fell into a rage and refused to answer."
+  },
+  {
+    "id": "cet4-dislike",
+    "word": "dislike",
+    "phonetic": "disˈlaɪk",
+    "pos": "n.",
+    "zh": "嫌恶",
+    "category": "四级",
+    "unit": 23,
+    "example": "My dislike of him was instinctive."
+  },
+  {
+    "id": "cet4-apology",
+    "word": "apology",
+    "phonetic": "əˈpɒlədʒi",
+    "pos": "n.",
+    "zh": "道歉",
+    "category": "四级",
+    "unit": 23,
+    "example": "It was an apology for a meal."
+  },
+  {
+    "id": "cet4-fond",
+    "word": "fond",
+    "phonetic": "fɒnd",
+    "pos": "adj.",
+    "zh": "喜欢的",
+    "category": "四级",
+    "unit": 23,
+    "example": "Hopelessly spoiled by a fond mother."
+  },
+  {
+    "id": "cet4-corn",
+    "word": "corn",
+    "phonetic": "kɔːn",
+    "pos": "n.",
+    "zh": "玉蜀黍",
+    "category": "四级",
+    "unit": 23,
+    "example": "That movie was pure corn."
+  },
+  {
+    "id": "cet4-tolerate",
+    "word": "tolerate",
+    "phonetic": "ˈtɒləreɪt",
+    "pos": "vt.",
+    "zh": "宽容",
+    "category": "四级",
+    "unit": 23,
+    "example": "He learned to tolerate the heat."
+  },
+  {
+    "id": "cet4-pill",
+    "word": "pill",
+    "phonetic": "pil",
+    "pos": "n.",
+    "zh": "药丸",
+    "category": "四级",
+    "unit": 23,
+    "example": "His competitor's success was a bitter pill to take."
+  },
+  {
+    "id": "cet4-static",
+    "word": "static",
+    "phonetic": "ˈstætik",
+    "pos": "n.",
+    "zh": "静电",
+    "category": "四级",
+    "unit": 23,
+    "example": "They will probably give you a lot of static about your editorial."
+  },
+  {
+    "id": "cet4-mercy",
+    "word": "mercy",
+    "phonetic": "ˈməːsi",
+    "pos": "n.",
+    "zh": "仁慈",
+    "category": "四级",
+    "unit": 23,
+    "example": "It was a mercy we got out alive."
+  },
+  {
+    "id": "cet4-genius",
+    "word": "genius",
+    "phonetic": "ˈdʒiːnjəs",
+    "pos": "n.",
+    "zh": "天才",
+    "category": "四级",
+    "unit": 23,
+    "example": "He has a genius for interior decorating."
+  },
+  {
+    "id": "cet4-scan",
+    "word": "scan",
+    "phonetic": "skæn",
+    "pos": "n.",
+    "zh": "审视",
+    "category": "四级",
+    "unit": 23,
+    "example": "You could see the tumor in the CAT scan."
+  },
+  {
+    "id": "cet4-crawl",
+    "word": "crawl",
+    "phonetic": "krɔːl",
+    "pos": "n.",
+    "zh": "爬行",
+    "category": "四级",
+    "unit": 23,
+    "example": "The traffic advanced at a crawl."
+  },
+  {
+    "id": "cet4-bull",
+    "word": "bull",
+    "phonetic": "bul",
+    "pos": "n.",
+    "zh": "公牛",
+    "category": "四级",
+    "unit": 23,
+    "example": "What he said was mostly bull."
+  },
+  {
+    "id": "cet4-miserable",
+    "word": "miserable",
+    "phonetic": "ˈmizərəbl",
+    "pos": "adj.",
+    "zh": "悲惨的",
+    "category": "四级",
+    "unit": 23,
+    "example": "He felt depressed and miserable."
+  },
+  {
+    "id": "cet4-thread",
+    "word": "thread",
+    "phonetic": "θred",
+    "pos": "vt.",
+    "zh": "穿线于",
+    "category": "四级",
+    "unit": 23,
+    "example": "Thread dried cranberries."
+  },
+  {
+    "id": "cet4-scratch",
+    "word": "scratch",
+    "phonetic": "skrætʃ",
+    "pos": "n.",
+    "zh": "抓痕",
+    "category": "四级",
+    "unit": 23,
+    "example": "A golfer who plays at scratch should be able to achieve par on a course."
+  },
+  {
+    "id": "cet4-multiply",
+    "word": "multiply",
+    "phonetic": "ˈmʌltiplaɪ",
+    "pos": "v.",
+    "zh": "繁殖",
+    "category": "四级",
+    "unit": 24,
+    "example": "He managed to multiply his profits."
+  },
+  {
+    "id": "cet4-penetrate",
+    "word": "penetrate",
+    "phonetic": "ˈpenitreɪt",
+    "pos": "vt.",
+    "zh": "穿透",
+    "category": "四级",
+    "unit": 24,
+    "example": "The hikers did not manage to penetrate the dense forest."
+  },
+  {
+    "id": "cet4-viewpoint",
+    "word": "viewpoint",
+    "phonetic": "ˈvjuːpɒint",
+    "pos": "n.",
+    "zh": "观点",
+    "category": "四级",
+    "unit": 24,
+    "example": "We should consider this problem from the viewpoint of the Russians."
+  },
+  {
+    "id": "cet4-gasp",
+    "word": "gasp",
+    "phonetic": "ɡæsp",
+    "pos": "n.",
+    "zh": "喘气",
+    "category": "四级",
+    "unit": 24,
+    "example": "She gave a gasp and fainted."
+  },
+  {
+    "id": "cet4-ending",
+    "word": "ending",
+    "phonetic": "ˈendiŋ",
+    "pos": "n.",
+    "zh": "终止",
+    "category": "四级",
+    "unit": 24,
+    "example": "I don't like words that have -ism as an ending."
+  },
+  {
+    "id": "cet4-harvest",
+    "word": "harvest",
+    "phonetic": "ˈhɑːvist",
+    "pos": "n.",
+    "zh": "收获",
+    "category": "四级",
+    "unit": 24,
+    "example": "They gathered a harvest of examples."
+  },
+  {
+    "id": "cet4-thorough",
+    "word": "thorough",
+    "phonetic": "ˈθʌrə",
+    "pos": "adj.",
+    "zh": "十分的",
+    "category": "四级",
+    "unit": 24,
+    "example": "Our accountant is thorough."
+  },
+  {
+    "id": "cet4-discourage",
+    "word": "discourage",
+    "phonetic": "disˈkʌridʒ",
+    "pos": "vt.",
+    "zh": "使气馁",
+    "category": "四级",
+    "unit": 24,
+    "example": "We should discourage this practice among our youth."
+  },
+  {
+    "id": "cet4-intimate",
+    "word": "intimate",
+    "phonetic": "ˈintimət",
+    "pos": "adj.",
+    "zh": "亲密的",
+    "category": "四级",
+    "unit": 24,
+    "example": "The small room was cozy and intimate."
+  },
+  {
+    "id": "cet4-endure",
+    "word": "endure",
+    "phonetic": "inˈdjuə",
+    "pos": "vt.",
+    "zh": "忍受",
+    "category": "四级",
+    "unit": 24,
+    "example": "The new secretary had to endure a lot of unprofessional remarks."
+  },
+  {
+    "id": "cet4-sacrifice",
+    "word": "sacrifice",
+    "phonetic": "ˈsækrifaɪs",
+    "pos": "n.",
+    "zh": "牺牲",
+    "category": "四级",
+    "unit": 24,
+    "example": "He had to sell his car at a considerable sacrifice."
+  },
+  {
+    "id": "cet4-wicked",
+    "word": "wicked",
+    "phonetic": "ˈwikid",
+    "pos": "adj.",
+    "zh": "坏的",
+    "category": "四级",
+    "unit": 24,
+    "example": "A wicked stench."
+  },
+  {
+    "id": "cet4-quotation",
+    "word": "quotation",
+    "phonetic": "kwəʊˈteɪʃən",
+    "pos": "n.",
+    "zh": "引用语",
+    "category": "四级",
+    "unit": 24,
+    "example": "Since he lacks originality he must rely on quotation."
+  },
+  {
+    "id": "cet4-bitterly",
+    "word": "bitterly",
+    "phonetic": "ˈbitəli",
+    "pos": "adv.",
+    "zh": "怨恨地",
+    "category": "四级",
+    "unit": 24,
+    "example": "He was bitterly disappointed."
+  },
+  {
+    "id": "cet4-ruin",
+    "word": "ruin",
+    "phonetic": "ruin",
+    "pos": "n.",
+    "zh": "毁灭",
+    "category": "四级",
+    "unit": 24,
+    "example": "You have brought ruin on this entire family."
+  },
+  {
+    "id": "cet4-glimpse",
+    "word": "glimpse",
+    "phonetic": "ɡlimps",
+    "pos": "n.",
+    "zh": "一瞥",
+    "category": "四级",
+    "unit": 24,
+    "example": "From the window he could catch a glimpse of the lake."
+  },
+  {
+    "id": "cet4-rebellion",
+    "word": "rebellion",
+    "phonetic": "riˈbeljən",
+    "pos": "n.",
+    "zh": "谋反",
+    "category": "四级",
+    "unit": 24,
+    "example": "His body was in rebellion against fatigue."
+  },
+  {
+    "id": "cet4-faithful",
+    "word": "faithful",
+    "phonetic": "ˈfeɪθful",
+    "pos": "adj.",
+    "zh": "忠实的",
+    "category": "四级",
+    "unit": 24,
+    "example": "A faithful rendering of the observed facts."
+  },
+  {
+    "id": "cet4-disguise",
+    "word": "disguise",
+    "phonetic": "disˈɡaɪz",
+    "pos": "n.",
+    "zh": "假面目",
+    "category": "四级",
+    "unit": 24,
+    "example": "He is a master of disguise."
+  },
+  {
+    "id": "cet4-convenience",
+    "word": "convenience",
+    "phonetic": "kəˈviːnjəns",
+    "pos": "n.",
+    "zh": "方便",
+    "category": "四级",
+    "unit": 24,
+    "example": "Chairs arranged for his own convenience."
+  },
+  {
+    "id": "cet4-pillar",
+    "word": "pillar",
+    "phonetic": "ˈpilə",
+    "pos": "n.",
+    "zh": "柱子",
+    "category": "四级",
+    "unit": 25,
+    "example": "He is a pillar of the community."
+  },
+  {
+    "id": "cet4-obscure",
+    "word": "obscure",
+    "phonetic": "əbˈskjuə",
+    "pos": "adj.",
+    "zh": "模糊的",
+    "category": "四级",
+    "unit": 25,
+    "example": "Those who do not appreciate Kafka's work say his style is obscure."
+  },
+  {
+    "id": "cet4-blast",
+    "word": "blast",
+    "phonetic": "blæst",
+    "pos": "n.",
+    "zh": "一阵风",
+    "category": "四级",
+    "unit": 25,
+    "example": "Celebrating after the game was a blast."
+  },
+  {
+    "id": "cet4-accord",
+    "word": "accord",
+    "phonetic": "əˈkɔːd",
+    "pos": "n.",
+    "zh": "一致",
+    "category": "四级",
+    "unit": 25,
+    "example": "We are in accord with your proposal."
+  },
+  {
+    "id": "cet4-unusually",
+    "word": "unusually",
+    "phonetic": "ʌnˈjuːʒəli",
+    "pos": "adv.",
+    "zh": "不寻常地",
+    "category": "四级",
+    "unit": 25,
+    "example": "She was unusually tall."
+  },
+  {
+    "id": "cet4-presently",
+    "word": "presently",
+    "phonetic": "ˈprezntli",
+    "pos": "adv.",
+    "zh": "目前",
+    "category": "四级",
+    "unit": 25,
+    "example": "He is presently our ambassador to the United Nations."
+  },
+  {
+    "id": "cet4-ribbon",
+    "word": "ribbon",
+    "phonetic": "ˈribən",
+    "pos": "n.",
+    "zh": "缎带",
+    "category": "四级",
+    "unit": 25,
+    "example": "The lighted ribbon of traffic."
+  },
+  {
+    "id": "cet4-dash",
+    "word": "dash",
+    "phonetic": "dæʃ",
+    "pos": "n.",
+    "zh": "冲撞",
+    "category": "四级",
+    "unit": 25,
+    "example": "He wooed her with the confident dash of a cavalry officer."
+  },
+  {
+    "id": "cet4-rehearsal",
+    "word": "rehearsal",
+    "phonetic": "riˈhəːsl",
+    "pos": "n.",
+    "zh": "预演",
+    "category": "四级",
+    "unit": 25,
+    "example": "A rehearsal will be held the day before the wedding."
+  },
+  {
+    "id": "cet4-cord",
+    "word": "cord",
+    "phonetic": "kɔːd",
+    "pos": "n.",
+    "zh": "绳索",
+    "category": "四级",
+    "unit": 25,
+    "example": "The bundle was tied with a cord."
+  },
+  {
+    "id": "cet4-chop",
+    "word": "chop",
+    "phonetic": "tʃɒp",
+    "pos": "n.",
+    "zh": "肋条肉",
+    "category": "四级",
+    "unit": 25,
+    "example": "The boat headed into the chop."
+  },
+  {
+    "id": "cet4-toast",
+    "word": "toast",
+    "phonetic": "təʊst",
+    "pos": "n.",
+    "zh": "吐司",
+    "category": "四级",
+    "unit": 25,
+    "example": "He was the toast of the town."
+  },
+  {
+    "id": "cet4-herd",
+    "word": "herd",
+    "phonetic": "həːd",
+    "pos": "n.",
+    "zh": "兽群",
+    "category": "四级",
+    "unit": 25,
+    "example": "The children resembled a fairy herd."
+  },
+  {
+    "id": "cet4-freight",
+    "word": "freight",
+    "phonetic": "ˈfreɪt",
+    "pos": "n.",
+    "zh": "船货",
+    "category": "四级",
+    "unit": 25,
+    "example": "The freight rate is usually cheaper."
+  },
+  {
+    "id": "cet4-gown",
+    "word": "gown",
+    "phonetic": "ɡaʊn",
+    "pos": "n.",
+    "zh": "睡衣",
+    "category": "四级",
+    "unit": 25,
+    "example": "The relations between town and gown are always sensitive."
+  },
+  {
+    "id": "cet4-aloud",
+    "word": "aloud",
+    "phonetic": "əˈlaʊd",
+    "pos": "adv.",
+    "zh": "出声地",
+    "category": "四级",
+    "unit": 25,
+    "example": "Cried aloud for help."
+  },
+  {
+    "id": "cet4-leak",
+    "word": "leak",
+    "phonetic": "liːk",
+    "pos": "n.",
+    "zh": "漏洞",
+    "category": "四级",
+    "unit": 25,
+    "example": "One of the tires developed a leak."
+  },
+  {
+    "id": "cet4-inferior",
+    "word": "inferior",
+    "phonetic": "inˈfiəriə",
+    "pos": "adj.",
+    "zh": "次等的",
+    "category": "四级",
+    "unit": 25,
+    "example": "Mercury and Venus are inferior planets."
+  },
+  {
+    "id": "cet4-correction",
+    "word": "correction",
+    "phonetic": "kəˈrekʃən",
+    "pos": "n.",
+    "zh": "订正",
+    "category": "四级",
+    "unit": 25,
+    "example": "Market runups are invariably followed by a correction."
+  },
+  {
+    "id": "cet4-blend",
+    "word": "blend",
+    "phonetic": "blend",
+    "pos": "vt.",
+    "zh": "混合",
+    "category": "四级",
+    "unit": 25,
+    "example": "This flavor will blend with those in your dish."
+  },
+  {
+    "id": "cet4-handy",
+    "word": "handy",
+    "phonetic": "ˈhændi",
+    "pos": "adj.",
+    "zh": "便利的",
+    "category": "四级",
+    "unit": 26,
+    "example": "Found a handy spot for the can opener."
+  },
+  {
+    "id": "cet4-decay",
+    "word": "decay",
+    "phonetic": "diˈkeɪ",
+    "pos": "v.",
+    "zh": "腐烂",
+    "category": "四级",
+    "unit": 26,
+    "example": "Leaves decay in the forest."
+  },
+  {
+    "id": "cet4-plaster",
+    "word": "plaster",
+    "phonetic": "ˈplæstə",
+    "pos": "n.",
+    "zh": "石膏",
+    "category": "四级",
+    "unit": 26,
+    "example": "There were cracks in the plaster."
+  },
+  {
+    "id": "cet4-whip",
+    "word": "whip",
+    "phonetic": "hwip",
+    "pos": "n.",
+    "zh": "鞭子",
+    "category": "四级",
+    "unit": 26,
+    "example": "The whip raised a red welt."
+  },
+  {
+    "id": "cet4-lately",
+    "word": "lately",
+    "phonetic": "ˈleɪtli",
+    "pos": "adv.",
+    "zh": "近来",
+    "category": "四级",
+    "unit": 26,
+    "example": "Lately the rules have been enforced."
+  },
+  {
+    "id": "cet4-textbook",
+    "word": "textbook",
+    "phonetic": "ˈtekstbuk",
+    "pos": "n.",
+    "zh": "教科书",
+    "category": "四级",
+    "unit": 26,
+    "example": "His economics textbook is in its tenth edition."
+  },
+  {
+    "id": "cet4-detection",
+    "word": "detection",
+    "phonetic": "diˈtekʃən",
+    "pos": "n.",
+    "zh": "发现",
+    "category": "四级",
+    "unit": 26,
+    "example": "Early detection can often lead to a cure."
+  },
+  {
+    "id": "cet4-orbit",
+    "word": "orbit",
+    "phonetic": "ˈɔːbit",
+    "pos": "n.",
+    "zh": "轨道",
+    "category": "四级",
+    "unit": 26,
+    "example": "He plotted the orbit of the moon."
+  },
+  {
+    "id": "cet4-rotation",
+    "word": "rotation",
+    "phonetic": "rəʊˈteɪʃən",
+    "pos": "n.",
+    "zh": "旋转",
+    "category": "四级",
+    "unit": 26,
+    "example": "The manager had only four starting pitchers in his rotation."
+  },
+  {
+    "id": "cet4-oblige",
+    "word": "oblige",
+    "phonetic": "əˈblaɪdʒ",
+    "pos": "vt.",
+    "zh": "强制",
+    "category": "四级",
+    "unit": 26,
+    "example": "We had to oblige him."
+  },
+  {
+    "id": "cet4-noticeable",
+    "word": "noticeable",
+    "phonetic": "ˈnəʊtisəbl",
+    "pos": "adj.",
+    "zh": "显而易见的",
+    "category": "四级",
+    "unit": 26,
+    "example": "After a noticeable pause the lecturer continued."
+  },
+  {
+    "id": "cet4-heal",
+    "word": "heal",
+    "phonetic": "hiːl",
+    "pos": "vi.",
+    "zh": "痊愈",
+    "category": "四级",
+    "unit": 26,
+    "example": "The quack pretended to heal patients but never managed to."
+  },
+  {
+    "id": "cet4-vacant",
+    "word": "vacant",
+    "phonetic": "ˈveɪkənt",
+    "pos": "adj.",
+    "zh": "空的",
+    "category": "四级",
+    "unit": 26,
+    "example": "The throne is never vacant."
+  },
+  {
+    "id": "cet4-gratitude",
+    "word": "gratitude",
+    "phonetic": "ˈɡrætitjuːd",
+    "pos": "n.",
+    "zh": "感激之情",
+    "category": "四级",
+    "unit": 26,
+    "example": "He was overwhelmed with gratitude for their help."
+  },
+  {
+    "id": "cet4-sadness",
+    "word": "sadness",
+    "phonetic": "ˈsædnis",
+    "pos": "n.",
+    "zh": "悲哀",
+    "category": "四级",
+    "unit": 26,
+    "example": "She tired of his perpetual sadness."
+  },
+  {
+    "id": "cet4-adhere",
+    "word": "adhere",
+    "phonetic": "ədˈhiə",
+    "pos": "vi.",
+    "zh": "依附",
+    "category": "四级",
+    "unit": 26,
+    "example": "You must adhere to the rules."
+  },
+  {
+    "id": "cet4-purse",
+    "word": "purse",
+    "phonetic": "pəːs",
+    "pos": "n.",
+    "zh": "钱包",
+    "category": "四级",
+    "unit": 26,
+    "example": "The purse barely covered the winner's expenses."
+  },
+  {
+    "id": "cet4-hopeless",
+    "word": "hopeless",
+    "phonetic": "ˈhəʊplis",
+    "pos": "adj.",
+    "zh": "无希望的",
+    "category": "四级",
+    "unit": 26,
+    "example": "She handed me a hopeless jumble of papers."
+  },
+  {
+    "id": "cet4-accustomed",
+    "word": "accustomed",
+    "phonetic": "əˈkʌstəmd",
+    "pos": "adj.",
+    "zh": "惯常的",
+    "category": "四级",
+    "unit": 26,
+    "example": "I've grown accustomed to her face."
+  },
+  {
+    "id": "cet4-harmful",
+    "word": "harmful",
+    "phonetic": "ˈhɑːmful",
+    "pos": "adj.",
+    "zh": "有害的",
+    "category": "四级",
+    "unit": 26,
+    "example": "Too much sun is harmful to the skin."
+  },
+  {
+    "id": "cet4-scenery",
+    "word": "scenery",
+    "phonetic": "ˈsiːnəri",
+    "pos": "n.",
+    "zh": "风景",
+    "category": "四级",
+    "unit": 27,
+    "example": "They worked all night painting the scenery."
+  },
+  {
+    "id": "cet4-collision",
+    "word": "collision",
+    "phonetic": "kəˈliʒən",
+    "pos": "n.",
+    "zh": "碰撞",
+    "category": "四级",
+    "unit": 27,
+    "example": "The collision of the two ships resulted in a serious oil spill."
+  },
+  {
+    "id": "cet4-thickness",
+    "word": "thickness",
+    "phonetic": "ˈθiknis",
+    "pos": "n.",
+    "zh": "厚度",
+    "category": "四级",
+    "unit": 27,
+    "example": "Measure the thickness of the book."
+  },
+  {
+    "id": "cet4-stocking",
+    "word": "stocking",
+    "phonetic": "ˈstɒkiŋ",
+    "pos": "n.",
+    "zh": "长袜",
+    "category": "四级",
+    "unit": 27,
+    "example": "He supervised the stocking of the stream with trout."
+  },
+  {
+    "id": "cet4-sore",
+    "word": "sore",
+    "phonetic": "sɔː",
+    "pos": "adj.",
+    "zh": "悲伤的",
+    "category": "四级",
+    "unit": 27,
+    "example": "It was a sore trial to him."
+  },
+  {
+    "id": "cet4-slender",
+    "word": "slender",
+    "phonetic": "ˈslendə",
+    "pos": "adj.",
+    "zh": "细长的",
+    "category": "四级",
+    "unit": 27,
+    "example": "The tree has a slender trunk."
+  },
+  {
+    "id": "cet4-picnic",
+    "word": "picnic",
+    "phonetic": "ˈpiknik",
+    "pos": "n.",
+    "zh": "野餐",
+    "category": "四级",
+    "unit": 27,
+    "example": "Marketing this product will be no picnic."
+  },
+  {
+    "id": "cet4-abnormal",
+    "word": "abnormal",
+    "phonetic": "æbˈnɔːməl",
+    "pos": "adj.",
+    "zh": "反常的",
+    "category": "四级",
+    "unit": 27,
+    "example": "They were heartbroken when they learned their child was abnormal."
+  },
+  {
+    "id": "cet4-sideways",
+    "word": "sideways",
+    "phonetic": "ˈsaɪdweɪz",
+    "pos": "adv.",
+    "zh": "向旁边",
+    "category": "四级",
+    "unit": 27,
+    "example": "The car slipped sideways into the ditch."
+  },
+  {
+    "id": "cet4-stove",
+    "word": "stove",
+    "phonetic": "stəʊv",
+    "pos": "n.",
+    "zh": "火炉",
+    "category": "四级",
+    "unit": 27,
+    "example": "Dinner was already on the stove."
+  },
+  {
+    "id": "cet4-splash",
+    "word": "splash",
+    "phonetic": "splæʃ",
+    "pos": "n.",
+    "zh": "飞溅",
+    "category": "四级",
+    "unit": 27,
+    "example": "He made a great splash and then disappeared."
+  },
+  {
+    "id": "cet4-license",
+    "word": "license",
+    "phonetic": "ˈlaɪsns",
+    "pos": "n.",
+    "zh": "执照",
+    "category": "四级",
+    "unit": 27,
+    "example": "When liberty becomes license dictatorship is near."
+  },
+  {
+    "id": "cet4-learned",
+    "word": "learned",
+    "phonetic": "ˈləːnid",
+    "pos": "adj.",
+    "zh": "有学问的",
+    "category": "四级",
+    "unit": 27,
+    "example": "A learned jurist."
+  },
+  {
+    "id": "cet4-beforehand",
+    "word": "beforehand",
+    "phonetic": "biˈfɔːhænd",
+    "pos": "adv.",
+    "zh": "预先",
+    "category": "四级",
+    "unit": 27,
+    "example": "Should have made reservations beforehand."
+  },
+  {
+    "id": "cet4-insult",
+    "word": "insult",
+    "phonetic": "ˈinsʌlt",
+    "pos": "n.",
+    "zh": "侮辱",
+    "category": "四级",
+    "unit": 27,
+    "example": "Turning his back on me was a deliberate insult."
+  },
+  {
+    "id": "cet4-scarce",
+    "word": "scarce",
+    "phonetic": "skɑːs",
+    "pos": "adj.",
+    "zh": "难得的",
+    "category": "四级",
+    "unit": 27,
+    "example": "Fresh vegetables were scarce during the drought."
+  },
+  {
+    "id": "cet4-earthquake",
+    "word": "earthquake",
+    "phonetic": "ˈəːθkweɪk",
+    "pos": "n.",
+    "zh": "地震",
+    "category": "四级",
+    "unit": 27,
+    "example": "Selling the company caused an earthquake among the employees."
+  },
+  {
+    "id": "cet4-span",
+    "word": "span",
+    "phonetic": "spæn",
+    "pos": "n.",
+    "zh": "跨度",
+    "category": "四级",
+    "unit": 27,
+    "example": "The bridge has a long span."
+  },
+  {
+    "id": "cet4-preferable",
+    "word": "preferable",
+    "phonetic": "ˈprefərəbl",
+    "pos": "adj.",
+    "zh": "更可取的",
+    "category": "四级",
+    "unit": 27,
+    "example": "Coffee is preferable to tea."
+  },
+  {
+    "id": "cet4-wreck",
+    "word": "wreck",
+    "phonetic": "rek",
+    "pos": "n.",
+    "zh": "失事",
+    "category": "四级",
+    "unit": 27,
+    "example": "Thanks to that quack I am a human wreck."
+  },
+  {
+    "id": "cet4-generator",
+    "word": "generator",
+    "phonetic": "ˈdʒenəreɪtə",
+    "pos": "n.",
+    "zh": "产生器",
+    "category": "四级",
+    "unit": 28,
+    "example": "He was the generator of several complaints."
+  },
+  {
+    "id": "cet4-ignorant",
+    "word": "ignorant",
+    "phonetic": "ˈiɡnərənt",
+    "pos": "adj.",
+    "zh": "无知识的",
+    "category": "四级",
+    "unit": 28,
+    "example": "She is ignorant of quantum mechanics."
+  },
+  {
+    "id": "cet4-whistle",
+    "word": "whistle",
+    "phonetic": "ˈhwisl",
+    "pos": "n.",
+    "zh": "口哨",
+    "category": "四级",
+    "unit": 28,
+    "example": "The whistle signalled the end of the game."
+  },
+  {
+    "id": "cet4-gloomy",
+    "word": "gloomy",
+    "phonetic": "ˈɡluːmi",
+    "pos": "adj.",
+    "zh": "阴沉的",
+    "category": "四级",
+    "unit": 28,
+    "example": "The sky looks gloomy."
+  },
+  {
+    "id": "cet4-coarse",
+    "word": "coarse",
+    "phonetic": "kɔːs",
+    "pos": "adj.",
+    "zh": "粗糙的",
+    "category": "四级",
+    "unit": 28,
+    "example": "He had coarse manners but a first-rate mind."
+  },
+  {
+    "id": "cet4-stripe",
+    "word": "stripe",
+    "phonetic": "straɪp",
+    "pos": "n.",
+    "zh": "斑纹",
+    "category": "四级",
+    "unit": 28,
+    "example": "Businessmen of every stripe joined in opposition to the proposal."
+  },
+  {
+    "id": "cet4-simplify",
+    "word": "simplify",
+    "phonetic": "ˈsimplifaɪ",
+    "pos": "v.",
+    "zh": "简化",
+    "category": "四级",
+    "unit": 28,
+    "example": "These tools simplify the task."
+  },
+  {
+    "id": "cet4-sorrow",
+    "word": "sorrow",
+    "phonetic": "ˈsɒrəʊ",
+    "pos": "n.",
+    "zh": "悲伤",
+    "category": "四级",
+    "unit": 28,
+    "example": "He tried to express his sorrow at her loss."
+  },
+  {
+    "id": "cet4-lens",
+    "word": "lens",
+    "phonetic": "lenz",
+    "pos": "n.",
+    "zh": "透镜",
+    "category": "四级",
+    "unit": 28,
+    "example": "The writer is the lens through which history can be seen."
+  },
+  {
+    "id": "cet4-blaze",
+    "word": "blaze",
+    "phonetic": "bleɪz",
+    "pos": "n.",
+    "zh": "火焰",
+    "category": "四级",
+    "unit": 28,
+    "example": "The horse had a blaze between its eyes."
+  },
+  {
+    "id": "cet4-drought",
+    "word": "drought",
+    "phonetic": "draʊt",
+    "pos": "n.",
+    "zh": "干旱",
+    "category": "四级",
+    "unit": 28,
+    "example": "When England defeated Pakistan it ended a ten-year drought."
+  },
+  {
+    "id": "cet4-interpreter",
+    "word": "interpreter",
+    "phonetic": "inˈtəːpritə",
+    "pos": "n.",
+    "zh": "口译员",
+    "category": "四级",
+    "unit": 28,
+    "example": "An interpreter helps us communicate."
+  },
+  {
+    "id": "cet4-reed",
+    "word": "reed",
+    "phonetic": "riːd",
+    "pos": "n.",
+    "zh": "芦苇",
+    "category": "四级",
+    "unit": 28,
+    "example": "The clarinetist fitted a new reed onto his mouthpiece."
+  },
+  {
+    "id": "cet4-mercury",
+    "word": "mercury",
+    "phonetic": "ˈməːkjuri",
+    "pos": "n.",
+    "zh": "水银",
+    "category": "四级",
+    "unit": 28,
+    "example": "The mercury was falling rapidly."
+  },
+  {
+    "id": "cet4-summarize",
+    "word": "summarize",
+    "phonetic": "ˈsʌməraɪz",
+    "pos": "v.",
+    "zh": "概述",
+    "category": "四级",
+    "unit": 28,
+    "example": "I will now summarize."
+  },
+  {
+    "id": "cet4-clasp",
+    "word": "clasp",
+    "phonetic": "klɑːsp",
+    "pos": "n.",
+    "zh": "扣子",
+    "category": "四级",
+    "unit": 28,
+    "example": "He released his clasp on my arm."
+  },
+  {
+    "id": "cet4-needless",
+    "word": "needless",
+    "phonetic": "ˈniːdlis",
+    "pos": "adj.",
+    "zh": "不需要的",
+    "category": "四级",
+    "unit": 28,
+    "example": "A strikers' tent camp...was burned with needless loss of life."
+  },
+  {
+    "id": "cet4-sharpen",
+    "word": "sharpen",
+    "phonetic": "ˈʃɑːpn",
+    "pos": "vt.",
+    "zh": "使尖锐",
+    "category": "四级",
+    "unit": 28,
+    "example": "We had to sharpen our arguments."
+  },
+  {
+    "id": "cet4-ripe",
+    "word": "ripe",
+    "phonetic": "raɪp",
+    "pos": "adj.",
+    "zh": "成熟的",
+    "category": "四级",
+    "unit": 28,
+    "example": "The time is ripe for great sociological changes."
+  },
+  {
+    "id": "cet4-indifferent",
+    "word": "indifferent",
+    "phonetic": "inˈdifərənt",
+    "pos": "adj.",
+    "zh": "漠不关心的",
+    "category": "四级",
+    "unit": 28,
+    "example": "A gifted painter but an indifferent actor."
+  },
+  {
+    "id": "cet4-breadth",
+    "word": "breadth",
+    "phonetic": "bredθ",
+    "pos": "n.",
+    "zh": "宽度",
+    "category": "四级",
+    "unit": 29,
+    "example": "A teacher must have a breadth of knowledge of the subject."
+  },
+  {
+    "id": "cet4-verify",
+    "word": "verify",
+    "phonetic": "ˈverifaɪ",
+    "pos": "vt.",
+    "zh": "证明",
+    "category": "四级",
+    "unit": 29,
+    "example": "Please verify that the doors are closed."
+  },
+  {
+    "id": "cet4-upward",
+    "word": "upward",
+    "phonetic": "ˈʌpwəd",
+    "pos": "adj.",
+    "zh": "向上的",
+    "category": "四级",
+    "unit": 29,
+    "example": "The cards were face upward."
+  },
+  {
+    "id": "cet4-aboard",
+    "word": "aboard",
+    "phonetic": "əˈbɔːd",
+    "pos": "adv.",
+    "zh": "在船上",
+    "category": "四级",
+    "unit": 29,
+    "example": "Anchored close aboard another ship."
+  },
+  {
+    "id": "cet4-merry",
+    "word": "merry",
+    "phonetic": "ˈmeri",
+    "pos": "adj.",
+    "zh": "快乐的",
+    "category": "四级",
+    "unit": 29,
+    "example": "Have a merry Christmas."
+  },
+  {
+    "id": "cet4-pinch",
+    "word": "pinch",
+    "phonetic": "pintʃ",
+    "pos": "vi.",
+    "zh": "收缩",
+    "category": "四级",
+    "unit": 29,
+    "example": "The pain is as if sharp points pinch your back."
+  },
+  {
+    "id": "cet4-quarrel",
+    "word": "quarrel",
+    "phonetic": "ˈkwɒrəl",
+    "pos": "n.",
+    "zh": "吵架",
+    "category": "四级",
+    "unit": 29,
+    "example": "They had a quarrel."
+  },
+  {
+    "id": "cet4-handwriting",
+    "word": "handwriting",
+    "phonetic": "ˈhændraɪtiŋ",
+    "pos": "n.",
+    "zh": "笔迹",
+    "category": "四级",
+    "unit": 29,
+    "example": "She recognized his handwriting."
+  },
+  {
+    "id": "cet4-fatigue",
+    "word": "fatigue",
+    "phonetic": "fəˈtiːɡ",
+    "pos": "n.",
+    "zh": "疲乏",
+    "category": "四级",
+    "unit": 29,
+    "example": "He was hospitalized for extreme fatigue."
+  },
+  {
+    "id": "cet4-transplant",
+    "word": "transplant",
+    "phonetic": "trænsˈplɑːnt",
+    "pos": "vt.",
+    "zh": "使移居",
+    "category": "四级",
+    "unit": 29,
+    "example": "These delicate plants do not transplant easily."
+  },
+  {
+    "id": "cet4-wavelength",
+    "word": "wavelength",
+    "phonetic": "ˈweɪvleŋθ",
+    "pos": "n.",
+    "zh": "波长",
+    "category": "四级",
+    "unit": 29,
+    "example": "They are on the same wavelength."
+  },
+  {
+    "id": "cet4-faulty",
+    "word": "faulty",
+    "phonetic": "ˈfɔːlti",
+    "pos": "adj.",
+    "zh": "有过失的",
+    "category": "四级",
+    "unit": 29,
+    "example": "He submitted a faulty report."
+  },
+  {
+    "id": "cet4-sincere",
+    "word": "sincere",
+    "phonetic": "sinˈsiə",
+    "pos": "adj.",
+    "zh": "诚实的",
+    "category": "四级",
+    "unit": 29,
+    "example": "He was a good man, decent and sincere."
+  },
+  {
+    "id": "cet4-orderly",
+    "word": "orderly",
+    "phonetic": "ˈɔːdəli",
+    "pos": "adj.",
+    "zh": "有秩序的",
+    "category": "四级",
+    "unit": 29,
+    "example": "An orderly crowd confronted the president."
+  },
+  {
+    "id": "cet4-backward",
+    "word": "backward",
+    "phonetic": "ˈbækwəd",
+    "pos": "adv.",
+    "zh": "向后地",
+    "category": "四级",
+    "unit": 29,
+    "example": "Tripped when he stepped backward."
+  },
+  {
+    "id": "cet4-starvation",
+    "word": "starvation",
+    "phonetic": "stɑːˈveɪʃən",
+    "pos": "n.",
+    "zh": "饥饿",
+    "category": "四级",
+    "unit": 29,
+    "example": "They were charged with the starvation of children in their care."
+  },
+  {
+    "id": "cet4-solemn",
+    "word": "solemn",
+    "phonetic": "ˈsɒləm",
+    "pos": "adj.",
+    "zh": "严肃的",
+    "category": "四级",
+    "unit": 29,
+    "example": "The judge was solemn as he pronounced sentence."
+  },
+  {
+    "id": "cet4-advisable",
+    "word": "advisable",
+    "phonetic": "ədˈvaɪzəbl",
+    "pos": "adj.",
+    "zh": "适当的",
+    "category": "四级",
+    "unit": 29,
+    "example": "It is advisable to telephone first."
+  },
+  {
+    "id": "cet4-slippery",
+    "word": "slippery",
+    "phonetic": "ˈslipəri",
+    "pos": "adj.",
+    "zh": "滑的",
+    "category": "四级",
+    "unit": 29,
+    "example": "How extraordinarily slippery a liar the camera is."
+  },
+  {
+    "id": "cet4-clumsy",
+    "word": "clumsy",
+    "phonetic": "ˈklʌmzi",
+    "pos": "adj.",
+    "zh": "笨拙的",
+    "category": "四级",
+    "unit": 29,
+    "example": "Did a clumsy job."
+  },
+  {
+    "id": "cet4-brittle",
+    "word": "brittle",
+    "phonetic": "ˈbritl",
+    "pos": "adj.",
+    "zh": "易碎的",
+    "category": "四级",
+    "unit": 30,
+    "example": "Glass is brittle."
+  },
+  {
+    "id": "cet4-bathe",
+    "word": "bathe",
+    "phonetic": "beɪð",
+    "pos": "vt.",
+    "zh": "沐浴",
+    "category": "四级",
+    "unit": 30,
+    "example": "The child should bathe every day."
+  },
+  {
+    "id": "cet4-sparkle",
+    "word": "sparkle",
+    "phonetic": "ˈspɑːkl",
+    "pos": "n.",
+    "zh": "闪耀",
+    "category": "四级",
+    "unit": 30,
+    "example": "He had a sparkle in his eye."
+  },
+  {
+    "id": "cet4-tramp",
+    "word": "tramp",
+    "phonetic": "træmp",
+    "pos": "vi.",
+    "zh": "践踏",
+    "category": "四级",
+    "unit": 30,
+    "example": "We had to tramp the creeks."
+  },
+  {
+    "id": "cet4-anyhow",
+    "word": "anyhow",
+    "phonetic": "ˈenihaʊ",
+    "pos": "adv.",
+    "zh": "无论如何",
+    "category": "四级",
+    "unit": 30,
+    "example": "They came anyhow they could."
+  },
+  {
+    "id": "cet4-swamp",
+    "word": "swamp",
+    "phonetic": "swɒmp",
+    "pos": "n.",
+    "zh": "沼泽",
+    "category": "四级",
+    "unit": 30,
+    "example": "He was trapped in a medical swamp."
+  },
+  {
+    "id": "cet4-utmost",
+    "word": "utmost",
+    "phonetic": "ˈʌtməʊst",
+    "pos": "n.",
+    "zh": "极限",
+    "category": "四级",
+    "unit": 30,
+    "example": "He tried his utmost."
+  },
+  {
+    "id": "cet4-haste",
+    "word": "haste",
+    "phonetic": "heɪst",
+    "pos": "n.",
+    "zh": "匆忙",
+    "category": "四级",
+    "unit": 30,
+    "example": "He soon regretted his haste."
+  },
+  {
+    "id": "cet4-plentiful",
+    "word": "plentiful",
+    "phonetic": "ˈplentiful",
+    "pos": "adj.",
+    "zh": "许多的",
+    "category": "四级",
+    "unit": 30,
+    "example": "Rhinoceroses were once plentiful here."
+  },
+  {
+    "id": "cet4-grocery",
+    "word": "grocery",
+    "phonetic": "ˈɡrəʊsəri",
+    "pos": "n.",
+    "zh": "食品杂货店",
+    "category": "四级",
+    "unit": 30,
+    "example": "The grocery store included a meat market."
+  },
+  {
+    "id": "cet4-brighten",
+    "word": "brighten",
+    "phonetic": "ˈbraɪtn",
+    "pos": "vi.",
+    "zh": "变亮",
+    "category": "四级",
+    "unit": 30,
+    "example": "The paint will brighten the room."
+  },
+  {
+    "id": "cet4-comb",
+    "word": "comb",
+    "phonetic": "kəʊm",
+    "pos": "n.",
+    "zh": "头梳",
+    "category": "四级",
+    "unit": 30,
+    "example": "His hair needed a comb."
+  },
+  {
+    "id": "cet4-approximate",
+    "word": "approximate",
+    "phonetic": "əˈprɒksimət",
+    "pos": "adj.",
+    "zh": "大约的",
+    "category": "四级",
+    "unit": 30,
+    "example": "Sketched in an approximate likeness."
+  },
+  {
+    "id": "cet4-wreckage",
+    "word": "wreckage",
+    "phonetic": "ˈrekidʒ",
+    "pos": "n.",
+    "zh": "残骸",
+    "category": "四级",
+    "unit": 30,
+    "example": "They searched the wreckage for signs of survivors."
+  },
+  {
+    "id": "cet4-gracious",
+    "word": "gracious",
+    "phonetic": "ˈɡreɪʃəs",
+    "pos": "adj.",
+    "zh": "亲切的",
+    "category": "四级",
+    "unit": 30,
+    "example": "Gracious even to unexpected visitors."
+  },
+  {
+    "id": "cet4-durable",
+    "word": "durable",
+    "phonetic": "ˈdjurəbl",
+    "pos": "adj.",
+    "zh": "持久的",
+    "category": "四级",
+    "unit": 30,
+    "example": "Less durable rocks were gradually worn away to form valleys."
+  },
+  {
+    "id": "cet4-baseball",
+    "word": "baseball",
+    "phonetic": "ˈbeɪsbɔːl",
+    "pos": "n.",
+    "zh": "棒球",
+    "category": "四级",
+    "unit": 30,
+    "example": "There was a baseball game on every empty lot."
+  },
+  {
+    "id": "cet4-shear",
+    "word": "shear",
+    "phonetic": "ʃiə",
+    "pos": "n.",
+    "zh": "修剪",
+    "category": "四级",
+    "unit": 30,
+    "example": "The shear changed the quadrilateral into a parallelogram."
+  },
+  {
+    "id": "cet4-utilize",
+    "word": "utilize",
+    "phonetic": "ˈjuːtilaɪz",
+    "pos": "vt.",
+    "zh": "利用",
+    "category": "四级",
+    "unit": 30,
+    "example": "How do you utilize this tool?"
+  },
+  {
+    "id": "cet4-paw",
+    "word": "paw",
+    "phonetic": "pɔː",
+    "pos": "n.",
+    "zh": "爪子",
+    "category": "四级",
+    "unit": 30,
+    "example": "The dog raised its paw."
+  },
+  {
+    "id": "cet4-yawn",
+    "word": "yawn",
+    "phonetic": "jɔːn",
+    "pos": "n.",
+    "zh": "哈欠",
+    "category": "四级",
+    "unit": 31,
+    "example": "He could not suppress a yawn."
+  },
+  {
+    "id": "cet4-whirl",
+    "word": "whirl",
+    "phonetic": "hwəːl",
+    "pos": "n.",
+    "zh": "回旋",
+    "category": "四级",
+    "unit": 31,
+    "example": "He was caught up in a whirl of work."
+  },
+  {
+    "id": "cet4-zeal",
+    "word": "zeal",
+    "phonetic": "ziːl",
+    "pos": "n.",
+    "zh": "热心",
+    "category": "四级",
+    "unit": 31,
+    "example": "He had an absolute zeal for litigation."
+  },
+  {
+    "id": "cet4-pastime",
+    "word": "pastime",
+    "phonetic": "ˈpæstaɪm",
+    "pos": "n.",
+    "zh": "消遣",
+    "category": "四级",
+    "unit": 31,
+    "example": "Sailing is her favorite pastime."
+  },
+  {
+    "id": "cet4-torrent",
+    "word": "torrent",
+    "phonetic": "ˈtɔːrənt",
+    "pos": "n.",
+    "zh": "奔流",
+    "category": "四级",
+    "unit": 31,
+    "example": "The houses were swept away in the torrent."
+  },
+  {
+    "id": "cet4-vitally",
+    "word": "vitally",
+    "phonetic": "ˈvaɪtli",
+    "pos": "adv.",
+    "zh": "极其",
+    "category": "四级",
+    "unit": 31,
+    "example": "Clean water is vitally important."
+  },
+  {
+    "id": "cet4-mechanically",
+    "word": "mechanically",
+    "phonetic": "miˈkænikəli",
+    "pos": "adv.",
+    "zh": "机械",
+    "category": "四级",
+    "unit": 31,
+    "example": "He smiled mechanically."
+  },
+  {
+    "id": "cet4-attentive",
+    "word": "attentive",
+    "phonetic": "əˈtentiv",
+    "pos": "adj.",
+    "zh": "注意的",
+    "category": "四级",
+    "unit": 31,
+    "example": "The nurse was attentive to her patient."
+  },
+  {
+    "id": "cet4-indefinite",
+    "word": "indefinite",
+    "phonetic": "inˈdefinit",
+    "pos": "adj.",
+    "zh": "模糊的",
+    "category": "四级",
+    "unit": 31,
+    "example": "He would not answer so indefinite a proposal."
+  },
+  {
+    "id": "cet4-garbage",
+    "word": "garbage",
+    "phonetic": "ˈɡɑːbidʒ",
+    "pos": "n.",
+    "zh": "垃圾",
+    "category": "四级",
+    "unit": 31,
+    "example": "She tossed the moldy bread into the garbage."
+  },
+  {
+    "id": "cet4-bosom",
+    "word": "bosom",
+    "phonetic": "ˈbuzəm",
+    "pos": "n.",
+    "zh": "胸前",
+    "category": "四级",
+    "unit": 31,
+    "example": "She held the book to her bosom."
+  },
+  {
+    "id": "cet4-soluble",
+    "word": "soluble",
+    "phonetic": "ˈsɒljubl",
+    "pos": "adj.",
+    "zh": "溶解的",
+    "category": "四级",
+    "unit": 31,
+    "example": "The puzzle is soluble."
+  },
+  {
+    "id": "cet4-worst",
+    "word": "worst",
+    "phonetic": "wəːst",
+    "pos": "n.",
+    "zh": "最坏",
+    "category": "四级",
+    "unit": 31,
+    "example": "It was the worst he had ever done on a test."
+  },
+  {
+    "id": "cet4-immigrate",
+    "word": "immigrate",
+    "phonetic": "ˈimiɡreɪt",
+    "pos": "vt.",
+    "zh": "使移居入境",
+    "category": "四级",
+    "unit": 31,
+    "example": "Only few plants can immigrate to the island."
+  },
+  {
+    "id": "cet4-dew",
+    "word": "dew",
+    "phonetic": "djuː",
+    "pos": "n.",
+    "zh": "露珠",
+    "category": "四级",
+    "unit": 31,
+    "example": "In the morning the grass was wet with dew."
+  },
+  {
+    "id": "cet4-leverage",
+    "word": "leverage",
+    "phonetic": "ˈlevəridʒ",
+    "pos": "n.",
+    "zh": "杠杆作用",
+    "category": "四级",
+    "unit": 31,
+    "example": "Relatively small groups can sometimes exert immense political leverage."
+  },
+  {
+    "id": "cet4-outdoors",
+    "word": "outdoors",
+    "phonetic": "ˈaʊtˈdɔːz",
+    "pos": "n.",
+    "zh": "户外",
+    "category": "四级",
+    "unit": 31,
+    "example": "He wanted to get outdoors a little."
+  },
+  {
+    "id": "cet4-circumference",
+    "word": "circumference",
+    "phonetic": "səˈkʌmfərəns",
+    "pos": "n.",
+    "zh": "圆周",
+    "category": "四级",
+    "unit": 31,
+    "example": "He had walked the full circumference of his land."
+  },
+  {
+    "id": "cet4-railroad",
+    "word": "railroad",
+    "phonetic": "ˈreɪlrəʊd",
+    "pos": "n.",
+    "zh": "铁路",
+    "category": "四级",
+    "unit": 31,
+    "example": "He walked along the railroad track."
+  },
+  {
+    "id": "cet4-punctual",
+    "word": "punctual",
+    "phonetic": "ˈpəŋktʃuəl",
+    "pos": "adj.",
+    "zh": "准时的",
+    "category": "四级",
+    "unit": 31,
+    "example": "He is not a particularly punctual person."
+  },
+  {
+    "id": "cet4-dictation",
+    "word": "dictation",
+    "phonetic": "dikˈteɪʃən",
+    "pos": "n.",
+    "zh": "听写",
+    "category": "四级",
+    "unit": 32,
+    "example": "He signed and mailed his dictation without bothering to read it."
+  },
+  {
+    "id": "cet4-gaseous",
+    "word": "gaseous",
+    "phonetic": "ˈɡæsiəs",
+    "pos": "adj.",
+    "zh": "气体的",
+    "category": "四级",
+    "unit": 32,
+    "example": "Steam is water is the gaseous state."
+  },
+  {
+    "id": "cet4-color",
+    "word": "color",
+    "phonetic": "ˈkʌlə",
+    "pos": "n.",
+    "zh": "颜色",
+    "category": "四级",
+    "unit": 32,
+    "example": "The Puritan Period was lacking in color."
+  },
+  {
+    "id": "cet4-behavior",
+    "word": "behavior",
+    "phonetic": "biˈheɪvjə",
+    "pos": "n.",
+    "zh": "行为",
+    "category": "四级",
+    "unit": 32,
+    "example": "The behavior of small particles can be studied in experiments."
+  },
+  {
+    "id": "cet4-might",
+    "word": "might",
+    "phonetic": "maɪt",
+    "pos": "aux.",
+    "zh": "可能",
+    "category": "四级",
+    "unit": 32,
+    "example": "We might visit tomorrow."
+  },
+  {
+    "id": "cet4-provide",
+    "word": "provide",
+    "phonetic": "prəˈvaɪd",
+    "pos": "v.",
+    "zh": "提供",
+    "category": "四级",
+    "unit": 32,
+    "example": "Trees provide shade."
+  },
+  {
+    "id": "cet4-point",
+    "word": "point",
+    "phonetic": "pɒint",
+    "pos": "n.",
+    "zh": "要点",
+    "category": "四级",
+    "unit": 32,
+    "example": "What is the main point?"
+  },
+  {
+    "id": "cet4-within",
+    "word": "within",
+    "phonetic": "wiˈðin",
+    "pos": "prep.",
+    "zh": "在…之内",
+    "category": "四级",
+    "unit": 32,
+    "example": "We will arrive within an hour."
+  },
+  {
+    "id": "cet4-state",
+    "word": "state",
+    "phonetic": "steɪt",
+    "pos": "n.",
+    "zh": "状态",
+    "category": "四级",
+    "unit": 32,
+    "example": "The garden is in a good state."
+  },
+  {
+    "id": "cet4-council",
+    "word": "council",
+    "phonetic": "ˈkaʊnsəl",
+    "pos": "n.",
+    "zh": "委员会",
+    "category": "四级",
+    "unit": 32,
+    "example": "The student council meets today."
+  },
+  {
+    "id": "cet4-line",
+    "word": "line",
+    "phonetic": "laɪn",
+    "pos": "n.",
+    "zh": "线",
+    "category": "四级",
+    "unit": 32,
+    "example": "Draw a straight line."
+  },
+  {
+    "id": "cet4-minister",
+    "word": "minister",
+    "phonetic": "ˈministə",
+    "pos": "n.",
+    "zh": "部长",
+    "category": "四级",
+    "unit": 32,
+    "example": "The minister visited a school."
+  },
+  {
+    "id": "cet4-produce",
+    "word": "produce",
+    "phonetic": "prəˈdjuːs",
+    "pos": "v.",
+    "zh": "生产",
+    "category": "四级",
+    "unit": 32,
+    "example": "These farms produce rice."
+  },
+  {
+    "id": "cet4-offer",
+    "word": "offer",
+    "phonetic": "ˈɒfə",
+    "pos": "v.",
+    "zh": "提供",
+    "category": "四级",
+    "unit": 32,
+    "example": "Can I offer you some tea?"
+  },
+  {
+    "id": "cet4-require",
+    "word": "require",
+    "phonetic": "riˈkwaɪə",
+    "pos": "v.",
+    "zh": "需要",
+    "category": "四级",
+    "unit": 32,
+    "example": "These plants require water."
+  },
+  {
+    "id": "cet4-continue",
+    "word": "continue",
+    "phonetic": "kənˈtinjuː",
+    "pos": "v.",
+    "zh": "继续",
+    "category": "四级",
+    "unit": 32,
+    "example": "Please continue your story."
+  },
+  {
+    "id": "cet4-centre",
+    "word": "centre",
+    "phonetic": "ˈsentə",
+    "pos": "n.",
+    "zh": "中心",
+    "category": "四级",
+    "unit": 32,
+    "example": "We live near the city centre."
+  },
+  {
+    "id": "cet4-lose",
+    "word": "lose",
+    "phonetic": "luːz",
+    "pos": "v.",
+    "zh": "丢失",
+    "category": "四级",
+    "unit": 32,
+    "example": "Do not lose your key."
+  },
+  {
+    "id": "cet4-remain",
+    "word": "remain",
+    "phonetic": "riˈmeɪn",
+    "pos": "v.",
+    "zh": "保持",
+    "category": "四级",
+    "unit": 32,
+    "example": "Please remain calm."
+  },
+  {
+    "id": "cet4-main",
+    "word": "main",
+    "phonetic": "meɪn",
+    "pos": "adj.",
+    "zh": "主要的",
+    "category": "四级",
+    "unit": 32,
+    "example": "This is the main road."
+  },
+  {
+    "id": "cet4-less",
+    "word": "less",
+    "phonetic": "les",
+    "pos": "adv.",
+    "zh": "较少",
+    "category": "四级",
+    "unit": 33,
+    "example": "We travel less in winter."
+  },
+  {
+    "id": "cet4-win",
+    "word": "win",
+    "phonetic": "win",
+    "pos": "v.",
+    "zh": "赢得",
+    "category": "四级",
+    "unit": 33,
+    "example": "We hope to win the game."
+  },
+  {
+    "id": "cet4-describe",
+    "word": "describe",
+    "phonetic": "diˈskraɪb",
+    "pos": "v.",
+    "zh": "描述",
+    "category": "四级",
+    "unit": 33,
+    "example": "Can you describe your room?"
+  },
+  {
+    "id": "cet4-condition",
+    "word": "condition",
+    "phonetic": "kənˈdiʃən",
+    "pos": "n.",
+    "zh": "状况",
+    "category": "四级",
+    "unit": 33,
+    "example": "The bike is in good condition."
+  },
+  {
+    "id": "cet4-century",
+    "word": "century",
+    "phonetic": "ˈsentʃuri",
+    "pos": "n.",
+    "zh": "世纪",
+    "category": "四级",
+    "unit": 33,
+    "example": "A century lasts a hundred years."
+  },
+  {
+    "id": "cet4-involve",
+    "word": "involve",
+    "phonetic": "inˈvɒlv",
+    "pos": "v.",
+    "zh": "涉及",
+    "category": "四级",
+    "unit": 33,
+    "example": "Some games involve teamwork."
+  },
+  {
+    "id": "cet4-team",
+    "word": "team",
+    "phonetic": "tiːm",
+    "pos": "n.",
+    "zh": "团队",
+    "category": "四级",
+    "unit": 33,
+    "example": "Our team is ready."
+  },
+  {
+    "id": "cet4-create",
+    "word": "create",
+    "phonetic": "kriːˈeɪt",
+    "pos": "v.",
+    "zh": "创作",
+    "category": "四级",
+    "unit": 33,
+    "example": "We create stories together."
+  },
+  {
+    "id": "cet4-range",
+    "word": "range",
+    "phonetic": "ˈreɪndʒ",
+    "pos": "n.",
+    "zh": "范围",
+    "category": "四级",
+    "unit": 33,
+    "example": "We sell a wide range of books."
+  },
+  {
+    "id": "cet4-project",
+    "word": "project",
+    "phonetic": "ˈprɒdʒekt",
+    "pos": "n.",
+    "zh": "项目",
+    "category": "四级",
+    "unit": 33,
+    "example": "Our project is about the ocean."
+  },
+  {
+    "id": "cet4-training",
+    "word": "training",
+    "phonetic": "ˈtreɪniŋ",
+    "pos": "n.",
+    "zh": "训练",
+    "category": "四级",
+    "unit": 33,
+    "example": "The team needs more training."
+  },
+  {
+    "id": "cet4-explain",
+    "word": "explain",
+    "phonetic": "ikˈspleɪn",
+    "pos": "v.",
+    "zh": "解释",
+    "category": "四级",
+    "unit": 33,
+    "example": "Please explain this rule."
+  },
+  {
+    "id": "cet4-central",
+    "word": "central",
+    "phonetic": "ˈsentrəl",
+    "pos": "adj.",
+    "zh": "中心的",
+    "category": "四级",
+    "unit": 33,
+    "example": "We met in the central square."
+  },
+  {
+    "id": "cet4-apply",
+    "word": "apply",
+    "phonetic": "əˈplaɪ",
+    "pos": "v.",
+    "zh": "申请",
+    "category": "四级",
+    "unit": 33,
+    "example": "You can apply for a place here."
+  },
+  {
+    "id": "cet4-relationship",
+    "word": "relationship",
+    "phonetic": "riˈleɪʃənʃip",
+    "pos": "n.",
+    "zh": "关系",
+    "category": "四级",
+    "unit": 33,
+    "example": "They have a close relationship."
+  },
+  {
+    "id": "cet4-tax",
+    "word": "tax",
+    "phonetic": "tæks",
+    "pos": "n.",
+    "zh": "税",
+    "category": "四级",
+    "unit": 33,
+    "example": "The price includes tax."
+  },
+  {
+    "id": "cet4-pound",
+    "word": "pound",
+    "phonetic": "paʊnd",
+    "pos": "n.",
+    "zh": "磅",
+    "category": "四级",
+    "unit": 33,
+    "example": "I bought a pound of apples."
+  },
+  {
+    "id": "cet4-human",
+    "word": "human",
+    "phonetic": "ˈhjuːmən",
+    "pos": "adj.",
+    "zh": "人类的",
+    "category": "四级",
+    "unit": 33,
+    "example": "Sleep is a basic human need."
+  },
+  {
+    "id": "cet4-officer",
+    "word": "officer",
+    "phonetic": "ˈɒfisə",
+    "pos": "n.",
+    "zh": "官员",
+    "category": "四级",
+    "unit": 33,
+    "example": "An officer checked the tickets."
+  },
+  {
+    "id": "cet4-contain",
+    "word": "contain",
+    "phonetic": "kənˈteɪn",
+    "pos": "v.",
+    "zh": "包含",
+    "category": "四级",
+    "unit": 33,
+    "example": "These boxes contain books."
+  },
+  {
+    "id": "cet4-method",
+    "word": "method",
+    "phonetic": "ˈmeθəd",
+    "pos": "n.",
+    "zh": "方法",
+    "category": "四级",
+    "unit": 34,
+    "example": "Try a different method."
+  },
+  {
+    "id": "cet4-especially",
+    "word": "especially",
+    "phonetic": "iˈspeʃəli",
+    "pos": "adv.",
+    "zh": "尤其",
+    "category": "四级",
+    "unit": 34,
+    "example": "I like fruit, especially grapes."
+  },
+  {
+    "id": "cet4-establish",
+    "word": "establish",
+    "phonetic": "iˈstæbliʃ",
+    "pos": "v.",
+    "zh": "建立",
+    "category": "四级",
+    "unit": 34,
+    "example": "We plan to establish a club."
+  },
+  {
+    "id": "cet4-scheme",
+    "word": "scheme",
+    "phonetic": "skiːm",
+    "pos": "n.",
+    "zh": "计划",
+    "category": "四级",
+    "unit": 34,
+    "example": "The school has a recycling scheme."
+  },
+  {
+    "id": "cet4-former",
+    "word": "former",
+    "phonetic": "ˈfɔːmə",
+    "pos": "adj.",
+    "zh": "以前的",
+    "category": "四级",
+    "unit": 34,
+    "example": "My former teacher lives here."
+  },
+  {
+    "id": "cet4-president",
+    "word": "president",
+    "phonetic": "ˈprezidənt",
+    "pos": "n.",
+    "zh": "主席",
+    "category": "四级",
+    "unit": 34,
+    "example": "We elected a club president."
+  },
+  {
+    "id": "cet4-award",
+    "word": "award",
+    "phonetic": "əˈwɔːd",
+    "pos": "n.",
+    "zh": "奖",
+    "category": "四级",
+    "unit": 34,
+    "example": "She won an award for her story."
+  },
+  {
+    "id": "cet4-seek",
+    "word": "seek",
+    "phonetic": "siːk",
+    "pos": "v.",
+    "zh": "寻求",
+    "category": "四级",
+    "unit": 34,
+    "example": "You can seek help here."
+  },
+  {
+    "id": "cet4-achieve",
+    "word": "achieve",
+    "phonetic": "əˈtʃiːv",
+    "pos": "v.",
+    "zh": "实现",
+    "category": "四级",
+    "unit": 34,
+    "example": "We can achieve our goal."
+  },
+  {
+    "id": "cet4-choose",
+    "word": "choose",
+    "phonetic": "tʃuːz",
+    "pos": "v.",
+    "zh": "选择",
+    "category": "四级",
+    "unit": 34,
+    "example": "Choose a book you like."
+  },
+  {
+    "id": "cet4-financial",
+    "word": "financial",
+    "phonetic": "faɪˈnænʃəl",
+    "pos": "adj.",
+    "zh": "财务的",
+    "category": "四级",
+    "unit": 34,
+    "example": "We read the financial report."
+  },
+  {
+    "id": "cet4-director",
+    "word": "director",
+    "phonetic": "diˈrektə",
+    "pos": "n.",
+    "zh": "导演",
+    "category": "四级",
+    "unit": 34,
+    "example": "The director made a short film."
+  },
+  {
+    "id": "cet4-leader",
+    "word": "leader",
+    "phonetic": "ˈliːdə",
+    "pos": "n.",
+    "zh": "领导者",
+    "category": "四级",
+    "unit": 34,
+    "example": "She is a good leader."
+  },
+  {
+    "id": "cet4-firm",
+    "word": "firm",
+    "phonetic": "fəːm",
+    "pos": "n.",
+    "zh": "公司",
+    "category": "四级",
+    "unit": 34,
+    "example": "He works for a small firm."
+  },
+  {
+    "id": "cet4-lord",
+    "word": "lord",
+    "phonetic": "lɔːd",
+    "pos": "n.",
+    "zh": "领主",
+    "category": "四级",
+    "unit": 34,
+    "example": "The lord lived in a castle."
+  },
+  {
+    "id": "cet4-contract",
+    "word": "contract",
+    "phonetic": "ˈkɒntrækt",
+    "pos": "n.",
+    "zh": "合同",
+    "category": "四级",
+    "unit": 34,
+    "example": "We signed a contract."
+  },
+  {
+    "id": "cet4-recent",
+    "word": "recent",
+    "phonetic": "ˈriːsnt",
+    "pos": "adj.",
+    "zh": "最近的",
+    "category": "四级",
+    "unit": 34,
+    "example": "Have you seen her recent work?"
+  },
+  {
+    "id": "cet4-occur",
+    "word": "occur",
+    "phonetic": "əˈkəː",
+    "pos": "v.",
+    "zh": "发生",
+    "category": "四级",
+    "unit": 34,
+    "example": "Storms often occur in summer."
+  },
+  {
+    "id": "cet4-used",
+    "word": "used",
+    "phonetic": "ˈjuːst",
+    "pos": "adj.",
+    "zh": "用过的",
+    "category": "四级",
+    "unit": 34,
+    "example": "I bought a used bicycle."
+  },
+  {
+    "id": "cet4-standard",
+    "word": "standard",
+    "phonetic": "ˈstændəd",
+    "pos": "n.",
+    "zh": "标准",
+    "category": "四级",
+    "unit": 34,
+    "example": "The paper meets our standard."
+  },
+  {
+    "id": "cet4-benefit",
+    "word": "benefit",
+    "phonetic": "ˈbenifit",
+    "pos": "n.",
+    "zh": "好处",
+    "category": "四级",
+    "unit": 35,
+    "example": "One benefit of walking is better sleep."
+  },
+  {
+    "id": "cet4-factor",
+    "word": "factor",
+    "phonetic": "ˈfæktə",
+    "pos": "n.",
+    "zh": "因素",
+    "category": "四级",
+    "unit": 35,
+    "example": "Time is an important factor."
+  },
+  {
+    "id": "cet4-prove",
+    "word": "prove",
+    "phonetic": "pruːv",
+    "pos": "v.",
+    "zh": "证明",
+    "category": "四级",
+    "unit": 35,
+    "example": "Can you prove it?"
+  },
+  {
+    "id": "cet4-argue",
+    "word": "argue",
+    "phonetic": "ˈɑːɡju",
+    "pos": "v.",
+    "zh": "争论",
+    "category": "四级",
+    "unit": 35,
+    "example": "We sometimes argue about music."
+  },
+  {
+    "id": "cet4-royal",
+    "word": "royal",
+    "phonetic": "ˈrɒiəl",
+    "pos": "adj.",
+    "zh": "王室的",
+    "category": "四级",
+    "unit": 35,
+    "example": "They visited the royal garden."
+  },
+  {
+    "id": "cet4-pressure",
+    "word": "pressure",
+    "phonetic": "ˈpreʃə",
+    "pos": "n.",
+    "zh": "压力",
+    "category": "四级",
+    "unit": 35,
+    "example": "The air pressure is low."
+  },
+  {
+    "id": "cet4-knowledge",
+    "word": "knowledge",
+    "phonetic": "ˈnɒlidʒ",
+    "pos": "n.",
+    "zh": "知识",
+    "category": "四级",
+    "unit": 35,
+    "example": "Reading increases our knowledge."
+  },
+  {
+    "id": "cet4-enter",
+    "word": "enter",
+    "phonetic": "ˈentə",
+    "pos": "v.",
+    "zh": "进入",
+    "category": "四级",
+    "unit": 35,
+    "example": "Please enter the room quietly."
+  },
+  {
+    "id": "cet4-analysis",
+    "word": "analysis",
+    "phonetic": "əˈnæləsis",
+    "pos": "n.",
+    "zh": "分析",
+    "category": "四级",
+    "unit": 35,
+    "example": "The analysis took two days."
+  },
+  {
+    "id": "cet4-natural",
+    "word": "natural",
+    "phonetic": "ˈnætʃərəl",
+    "pos": "adj.",
+    "zh": "自然的",
+    "category": "四级",
+    "unit": 35,
+    "example": "The room has natural light."
+  },
+  {
+    "id": "cet4-region",
+    "word": "region",
+    "phonetic": "ˈriːdʒən",
+    "pos": "n.",
+    "zh": "地区",
+    "category": "四级",
+    "unit": 35,
+    "example": "Many birds live in this region."
+  },
+  {
+    "id": "cet4-principle",
+    "word": "principle",
+    "phonetic": "ˈprinsipl",
+    "pos": "n.",
+    "zh": "原则",
+    "category": "四级",
+    "unit": 35,
+    "example": "Fairness is an important principle."
+  },
+  {
+    "id": "cet4-labour",
+    "word": "labour",
+    "phonetic": "ˈleɪbə",
+    "pos": "n.",
+    "zh": "劳动",
+    "category": "四级",
+    "unit": 35,
+    "example": "The job requires physical labour."
+  },
+  {
+    "id": "cet4-refer",
+    "word": "refer",
+    "phonetic": "riˈfəː",
+    "pos": "v.",
+    "zh": "参考",
+    "category": "四级",
+    "unit": 35,
+    "example": "Refer to the map for directions."
+  },
+  {
+    "id": "cet4-capital",
+    "word": "capital",
+    "phonetic": "ˈkæpitəl",
+    "pos": "n.",
+    "zh": "首都",
+    "category": "四级",
+    "unit": 35,
+    "example": "Paris is the capital of France."
+  },
+  {
+    "id": "cet4-attempt",
+    "word": "attempt",
+    "phonetic": "əˈtempt",
+    "pos": "n.",
+    "zh": "尝试",
+    "category": "四级",
+    "unit": 35,
+    "example": "My first attempt went well."
+  },
+  {
+    "id": "cet4-feature",
+    "word": "feature",
+    "phonetic": "ˈfiːtʃə",
+    "pos": "n.",
+    "zh": "特点",
+    "category": "四级",
+    "unit": 35,
+    "example": "The pool is my favorite feature."
+  },
+  {
+    "id": "cet4-income",
+    "word": "income",
+    "phonetic": "ˈinkʌm",
+    "pos": "n.",
+    "zh": "收入",
+    "category": "四级",
+    "unit": 35,
+    "example": "Farming is their main source of income."
+  },
+  {
+    "id": "cet4-relate",
+    "word": "relate",
+    "phonetic": "riˈleɪt",
+    "pos": "v.",
+    "zh": "有关联",
+    "category": "四级",
+    "unit": 35,
+    "example": "How does this relate to our topic?"
+  },
+  {
+    "id": "cet4-following",
+    "word": "following",
+    "phonetic": "ˈfɒləʊiŋ",
+    "pos": "adj.",
+    "zh": "以下的",
+    "category": "四级",
+    "unit": 35,
+    "example": "Answer the following questions."
+  },
+  {
+    "id": "cet4-manage",
+    "word": "manage",
+    "phonetic": "ˈmænidʒ",
+    "pos": "v.",
+    "zh": "管理",
+    "category": "四级",
+    "unit": 36,
+    "example": "They manage a small shop."
+  },
+  {
+    "id": "cet4-affect",
+    "word": "affect",
+    "phonetic": "əˈfekt",
+    "pos": "v.",
+    "zh": "影响",
+    "category": "四级",
+    "unit": 36,
+    "example": "Rain can affect our plans."
+  },
+  {
+    "id": "cet4-technology",
+    "word": "technology",
+    "phonetic": "tekˈnɒlədʒi",
+    "pos": "n.",
+    "zh": "技术",
+    "category": "四级",
+    "unit": 36,
+    "example": "Technology helps us learn."
+  },
+  {
+    "id": "cet4-identify",
+    "word": "identify",
+    "phonetic": "aɪˈdentifaɪ",
+    "pos": "v.",
+    "zh": "识别",
+    "category": "四级",
+    "unit": 36,
+    "example": "Can you identify this bird?"
+  },
+  {
+    "id": "cet4-media",
+    "word": "media",
+    "phonetic": "ˈmiːdiə",
+    "pos": "n.",
+    "zh": "媒体",
+    "category": "四级",
+    "unit": 36,
+    "example": "The media reported the news."
+  },
+  {
+    "id": "cet4-legal",
+    "word": "legal",
+    "phonetic": "ˈliːɡəl",
+    "pos": "adj.",
+    "zh": "法律的",
+    "category": "四级",
+    "unit": 36,
+    "example": "We asked for legal advice."
+  },
+  {
+    "id": "cet4-treatment",
+    "word": "treatment",
+    "phonetic": "ˈtriːtmənt",
+    "pos": "n.",
+    "zh": "治疗",
+    "category": "四级",
+    "unit": 36,
+    "example": "The treatment was effective."
+  },
+  {
+    "id": "cet4-cell",
+    "word": "cell",
+    "phonetic": "sel",
+    "pos": "n.",
+    "zh": "细胞",
+    "category": "四级",
+    "unit": 36,
+    "example": "A cell is the basic unit of life."
+  },
+  {
+    "id": "cet4-finally",
+    "word": "finally",
+    "phonetic": "ˈfaɪnəli",
+    "pos": "adv.",
+    "zh": "终于",
+    "category": "四级",
+    "unit": 36,
+    "example": "We finally reached the island."
+  },
+  {
+    "id": "cet4-final",
+    "word": "final",
+    "phonetic": "ˈfaɪnl",
+    "pos": "adj.",
+    "zh": "最后的",
+    "category": "四级",
+    "unit": 36,
+    "example": "This is the final chapter."
+  },
+  {
+    "id": "cet4-task",
+    "word": "task",
+    "phonetic": "tɑːsk",
+    "pos": "n.",
+    "zh": "任务",
+    "category": "四级",
+    "unit": 36,
+    "example": "Our first task is to find a map."
+  },
+  {
+    "id": "cet4-risk",
+    "word": "risk",
+    "phonetic": "risk",
+    "pos": "n.",
+    "zh": "风险",
+    "category": "四级",
+    "unit": 36,
+    "example": "There is a risk of rain."
+  },
+  {
+    "id": "cet4-defence",
+    "word": "defence",
+    "phonetic": "diˈfens",
+    "pos": "n.",
+    "zh": "防御",
+    "category": "四级",
+    "unit": 36,
+    "example": "The shell is a turtle's defence."
+  },
+  {
+    "id": "cet4-announce",
+    "word": "announce",
+    "phonetic": "əˈnaʊns",
+    "pos": "v.",
+    "zh": "宣布",
+    "category": "四级",
+    "unit": 36,
+    "example": "We will announce the results soon."
+  },
+  {
+    "id": "cet4-feeling",
+    "word": "feeling",
+    "phonetic": "ˈfiːliŋ",
+    "pos": "n.",
+    "zh": "感觉",
+    "category": "四级",
+    "unit": 36,
+    "example": "What a wonderful feeling!"
+  },
+  {
+    "id": "cet4-user",
+    "word": "user",
+    "phonetic": "ˈjuːzə",
+    "pos": "n.",
+    "zh": "使用者",
+    "category": "四级",
+    "unit": 36,
+    "example": "Each user has a name."
+  },
+  {
+    "id": "cet4-normal",
+    "word": "normal",
+    "phonetic": "ˈnɔːml",
+    "pos": "adj.",
+    "zh": "正常的",
+    "category": "四级",
+    "unit": 36,
+    "example": "The temperature is normal."
+  },
+  {
+    "id": "cet4-indicate",
+    "word": "indicate",
+    "phonetic": "ˈindikeɪt",
+    "pos": "v.",
+    "zh": "表明",
+    "category": "四级",
+    "unit": 36,
+    "example": "Dark clouds may indicate rain."
+  },
+  {
+    "id": "cet4-wonder",
+    "word": "wonder",
+    "phonetic": "ˈwʌndə",
+    "pos": "v.",
+    "zh": "想知道",
+    "category": "四级",
+    "unit": 36,
+    "example": "I wonder where the boat is."
+  },
+  {
+    "id": "cet4-investment",
+    "word": "investment",
+    "phonetic": "inˈvestmənt",
+    "pos": "n.",
+    "zh": "投资",
+    "category": "四级",
+    "unit": 36,
+    "example": "A good book is a useful investment."
+  },
+  {
+    "id": "cet4-suffer",
+    "word": "suffer",
+    "phonetic": "ˈsʌfə",
+    "pos": "v.",
+    "zh": "受苦",
+    "category": "四级",
+    "unit": 37,
+    "example": "Plants suffer without water."
+  },
+  {
+    "id": "cet4-previous",
+    "word": "previous",
+    "phonetic": "ˈpriːviəs",
+    "pos": "adj.",
+    "zh": "之前的",
+    "category": "四级",
+    "unit": 37,
+    "example": "Look at the previous page."
+  },
+  {
+    "id": "cet4-maintain",
+    "word": "maintain",
+    "phonetic": "meɪnˈteɪn",
+    "pos": "v.",
+    "zh": "维持",
+    "category": "四级",
+    "unit": 37,
+    "example": "We maintain a steady pace."
+  },
+  {
+    "id": "cet4-publish",
+    "word": "publish",
+    "phonetic": "ˈpʌbliʃ",
+    "pos": "v.",
+    "zh": "出版",
+    "category": "四级",
+    "unit": 37,
+    "example": "They publish books for children."
+  },
+  {
+    "id": "cet4-total",
+    "word": "total",
+    "phonetic": "ˈtəʊtl",
+    "pos": "adj.",
+    "zh": "总计的",
+    "category": "四级",
+    "unit": 37,
+    "example": "What is the total cost?"
+  },
+  {
+    "id": "cet4-avoid",
+    "word": "avoid",
+    "phonetic": "əˈvɒid",
+    "pos": "v.",
+    "zh": "避免",
+    "category": "四级",
+    "unit": 37,
+    "example": "We left early to avoid traffic."
+  },
+  {
+    "id": "cet4-prime",
+    "word": "prime",
+    "phonetic": "praɪm",
+    "pos": "adj.",
+    "zh": "主要的",
+    "category": "四级",
+    "unit": 37,
+    "example": "Safety is our prime concern."
+  },
+  {
+    "id": "cet4-express",
+    "word": "express",
+    "phonetic": "ikˈspres",
+    "pos": "v.",
+    "zh": "表达",
+    "category": "四级",
+    "unit": 37,
+    "example": "Music helps me express my feelings."
+  },
+  {
+    "id": "cet4-suppose",
+    "word": "suppose",
+    "phonetic": "səˈpəʊz",
+    "pos": "v.",
+    "zh": "认为",
+    "category": "四级",
+    "unit": 37,
+    "example": "I suppose you are right."
+  },
+  {
+    "id": "cet4-determine",
+    "word": "determine",
+    "phonetic": "diˈtəːmin",
+    "pos": "v.",
+    "zh": "决定",
+    "category": "四级",
+    "unit": 37,
+    "example": "The votes determine the result."
+  },
+  {
+    "id": "cet4-save",
+    "word": "save",
+    "phonetic": "seɪv",
+    "pos": "v.",
+    "zh": "节省",
+    "category": "四级",
+    "unit": 37,
+    "example": "We can save time here."
+  },
+  {
+    "id": "cet4-tend",
+    "word": "tend",
+    "phonetic": "tend",
+    "pos": "v.",
+    "zh": "往往",
+    "category": "四级",
+    "unit": 37,
+    "example": "Birds tend to sing at dawn."
+  },
+  {
+    "id": "cet4-fund",
+    "word": "fund",
+    "phonetic": "fʌnd",
+    "pos": "n.",
+    "zh": "基金",
+    "category": "四级",
+    "unit": 37,
+    "example": "We started a school fund."
+  },
+  {
+    "id": "cet4-treat",
+    "word": "treat",
+    "phonetic": "triːt",
+    "pos": "v.",
+    "zh": "对待",
+    "category": "四级",
+    "unit": 37,
+    "example": "Treat others with kindness."
+  },
+  {
+    "id": "cet4-throughout",
+    "word": "throughout",
+    "phonetic": "θruːˈaʊt",
+    "pos": "prep.",
+    "zh": "贯穿始终",
+    "category": "四级",
+    "unit": 37,
+    "example": "We swim throughout the summer."
+  },
+  {
+    "id": "cet4-generally",
+    "word": "generally",
+    "phonetic": "ˈdʒenərəli",
+    "pos": "adv.",
+    "zh": "通常",
+    "category": "四级",
+    "unit": 37,
+    "example": "It is generally sunny here."
+  },
+  {
+    "id": "cet4-aspect",
+    "word": "aspect",
+    "phonetic": "ˈæspekt",
+    "pos": "n.",
+    "zh": "方面",
+    "category": "四级",
+    "unit": 37,
+    "example": "We discussed every aspect of the plan."
+  },
+  {
+    "id": "cet4-industrial",
+    "word": "industrial",
+    "phonetic": "inˈdʌstriəl",
+    "pos": "adj.",
+    "zh": "工业的",
+    "category": "四级",
+    "unit": 37,
+    "example": "This is an industrial town."
+  },
+  {
+    "id": "cet4-remove",
+    "word": "remove",
+    "phonetic": "riˈmuːv",
+    "pos": "v.",
+    "zh": "移除",
+    "category": "四级",
+    "unit": 37,
+    "example": "Please remove the cover."
+  },
+  {
+    "id": "cet4-customer",
+    "word": "customer",
+    "phonetic": "ˈkʌstəmə",
+    "pos": "n.",
+    "zh": "顾客",
+    "category": "四级",
+    "unit": 37,
+    "example": "The customer chose a red hat."
+  },
+  {
+    "id": "cet4-encourage",
+    "word": "encourage",
+    "phonetic": "inˈkʌridʒ",
+    "pos": "v.",
+    "zh": "鼓励",
+    "category": "四级",
+    "unit": 38,
+    "example": "We encourage everyone to try."
+  },
+  {
+    "id": "cet4-profit",
+    "word": "profit",
+    "phonetic": "ˈprɒfit",
+    "pos": "n.",
+    "zh": "利润",
+    "category": "四级",
+    "unit": 38,
+    "example": "The shop made a small profit."
+  },
+  {
+    "id": "cet4-reflect",
+    "word": "reflect",
+    "phonetic": "riˈflekt",
+    "pos": "v.",
+    "zh": "反射",
+    "category": "四级",
+    "unit": 38,
+    "example": "Mirrors reflect light."
+  },
+  {
+    "id": "cet4-measure",
+    "word": "measure",
+    "phonetic": "ˈmeʒə",
+    "pos": "v.",
+    "zh": "测量",
+    "category": "四级",
+    "unit": 38,
+    "example": "We measure the length of the table."
+  },
+  {
+    "id": "cet4-conference",
+    "word": "conference",
+    "phonetic": "ˈkɒnfərəns",
+    "pos": "n.",
+    "zh": "会议",
+    "category": "四级",
+    "unit": 38,
+    "example": "The conference starts on Monday."
+  },
+  {
+    "id": "cet4-procedure",
+    "word": "procedure",
+    "phonetic": "prəˈsiːdʒə",
+    "pos": "n.",
+    "zh": "步骤",
+    "category": "四级",
+    "unit": 38,
+    "example": "Follow the safety procedure."
+  },
+  {
+    "id": "cet4-improve",
+    "word": "improve",
+    "phonetic": "imˈpruːv",
+    "pos": "v.",
+    "zh": "提高",
+    "category": "四级",
+    "unit": 38,
+    "example": "I want to improve my English."
+  },
+  {
+    "id": "cet4-circumstance",
+    "word": "circumstance",
+    "phonetic": "ˈsəːkəmstəns",
+    "pos": "n.",
+    "zh": "情况",
+    "category": "四级",
+    "unit": 38,
+    "example": "What an unusual circumstance!"
+  },
+  {
+    "id": "cet4-oil",
+    "word": "oil",
+    "phonetic": "ɒil",
+    "pos": "n.",
+    "zh": "油",
+    "category": "四级",
+    "unit": 38,
+    "example": "Add a little oil."
+  },
+  {
+    "id": "cet4-basic",
+    "word": "basic",
+    "phonetic": "ˈbeɪsik",
+    "pos": "adj.",
+    "zh": "基本的",
+    "category": "四级",
+    "unit": 38,
+    "example": "We learned some basic skills."
+  },
+  {
+    "id": "cet4-successful",
+    "word": "successful",
+    "phonetic": "səkˈsesful",
+    "pos": "adj.",
+    "zh": "成功的",
+    "category": "四级",
+    "unit": 38,
+    "example": "Our trip was successful."
+  },
+  {
+    "id": "cet4-intend",
+    "word": "intend",
+    "phonetic": "inˈtend",
+    "pos": "v.",
+    "zh": "打算",
+    "category": "四级",
+    "unit": 38,
+    "example": "We intend to return next year."
+  },
+  {
+    "id": "cet4-drop",
+    "word": "drop",
+    "phonetic": "drɒp",
+    "pos": "v.",
+    "zh": "掉落",
+    "category": "四级",
+    "unit": 38,
+    "example": "Be careful not to drop the cup."
+  },
+  {
+    "id": "cet4-goal",
+    "word": "goal",
+    "phonetic": "ɡəʊl",
+    "pos": "n.",
+    "zh": "目标",
+    "category": "四级",
+    "unit": 38,
+    "example": "My goal is to read more."
+  },
+  {
+    "id": "cet4-sign",
+    "word": "sign",
+    "phonetic": "saɪn",
+    "pos": "n.",
+    "zh": "标志",
+    "category": "四级",
+    "unit": 38,
+    "example": "Follow the blue sign."
+  },
+  {
+    "id": "cet4-refuse",
+    "word": "refuse",
+    "phonetic": "rɪˈfjuːz",
+    "pos": "v.",
+    "zh": "拒绝",
+    "category": "四级",
+    "unit": 38,
+    "example": "I had to refuse the offer."
+  },
+  {
+    "id": "cet4-prevent",
+    "word": "prevent",
+    "phonetic": "priˈvent",
+    "pos": "v.",
+    "zh": "防止",
+    "category": "四级",
+    "unit": 38,
+    "example": "Helmets help prevent injuries."
+  },
+  {
+    "id": "cet4-ability",
+    "word": "ability",
+    "phonetic": "əˈbiliti",
+    "pos": "n.",
+    "zh": "能力",
+    "category": "四级",
+    "unit": 38,
+    "example": "She has the ability to learn quickly."
+  },
+  {
+    "id": "cet4-professional",
+    "word": "professional",
+    "phonetic": "prəˈfeʃənl",
+    "pos": "adj.",
+    "zh": "专业的",
+    "category": "四级",
+    "unit": 38,
+    "example": "He is a professional artist."
+  },
+  {
+    "id": "cet4-technique",
+    "word": "technique",
+    "phonetic": "tekˈniːk",
+    "pos": "n.",
+    "zh": "技巧",
+    "category": "四级",
+    "unit": 38,
+    "example": "Try this painting technique."
+  },
+  {
+    "id": "cet4-okay",
+    "word": "okay",
+    "phonetic": "əjˈkeɪ",
+    "pos": "adj.",
+    "zh": "没问题的",
+    "category": "四级",
+    "unit": 39,
+    "example": "Is it okay to sit here?"
+  },
+  {
+    "id": "cet4-lay",
+    "word": "lay",
+    "phonetic": "leɪ",
+    "pos": "v.",
+    "zh": "放置",
+    "category": "四级",
+    "unit": 39,
+    "example": "Lay the map on the table."
+  },
+  {
+    "id": "cet4-direct",
+    "word": "direct",
+    "phonetic": "diˈrekt",
+    "pos": "adj.",
+    "zh": "直达的",
+    "category": "四级",
+    "unit": 39,
+    "example": "We took a direct train."
+  },
+  {
+    "id": "cet4-advice",
+    "word": "advice",
+    "phonetic": "ədˈvaɪs",
+    "pos": "n.",
+    "zh": "建议",
+    "category": "四级",
+    "unit": 39,
+    "example": "Thank you for your advice."
+  },
+  {
+    "id": "cet4-operate",
+    "word": "operate",
+    "phonetic": "ˈɒpəreɪt",
+    "pos": "v.",
+    "zh": "操作",
+    "category": "四级",
+    "unit": 39,
+    "example": "I can operate this machine."
+  },
+  {
+    "id": "cet4-culture",
+    "word": "culture",
+    "phonetic": "ˈkʌltʃə",
+    "pos": "n.",
+    "zh": "文化",
+    "category": "四级",
+    "unit": 39,
+    "example": "Music is part of our culture."
+  },
+  {
+    "id": "cet4-useful",
+    "word": "useful",
+    "phonetic": "ˈjuːsful",
+    "pos": "adj.",
+    "zh": "有用的",
+    "category": "四级",
+    "unit": 39,
+    "example": "The map is useful."
+  },
+  {
+    "id": "cet4-majority",
+    "word": "majority",
+    "phonetic": "məˈdʒɒriti",
+    "pos": "n.",
+    "zh": "大多数",
+    "category": "四级",
+    "unit": 39,
+    "example": "The majority chose blue."
+  },
+  {
+    "id": "cet4-bar",
+    "word": "bar",
+    "phonetic": "bɑː",
+    "pos": "n.",
+    "zh": "条",
+    "category": "四级",
+    "unit": 39,
+    "example": "I bought a bar of soap."
+  },
+  {
+    "id": "cet4-parliament",
+    "word": "parliament",
+    "phonetic": "ˈpɑːləmənt",
+    "pos": "n.",
+    "zh": "议会",
+    "category": "四级",
+    "unit": 39,
+    "example": "The parliament meets this week."
+  },
+  {
+    "id": "cet4-goods",
+    "word": "goods",
+    "phonetic": "ɡuds",
+    "pos": "n.",
+    "zh": "货物",
+    "category": "四级",
+    "unit": 39,
+    "example": "The ship carries goods."
+  },
+  {
+    "id": "cet4-speaker",
+    "word": "speaker",
+    "phonetic": "ˈspiːkə",
+    "pos": "n.",
+    "zh": "演讲者",
+    "category": "四级",
+    "unit": 39,
+    "example": "The speaker answered our questions."
+  },
+  {
+    "id": "cet4-payment",
+    "word": "payment",
+    "phonetic": "ˈpeɪmənt",
+    "pos": "n.",
+    "zh": "付款",
+    "category": "四级",
+    "unit": 39,
+    "example": "We received your payment."
+  },
+  {
+    "id": "cet4-extend",
+    "word": "extend",
+    "phonetic": "ikˈstend",
+    "pos": "v.",
+    "zh": "延长",
+    "category": "四级",
+    "unit": 39,
+    "example": "Can we extend our stay?"
+  },
+  {
+    "id": "cet4-article",
+    "word": "article",
+    "phonetic": "ˈɑːtikl",
+    "pos": "n.",
+    "zh": "文章",
+    "category": "四级",
+    "unit": 39,
+    "example": "I read an article about birds."
+  },
+  {
+    "id": "cet4-collection",
+    "word": "collection",
+    "phonetic": "kəˈlekʃən",
+    "pos": "n.",
+    "zh": "收藏",
+    "category": "四级",
+    "unit": 39,
+    "example": "This is my shell collection."
+  },
+  {
+    "id": "cet4-arise",
+    "word": "arise",
+    "phonetic": "əˈraɪz",
+    "pos": "v.",
+    "zh": "出现",
+    "category": "四级",
+    "unit": 39,
+    "example": "New questions may arise."
+  },
+  {
+    "id": "cet4-supply",
+    "word": "supply",
+    "phonetic": "səˈplaɪ",
+    "pos": "n.",
+    "zh": "供应",
+    "category": "四级",
+    "unit": 39,
+    "example": "We have a good supply of water."
+  },
+  {
+    "id": "cet4-examine",
+    "word": "examine",
+    "phonetic": "iɡˈzæmin",
+    "pos": "v.",
+    "zh": "仔细检查",
+    "category": "四级",
+    "unit": 39,
+    "example": "Examine each leaf carefully."
+  },
+  {
+    "id": "cet4-document",
+    "word": "document",
+    "phonetic": "ˈdɒkjumənt",
+    "pos": "n.",
+    "zh": "文件",
+    "category": "四级",
+    "unit": 39,
+    "example": "Please read the document."
+  },
+  {
+    "id": "cet4-medical",
+    "word": "medical",
+    "phonetic": "ˈmedikl",
+    "pos": "adj.",
+    "zh": "医疗的",
+    "category": "四级",
+    "unit": 40,
+    "example": "The ship carries medical supplies."
+  },
+  {
+    "id": "cet4-district",
+    "word": "district",
+    "phonetic": "ˈdistrikt",
+    "pos": "n.",
+    "zh": "地区",
+    "category": "四级",
+    "unit": 40,
+    "example": "Our district has two parks."
+  },
+  {
+    "id": "cet4-damage",
+    "word": "damage",
+    "phonetic": "ˈdæmidʒ",
+    "pos": "n.",
+    "zh": "损坏",
+    "category": "四级",
+    "unit": 40,
+    "example": "The storm caused little damage."
+  },
+  {
+    "id": "cet4-shake",
+    "word": "shake",
+    "phonetic": "ʃeɪk",
+    "pos": "v.",
+    "zh": "摇动",
+    "category": "四级",
+    "unit": 40,
+    "example": "Shake the bottle before use."
+  },
+  {
+    "id": "cet4-requirement",
+    "word": "requirement",
+    "phonetic": "riˈkwaɪəmənt",
+    "pos": "n.",
+    "zh": "要求",
+    "category": "四级",
+    "unit": 40,
+    "example": "What is the age requirement?"
+  },
+  {
+    "id": "cet4-extra",
+    "word": "extra",
+    "phonetic": "ˈekstrə",
+    "pos": "adj.",
+    "zh": "额外的",
+    "category": "四级",
+    "unit": 40,
+    "example": "I brought an extra pencil."
+  },
+  {
+    "id": "cet4-eventually",
+    "word": "eventually",
+    "phonetic": "iˈventʃuəli",
+    "pos": "adv.",
+    "zh": "最终",
+    "category": "四级",
+    "unit": 40,
+    "example": "We eventually found the path."
+  },
+  {
+    "id": "cet4-executive",
+    "word": "executive",
+    "phonetic": "iɡˈzekjutiv",
+    "pos": "n.",
+    "zh": "主管",
+    "category": "四级",
+    "unit": 40,
+    "example": "She is an executive at the company."
+  },
+  {
+    "id": "cet4-target",
+    "word": "target",
+    "phonetic": "ˈtɑːɡit",
+    "pos": "n.",
+    "zh": "目标",
+    "category": "四级",
+    "unit": 40,
+    "example": "We reached our target early."
+  },
+  {
+    "id": "cet4-aid",
+    "word": "aid",
+    "phonetic": "eɪd",
+    "pos": "n.",
+    "zh": "援助",
+    "category": "四级",
+    "unit": 40,
+    "example": "The village received aid."
+  },
+  {
+    "id": "cet4-concept",
+    "word": "concept",
+    "phonetic": "ˈkɒnsept",
+    "pos": "n.",
+    "zh": "概念",
+    "category": "四级",
+    "unit": 40,
+    "example": "Our teacher explained the concept."
+  },
+  {
+    "id": "cet4-slightly",
+    "word": "slightly",
+    "phonetic": "ˈslaɪtli",
+    "pos": "adv.",
+    "zh": "稍微",
+    "category": "四级",
+    "unit": 40,
+    "example": "The water is slightly warmer."
+  },
+  {
+    "id": "cet4-equipment",
+    "word": "equipment",
+    "phonetic": "iˈkwipmənt",
+    "pos": "n.",
+    "zh": "设备",
+    "category": "四级",
+    "unit": 40,
+    "example": "Check the equipment before you start."
+  },
+  {
+    "id": "cet4-message",
+    "word": "message",
+    "phonetic": "ˈmesidʒ",
+    "pos": "n.",
+    "zh": "消息",
+    "category": "四级",
+    "unit": 40,
+    "example": "I sent you a message."
+  },
+  {
+    "id": "cet4-crime",
+    "word": "crime",
+    "phonetic": "kraɪm",
+    "pos": "n.",
+    "zh": "犯罪",
+    "category": "四级",
+    "unit": 40,
+    "example": "The crime was reported."
+  },
+  {
+    "id": "cet4-male",
+    "word": "male",
+    "phonetic": "meɪl",
+    "pos": "adj.",
+    "zh": "雄性的",
+    "category": "四级",
+    "unit": 40,
+    "example": "The male bird has bright feathers."
+  },
+  {
+    "id": "cet4-strategy",
+    "word": "strategy",
+    "phonetic": "ˈstrætidʒi",
+    "pos": "n.",
+    "zh": "策略",
+    "category": "四级",
+    "unit": 40,
+    "example": "We tried a new strategy."
+  },
+  {
+    "id": "cet4-review",
+    "word": "review",
+    "phonetic": "riˈvjuː",
+    "pos": "v.",
+    "zh": "复习",
+    "category": "四级",
+    "unit": 40,
+    "example": "Let's review the words together."
+  },
+  {
+    "id": "cet4-partner",
+    "word": "partner",
+    "phonetic": "ˈpɑːtnə",
+    "pos": "n.",
+    "zh": "搭档",
+    "category": "四级",
+    "unit": 40,
+    "example": "Read the story with a partner."
+  },
+  {
+    "id": "cet4-reader",
+    "word": "reader",
+    "phonetic": "ˈriːdə",
+    "pos": "n.",
+    "zh": "读者",
+    "category": "四级",
+    "unit": 40,
+    "example": "Every reader has a favorite book."
+  }
+]

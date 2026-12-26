@@ -1,0 +1,21 @@
+/* Original Chinese interface and every existing action are retained. */
+.play-archery{--ink:#285653;--ink-soft:#4d7067;--leaf-deep:#247d71;--leaf:#53af8d;--glass:rgba(255,250,228,.94);--shadow-soft:0 5px 14px rgba(81,101,67,.17)}
+.play-archery .hud-card{border:2px solid #fff8e4;border-bottom:4px solid #d1b781;border-radius:22px;background:linear-gradient(150deg,#fffdf1f5,#eee4c9f0);box-shadow:0 6px 15px #5a745633,inset 0 0 0 1px #bcb99a88}
+.play-archery .hud-value{color:#25483c}.play-archery .timer .bar{background:#d9ddbe}.play-archery .timer .bar>i{background:linear-gradient(90deg,#9dcb6b,#438c4f)}
+.play-archery .btn-secondary{color:#326b52;background:linear-gradient(#fffcef,#eee4cc);box-shadow:inset 0 0 0 2px #d9c59f,0 4px 8px #7c845333}
+.play-archery .btn-primary{background:linear-gradient(#62ac66,#34784f);border:2px solid #8fc38b;box-shadow:0 5px 0 #285e453b,0 7px 18px #3678593b}
+.play-archery .steps i{color:#5b5b42;background:#fff6dbea;box-shadow:inset 0 0 0 1px #c7ac7d,0 2px 3px #a28a6233}
+.play-archery .steps i.on{background:linear-gradient(#ffd983,#efb653);color:#65451e}
+.play-archery .instruction b{background:linear-gradient(#315c41f0,#214c38f0);border:2px solid #c7b878;color:#fff8df;box-shadow:0 4px 10px #7a684733}
+.play-archery .instruction b[data-phase=HOLD]{background:#9e7625e8}
+.play-archery .hint-pill{background:#fff9e9ed;color:#477254;border:2px solid #dac299}
+.play-archery .mirror{border:4px solid #fff0d0;box-shadow:0 7px 24px #8b744544}
+.play-archery .overlay{background:#347c7a44;backdrop-filter:blur(5px)}
+.play-archery .overlay-card{background:linear-gradient(145deg,#fffbee,#f4e6c7);border:3px solid #fff8df;box-shadow:0 16px 60px #326e6e55}
+.festival-theme{--ink:#2f584d;--ink-soft:#577468;--leaf-deep:#347d66;--leaf:#69b696;--gold:#f8c969;--line:#52877530}
+.festival-theme body{background:linear-gradient(#9edcec,#dff3e7 60%,#f6e5bc)}
+.festival-theme .panel,.festival-theme .result-card{background:linear-gradient(135deg,#fffbedfa,#f8edd6fa);border:2px solid #fff9df;box-shadow:0 20px 50px #3e8a8633}
+.festival-theme .btn-primary{background:linear-gradient(#65b58f,#317966);box-shadow:0 7px 17px #2d806b40}
+.festival-theme .seg button[aria-pressed=true]{background:#e2f0d9;box-shadow:inset 0 0 0 3px #79af7a}
+.festival-theme .stepper span.on{background:#3e8d75}
+.festival-theme .result{background:linear-gradient(#d7eeeacc,#fff0d7e0),url('./festival-background.png') center/cover no-repeat}

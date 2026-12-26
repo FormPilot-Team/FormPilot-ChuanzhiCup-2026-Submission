@@ -1,0 +1,3002 @@
+[
+  {
+    "id": "junior-make",
+    "word": "make",
+    "phonetic": "meɪk",
+    "pos": "v.",
+    "zh": "制作",
+    "category": "中考",
+    "unit": 1,
+    "example": "We can make a kite."
+  },
+  {
+    "id": "junior-see",
+    "word": "see",
+    "phonetic": "siː",
+    "pos": "vt.",
+    "zh": "看见",
+    "category": "中考",
+    "unit": 1,
+    "example": "What message do you see in this letter?"
+  },
+  {
+    "id": "junior-know",
+    "word": "know",
+    "phonetic": "nəʊ",
+    "pos": "v.",
+    "zh": "知道",
+    "category": "中考",
+    "unit": 1,
+    "example": "I want to know who is winning the game!"
+  },
+  {
+    "id": "junior-then",
+    "word": "then",
+    "phonetic": "ðen",
+    "pos": "adv.",
+    "zh": "然后",
+    "category": "中考",
+    "unit": 1,
+    "example": "If he didn't take it, then who did?"
+  },
+  {
+    "id": "junior-about",
+    "word": "about",
+    "phonetic": "əˈbaʊt",
+    "pos": "adv.",
+    "zh": "大约",
+    "category": "中考",
+    "unit": 1,
+    "example": "I've had about all I can stand."
+  },
+  {
+    "id": "junior-think",
+    "word": "think",
+    "phonetic": "θiŋk",
+    "pos": "vi.",
+    "zh": "思考",
+    "category": "中考",
+    "unit": 1,
+    "example": "I can't think what her last name was."
+  },
+  {
+    "id": "junior-now",
+    "word": "now",
+    "phonetic": "naʊ",
+    "pos": "adv.",
+    "zh": "现在",
+    "category": "中考",
+    "unit": 1,
+    "example": "The ship is now listing to port."
+  },
+  {
+    "id": "junior-other",
+    "word": "other",
+    "phonetic": "ˈʌðə",
+    "pos": "adj.",
+    "zh": "其他的",
+    "category": "中考",
+    "unit": 1,
+    "example": "Any other person would tell the truth."
+  },
+  {
+    "id": "junior-only",
+    "word": "only",
+    "phonetic": "ˈəʊnli",
+    "pos": "adj.",
+    "zh": "唯一的",
+    "category": "中考",
+    "unit": 1,
+    "example": "I'll have this car and this car only."
+  },
+  {
+    "id": "junior-give",
+    "word": "give",
+    "phonetic": "ɡiv",
+    "pos": "v.",
+    "zh": "给予",
+    "category": "中考",
+    "unit": 1,
+    "example": "I can give you a ride."
+  },
+  {
+    "id": "junior-good",
+    "word": "good",
+    "phonetic": "ɡud",
+    "pos": "adj.",
+    "zh": "好的",
+    "category": "中考",
+    "unit": 1,
+    "example": "What a good idea!"
+  },
+  {
+    "id": "junior-people",
+    "word": "people",
+    "phonetic": "ˈpiːpl",
+    "pos": "n.",
+    "zh": "人们",
+    "category": "中考",
+    "unit": 1,
+    "example": "Many people live here."
+  },
+  {
+    "id": "junior-first",
+    "word": "first",
+    "phonetic": "fəːst",
+    "pos": "adv.",
+    "zh": "首先",
+    "category": "中考",
+    "unit": 1,
+    "example": "First we must consider the garter snake."
+  },
+  {
+    "id": "junior-new",
+    "word": "new",
+    "phonetic": "njuː",
+    "pos": "adj.",
+    "zh": "新的",
+    "category": "中考",
+    "unit": 1,
+    "example": "The new men were eager to fight."
+  },
+  {
+    "id": "junior-use",
+    "word": "use",
+    "phonetic": "juːs",
+    "pos": "n.",
+    "zh": "使用",
+    "category": "中考",
+    "unit": 1,
+    "example": "Ballet is beautiful but what use is it?"
+  },
+  {
+    "id": "junior-like",
+    "word": "like",
+    "phonetic": "laɪk",
+    "pos": "v.",
+    "zh": "喜欢",
+    "category": "中考",
+    "unit": 1,
+    "example": "Do you like music?"
+  },
+  {
+    "id": "junior-man",
+    "word": "man",
+    "phonetic": "mæn",
+    "pos": "n.",
+    "zh": "男人",
+    "category": "中考",
+    "unit": 1,
+    "example": "He awaited word from his man in Havana."
+  },
+  {
+    "id": "junior-want",
+    "word": "want",
+    "phonetic": "wɒnt",
+    "pos": "v.",
+    "zh": "想要",
+    "category": "中考",
+    "unit": 1,
+    "example": "I want a new bike."
+  },
+  {
+    "id": "junior-down",
+    "word": "down",
+    "phonetic": "daʊn",
+    "pos": "adj.",
+    "zh": "向下的",
+    "category": "中考",
+    "unit": 1,
+    "example": "We can't work because the computer is down."
+  },
+  {
+    "id": "junior-thing",
+    "word": "thing",
+    "phonetic": "θiŋ",
+    "pos": "n.",
+    "zh": "事物",
+    "category": "中考",
+    "unit": 1,
+    "example": "A funny thing happened on the way to the..."
+  },
+  {
+    "id": "junior-tell",
+    "word": "tell",
+    "phonetic": "tel",
+    "pos": "vt.",
+    "zh": "告诉",
+    "category": "中考",
+    "unit": 2,
+    "example": "He could tell that she was unhappy."
+  },
+  {
+    "id": "junior-through",
+    "word": "through",
+    "phonetic": "θruː",
+    "pos": "adv.",
+    "zh": "穿越",
+    "category": "中考",
+    "unit": 2,
+    "example": "Got soaked through in the rain."
+  },
+  {
+    "id": "junior-over",
+    "word": "over",
+    "phonetic": "ˈəʊvə",
+    "pos": "adv.",
+    "zh": "结束",
+    "category": "中考",
+    "unit": 2,
+    "example": "The wallpaper was covered all over with flowers."
+  },
+  {
+    "id": "junior-must",
+    "word": "must",
+    "phonetic": "mʌst",
+    "pos": "n.",
+    "zh": "必须",
+    "category": "中考",
+    "unit": 2,
+    "example": "Seat belts are an absolute must."
+  },
+  {
+    "id": "junior-even",
+    "word": "even",
+    "phonetic": "ˈiːvən",
+    "pos": "adv.",
+    "zh": "甚至",
+    "category": "中考",
+    "unit": 2,
+    "example": "Even my sister knows the answer."
+  },
+  {
+    "id": "junior-here",
+    "word": "here",
+    "phonetic": "hiə",
+    "pos": "adv.",
+    "zh": "在这里",
+    "category": "中考",
+    "unit": 2,
+    "example": "Radio waves received here on Earth."
+  },
+  {
+    "id": "junior-government",
+    "word": "government",
+    "phonetic": "ˈɡʌvənmənt",
+    "pos": "n.",
+    "zh": "政府",
+    "category": "中考",
+    "unit": 2,
+    "example": "He had considerable experience of government."
+  },
+  {
+    "id": "junior-work",
+    "word": "work",
+    "phonetic": "wəːk",
+    "pos": "n.",
+    "zh": "工作",
+    "category": "中考",
+    "unit": 2,
+    "example": "Picasso's work can be divided into periods."
+  },
+  {
+    "id": "junior-leave",
+    "word": "leave",
+    "phonetic": "liːv",
+    "pos": "v.",
+    "zh": "离开",
+    "category": "中考",
+    "unit": 2,
+    "example": "We leave at eight."
+  },
+  {
+    "id": "junior-life",
+    "word": "life",
+    "phonetic": "laɪf",
+    "pos": "n.",
+    "zh": "生活",
+    "category": "中考",
+    "unit": 2,
+    "example": "He appointed himself emperor for life."
+  },
+  {
+    "id": "junior-great",
+    "word": "great",
+    "phonetic": "ɡreɪt",
+    "pos": "adj.",
+    "zh": "大的",
+    "category": "中考",
+    "unit": 2,
+    "example": "Had a great stake in the outcome."
+  },
+  {
+    "id": "junior-woman",
+    "word": "woman",
+    "phonetic": "ˈwumən",
+    "pos": "n.",
+    "zh": "女人",
+    "category": "中考",
+    "unit": 2,
+    "example": "The woman kept house while the man hunted."
+  },
+  {
+    "id": "junior-need",
+    "word": "need",
+    "phonetic": "niːd",
+    "pos": "n.",
+    "zh": "需要",
+    "category": "中考",
+    "unit": 2,
+    "example": "She satisfied his need for affection."
+  },
+  {
+    "id": "junior-seem",
+    "word": "seem",
+    "phonetic": "siːm",
+    "pos": "v.",
+    "zh": "似乎",
+    "category": "中考",
+    "unit": 2,
+    "example": "You seem happy today."
+  },
+  {
+    "id": "junior-feel",
+    "word": "feel",
+    "phonetic": "fiːl",
+    "pos": "vt.",
+    "zh": "感觉",
+    "category": "中考",
+    "unit": 2,
+    "example": "My cold is gone--I feel fine today."
+  },
+  {
+    "id": "junior-same",
+    "word": "same",
+    "phonetic": "seɪm",
+    "pos": "adj.",
+    "zh": "相同的",
+    "category": "中考",
+    "unit": 2,
+    "example": "Mother and son have the same blue eyes."
+  },
+  {
+    "id": "junior-part",
+    "word": "part",
+    "phonetic": "pɑːt",
+    "pos": "n.",
+    "zh": "部分",
+    "category": "中考",
+    "unit": 2,
+    "example": "They resisted every effort on his part."
+  },
+  {
+    "id": "junior-however",
+    "word": "however",
+    "phonetic": "haʊˈevə",
+    "pos": "adv.",
+    "zh": "然而",
+    "category": "中考",
+    "unit": 2,
+    "example": "However he did it, it was very clever."
+  },
+  {
+    "id": "junior-world",
+    "word": "world",
+    "phonetic": "wəːld",
+    "pos": "n.",
+    "zh": "世界",
+    "category": "中考",
+    "unit": 2,
+    "example": "He sailed around the world."
+  },
+  {
+    "id": "junior-show",
+    "word": "show",
+    "phonetic": "ʃəʊ",
+    "pos": "n.",
+    "zh": "显示",
+    "category": "中考",
+    "unit": 2,
+    "example": "A good show of looking interested."
+  },
+  {
+    "id": "junior-house",
+    "word": "house",
+    "phonetic": "haʊs",
+    "pos": "n.",
+    "zh": "房子",
+    "category": "中考",
+    "unit": 3,
+    "example": "She felt she had to get out of the house."
+  },
+  {
+    "id": "junior-company",
+    "word": "company",
+    "phonetic": "ˈkʌmpəni",
+    "pos": "n.",
+    "zh": "公司",
+    "category": "中考",
+    "unit": 3,
+    "example": "He started the company in his garage."
+  },
+  {
+    "id": "junior-high",
+    "word": "high",
+    "phonetic": "haɪ",
+    "pos": "adj.",
+    "zh": "高的",
+    "category": "中考",
+    "unit": 3,
+    "example": "The wall is very high."
+  },
+  {
+    "id": "junior-again",
+    "word": "again",
+    "phonetic": "əˈɡeɪn",
+    "pos": "adv.",
+    "zh": "再一次",
+    "category": "中考",
+    "unit": 3,
+    "example": "They rehearsed the scene again."
+  },
+  {
+    "id": "junior-never",
+    "word": "never",
+    "phonetic": "ˈnevə",
+    "pos": "adv.",
+    "zh": "从不",
+    "category": "中考",
+    "unit": 3,
+    "example": "Bringing up children is never easy."
+  },
+  {
+    "id": "junior-service",
+    "word": "service",
+    "phonetic": "ˈsəːvis",
+    "pos": "n.",
+    "zh": "服务",
+    "category": "中考",
+    "unit": 3,
+    "example": "That restaurant has excellent service."
+  },
+  {
+    "id": "junior-call",
+    "word": "call",
+    "phonetic": "kɔːl",
+    "pos": "n.",
+    "zh": "呼叫",
+    "category": "中考",
+    "unit": 3,
+    "example": "He was ejected for protesting the call."
+  },
+  {
+    "id": "junior-place",
+    "word": "place",
+    "phonetic": "pleɪs",
+    "pos": "n.",
+    "zh": "地方",
+    "category": "中考",
+    "unit": 3,
+    "example": "He has a special place in my thoughts."
+  },
+  {
+    "id": "junior-much",
+    "word": "much",
+    "phonetic": "mʌtʃ",
+    "pos": "n.",
+    "zh": "大量",
+    "category": "中考",
+    "unit": 3,
+    "example": "They did much for humanity."
+  },
+  {
+    "id": "junior-party",
+    "word": "party",
+    "phonetic": "ˈpɑːti",
+    "pos": "n.",
+    "zh": "宴会",
+    "category": "中考",
+    "unit": 3,
+    "example": "They organized a party to search for food."
+  },
+  {
+    "id": "junior-small",
+    "word": "small",
+    "phonetic": "smɔːl",
+    "pos": "adj.",
+    "zh": "小的",
+    "category": "中考",
+    "unit": 3,
+    "example": "Helped in my own small way."
+  },
+  {
+    "id": "junior-keep",
+    "word": "keep",
+    "phonetic": "kiːp",
+    "pos": "v.",
+    "zh": "保持",
+    "category": "中考",
+    "unit": 3,
+    "example": "Keep the door open."
+  },
+  {
+    "id": "junior-while",
+    "word": "while",
+    "phonetic": "hwaɪl",
+    "pos": "n.",
+    "zh": "一会儿",
+    "category": "中考",
+    "unit": 3,
+    "example": "He was here for a little while."
+  },
+  {
+    "id": "junior-off",
+    "word": "off",
+    "phonetic": "ɒf",
+    "pos": "adj.",
+    "zh": "关着的",
+    "category": "中考",
+    "unit": 3,
+    "example": "The wedding is definitely off."
+  },
+  {
+    "id": "junior-country",
+    "word": "country",
+    "phonetic": "ˈkʌntri",
+    "pos": "n.",
+    "zh": "国家",
+    "category": "中考",
+    "unit": 3,
+    "example": "The whole country worshipped him."
+  },
+  {
+    "id": "junior-different",
+    "word": "different",
+    "phonetic": "ˈdifərənt",
+    "pos": "adj.",
+    "zh": "不同的",
+    "category": "中考",
+    "unit": 3,
+    "example": "People are profoundly different."
+  },
+  {
+    "id": "junior-hold",
+    "word": "hold",
+    "phonetic": "həʊld",
+    "pos": "v.",
+    "zh": "握住",
+    "category": "中考",
+    "unit": 3,
+    "example": "Please hold my hand."
+  },
+  {
+    "id": "junior-large",
+    "word": "large",
+    "phonetic": "lɑːdʒ",
+    "pos": "adj.",
+    "zh": "大的",
+    "category": "中考",
+    "unit": 3,
+    "example": "Played a large role in the negotiations."
+  },
+  {
+    "id": "junior-member",
+    "word": "member",
+    "phonetic": "ˈmembə",
+    "pos": "n.",
+    "zh": "成员",
+    "category": "中考",
+    "unit": 3,
+    "example": "Canada is a member of the United Nations."
+  },
+  {
+    "id": "junior-turn",
+    "word": "turn",
+    "phonetic": "təːn",
+    "pos": "n.",
+    "zh": "转弯",
+    "category": "中考",
+    "unit": 3,
+    "example": "He did me a good turn."
+  },
+  {
+    "id": "junior-always",
+    "word": "always",
+    "phonetic": "ˈɔːlweɪz",
+    "pos": "adv.",
+    "zh": "总是",
+    "category": "中考",
+    "unit": 4,
+    "example": "There is always some pollution in the air."
+  },
+  {
+    "id": "junior-follow",
+    "word": "follow",
+    "phonetic": "ˈfɒləʊ",
+    "pos": "vt.",
+    "zh": "跟随",
+    "category": "中考",
+    "unit": 4,
+    "example": "We must follow closely the economic development is Cuba."
+  },
+  {
+    "id": "junior-end",
+    "word": "end",
+    "phonetic": "end",
+    "pos": "n.",
+    "zh": "结束",
+    "category": "中考",
+    "unit": 4,
+    "example": "The end managed to hold onto the pass."
+  },
+  {
+    "id": "junior-few",
+    "word": "few",
+    "phonetic": "fjuː",
+    "pos": "adj.",
+    "zh": "很少的",
+    "category": "中考",
+    "unit": 4,
+    "example": "Few women have led troops in battle."
+  },
+  {
+    "id": "junior-before",
+    "word": "before",
+    "phonetic": "biˈfɔː",
+    "pos": "adv.",
+    "zh": "在前",
+    "category": "中考",
+    "unit": 4,
+    "example": "I had known her before."
+  },
+  {
+    "id": "junior-fact",
+    "word": "fact",
+    "phonetic": "fækt",
+    "pos": "n.",
+    "zh": "事实",
+    "category": "中考",
+    "unit": 4,
+    "example": "Your fears have no basis in fact."
+  },
+  {
+    "id": "junior-social",
+    "word": "social",
+    "phonetic": "ˈsəʊʃəl",
+    "pos": "adj.",
+    "zh": "社会的",
+    "category": "中考",
+    "unit": 4,
+    "example": "A human being is a social animal."
+  },
+  {
+    "id": "junior-start",
+    "word": "start",
+    "phonetic": "stɑːt",
+    "pos": "v.",
+    "zh": "开始",
+    "category": "中考",
+    "unit": 4,
+    "example": "Let's start the game."
+  },
+  {
+    "id": "junior-quite",
+    "word": "quite",
+    "phonetic": "kwaɪt",
+    "pos": "adv.",
+    "zh": "相当",
+    "category": "中考",
+    "unit": 4,
+    "example": "Her victory was quite something."
+  },
+  {
+    "id": "junior-side",
+    "word": "side",
+    "phonetic": "saɪd",
+    "pos": "n.",
+    "zh": "旁边",
+    "category": "中考",
+    "unit": 4,
+    "example": "He is on the purchasing side of the business."
+  },
+  {
+    "id": "junior-set",
+    "word": "set",
+    "phonetic": "set",
+    "pos": "v.",
+    "zh": "设置",
+    "category": "中考",
+    "unit": 4,
+    "example": "Please set the clock."
+  },
+  {
+    "id": "junior-business",
+    "word": "business",
+    "phonetic": "ˈbiznis",
+    "pos": "n.",
+    "zh": "生意",
+    "category": "中考",
+    "unit": 4,
+    "example": "Government and business could not agree."
+  },
+  {
+    "id": "junior-long",
+    "word": "long",
+    "phonetic": "lɒŋ",
+    "pos": "adj.",
+    "zh": "长的",
+    "category": "中考",
+    "unit": 4,
+    "example": "Looked out the long French windows."
+  },
+  {
+    "id": "junior-important",
+    "word": "important",
+    "phonetic": "imˈpɔːtənt",
+    "pos": "adj.",
+    "zh": "重要的",
+    "category": "中考",
+    "unit": 4,
+    "example": "Recited the decree with an important air."
+  },
+  {
+    "id": "junior-move",
+    "word": "move",
+    "phonetic": "muːv",
+    "pos": "n.",
+    "zh": "移动",
+    "category": "中考",
+    "unit": 4,
+    "example": "His first move was to hire a lawyer."
+  },
+  {
+    "id": "junior-question",
+    "word": "question",
+    "phonetic": "ˈkwestʃən",
+    "pos": "n.",
+    "zh": "问题",
+    "category": "中考",
+    "unit": 4,
+    "example": "There was a question about my training."
+  },
+  {
+    "id": "junior-change",
+    "word": "change",
+    "phonetic": "tʃeɪndʒ",
+    "pos": "n.",
+    "zh": "变化",
+    "category": "中考",
+    "unit": 4,
+    "example": "The change was intended to increase sales."
+  },
+  {
+    "id": "junior-pay",
+    "word": "pay",
+    "phonetic": "peɪ",
+    "pos": "v.",
+    "zh": "支付",
+    "category": "中考",
+    "unit": 4,
+    "example": "We pay for our own lunch."
+  },
+  {
+    "id": "junior-young",
+    "word": "young",
+    "phonetic": "jʌŋ",
+    "pos": "adj.",
+    "zh": "年轻的",
+    "category": "中考",
+    "unit": 4,
+    "example": "He is young for his age."
+  },
+  {
+    "id": "junior-interest",
+    "word": "interest",
+    "phonetic": "ˈintrist",
+    "pos": "n.",
+    "zh": "兴趣",
+    "category": "中考",
+    "unit": 4,
+    "example": "Primary colors can add interest to a room."
+  },
+  {
+    "id": "junior-national",
+    "word": "national",
+    "phonetic": "ˈnæʃənəl",
+    "pos": "adj.",
+    "zh": "国家的",
+    "category": "中考",
+    "unit": 5,
+    "example": "Isolationism is a strictly national policy."
+  },
+  {
+    "id": "junior-money",
+    "word": "money",
+    "phonetic": "ˈmʌni",
+    "pos": "n.",
+    "zh": "金钱",
+    "category": "中考",
+    "unit": 5,
+    "example": "We tried to collect the money he owed us."
+  },
+  {
+    "id": "junior-development",
+    "word": "development",
+    "phonetic": "diˈveləpmənt",
+    "pos": "n.",
+    "zh": "发展",
+    "category": "中考",
+    "unit": 5,
+    "example": "They funded research and development."
+  },
+  {
+    "id": "junior-away",
+    "word": "away",
+    "phonetic": "əˈweɪ",
+    "pos": "adv.",
+    "zh": "离去",
+    "category": "中考",
+    "unit": 5,
+    "example": "Has a nest egg tucked away for a rainy day."
+  },
+  {
+    "id": "junior-hear",
+    "word": "hear",
+    "phonetic": "hiə",
+    "pos": "vt.",
+    "zh": "听到",
+    "category": "中考",
+    "unit": 5,
+    "example": "We must hear the expert before we make a decision."
+  },
+  {
+    "id": "junior-form",
+    "word": "form",
+    "phonetic": "fɔːm",
+    "pos": "n.",
+    "zh": "形状",
+    "category": "中考",
+    "unit": 5,
+    "example": "The essay was in the form of a dialogue."
+  },
+  {
+    "id": "junior-room",
+    "word": "room",
+    "phonetic": "ruːm",
+    "pos": "n.",
+    "zh": "房间",
+    "category": "中考",
+    "unit": 5,
+    "example": "The whole room was cheering."
+  },
+  {
+    "id": "junior-level",
+    "word": "level",
+    "phonetic": "ˈlevl",
+    "pos": "n.",
+    "zh": "水平",
+    "category": "中考",
+    "unit": 5,
+    "example": "The pictures were at the same level."
+  },
+  {
+    "id": "junior-right",
+    "word": "right",
+    "phonetic": "raɪt",
+    "pos": "n.",
+    "zh": "权利",
+    "category": "中考",
+    "unit": 5,
+    "example": "He feels he is in the right."
+  },
+  {
+    "id": "junior-include",
+    "word": "include",
+    "phonetic": "inˈkluːd",
+    "pos": "vt.",
+    "zh": "包括",
+    "category": "中考",
+    "unit": 5,
+    "example": "We must include this chemical element in the group."
+  },
+  {
+    "id": "junior-car",
+    "word": "car",
+    "phonetic": "kɑː",
+    "pos": "n.",
+    "zh": "汽车",
+    "category": "中考",
+    "unit": 5,
+    "example": "The car was on the top floor."
+  },
+  {
+    "id": "junior-perhaps",
+    "word": "perhaps",
+    "phonetic": "pəˈhæps",
+    "pos": "adv.",
+    "zh": "也许",
+    "category": "中考",
+    "unit": 5,
+    "example": "Perhaps she will call tomorrow."
+  },
+  {
+    "id": "junior-policy",
+    "word": "policy",
+    "phonetic": "ˈpɒlisi",
+    "pos": "n.",
+    "zh": "政策",
+    "category": "中考",
+    "unit": 5,
+    "example": "It was a policy of retribution."
+  },
+  {
+    "id": "junior-market",
+    "word": "market",
+    "phonetic": "ˈmɑːkit",
+    "pos": "n.",
+    "zh": "市场",
+    "category": "中考",
+    "unit": 5,
+    "example": "The grocery store included a meat market."
+  },
+  {
+    "id": "junior-already",
+    "word": "already",
+    "phonetic": "ɔːlˈredi",
+    "pos": "adv.",
+    "zh": "已经",
+    "category": "中考",
+    "unit": 5,
+    "example": "She has already graduated."
+  },
+  {
+    "id": "junior-possible",
+    "word": "possible",
+    "phonetic": "ˈpɒsəbl",
+    "pos": "adj.",
+    "zh": "可能的",
+    "category": "中考",
+    "unit": 5,
+    "example": "A breakthrough may be possible next year."
+  },
+  {
+    "id": "junior-allow",
+    "word": "allow",
+    "phonetic": "əˈlaʊ",
+    "pos": "vt.",
+    "zh": "允许",
+    "category": "中考",
+    "unit": 5,
+    "example": "This sealed door won't allow the water come into the basement."
+  },
+  {
+    "id": "junior-meet",
+    "word": "meet",
+    "phonetic": "miːt",
+    "pos": "v.",
+    "zh": "遇见",
+    "category": "中考",
+    "unit": 5,
+    "example": "We meet at school every day."
+  },
+  {
+    "id": "junior-big",
+    "word": "big",
+    "phonetic": "biɡ",
+    "pos": "adj.",
+    "zh": "大的",
+    "category": "中考",
+    "unit": 5,
+    "example": "Graduation was a big day in his life."
+  },
+  {
+    "id": "junior-result",
+    "word": "result",
+    "phonetic": "riˈzʌlt",
+    "pos": "n.",
+    "zh": "结果",
+    "category": "中考",
+    "unit": 5,
+    "example": "He computed the result to four decimal places."
+  },
+  {
+    "id": "junior-idea",
+    "word": "idea",
+    "phonetic": "aɪˈdiə",
+    "pos": "n.",
+    "zh": "主意",
+    "category": "中考",
+    "unit": 6,
+    "example": "He has an idea that we don't like him."
+  },
+  {
+    "id": "junior-study",
+    "word": "study",
+    "phonetic": "ˈstʌdi",
+    "pos": "n.",
+    "zh": "学习",
+    "category": "中考",
+    "unit": 6,
+    "example": "Anthropology is the study of human beings."
+  },
+  {
+    "id": "junior-name",
+    "word": "name",
+    "phonetic": "neɪm",
+    "pos": "n.",
+    "zh": "名字",
+    "category": "中考",
+    "unit": 6,
+    "example": "His name really is George Washington."
+  },
+  {
+    "id": "junior-job",
+    "word": "job",
+    "phonetic": "dʒɒb",
+    "pos": "n.",
+    "zh": "工作",
+    "category": "中考",
+    "unit": 6,
+    "example": "She did an outstanding job as Ophelia."
+  },
+  {
+    "id": "junior-happen",
+    "word": "happen",
+    "phonetic": "ˈhæpən",
+    "pos": "vi.",
+    "zh": "发生",
+    "category": "中考",
+    "unit": 6,
+    "example": "I happen to have just what you need!"
+  },
+  {
+    "id": "junior-report",
+    "word": "report",
+    "phonetic": "riˈpɔːt",
+    "pos": "n.",
+    "zh": "报告",
+    "category": "中考",
+    "unit": 6,
+    "example": "His father signed his report card."
+  },
+  {
+    "id": "junior-law",
+    "word": "law",
+    "phonetic": "lɔː",
+    "pos": "n.",
+    "zh": "法律",
+    "category": "中考",
+    "unit": 6,
+    "example": "There is a law against kidnapping."
+  },
+  {
+    "id": "junior-almost",
+    "word": "almost",
+    "phonetic": "ˈɔːlməʊst",
+    "pos": "adv.",
+    "zh": "几乎",
+    "category": "中考",
+    "unit": 6,
+    "example": "The baby was almost asleep when the alarm sounded."
+  },
+  {
+    "id": "junior-far",
+    "word": "far",
+    "phonetic": "fɑː",
+    "pos": "adj.",
+    "zh": "远的",
+    "category": "中考",
+    "unit": 6,
+    "example": "The horse on the right is the far horse."
+  },
+  {
+    "id": "junior-together",
+    "word": "together",
+    "phonetic": "təˈɡeðə",
+    "pos": "adv.",
+    "zh": "一起",
+    "category": "中考",
+    "unit": 6,
+    "example": "We worked together on the project."
+  },
+  {
+    "id": "junior-talk",
+    "word": "talk",
+    "phonetic": "tɔːk",
+    "pos": "n.",
+    "zh": "谈话",
+    "category": "中考",
+    "unit": 6,
+    "example": "There has been talk about you lately."
+  },
+  {
+    "id": "junior-appear",
+    "word": "appear",
+    "phonetic": "əˈpiə",
+    "pos": "v.",
+    "zh": "出现",
+    "category": "中考",
+    "unit": 6,
+    "example": "Stars appear at night."
+  },
+  {
+    "id": "junior-little",
+    "word": "little",
+    "phonetic": "ˈlitl",
+    "pos": "n.",
+    "zh": "一点点",
+    "category": "中考",
+    "unit": 6,
+    "example": "He accepted the little they gave him."
+  },
+  {
+    "id": "junior-able",
+    "word": "able",
+    "phonetic": "ˈeɪbl",
+    "pos": "adj.",
+    "zh": "能干的",
+    "category": "中考",
+    "unit": 6,
+    "example": "Superman is able to leap tall buildings."
+  },
+  {
+    "id": "junior-late",
+    "word": "late",
+    "phonetic": "leɪt",
+    "pos": "adj.",
+    "zh": "迟的",
+    "category": "中考",
+    "unit": 6,
+    "example": "Had a late breakfast."
+  },
+  {
+    "id": "junior-hour",
+    "word": "hour",
+    "phonetic": "aʊə",
+    "pos": "n.",
+    "zh": "小时",
+    "category": "中考",
+    "unit": 6,
+    "example": "The job will take more than an hour."
+  },
+  {
+    "id": "junior-general",
+    "word": "general",
+    "phonetic": "ˈdʒenərəl",
+    "pos": "n.",
+    "zh": "一般",
+    "category": "中考",
+    "unit": 6,
+    "example": "He discussed the general but neglected the particular."
+  },
+  {
+    "id": "junior-office",
+    "word": "office",
+    "phonetic": "ˈɒfis",
+    "pos": "n.",
+    "zh": "办公室",
+    "category": "中考",
+    "unit": 6,
+    "example": "He rented an office in the new building."
+  },
+  {
+    "id": "junior-full",
+    "word": "full",
+    "phonetic": "ful",
+    "pos": "n.",
+    "zh": "全部",
+    "category": "中考",
+    "unit": 6,
+    "example": "The moon is at the full."
+  },
+  {
+    "id": "junior-reason",
+    "word": "reason",
+    "phonetic": "ˈriːzn",
+    "pos": "n.",
+    "zh": "理由",
+    "category": "中考",
+    "unit": 6,
+    "example": "There is reason to believe he is lying."
+  },
+  {
+    "id": "junior-consider",
+    "word": "consider",
+    "phonetic": "kənˈsidŋ",
+    "pos": "v.",
+    "zh": "考虑",
+    "category": "中考",
+    "unit": 7,
+    "example": "You must consider her age."
+  },
+  {
+    "id": "junior-term",
+    "word": "term",
+    "phonetic": "təːm",
+    "pos": "n.",
+    "zh": "术语",
+    "category": "中考",
+    "unit": 7,
+    "example": "The major term of a syllogism must occur twice."
+  },
+  {
+    "id": "junior-low",
+    "word": "low",
+    "phonetic": "ləʊ",
+    "pos": "n.",
+    "zh": "低点",
+    "category": "中考",
+    "unit": 7,
+    "example": "A low moved in over night bringing sleet and snow."
+  },
+  {
+    "id": "junior-public",
+    "word": "public",
+    "phonetic": "ˈpʌblik",
+    "pos": "n.",
+    "zh": "公众",
+    "category": "中考",
+    "unit": 7,
+    "example": "He is a hero in the eyes of the public."
+  },
+  {
+    "id": "junior-let",
+    "word": "let",
+    "phonetic": "let",
+    "pos": "v.",
+    "zh": "允许",
+    "category": "中考",
+    "unit": 7,
+    "example": "My parents let me play outside."
+  },
+  {
+    "id": "junior-period",
+    "word": "period",
+    "phonetic": "ˈpiəriəd",
+    "pos": "n.",
+    "zh": "时期",
+    "category": "中考",
+    "unit": 7,
+    "example": "Hastened the period of time of his recovery."
+  },
+  {
+    "id": "junior-society",
+    "word": "society",
+    "phonetic": "səˈsaɪəti",
+    "pos": "n.",
+    "zh": "社会",
+    "category": "中考",
+    "unit": 7,
+    "example": "He enjoyed the society of his friends."
+  },
+  {
+    "id": "junior-add",
+    "word": "add",
+    "phonetic": "æd",
+    "pos": "vt.",
+    "zh": "增加",
+    "category": "中考",
+    "unit": 7,
+    "example": "This paper will add to her reputation."
+  },
+  {
+    "id": "junior-city",
+    "word": "city",
+    "phonetic": "ˈsiti",
+    "pos": "n.",
+    "zh": "城市",
+    "category": "中考",
+    "unit": 7,
+    "example": "Ancient Troy was a great city."
+  },
+  {
+    "id": "junior-fall",
+    "word": "fall",
+    "phonetic": "fɔːl",
+    "pos": "n.",
+    "zh": "落下",
+    "category": "中考",
+    "unit": 7,
+    "example": "They finished before the fall of night."
+  },
+  {
+    "id": "junior-probably",
+    "word": "probably",
+    "phonetic": "ˈprɒbəbli",
+    "pos": "adv.",
+    "zh": "大概",
+    "category": "中考",
+    "unit": 7,
+    "example": "He is probably out of the country."
+  },
+  {
+    "id": "junior-available",
+    "word": "available",
+    "phonetic": "əˈveɪləbl",
+    "pos": "adj.",
+    "zh": "可利用的",
+    "category": "中考",
+    "unit": 7,
+    "example": "He was available and willing to accompany her."
+  },
+  {
+    "id": "junior-price",
+    "word": "price",
+    "phonetic": "praɪs",
+    "pos": "n.",
+    "zh": "价格",
+    "category": "中考",
+    "unit": 7,
+    "example": "The cattle thief has a price on his head."
+  },
+  {
+    "id": "junior-control",
+    "word": "control",
+    "phonetic": "kənˈtrəʊl",
+    "pos": "n.",
+    "zh": "控制",
+    "category": "中考",
+    "unit": 7,
+    "example": "He had lost control of his sphincters."
+  },
+  {
+    "id": "junior-action",
+    "word": "action",
+    "phonetic": "ˈækʃən",
+    "pos": "n.",
+    "zh": "行动",
+    "category": "中考",
+    "unit": 7,
+    "example": "His novels always have a lot of action."
+  },
+  {
+    "id": "junior-cost",
+    "word": "cost",
+    "phonetic": "kɒst",
+    "pos": "n.",
+    "zh": "代价",
+    "category": "中考",
+    "unit": 7,
+    "example": "The cost in human life was enormous."
+  },
+  {
+    "id": "junior-position",
+    "word": "position",
+    "phonetic": "pəˈziʃən",
+    "pos": "n.",
+    "zh": "位置",
+    "category": "中考",
+    "unit": 7,
+    "example": "Moved from third to fifth position."
+  },
+  {
+    "id": "junior-remember",
+    "word": "remember",
+    "phonetic": "riˈmembə",
+    "pos": "vt.",
+    "zh": "记得",
+    "category": "中考",
+    "unit": 7,
+    "example": "I can't remember saying any such thing."
+  },
+  {
+    "id": "junior-course",
+    "word": "course",
+    "phonetic": "kɔːs",
+    "pos": "n.",
+    "zh": "课程",
+    "category": "中考",
+    "unit": 7,
+    "example": "She prepared a three course meal."
+  },
+  {
+    "id": "junior-bad",
+    "word": "bad",
+    "phonetic": "bæd",
+    "pos": "adj.",
+    "zh": "坏的",
+    "category": "中考",
+    "unit": 7,
+    "example": "It was a bad light for reading."
+  },
+  {
+    "id": "junior-buy",
+    "word": "buy",
+    "phonetic": "baɪ",
+    "pos": "n.",
+    "zh": "购买",
+    "category": "中考",
+    "unit": 8,
+    "example": "The stock was a real buy at that price."
+  },
+  {
+    "id": "junior-ever",
+    "word": "ever",
+    "phonetic": "ˈevə",
+    "pos": "adv.",
+    "zh": "曾经",
+    "category": "中考",
+    "unit": 8,
+    "example": "She was ever so friendly."
+  },
+  {
+    "id": "junior-research",
+    "word": "research",
+    "phonetic": "riˈsəːtʃ",
+    "pos": "n.",
+    "zh": "研究",
+    "category": "中考",
+    "unit": 8,
+    "example": "Their pottery deserves more research than it has received."
+  },
+  {
+    "id": "junior-stop",
+    "word": "stop",
+    "phonetic": "stɒp",
+    "pos": "n.",
+    "zh": "停止",
+    "category": "中考",
+    "unit": 8,
+    "example": "His stop consonants are too aspirated."
+  },
+  {
+    "id": "junior-moment",
+    "word": "moment",
+    "phonetic": "ˈməʊmənt",
+    "pos": "n.",
+    "zh": "片刻",
+    "category": "中考",
+    "unit": 8,
+    "example": "Virtue is of more moment than security."
+  },
+  {
+    "id": "junior-age",
+    "word": "age",
+    "phonetic": "eɪdʒ",
+    "pos": "n.",
+    "zh": "年龄",
+    "category": "中考",
+    "unit": 8,
+    "example": "It was replaced because of its age."
+  },
+  {
+    "id": "junior-value",
+    "word": "value",
+    "phonetic": "ˈvæljuː",
+    "pos": "n.",
+    "zh": "价值",
+    "category": "中考",
+    "unit": 8,
+    "example": "He tried to estimate the value of the produce at normal prices."
+  },
+  {
+    "id": "junior-order",
+    "word": "order",
+    "phonetic": "ˈɔːdə",
+    "pos": "n.",
+    "zh": "次序",
+    "category": "中考",
+    "unit": 8,
+    "example": "The machine is now in working order."
+  },
+  {
+    "id": "junior-force",
+    "word": "force",
+    "phonetic": "fɔːs",
+    "pos": "n.",
+    "zh": "力量",
+    "category": "中考",
+    "unit": 8,
+    "example": "He hit with all the force he could muster."
+  },
+  {
+    "id": "junior-act",
+    "word": "act",
+    "phonetic": "ækt",
+    "pos": "n.",
+    "zh": "行动",
+    "category": "中考",
+    "unit": 8,
+    "example": "He did his act three times every evening."
+  },
+  {
+    "id": "junior-health",
+    "word": "health",
+    "phonetic": "ˈhelθ",
+    "pos": "n.",
+    "zh": "健康",
+    "category": "中考",
+    "unit": 8,
+    "example": "Physicians should be held responsible for the health of their patients."
+  },
+  {
+    "id": "junior-lot",
+    "word": "lot",
+    "phonetic": "lɒt",
+    "pos": "n.",
+    "zh": "大量",
+    "category": "中考",
+    "unit": 8,
+    "example": "There is a lot of snow."
+  },
+  {
+    "id": "junior-enough",
+    "word": "enough",
+    "phonetic": "iˈnʌf",
+    "pos": "n.",
+    "zh": "充足",
+    "category": "中考",
+    "unit": 8,
+    "example": "Enough is as good as a feast."
+  },
+  {
+    "id": "junior-street",
+    "word": "street",
+    "phonetic": "striːt",
+    "pos": "n.",
+    "zh": "街道",
+    "category": "中考",
+    "unit": 8,
+    "example": "He worked both sides of the street."
+  },
+  {
+    "id": "junior-decision",
+    "word": "decision",
+    "phonetic": "diˈsiʒən",
+    "pos": "n.",
+    "zh": "决定",
+    "category": "中考",
+    "unit": 8,
+    "example": "The burden of decision was his."
+  },
+  {
+    "id": "junior-industry",
+    "word": "industry",
+    "phonetic": "ˈindəstri",
+    "pos": "n.",
+    "zh": "工业",
+    "category": "中考",
+    "unit": 8,
+    "example": "The fishing industry is changing."
+  },
+  {
+    "id": "junior-patient",
+    "word": "patient",
+    "phonetic": "ˈpeɪʃənt",
+    "pos": "adj.",
+    "zh": "忍耐的",
+    "category": "中考",
+    "unit": 8,
+    "example": "Was patient with the children."
+  },
+  {
+    "id": "junior-mind",
+    "word": "mind",
+    "phonetic": "maɪnd",
+    "pos": "n.",
+    "zh": "思想",
+    "category": "中考",
+    "unit": 8,
+    "example": "He had in mind to see his old teacher."
+  },
+  {
+    "id": "junior-sure",
+    "word": "sure",
+    "phonetic": "ʃuə",
+    "pos": "adj.",
+    "zh": "确信",
+    "category": "中考",
+    "unit": 8,
+    "example": "Wood dust is a sure sign of termites."
+  },
+  {
+    "id": "junior-class",
+    "word": "class",
+    "phonetic": "klɑːs",
+    "pos": "n.",
+    "zh": "班级",
+    "category": "中考",
+    "unit": 8,
+    "example": "He played baseball in class D for two years."
+  },
+  {
+    "id": "junior-clear",
+    "word": "clear",
+    "phonetic": "kliə",
+    "pos": "adj.",
+    "zh": "清楚的",
+    "category": "中考",
+    "unit": 9,
+    "example": "Not clear about what is expected of us."
+  },
+  {
+    "id": "junior-around",
+    "word": "around",
+    "phonetic": "əˈraʊnd",
+    "pos": "prep.",
+    "zh": "在周围",
+    "category": "中考",
+    "unit": 9,
+    "example": "We walked around the lake."
+  },
+  {
+    "id": "junior-develop",
+    "word": "develop",
+    "phonetic": "diˈveləp",
+    "pos": "vt.",
+    "zh": "发展",
+    "category": "中考",
+    "unit": 9,
+    "example": "We must develop more potential customers."
+  },
+  {
+    "id": "junior-agree",
+    "word": "agree",
+    "phonetic": "əˈɡriː",
+    "pos": "vi.",
+    "zh": "同意",
+    "category": "中考",
+    "unit": 9,
+    "example": "Subjects and verbs must always agree in English."
+  },
+  {
+    "id": "junior-reach",
+    "word": "reach",
+    "phonetic": "riːtʃ",
+    "pos": "n.",
+    "zh": "伸出",
+    "category": "中考",
+    "unit": 9,
+    "example": "He was beyond the reach of their fire."
+  },
+  {
+    "id": "junior-bank",
+    "word": "bank",
+    "phonetic": "bæŋk",
+    "pos": "n.",
+    "zh": "银行",
+    "category": "中考",
+    "unit": 9,
+    "example": "He tried to break the bank at Monte Carlo."
+  },
+  {
+    "id": "junior-activity",
+    "word": "activity",
+    "phonetic": "ækˈtiviti",
+    "pos": "n.",
+    "zh": "活动",
+    "category": "中考",
+    "unit": 9,
+    "example": "They avoided all recreational activity."
+  },
+  {
+    "id": "junior-build",
+    "word": "build",
+    "phonetic": "bild",
+    "pos": "v.",
+    "zh": "建立",
+    "category": "中考",
+    "unit": 9,
+    "example": "Build a defense on nothing but the accused person's reputation."
+  },
+  {
+    "id": "junior-sense",
+    "word": "sense",
+    "phonetic": "sens",
+    "pos": "n.",
+    "zh": "感应",
+    "category": "中考",
+    "unit": 9,
+    "example": "In the best sense charity is really a duty."
+  },
+  {
+    "id": "junior-building",
+    "word": "building",
+    "phonetic": "ˈbildiŋ",
+    "pos": "n.",
+    "zh": "建筑物",
+    "category": "中考",
+    "unit": 9,
+    "example": "His hobby was the building of boats."
+  },
+  {
+    "id": "junior-sort",
+    "word": "sort",
+    "phonetic": "sɔːt",
+    "pos": "n.",
+    "zh": "种类",
+    "category": "中考",
+    "unit": 9,
+    "example": "She served a creamy sort of dessert thing."
+  },
+  {
+    "id": "junior-real",
+    "word": "real",
+    "phonetic": "ˈriəl",
+    "pos": "adj.",
+    "zh": "真的",
+    "category": "中考",
+    "unit": 9,
+    "example": "A film based on real life."
+  },
+  {
+    "id": "junior-return",
+    "word": "return",
+    "phonetic": "riˈtəːn",
+    "pos": "n.",
+    "zh": "回来",
+    "category": "中考",
+    "unit": 9,
+    "example": "His gross income was enough that he had to file a tax return."
+  },
+  {
+    "id": "junior-experience",
+    "word": "experience",
+    "phonetic": "ikˈspiəriəns",
+    "pos": "n.",
+    "zh": "经历",
+    "category": "中考",
+    "unit": 9,
+    "example": "He recalled the experience vividly."
+  },
+  {
+    "id": "junior-town",
+    "word": "town",
+    "phonetic": "taʊn",
+    "pos": "n.",
+    "zh": "城镇",
+    "category": "中考",
+    "unit": 9,
+    "example": "The town is responsible for snow removal."
+  },
+  {
+    "id": "junior-language",
+    "word": "language",
+    "phonetic": "ˈlæŋɡwidʒ",
+    "pos": "n.",
+    "zh": "语言",
+    "category": "中考",
+    "unit": 9,
+    "example": "He recorded the spoken language of the streets."
+  },
+  {
+    "id": "junior-special",
+    "word": "special",
+    "phonetic": "ˈspeʃəl",
+    "pos": "adj.",
+    "zh": "特别的",
+    "category": "中考",
+    "unit": 9,
+    "example": "Today is a special day."
+  },
+  {
+    "id": "junior-difficult",
+    "word": "difficult",
+    "phonetic": "ˈdifikəlt",
+    "pos": "adj.",
+    "zh": "困难的",
+    "category": "中考",
+    "unit": 9,
+    "example": "Nesting places on the cliffs are difficult of access."
+  },
+  {
+    "id": "junior-certain",
+    "word": "certain",
+    "phonetic": "ˈsəːtən",
+    "pos": "adj.",
+    "zh": "确定的",
+    "category": "中考",
+    "unit": 9,
+    "example": "Be certain to disconnect the iron when you are through."
+  },
+  {
+    "id": "junior-hope",
+    "word": "hope",
+    "phonetic": "həʊp",
+    "pos": "n.",
+    "zh": "希望",
+    "category": "中考",
+    "unit": 9,
+    "example": "He was their best hope for a victory."
+  },
+  {
+    "id": "junior-across",
+    "word": "across",
+    "phonetic": "əˈkrɒs",
+    "pos": "prep.",
+    "zh": "横穿",
+    "category": "中考",
+    "unit": 10,
+    "example": "We walked across the street."
+  },
+  {
+    "id": "junior-whole",
+    "word": "whole",
+    "phonetic": "həʊl",
+    "pos": "n.",
+    "zh": "全部",
+    "category": "中考",
+    "unit": 10,
+    "example": "Europe considered as a whole."
+  },
+  {
+    "id": "junior-practice",
+    "word": "practice",
+    "phonetic": "ˈpræktis",
+    "pos": "n.",
+    "zh": "实践",
+    "category": "中考",
+    "unit": 10,
+    "example": "I took over his practice when he retired."
+  },
+  {
+    "id": "junior-ground",
+    "word": "ground",
+    "phonetic": "ɡraʊnd",
+    "pos": "n.",
+    "zh": "土地",
+    "category": "中考",
+    "unit": 10,
+    "example": "He dropped the logs on the ground."
+  },
+  {
+    "id": "junior-meeting",
+    "word": "meeting",
+    "phonetic": "ˈmiːtiŋ",
+    "pos": "n.",
+    "zh": "会议",
+    "category": "中考",
+    "unit": 10,
+    "example": "Next year the meeting will be in Chicago."
+  },
+  {
+    "id": "junior-rather",
+    "word": "rather",
+    "phonetic": "ˈræðə",
+    "pos": "adv.",
+    "zh": "宁可",
+    "category": "中考",
+    "unit": 10,
+    "example": "The party was rather nice."
+  },
+  {
+    "id": "junior-wait",
+    "word": "wait",
+    "phonetic": "weɪt",
+    "pos": "n.",
+    "zh": "等待",
+    "category": "中考",
+    "unit": 10,
+    "example": "The wait was an ordeal for him."
+  },
+  {
+    "id": "junior-game",
+    "word": "game",
+    "phonetic": "ɡeɪm",
+    "pos": "n.",
+    "zh": "比赛",
+    "category": "中考",
+    "unit": 10,
+    "example": "For actors, memorizing lines is no game."
+  },
+  {
+    "id": "junior-role",
+    "word": "role",
+    "phonetic": "rəʊl",
+    "pos": "n.",
+    "zh": "角色",
+    "category": "中考",
+    "unit": 10,
+    "example": "What is your role on the team?"
+  },
+  {
+    "id": "junior-land",
+    "word": "land",
+    "phonetic": "lænd",
+    "pos": "n.",
+    "zh": "陆地",
+    "category": "中考",
+    "unit": 10,
+    "example": "He returned to the land of his birth."
+  },
+  {
+    "id": "junior-cause",
+    "word": "cause",
+    "phonetic": "kɔːz",
+    "pos": "n.",
+    "zh": "原因",
+    "category": "中考",
+    "unit": 10,
+    "example": "They worked in the cause of world peace."
+  },
+  {
+    "id": "junior-sometimes",
+    "word": "sometimes",
+    "phonetic": "ˈsʌmtaɪmz",
+    "pos": "adv.",
+    "zh": "有时",
+    "category": "中考",
+    "unit": 10,
+    "example": "Sometimes her photography is breathtaking."
+  },
+  {
+    "id": "junior-pass",
+    "word": "pass",
+    "phonetic": "pæs",
+    "pos": "n.",
+    "zh": "经过",
+    "category": "中考",
+    "unit": 10,
+    "example": "The plane turned to make a second pass."
+  },
+  {
+    "id": "junior-trade",
+    "word": "trade",
+    "phonetic": "treɪd",
+    "pos": "n.",
+    "zh": "贸易",
+    "category": "中考",
+    "unit": 10,
+    "example": "He learned his trade as an apprentice."
+  },
+  {
+    "id": "junior-voice",
+    "word": "voice",
+    "phonetic": "vɒis",
+    "pos": "n.",
+    "zh": "声音",
+    "category": "中考",
+    "unit": 10,
+    "example": "The Times is not the voice of New York."
+  },
+  {
+    "id": "junior-accept",
+    "word": "accept",
+    "phonetic": "əkˈsept",
+    "pos": "vt.",
+    "zh": "接受",
+    "category": "中考",
+    "unit": 10,
+    "example": "People did not accept atonal music at that time."
+  },
+  {
+    "id": "junior-behind",
+    "word": "behind",
+    "phonetic": "biˈhaɪnd",
+    "pos": "prep.",
+    "zh": "在后面",
+    "category": "中考",
+    "unit": 10,
+    "example": "A cat is behind the door."
+  },
+  {
+    "id": "junior-club",
+    "word": "club",
+    "phonetic": "klʌb",
+    "pos": "n.",
+    "zh": "俱乐部",
+    "category": "中考",
+    "unit": 10,
+    "example": "He felt as if he had been hit with a club."
+  },
+  {
+    "id": "junior-field",
+    "word": "field",
+    "phonetic": "fiːld",
+    "pos": "n.",
+    "zh": "领域",
+    "category": "中考",
+    "unit": 10,
+    "example": "The set of all rational numbers is a field."
+  },
+  {
+    "id": "junior-history",
+    "word": "history",
+    "phonetic": "ˈhistəri",
+    "pos": "n.",
+    "zh": "历史",
+    "category": "中考",
+    "unit": 10,
+    "example": "The dawn of recorded history."
+  },
+  {
+    "id": "junior-free",
+    "word": "free",
+    "phonetic": "friː",
+    "pos": "adj.",
+    "zh": "自由的",
+    "category": "中考",
+    "unit": 11,
+    "example": "He pulled his arm free and ran."
+  },
+  {
+    "id": "junior-short",
+    "word": "short",
+    "phonetic": "ʃɔːt",
+    "pos": "adj.",
+    "zh": "短的",
+    "category": "中考",
+    "unit": 11,
+    "example": "Shortbread is a short crumbly cookie."
+  },
+  {
+    "id": "junior-easy",
+    "word": "easy",
+    "phonetic": "ˈiːzi",
+    "pos": "adj.",
+    "zh": "容易的",
+    "category": "中考",
+    "unit": 11,
+    "example": "Soft light that was easy on the eyes."
+  },
+  {
+    "id": "junior-record",
+    "word": "record",
+    "phonetic": "ˈrekɔːd",
+    "pos": "n.",
+    "zh": "记录",
+    "category": "中考",
+    "unit": 11,
+    "example": "The prostitute had a record a mile long."
+  },
+  {
+    "id": "junior-example",
+    "word": "example",
+    "phonetic": "iɡˈzæmpl",
+    "pos": "n.",
+    "zh": "例子",
+    "category": "中考",
+    "unit": 11,
+    "example": "They decided to make an example of him."
+  },
+  {
+    "id": "junior-break",
+    "word": "break",
+    "phonetic": "breɪk",
+    "pos": "n.",
+    "zh": "休息",
+    "category": "中考",
+    "unit": 11,
+    "example": "They hoped to avoid a break in relations."
+  },
+  {
+    "id": "junior-increase",
+    "word": "increase",
+    "phonetic": "inˈkriːs",
+    "pos": "n.",
+    "zh": "增加",
+    "category": "中考",
+    "unit": 11,
+    "example": "The increase is scheduled for next month."
+  },
+  {
+    "id": "junior-cover",
+    "word": "cover",
+    "phonetic": "ˈkʌvə",
+    "pos": "n.",
+    "zh": "盖子",
+    "category": "中考",
+    "unit": 11,
+    "example": "The fox was flushed from its cover."
+  },
+  {
+    "id": "junior-difference",
+    "word": "difference",
+    "phonetic": "ˈdifərəns",
+    "pos": "n.",
+    "zh": "不同",
+    "category": "中考",
+    "unit": 11,
+    "example": "The difference in her is amazing."
+  },
+  {
+    "id": "junior-light",
+    "word": "light",
+    "phonetic": "laɪt",
+    "pos": "adj.",
+    "zh": "轻的",
+    "category": "中考",
+    "unit": 11,
+    "example": "The inside of the house was airy and light."
+  },
+  {
+    "id": "junior-rule",
+    "word": "rule",
+    "phonetic": "ruːl",
+    "pos": "n.",
+    "zh": "规则",
+    "category": "中考",
+    "unit": 11,
+    "example": "We follow the same rule."
+  },
+  {
+    "id": "junior-cut",
+    "word": "cut",
+    "phonetic": "kʌt",
+    "pos": "n.",
+    "zh": "切口",
+    "category": "中考",
+    "unit": 11,
+    "example": "He played the first cut on the cd."
+  },
+  {
+    "id": "junior-worker",
+    "word": "worker",
+    "phonetic": "ˈwəːkə",
+    "pos": "n.",
+    "zh": "工人",
+    "category": "中考",
+    "unit": 11,
+    "example": "He is a good worker."
+  },
+  {
+    "id": "junior-true",
+    "word": "true",
+    "phonetic": "truː",
+    "pos": "adj.",
+    "zh": "真实的",
+    "category": "中考",
+    "unit": 11,
+    "example": "The horseshoe crab is not a true crab."
+  },
+  {
+    "id": "junior-once",
+    "word": "once",
+    "phonetic": "wʌns",
+    "pos": "adv.",
+    "zh": "一次",
+    "category": "中考",
+    "unit": 11,
+    "example": "Once we are home, we can rest."
+  },
+  {
+    "id": "junior-stay",
+    "word": "stay",
+    "phonetic": "steɪ",
+    "pos": "n.",
+    "zh": "停留",
+    "category": "中考",
+    "unit": 11,
+    "example": "They had a nice stay in Paris."
+  },
+  {
+    "id": "junior-model",
+    "word": "model",
+    "phonetic": "ˈmɒdəl",
+    "pos": "n.",
+    "zh": "模型",
+    "category": "中考",
+    "unit": 11,
+    "example": "He is the very model of a modern major general."
+  },
+  {
+    "id": "junior-nature",
+    "word": "nature",
+    "phonetic": "ˈneɪtʃə",
+    "pos": "n.",
+    "zh": "自然",
+    "category": "中考",
+    "unit": 11,
+    "example": "It is the nature of fire to burn."
+  },
+  {
+    "id": "junior-common",
+    "word": "common",
+    "phonetic": "ˈkɒmən",
+    "pos": "adj.",
+    "zh": "通常的",
+    "category": "中考",
+    "unit": 11,
+    "example": "It is common knowledge that she lives alone."
+  },
+  {
+    "id": "junior-unit",
+    "word": "unit",
+    "phonetic": "ˈjuːnit",
+    "pos": "n.",
+    "zh": "单位",
+    "category": "中考",
+    "unit": 11,
+    "example": "The word is a basic linguistic unit."
+  },
+  {
+    "id": "junior-single",
+    "word": "single",
+    "phonetic": "ˈsiŋɡl",
+    "pos": "adj.",
+    "zh": "单身的",
+    "category": "中考",
+    "unit": 12,
+    "example": "Had but a single thought which was to escape."
+  },
+  {
+    "id": "junior-date",
+    "word": "date",
+    "phonetic": "deɪt",
+    "pos": "n.",
+    "zh": "日期",
+    "category": "中考",
+    "unit": 12,
+    "example": "The date of the election is set by law."
+  },
+  {
+    "id": "junior-hard",
+    "word": "hard",
+    "phonetic": "hɑːd",
+    "pos": "adj.",
+    "zh": "坚硬的",
+    "category": "中考",
+    "unit": 12,
+    "example": "Why is it so hard for you to keep a secret?"
+  },
+  {
+    "id": "junior-personal",
+    "word": "personal",
+    "phonetic": "ˈpəːsnl",
+    "pos": "adj.",
+    "zh": "私人的",
+    "category": "中考",
+    "unit": 12,
+    "example": "I have something personal to tell you."
+  },
+  {
+    "id": "junior-private",
+    "word": "private",
+    "phonetic": "ˈpraɪvit",
+    "pos": "adj.",
+    "zh": "私人的",
+    "category": "中考",
+    "unit": 12,
+    "example": "The former President is now a private citizen."
+  },
+  {
+    "id": "junior-bit",
+    "word": "bit",
+    "phonetic": "bit",
+    "pos": "n.",
+    "zh": "少量",
+    "category": "中考",
+    "unit": 12,
+    "example": "He looked around for the right size bit."
+  },
+  {
+    "id": "junior-wish",
+    "word": "wish",
+    "phonetic": "wiʃ",
+    "pos": "n.",
+    "zh": "希望",
+    "category": "中考",
+    "unit": 12,
+    "example": "I could tell that it was his wish that the guests leave."
+  },
+  {
+    "id": "junior-deal",
+    "word": "deal",
+    "phonetic": "diːl",
+    "pos": "n.",
+    "zh": "交易",
+    "category": "中考",
+    "unit": 12,
+    "example": "The deal was passed around the table clockwise."
+  },
+  {
+    "id": "junior-wide",
+    "word": "wide",
+    "phonetic": "waɪd",
+    "pos": "adj.",
+    "zh": "宽的",
+    "category": "中考",
+    "unit": 12,
+    "example": "A claim that was wide of the truth."
+  },
+  {
+    "id": "junior-board",
+    "word": "board",
+    "phonetic": "bɔːd",
+    "pos": "n.",
+    "zh": "木板",
+    "category": "中考",
+    "unit": 12,
+    "example": "A feast was spread upon the board."
+  },
+  {
+    "id": "junior-king",
+    "word": "king",
+    "phonetic": "kiŋ",
+    "pos": "n.",
+    "zh": "国王",
+    "category": "中考",
+    "unit": 12,
+    "example": "The lion is the king of beasts."
+  },
+  {
+    "id": "junior-soon",
+    "word": "soon",
+    "phonetic": "suːn",
+    "pos": "adv.",
+    "zh": "不久",
+    "category": "中考",
+    "unit": 12,
+    "example": "The doctor will soon be here."
+  },
+  {
+    "id": "junior-foreign",
+    "word": "foreign",
+    "phonetic": "ˈfɔːrin",
+    "pos": "adj.",
+    "zh": "外国的",
+    "category": "中考",
+    "unit": 12,
+    "example": "Jealousy is foreign to her nature."
+  },
+  {
+    "id": "junior-agreement",
+    "word": "agreement",
+    "phonetic": "əˈɡriːmənt",
+    "pos": "n.",
+    "zh": "同意",
+    "category": "中考",
+    "unit": 12,
+    "example": "The two parties were in agreement."
+  },
+  {
+    "id": "junior-serve",
+    "word": "serve",
+    "phonetic": "səːv",
+    "pos": "vi.",
+    "zh": "服务",
+    "category": "中考",
+    "unit": 12,
+    "example": "This table would serve very well."
+  },
+  {
+    "id": "junior-test",
+    "word": "test",
+    "phonetic": "test",
+    "pos": "n.",
+    "zh": "测试",
+    "category": "中考",
+    "unit": 12,
+    "example": "He survived the great test of battle."
+  },
+  {
+    "id": "junior-drive",
+    "word": "drive",
+    "phonetic": "draɪv",
+    "pos": "n.",
+    "zh": "驾车",
+    "category": "中考",
+    "unit": 12,
+    "example": "He sliced his drive out of bounds."
+  },
+  {
+    "id": "junior-rise",
+    "word": "rise",
+    "phonetic": "raɪz",
+    "pos": "n.",
+    "zh": "上升",
+    "category": "中考",
+    "unit": 12,
+    "example": "They cheered the rise of the hot-air balloon."
+  },
+  {
+    "id": "junior-purpose",
+    "word": "purpose",
+    "phonetic": "ˈpəːpəs",
+    "pos": "n.",
+    "zh": "目的",
+    "category": "中考",
+    "unit": 12,
+    "example": "He is a man of purpose."
+  },
+  {
+    "id": "junior-pick",
+    "word": "pick",
+    "phonetic": "pik",
+    "pos": "v.",
+    "zh": "挑选",
+    "category": "中考",
+    "unit": 12,
+    "example": "Pick a book you like."
+  },
+  {
+    "id": "junior-wrong",
+    "word": "wrong",
+    "phonetic": "rɒŋ",
+    "pos": "adj.",
+    "zh": "错误的",
+    "category": "中考",
+    "unit": 13,
+    "example": "It was the wrong moment for a joke."
+  },
+  {
+    "id": "junior-present",
+    "word": "present",
+    "phonetic": "ˈprezənt",
+    "pos": "n.",
+    "zh": "现在",
+    "category": "中考",
+    "unit": 13,
+    "example": "That is enough for the present."
+  },
+  {
+    "id": "junior-catch",
+    "word": "catch",
+    "phonetic": "kætʃ",
+    "pos": "n.",
+    "zh": "捕捉",
+    "category": "中考",
+    "unit": 13,
+    "example": "He shared his catch with the others."
+  },
+  {
+    "id": "junior-news",
+    "word": "news",
+    "phonetic": "njuːz",
+    "pos": "n.",
+    "zh": "新闻",
+    "category": "中考",
+    "unit": 13,
+    "example": "He is no longer news in the fashion world."
+  },
+  {
+    "id": "junior-march",
+    "word": "march",
+    "phonetic": "mɑːtʃ",
+    "pos": "v.",
+    "zh": "行进",
+    "category": "中考",
+    "unit": 13,
+    "example": "They march in a line."
+  },
+  {
+    "id": "junior-size",
+    "word": "size",
+    "phonetic": "saɪz",
+    "pos": "n.",
+    "zh": "大小",
+    "category": "中考",
+    "unit": 13,
+    "example": "A wolf is about the size of a large dog."
+  },
+  {
+    "id": "junior-environment",
+    "word": "environment",
+    "phonetic": "inˈvaɪrənmənt",
+    "pos": "n.",
+    "zh": "环境",
+    "category": "中考",
+    "unit": 13,
+    "example": "He longed for the comfortable environment of his living room."
+  },
+  {
+    "id": "junior-rest",
+    "word": "rest",
+    "phonetic": "rest",
+    "pos": "n.",
+    "zh": "休息",
+    "category": "中考",
+    "unit": 13,
+    "example": "A body will continue in a state of rest until acted upon."
+  },
+  {
+    "id": "junior-success",
+    "word": "success",
+    "phonetic": "səkˈses",
+    "pos": "n.",
+    "zh": "成功",
+    "category": "中考",
+    "unit": 13,
+    "example": "His success in the marathon was unexpected."
+  },
+  {
+    "id": "junior-thought",
+    "word": "thought",
+    "phonetic": "θɔːt",
+    "pos": "n.",
+    "zh": "想法",
+    "category": "中考",
+    "unit": 13,
+    "example": "The thought never entered my mind."
+  },
+  {
+    "id": "junior-attention",
+    "word": "attention",
+    "phonetic": "əˈtenʃən",
+    "pos": "n.",
+    "zh": "注意",
+    "category": "中考",
+    "unit": 13,
+    "example": "She was the center of attention."
+  },
+  {
+    "id": "junior-space",
+    "word": "space",
+    "phonetic": "speɪs",
+    "pos": "n.",
+    "zh": "位置",
+    "category": "中考",
+    "unit": 13,
+    "example": "Write your name in the space provided."
+  },
+  {
+    "id": "junior-list",
+    "word": "list",
+    "phonetic": "list",
+    "pos": "n.",
+    "zh": "目录",
+    "category": "中考",
+    "unit": 13,
+    "example": "The ship developed a list to starboard."
+  },
+  {
+    "id": "junior-relation",
+    "word": "relation",
+    "phonetic": "riˈleɪʃən",
+    "pos": "n.",
+    "zh": "关系",
+    "category": "中考",
+    "unit": 13,
+    "example": "He was the hero according to his own relation."
+  },
+  {
+    "id": "junior-step",
+    "word": "step",
+    "phonetic": "step",
+    "pos": "n.",
+    "zh": "步骤",
+    "category": "中考",
+    "unit": 13,
+    "example": "He paused on the bottom step."
+  },
+  {
+    "id": "junior-choice",
+    "word": "choice",
+    "phonetic": "tʃɒis",
+    "pos": "n.",
+    "zh": "选择",
+    "category": "中考",
+    "unit": 13,
+    "example": "Your choice of colors was unfortunate."
+  },
+  {
+    "id": "junior-near",
+    "word": "near",
+    "phonetic": "niə",
+    "pos": "adj.",
+    "zh": "近的",
+    "category": "中考",
+    "unit": 13,
+    "example": "My sisters and brothers are near and dear."
+  },
+  {
+    "id": "junior-couple",
+    "word": "couple",
+    "phonetic": "ˈkʌpl",
+    "pos": "n.",
+    "zh": "一对",
+    "category": "中考",
+    "unit": 13,
+    "example": "A couple of birds flew away."
+  },
+  {
+    "id": "junior-station",
+    "word": "station",
+    "phonetic": "ˈsteɪʃən",
+    "pos": "n.",
+    "zh": "车站",
+    "category": "中考",
+    "unit": 13,
+    "example": "He started looking for a gas station."
+  },
+  {
+    "id": "junior-film",
+    "word": "film",
+    "phonetic": "film",
+    "pos": "n.",
+    "zh": "电影",
+    "category": "中考",
+    "unit": 13,
+    "example": "I saw a film yesterday."
+  },
+  {
+    "id": "junior-effort",
+    "word": "effort",
+    "phonetic": "ˈefət",
+    "pos": "n.",
+    "zh": "努力",
+    "category": "中考",
+    "unit": 14,
+    "example": "The book was her finest effort."
+  },
+  {
+    "id": "junior-nice",
+    "word": "nice",
+    "phonetic": "naɪs",
+    "pos": "adj.",
+    "zh": "美好的",
+    "category": "中考",
+    "unit": 14,
+    "example": "The corn and tomatoes are nice today."
+  },
+  {
+    "id": "junior-difficulty",
+    "word": "difficulty",
+    "phonetic": "ˈdifikəlti",
+    "pos": "n.",
+    "zh": "困难",
+    "category": "中考",
+    "unit": 14,
+    "example": "Finished the test only with great difficulty."
+  },
+  {
+    "id": "junior-machine",
+    "word": "machine",
+    "phonetic": "məˈʃiːn",
+    "pos": "n.",
+    "zh": "机器",
+    "category": "中考",
+    "unit": 14,
+    "example": "He was endorsed by the Democratic machine."
+  },
+  {
+    "id": "junior-degree",
+    "word": "degree",
+    "phonetic": "diˈɡriː",
+    "pos": "n.",
+    "zh": "程度",
+    "category": "中考",
+    "unit": 14,
+    "example": "He earned his degree at Princeton summa cum laude."
+  },
+  {
+    "id": "junior-energy",
+    "word": "energy",
+    "phonetic": "ˈenədʒi",
+    "pos": "n.",
+    "zh": "精力",
+    "category": "中考",
+    "unit": 14,
+    "example": "Energy can take a wide variety of forms."
+  },
+  {
+    "id": "junior-mile",
+    "word": "mile",
+    "phonetic": "maɪl",
+    "pos": "n.",
+    "zh": "英里",
+    "category": "中考",
+    "unit": 14,
+    "example": "He missed by a mile."
+  },
+  {
+    "id": "junior-lady",
+    "word": "lady",
+    "phonetic": "ˈleɪdi",
+    "pos": "n.",
+    "zh": "淑女",
+    "category": "中考",
+    "unit": 14,
+    "example": "A nice lady at the library helped me."
+  },
+  {
+    "id": "junior-top",
+    "word": "top",
+    "phonetic": "tɒp",
+    "pos": "n.",
+    "zh": "顶部",
+    "category": "中考",
+    "unit": 14,
+    "example": "Only the top side of the box was painted."
+  },
+  {
+    "id": "junior-sound",
+    "word": "sound",
+    "phonetic": "saʊnd",
+    "pos": "n.",
+    "zh": "声音",
+    "category": "中考",
+    "unit": 14,
+    "example": "The sound awakened them."
+  },
+  {
+    "id": "junior-floor",
+    "word": "floor",
+    "phonetic": "flɔː",
+    "pos": "n.",
+    "zh": "地板",
+    "category": "中考",
+    "unit": 14,
+    "example": "The government established a wage floor."
+  },
+  {
+    "id": "junior-note",
+    "word": "note",
+    "phonetic": "nəʊt",
+    "pos": "n.",
+    "zh": "笔记",
+    "category": "中考",
+    "unit": 14,
+    "example": "There was a note of gaiety in her manner."
+  },
+  {
+    "id": "junior-hall",
+    "word": "hall",
+    "phonetic": "hɔːl",
+    "pos": "n.",
+    "zh": "门厅",
+    "category": "中考",
+    "unit": 14,
+    "example": "The elevators were at the end of the hall."
+  },
+  {
+    "id": "junior-skill",
+    "word": "skill",
+    "phonetic": "ˈskil",
+    "pos": "n.",
+    "zh": "技术",
+    "category": "中考",
+    "unit": 14,
+    "example": "The skill of a well-trained boxer."
+  },
+  {
+    "id": "junior-serious",
+    "word": "serious",
+    "phonetic": "ˈsiəriəs",
+    "pos": "adj.",
+    "zh": "严肃的",
+    "category": "中考",
+    "unit": 14,
+    "example": "Raised serious objections to the proposal."
+  },
+  {
+    "id": "junior-answer",
+    "word": "answer",
+    "phonetic": "ˈɑːnsə",
+    "pos": "n.",
+    "zh": "答案",
+    "category": "中考",
+    "unit": 14,
+    "example": "I waited several days for his answer."
+  },
+  {
+    "id": "junior-along",
+    "word": "along",
+    "phonetic": "əˈlɒŋ",
+    "pos": "prep.",
+    "zh": "沿着",
+    "category": "中考",
+    "unit": 14,
+    "example": "Let's walk along the river."
+  },
+  {
+    "id": "junior-season",
+    "word": "season",
+    "phonetic": "ˈsiːzn",
+    "pos": "n.",
+    "zh": "季节",
+    "category": "中考",
+    "unit": 14,
+    "example": "She always looked forward to the avocado season."
+  },
+  {
+    "id": "junior-anyway",
+    "word": "anyway",
+    "phonetic": "ˈeniweɪ",
+    "pos": "adv.",
+    "zh": "无论如何",
+    "category": "中考",
+    "unit": 14,
+    "example": "Get it done anyway you can."
+  },
+  {
+    "id": "junior-bill",
+    "word": "bill",
+    "phonetic": "bil",
+    "pos": "n.",
+    "zh": "帐单",
+    "category": "中考",
+    "unit": 14,
+    "example": "He pulled down the bill of his cap and trudged ahead."
+  },
+  {
+    "id": "junior-finish",
+    "word": "finish",
+    "phonetic": "ˈfiniʃ",
+    "pos": "n.",
+    "zh": "完成",
+    "category": "中考",
+    "unit": 15,
+    "example": "Excitement grew as the finish neared."
+  },
+  {
+    "id": "junior-glass",
+    "word": "glass",
+    "phonetic": "ɡlɑːs",
+    "pos": "n.",
+    "zh": "玻璃",
+    "category": "中考",
+    "unit": 15,
+    "example": "She collected old glass."
+  },
+  {
+    "id": "junior-duty",
+    "word": "duty",
+    "phonetic": "ˈdjuːti",
+    "pos": "n.",
+    "zh": "责任",
+    "category": "中考",
+    "unit": 15,
+    "example": "We must instill a sense of duty in our children."
+  },
+  {
+    "id": "junior-discussion",
+    "word": "discussion",
+    "phonetic": "disˈkʌʃən",
+    "pos": "n.",
+    "zh": "讨论",
+    "category": "中考",
+    "unit": 15,
+    "example": "We had a good discussion."
+  },
+  {
+    "id": "junior-nearly",
+    "word": "nearly",
+    "phonetic": "ˈniəli",
+    "pos": "adv.",
+    "zh": "几乎",
+    "category": "中考",
+    "unit": 15,
+    "example": "The person most nearly concerned."
+  },
+  {
+    "id": "junior-visit",
+    "word": "visit",
+    "phonetic": "ˈvizit",
+    "pos": "n.",
+    "zh": "拜访",
+    "category": "中考",
+    "unit": 15,
+    "example": "He scheduled a visit to the dentist."
+  },
+  {
+    "id": "junior-throw",
+    "word": "throw",
+    "phonetic": "θrəʊ",
+    "pos": "n.",
+    "zh": "投掷",
+    "category": "中考",
+    "unit": 15,
+    "example": "He risked his fortune on a throw of the dice."
+  },
+  {
+    "id": "junior-daughter",
+    "word": "daughter",
+    "phonetic": "ˈdɔːtə",
+    "pos": "n.",
+    "zh": "女儿",
+    "category": "中考",
+    "unit": 15,
+    "example": "Her daughter cared for her in her old age."
+  },
+  {
+    "id": "junior-box",
+    "word": "box",
+    "phonetic": "bɒks",
+    "pos": "n.",
+    "zh": "盒子",
+    "category": "中考",
+    "unit": 15,
+    "example": "He rummaged through a box of spare parts."
+  },
+  {
+    "id": "junior-stone",
+    "word": "stone",
+    "phonetic": "stəʊn",
+    "pos": "n.",
+    "zh": "石头",
+    "category": "中考",
+    "unit": 15,
+    "example": "He wanted a special stone to mark the site."
+  },
+  {
+    "id": "junior-mention",
+    "word": "mention",
+    "phonetic": "ˈmenʃən",
+    "pos": "n.",
+    "zh": "提到",
+    "category": "中考",
+    "unit": 15,
+    "example": "There was no mention of it."
+  },
+  {
+    "id": "junior-direction",
+    "word": "direction",
+    "phonetic": "diˈrekʃən",
+    "pos": "n.",
+    "zh": "方向",
+    "category": "中考",
+    "unit": 15,
+    "example": "They proposed a new direction for the firm."
+  },
+  {
+    "id": "junior-fight",
+    "word": "fight",
+    "phonetic": "faɪt",
+    "pos": "n.",
+    "zh": "打架",
+    "category": "中考",
+    "unit": 15,
+    "example": "The fight was on television last night."
+  },
+  {
+    "id": "junior-discover",
+    "word": "discover",
+    "phonetic": "disˈkʌvə",
+    "pos": "vt.",
+    "zh": "发现",
+    "category": "中考",
+    "unit": 15,
+    "example": "The story is false, so far as I can discover."
+  },
+  {
+    "id": "junior-hit",
+    "word": "hit",
+    "phonetic": "hit",
+    "pos": "n.",
+    "zh": "打击",
+    "category": "中考",
+    "unit": 15,
+    "example": "It has all the earmarks of a Mafia hit."
+  },
+  {
+    "id": "junior-popular",
+    "word": "popular",
+    "phonetic": "ˈpɒpjulə",
+    "pos": "adj.",
+    "zh": "受欢迎的",
+    "category": "中考",
+    "unit": 15,
+    "example": "This song is popular here."
+  },
+  {
+    "id": "junior-heavy",
+    "word": "heavy",
+    "phonetic": "ˈhevi",
+    "pos": "adj.",
+    "zh": "重的",
+    "category": "中考",
+    "unit": 15,
+    "example": "The clayey soil was heavy and easily saturated."
+  },
+  {
+    "id": "junior-beyond",
+    "word": "beyond",
+    "phonetic": "biˈjɒnd",
+    "pos": "adv.",
+    "zh": "在远处",
+    "category": "中考",
+    "unit": 15,
+    "example": "Agreed to provide essentials but nothing beyond."
+  },
+  {
+    "id": "junior-regard",
+    "word": "regard",
+    "phonetic": "riˈɡɑːd",
+    "pos": "n.",
+    "zh": "关心",
+    "category": "中考",
+    "unit": 15,
+    "example": "A man who has earned high regard."
+  },
+  {
+    "id": "junior-dark",
+    "word": "dark",
+    "phonetic": "dɑːk",
+    "pos": "n.",
+    "zh": "黑暗",
+    "category": "中考",
+    "unit": 15,
+    "example": "He was in the dark concerning their intentions."
+  }
+]

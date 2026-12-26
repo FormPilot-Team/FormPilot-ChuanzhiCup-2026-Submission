@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- BGM 为作者自制音频，鼓点与音效为 Web Audio 实时合成 -->
+    <title>体感狮阵 · 模块化整改版</title>
+
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="opening.css" />
+  </head>
+  <body class="opening">
+    <section id="opening" tabindex="-1" aria-label="南少林闽南狮阵开场">
+      <div class="scene" id="opening-scene-a"><img id="opening-art-a" alt="南少林开场画面" /></div>
+      <div class="scene" id="opening-scene-b"><img id="opening-art-b" alt="" /></div>
+      <div class="shade"></div>
+      <div class="head">
+        <div class="kicker">南少林 · 闽南狮阵</div>
+        <div class="title" id="opening-title"></div>
+      </div>
+      <div class="copy">
+        <p class="line" id="opening-line1"></p>
+        <p class="line" id="opening-line2"></p>
+      </div>
+      <div class="dots" id="opening-dots" aria-hidden="true">
+        <i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i
+        ><i class="dot"></i><i class="dot"></i>
+      </div>
+      <button class="skip" id="opening-skip" type="button">跳过开场</button>
+      <div class="hint" id="opening-hint">单击空白处进入下一幕</div>
+      <button class="enter primary" id="opening-enter" type="button">进入游戏</button>
+    </section>
+    <canvas id="cv"></canvas>
+    <div id="topbar">
+      <span class="chip">阶段：<b id="tbStage">入口</b></span>
+      <span class="chip">鼓点：<b id="tbDrum">—</b></span>
+      <span id="tbInput" class="chip badge-sim">键盘游玩</span>
+      <span class="chip" id="tbLow">低冲击：关</span>
+      <span class="chip pressureChip" id="tbPressure">体力：100 · BPM：80</span>
+      <span class="chip" id="tbScore" style="display: none"></span>
+      <span class="sp"></span>
+      <button class="ghost" id="btnHelp">玩法帮助</button
+      ><button class="ghost" id="btnRecalibrate" style="display: none">重新校准</button
+      ><button class="ghost" id="btnRestart" style="display: none">重新开始</button>
+      <button class="ghost" id="btnPause" style="display: none">暂停 (P)</button>
+    </div>
+    <div id="screen"></div>
+    <aside id="debug" class="debug-only"></aside>
+    <section id="cueTrack" aria-label="动作预告轨" hidden></section>
+    <div id="prompt">
+      <div id="pIcon"></div>
+      <div id="pText"></div>
+      <div id="pSub"></div>
+      <div class="bar" id="pBar"><i id="pBarI"></i></div>
+    </div>
+    <div id="judge"></div>
+    <div id="banner">
+      <div class="b1" id="bn1"></div>
+      <div class="b2" id="bn2"></div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="toast"></div>
+    <video id="video" playsinline muted></video>
+    <section id="cameraPreview" aria-label="玩家预览小窗">
+      <div class="previewTitle">
+        <span>摄像头实时人像</span
+        ><label style="cursor: pointer"
+          ><input id="poseOverlayToggle" type="checkbox" /> 骨骼辅助</label
+        >
+      </div>
+      <div class="previewFrame">
+        <video id="previewVideo" playsinline muted></video>
+        <canvas id="posePreviewCanvas"></canvas>
+        <div id="previewPlaceholder" class="previewPlaceholder">
+          摄像头未启用<br />键盘可直接游玩
+        </div>
+      </div>
+      <div class="previewStatus">
+        <span>输入</span><b id="previewStatus" class="sim">键盘游玩</b><span>追踪</span
+        ><b id="trackingStatus" class="error">等待站位</b>
+      </div>
+      <div
+        class="debug-only"
+        style="
+          font:
+            10px Consolas,
+            monospace;
+          color: #cfc5b8;
+          margin: 4px 2px;
+        "
+      >
+        滤波 <span id="smoothStatus">α — · 死区 1.8px</span>　<label style="cursor: pointer"
+          ><input id="rawDebugToggle" type="checkbox" /> 原始/平滑点</label
+        >
+      </div>
+    </section>
+    <noscript>需要启用 JavaScript。</noscript>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+/* Boating art theme only. All controls, labels and option values are original. */
+.play-boating{--ink:#164d56;--ink-soft:#42717a;--leaf-deep:#157f88;--leaf:#28a8a4;--leaf-light:#8cd8ba;--glass:rgba(255,249,226,.90);--shadow-soft:0 5px 16px rgba(15,99,103,.16)}
+.play-boating .hud{padding:18px 22px;gap:16px}
+.play-boating .hud-card{border:1px solid rgba(255,255,244,.85);border-bottom:3px solid rgba(211,165,95,.38);border-radius:18px;background:linear-gradient(165deg,rgba(255,253,235,.95),rgba(250,237,203,.91));backdrop-filter:blur(9px)}
+.play-boating .hud-value{color:#176c77}.play-boating .timer .bar{background:#d8e7d6}.play-boating .timer .bar>i{background:linear-gradient(90deg,#91dac2,#28a8aa)}
+.play-boating .btn-primary{background:linear-gradient(180deg,#35b4b3,#16818b);box-shadow:0 5px 0 rgba(12,97,107,.32),0 8px 18px rgba(18,115,120,.2);border:1px solid #9de4d6}
+.play-boating .btn-secondary{background:#fffae9;color:#237780;box-shadow:inset 0 0 0 2px #9fcbbf,0 5px 14px rgba(21,113,118,.12)}
+.play-boating .combo-chip{background:linear-gradient(180deg,#ffe6a0,#f5bf63);color:#805226;border:1px solid #fff3b4}
+.play-boating .flow-chip{background:linear-gradient(180deg,#c1efdc,#72cdc6);color:#136d75}
+.play-boating .hint-pill{background:#fff8dfe8;color:#296a70;border:1px solid #ffe4a9}
+.play-boating .mirror{border-color:#ffefd0;box-shadow:0 8px 26px rgba(8,115,126,.20)}
+.play-boating .overlay{background:rgba(17,91,104,.28);backdrop-filter:blur(5px)}
+.play-boating .overlay-card{background:linear-gradient(145deg,#fff9e8,#f4e6c9);border:2px solid #fff8db;box-shadow:0 15px 60px rgba(16,89,95,.25);border-radius:28px}
+.play-boating .overlay-card h2{color:#177f86}.play-boating .countdown .ready{background:rgba(24,120,128,.70);color:#fff7d7}
+.island-theme{--leaf-deep:#157f88;--leaf:#28a8a4;--leaf-light:#8cd8ba;--ink:#224e54;--ink-soft:#537575;--gold:#f6c86b;--line:rgba(25,118,124,.16)}
+.island-theme body{background:linear-gradient(180deg,#a6e2ef,#e6f4e9 66%,#f4eacb)}
+.island-theme .panel,.island-theme .result-card{background:linear-gradient(135deg,rgba(255,252,234,.98),rgba(248,239,216,.97));border:1px solid #fffce8;box-shadow:0 18px 44px rgba(30,119,128,.18)}
+.island-theme .btn-primary{background:linear-gradient(180deg,#39b6ae,#197f89);box-shadow:0 8px 20px rgba(28,131,137,.22)}
+.island-theme .seg button[aria-pressed=true]{background:#d6f1e7;box-shadow:inset 0 0 0 3px #39a6a6}
+.island-theme .stepper span.on{background:#218c96}
+@media(max-width:1100px){.play-boating .hud{padding:12px;gap:8px}.play-boating .hud-card{padding:8px 14px}.play-boating .hud-left{gap:7px}.play-boating .hud-right .btn{padding:0 14px}}

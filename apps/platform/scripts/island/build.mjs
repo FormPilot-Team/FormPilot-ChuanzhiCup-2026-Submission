@@ -1,15 +1,23 @@
 import { buildRace } from './racing.mjs'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { basename, join, relative, resolve } from 'node:path'
 
 const platform = resolve(import.meta.dirname, '../..')
 const output = join(platform, 'public/island')
-const isleward = process.env.ISLEWARD_ROOT || [resolve(platform, '../../../../Isleward'), resolve(platform, '../../../Isleward')]
-  .find(dir => existsSync(join(dir, '.git')))
+/** The games' sources travel with this repository; ISLEWARD_ROOT builds from the team's games repository instead. */
+const bundled = resolve(platform, '../island-games')
+const isleward = process.env.ISLEWARD_ROOT
 const games = []
 
-function extract(revision, folder, dest, paths = []) {
+function extract(revision, folder, dest, paths) {
+  if (!isleward) {
+    for (const path of paths) {
+      const source = join(bundled, basename(dest), path)
+      if (existsSync(source)) cpSync(source, join(dest, path), { recursive: true })
+    }
+    return
+  }
   const archive = execFileSync('git', ['-C', isleward, 'archive', '--format=tar', revision + ':' + folder, ...paths],
     { maxBuffer: 512 * 1024 * 1024 })
   mkdirSync(dest, { recursive: true })
@@ -74,6 +82,14 @@ function trio() {
     const base = '/island/' + id
     extract(revision, 'deliverables/island-game-trio/' + dir + '/运行文件', dest,
       ['index.html', 'assets', 'art', 'models', 'wasm'])
+    if (!isleward) {
+      mkdirSync(join(dest, 'models'), { recursive: true })
+      copyFileSync(join(platform, 'public/models/pose_landmarker_lite.task'), join(dest, 'models/pose_landmarker_lite.task'))
+      for (const kind of ['', '_module', '_nosimd']) {
+        const wasm = 'wasm/vision_wasm' + kind + '_internal.wasm'
+        copyFileSync(join(platform, 'public', wasm), join(dest, wasm))
+      }
+    }
     const page = join(dest, 'index.html')
     const main = join(dest, 'assets/index-D4Rz1gGZ.js')
     writeFileSync(page, readFileSync(page, 'utf8').replaceAll('"/assets/', '"./assets/'))
@@ -192,8 +208,16 @@ function rhythm() {
   const id = 'rhythm'
   const dest = join(output, id)
   const unused = /^(tests|evidence)\/|^audio\/minzheng-|^build-delivery|^serve-rhythm|\.bat$|\.gitignore$|^(README|TESTING|MOVES|MOBILE-STEP-FIX|REAL-DEVICE-TEST-VIDEOS)\.md$/
-  const files = execFileSync('git', ['-C', isleward, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', revision + ':' + folder], { encoding: 'utf8' })
-    .split('\n').filter(file => file && !unused.test(file))
+  // Its 35 songs come under a separate music agreement and are not in this repository (apps/island-games/README.md).
+  if (!isleward && !existsSync(join(bundled, id, 'audio/level-1.mp3'))) {
+    console.warn('节奏同行：没有找到乐曲（apps/island-games/rhythm/audio），这次构建不包含这款游戏。')
+    return
+  }
+  const files = (isleward
+    ? execFileSync('git', ['-C', isleward, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', revision + ':' + folder], { encoding: 'utf8' }).split('\n')
+    : readdirSync(join(bundled, id), { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+      .map(entry => relative(join(bundled, id), join(entry.parentPath, entry.name)).replaceAll('\\', '/')))
+    .filter(file => file && !unused.test(file))
   extract(revision, folder, dest, files)
   const vision = join(dest, 'vision-runtime.js')
   patch(vision, "'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35'", "''")
@@ -267,16 +291,12 @@ function starDefense() {
 }
 
 mkdirSync(output, { recursive: true })
-if (isleward) {
-  handGames()
-  trio()
-  lion()
-  wanwu()
-  rhythm()
-  starDefense()
-} else {
-  console.warn('Isleward checkout unavailable, set ISLEWARD_ROOT to include the island games.')
-}
+handGames()
+trio()
+lion()
+wanwu()
+rhythm()
+starDefense()
 buildRace()
 bridge('racing')
 patch(join(output, 'racing', 'index.html'), '</head>',

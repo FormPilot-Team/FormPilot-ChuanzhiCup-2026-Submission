@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      if (new URLSearchParams(location.search).get('debug') === '1')
+        document.documentElement.dataset.debug = '1';
+    </script>
+    <script>
+      (() => {
+        if (!document.documentElement.dataset.debug) return;
+        const show = (m) => {
+          const el = document.getElementById('jsErrors');
+          if (!el) return;
+          el.hidden = false;
+          el.textContent = '脚本错误：' + m;
+        };
+        window.addEventListener('error', (e) => {
+          if (e.target && e.target.tagName === 'SCRIPT') {
+            show('资源加载失败 ' + (e.target.src || '').split('/').pop());
+            return;
+          }
+          if (e.message) show(e.message);
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+          const r = e.reason;
+          show(
+            String(r && r.message ? r.message : r || 'Promise 未处理异常'),
+          );
+        });
+      })();
+    </script>
+    <style id="startupGate">
+      main { opacity: 0 !important; pointer-events: none !important; }
+    </style>
+    <title>节奏同行 · 体感音乐互动</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./chart-editor.css" />
+    <link rel="stylesheet" href="./game-flow.css" />
+    <link rel="stylesheet" href="./v2-flow.css" />
+    <link rel="stylesheet" href="./island.css" />
+  </head>
+  <body>
+    <p id="startupStatus" role="status">正在载入节奏同行…</p>
+    <main>
+      <header>
+        <a class="brand" href="#">
+          ◈
+          <span>
+            节奏同行
+            <small>体感音乐互动</small>
+          </span>
+        </a>
+        <button id="camera">开启摄像头</button>
+        <button id="fullscreen">全屏 ↗</button>
+      </header>
+      <section class="page-intro" aria-label="节奏同行介绍">
+        <div class="hero-copy">
+          <p class="intro-kicker">跟随音乐</p>
+          <h1>
+            跟随节奏，
+            <span>让每一步都有回响。</span>
+          </h1>
+          <div class="homepage-model">
+            <iframe
+              src="./lattice-scene.html"
+              title="主页可互动粒子模型"
+              loading="eager"
+            ></iframe>
+          </div>
+          <p>用真实的踏步，与音乐相遇。每天三分钟，找到你的节奏。</p>
+        </div>
+      </section>
+      <nav aria-label="游玩模式">
+        <button class="selected" data-mode="daily">01 / 日常游玩</button>
+        <button data-mode="minzheng">02 / 闽筝曲 · 轻松练习</button>
+        <button data-mode="balance">03 / 平衡练习</button>
+        <button data-mode="jump">04 / 弹跳练习</button>
+        <button data-mode="custom">05 / 自定义音乐</button>
+        <button data-mode="handdance">06 / 手势张合</button>
+        <button data-mode="handmove">07 / 手势移动</button>
+      </nav>
+      <div class="layout">
+        <aside>
+          <p class="eyebrow">下一段节奏</p>
+          <h1 id="title">
+            让每一步
+            <br />
+            都有回响。
+          </h1>
+          <p id="intro">跟随音符，找到属于自己的节奏。</p>
+          <div class="cover">
+            <span>◈</span>
+            <p id="song">
+              晨光步道
+              <small>内置练习 · 01</small>
+            </p>
+          </div>
+          <label>
+            选择关卡
+            <select id="level"></select>
+          </label>
+          <div id="customControls" hidden>
+            <label>
+              关卡玩法（新导入沿用此选择）
+              <select id="customInputMode">
+                <option value="step">踏步模式</option>
+                <option value="hand">手势模式</option>
+              </select>
+            </label>
+            <label>
+              <input id="customLongNotes" type="checkbox" />
+              检测持续音生成长条（1–4秒）
+            </label>
+            <label class="upload">
+              ＋ 导入我的音乐
+              <input id="audio" type="file" accept="audio/*" />
+            </label>
+            <p class="hint">本地播放 · 导入后自动分析 BPM 并生成节奏</p>
+          </div>
+          <label>
+            难度
+            <select id="difficulty">
+              <option value="easy">简单</option>
+              <option value="normal" selected>普通</option>
+              <option value="hard">困难</option>
+            </select>
+          </label>
+          <div id="tempoControl">
+            <label for="tempo">节拍速度</label>
+            <output id="tempoValue" for="tempo tempoField">82 BPM</output>
+            <span class="tempo-readout">
+              <input
+                id="tempoField"
+                aria-label="输入节拍速度（50 至 150 BPM）"
+                type="number"
+                inputmode="numeric"
+                min="50"
+                max="150"
+                value="82"
+              />
+              BPM
+            </span>
+            <div class="tempo-slider">
+              <input id="tempo" type="range" min="50" max="150" value="82" />
+              <button id="tempoReset" type="button" aria-label="恢复原速">
+                原速
+              </button>
+            </div>
+          </div>
+          <button class="primary" id="start">开始练习</button>
+        </aside>
+        <section class="camera-card">
+          <div class="framing-guide">
+            取景要求：双髋、双踝和双脚完整入镜
+            <br />
+            <small>保持双髋、双踝和双脚完整入镜 · 计分仅用下半身</small>
+          </div>
+          <div class="camera-viewport" id="cameraViewport">
+            <video id="cameraPreview" autoplay muted playsinline></video>
+            <canvas id="poseCanvas"></canvas>
+          </div>
+          <div id="cameraStatus">摄像头未开启</div>
+          <div id="poseDiagnostics" role="status">摄像头未开启</div>
+          <button id="reacquirePlayer" type="button">重新识别人</button>
+        </section>
+        <section class="stage">
+          <div class="stage-top">
+            <button
+              id="exitPlay"
+              type="button"
+              aria-label="退出本局并返回模式设置"
+            >
+              退出
+            </button>
+            <span id="label">日常游玩 · 晨光步道</span>
+            <span id="state">准备就绪</span>
+          </div>
+          <div class="stats">
+            <div>
+              <small>得分</small>
+              <strong id="score">000000</strong>
+            </div>
+            <div>
+              <small>连击</small>
+              <strong id="combo">00</strong>
+            </div>
+            <div>
+              <small>准确率</small>
+              <strong id="accuracy">—</strong>
+            </div>
+          </div>
+          <div class="lattice-hero">
+            <iframe
+              src="./lattice-scene.html"
+              title="可交互节奏粒子模型"
+              loading="eager"
+            ></iframe>
+          </div>
+          <div class="track" id="track">
+            <div class="lane-glow left" aria-hidden="true"></div>
+            <div class="lane-glow right" aria-hidden="true"></div>
+            <div class="rail left"></div>
+            <div class="rail right"></div>
+            <div id="notes"></div>
+            <div class="judgement" id="judge">开始踏步</div>
+            <div class="line"></div>
+            <div class="pads">
+              <button id="left">
+                ←
+                <small>左脚</small>
+              </button>
+              <button id="right">
+                →
+                <small>右脚</small>
+              </button>
+            </div>
+          </div>
+          <div class="progress"><i id="progress"></i></div>
+          <footer>
+            <span id="status" role="status" aria-live="polite"></span>
+            <button id="pause" hidden disabled>暂停</button>
+          </footer>
+        </section>
+      </div>
+      <div
+        id="readinessNotice"
+        class="readiness-notice"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        hidden
+      ></div>
+      <section class="history" id="history">
+        <div class="history-head">
+          <b>本关历史</b>
+          <small>最多 10 条 · 最高分永久保留</small>
+        </div>
+        <p id="historyLevel"></p>
+        <ol id="historyList">
+          <li>暂无记录</li>
+        </ol>
+      </section>
+      <section class="tips">
+        <span>
+          01
+          <b>腾出活动空间</b>
+          正对设备，舒适站立
+        </span>
+        <span>
+          02
+          <b>看清左右提示</b>
+          抬脚即判定 · 判定范围随难度变化
+        </span>
+        <span>
+          03
+          <b>取景丢失自动暂停</b>
+          重新校准后自动继续
+        </span>
+      </section>
+      <audio id="musicPlayer" preload="auto"></audio>
+      <div id="jsErrors" role="alert" aria-live="assertive" hidden></div>
+    </main>
+    <script type="module" src="./game.js"></script>
+    <script type="module" src="./glass-ui.js"></script>
+    <script src="./vendor/gsap.min.js"></script>
+    <script src="./lattice/bundle.js"></script>
+    <script type="module" src="./lattice-ui.js"></script>
+    <script type="module" src="./stage-effects.js"></script>
+    <script type="module" src="./results-ui.js"></script>
+    <script type="module" src="./game-flow.js"></script>
+    <script type="module" src="./hand-camera.js"></script>
+    <script type="module" src="./v2-flow.js"></script>
+  </body>
+</html>

@@ -1,0 +1,682 @@
+.flow-navigation {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.flow-navigation button {
+  min-height: 44px;
+}
+body[data-flow-screen='home'] .layout,
+body[data-flow-screen='home'] .history,
+body[data-flow-screen='home'] .tips,
+body[data-flow-screen='home'] .readiness-notice {
+  display: none;
+}
+body[data-flow-screen='setup'] .stage,
+body[data-flow-screen='setup'] .history,
+body[data-flow-screen='setup'] .page-intro,
+body[data-flow-screen='setup'] .tips {
+  display: none;
+}
+body[data-flow-screen='play'] aside,
+body[data-flow-screen='play'] nav,
+body[data-flow-screen='play'] .page-intro,
+body[data-flow-screen='play'] .history,
+body[data-flow-screen='play'] .tips {
+  display: none;
+}
+body[data-flow-screen='history'] .layout,
+body[data-flow-screen='history'] .page-intro,
+body[data-flow-screen='history'] nav,
+body[data-flow-screen='history'] .tips {
+  display: none;
+}
+body[data-flow-screen='play'] .layout {
+  grid-template-columns: 1fr;
+}
+body[data-flow-screen='setup'] .layout {
+  grid-template-columns: 1fr;
+}
+body[data-flow-screen='result'] .layout,
+body[data-flow-screen='result'] .page-intro {
+  display: none;
+}
+
+.flow-settings {
+  display: none;
+  padding: 28px;
+  border: 1px solid #b9a4ed55;
+  border-radius: 24px;
+  background: #1c1825;
+}
+.flow-settings .feedback-controls label {
+  font-size: 16px;
+  padding: 10px;
+}
+.flow-settings input[type='range'] {
+  width: min(100%, 400px);
+}
+body[data-flow-screen='settings'] .flow-settings {
+  display: block;
+}
+body[data-flow-screen='settings'] .layout,
+body[data-flow-screen='settings'] nav,
+body[data-flow-screen='settings'] .page-intro,
+body[data-flow-screen='settings'] .history,
+body[data-flow-screen='settings'] .tips {
+  display: none;
+}
+body[data-flow-screen]:not([data-flow-screen='home']) .page-intro {
+  display: none;
+}
+body[data-flow-screen='setup'] .flow-navigation,
+body[data-flow-screen='play'] .flow-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #15111eea;
+}
+body[data-flow-screen='result'] .result-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+}
+body[data-flow-screen='home'] nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  border-radius: 24px;
+  padding: 16px;
+}
+body[data-flow-screen='home'] nav button {
+  min-height: 100px;
+  border-radius: 20px;
+  white-space: normal;
+}
+
+.flow-records {
+  display: none;
+  padding: 28px;
+  border: 1px solid #b9a4ed55;
+  border-radius: 24px;
+}
+.flow-records li {
+  padding: 14px;
+  border-bottom: 1px solid #b9a4ed33;
+}
+.flow-summary {
+  color: #b8e8de;
+}
+body[data-flow-screen='records'] .flow-records {
+  display: block;
+}
+body[data-flow-screen='records'] .layout,
+body[data-flow-screen='records'] nav,
+body[data-flow-screen='records'] .history,
+body[data-flow-screen='records'] .tips {
+  display: none;
+}
+
+body[data-flow-screen='result'] nav,
+body[data-flow-screen='result'] .history,
+body[data-flow-screen='result'] .tips,
+body[data-flow-screen='result'] .readiness-notice {
+  display: none;
+}
+
+.flow-setup-status {
+  display: none;
+}
+body[data-flow-screen='setup'] .flow-setup-status {
+  display: block;
+  border: 1px solid #b9a4ed55;
+  border-radius: 16px;
+  padding: 16px;
+  line-height: 1.7;
+  color: #e8dcff;
+  background: #25202f;
+  font-size: 18px;
+}
+
+@media (max-width: 600px) {
+  body[data-flow-screen='result'] .result-dialog footer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body[data-flow-screen='result'] .result-audio-status {
+    grid-column: 1/-1;
+    white-space: normal;
+  }
+  body[data-flow-screen='result'] .result-dialog footer button {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    min-height: 48px;
+    grid-column: auto;
+  }
+}
+
+.homepage-model {
+  width: 100%;
+  height: clamp(220px, 30vw, 380px);
+  position: relative;
+  isolation: isolate;
+  margin: 16px 0 20px;
+  overflow: hidden;
+  background: transparent;
+}
+.homepage-model iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse at center, #000 28%, transparent 74%);
+}
+
+.track .note {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--song-hue, 260) 65% 48%),
+    hsl(var(--song-hue, 260) 60% 30%)
+  );
+  border-color: hsl(var(--song-hue, 260) 85% 75%);
+  box-shadow: 0 0 16px hsl(var(--song-hue, 260) 70% 55% / 0.4);
+}
+.hit-particle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid hsl(var(--song-hue, 260) 90% 78%);
+  border-radius: 50%;
+  background: hsl(var(--song-hue, 260) 80% 65% / 0.4);
+  box-shadow: 0 0 14px hsl(var(--song-hue, 260) 90% 65%);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+.combo-fireworks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+.stage > .track,
+.stage > .stats,
+.stage > .stage-top,
+.stage > footer {
+  position: relative;
+  z-index: 1;
+}
+.water-drop,
+.water-ring,
+.firework-spark {
+  position: absolute;
+  pointer-events: none;
+  color: hsl(var(--song-hue, 260) 90% 80%);
+  box-shadow: 0 0 9px currentColor;
+  z-index: 9;
+}
+.water-drop {
+  width: 5px;
+  height: 9px;
+  border-radius: 60% 60% 55% 55%;
+  background: currentColor;
+}
+.water-ring {
+  width: 24px;
+  height: 9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.firework-spark {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hand-move-cursor {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border: 2px solid hsl(var(--song-hue, 260) 95% 85%);
+  border-radius: 50%;
+  background: hsl(var(--song-hue, 260) 80% 55% / 0.24);
+  color: white;
+  box-shadow: 0 0 20px hsl(var(--song-hue, 260) 90% 65%);
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  pointer-events: none;
+}
+.hand-move-cursor[hidden] {
+  display: none;
+}
+
+.camera-card {
+  transform-origin: top left;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.camera-card .camera-size-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #211a30;
+  border: 0;
+}
+.camera-size-controls span {
+  flex: 1;
+  font-size: 11px;
+}
+.camera-card .camera-size-controls button {
+  padding: 4px 8px;
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 14px;
+}
+.camera-card .camera-resize-handle {
+  display: block;
+  margin-left: auto;
+  padding: 3px 10px;
+  min-width: 38px;
+  min-height: 32px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+body[data-input-mode='hand'] .camera-card .framing-checklist {
+  display: none;
+}
+
+body {
+  --song-hue: 45 !important;
+}
+.track .note,
+.track .note.r,
+.track .note.hold,
+.track .note.jump {
+  background: linear-gradient(135deg, #f6cf60, #ae761c) !important;
+  border-color: #ffe9a3 !important;
+  box-shadow: 0 0 17px #edba4666 !important;
+}
+.firework-spark {
+  color: #ffd66b !important;
+  background: #ffd66b;
+  box-shadow: 0 0 10px #ffc43d;
+}
+
+.track .note,
+.track .note.r,
+.track .note.hold,
+.track .note.jump {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--note-hue, 50) 85% 65%),
+    hsl(var(--note-hue, 50) 75% 38%)
+  ) !important;
+  border-color: hsl(var(--note-hue, 50) 95% 82%) !important;
+  box-shadow: 0 0 17px hsl(var(--note-hue, 50) 90% 55% / 0.45) !important;
+}
+.track::before,
+.track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.track::before {
+  left: 0;
+  background: linear-gradient(
+    to top,
+    hsl(var(--lane-left-hue, 50) 85% 55% / 0.28),
+    hsl(var(--lane-left-hue, 50) 85% 55% / 0.08) 45%,
+    transparent 90%
+  );
+}
+.track::after {
+  right: 0;
+  background: linear-gradient(
+    to top,
+    hsl(var(--lane-right-hue, 50) 85% 55% / 0.28),
+    hsl(var(--lane-right-hue, 50) 85% 55% / 0.08) 45%,
+    transparent 90%
+  );
+}
+.track #notes {
+  z-index: 2;
+}
+
+/* Explicit offsets prevent legacy inset:0 from pinning both lane glows to the left. */
+.track::before {
+  inset: 0 auto 0 0;
+  width: 50%;
+  border: 0;
+}
+.track::after {
+  inset: 0 0 0 auto;
+  width: 50%;
+  border: 0;
+}
+.music-bank.right {
+  transform: scaleX(-1) rotateX(58deg) translateY(10%) scaleY(1.35);
+}
+
+body[data-input-mode='hand'] .pads button[data-hold-action]:not([data-hold-action='']) {
+  box-shadow: 0 0 14px #ffce7466, inset 0 0 18px #ffce742b;
+}
+body[data-input-mode='hand'] .pads :is(
+  [data-hold-action='收掌'], [data-hold-action='再划动']
+) {
+  outline: 3px solid #ffda83;
+  outline-offset: 2px;
+}
+
+body[data-input-mode='hand'] .track .note.hold[data-hand-prompt]::after {
+  content: attr(data-hand-prompt);
+  font-size: clamp(12px, 2.6vw, 15px);
+  color: #fff;
+  text-shadow: 0 1px 3px #000e;
+}
+
+.track::before,
+.track::after {
+  display: none;
+}
+.track > .lane-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: linear-gradient(
+    to top,
+    hsl(var(--lane-hue, 50) 85% 55% / 0.28),
+    hsl(var(--lane-hue, 50) 85% 55% / 0.08) 45%,
+    transparent 90%
+  );
+}
+.track > .lane-glow.left {
+  left: 0;
+  right: auto;
+}
+.track > .lane-glow.right {
+  right: 0;
+  left: auto;
+}
+
+/* Tint only the projected lane surfaces, never the surrounding stage. */
+.track > .lane-glow.left {
+  clip-path: polygon(25% 22%, 94% 22%, 90% 100%, 0 100%);
+}
+.track > .lane-glow.right {
+  clip-path: polygon(6% 22%, 75% 22%, 100% 100%, 10% 100%);
+}
+.water-ring {
+  height: 16px;
+  border-width: 2px;
+  box-shadow: 0 0 6px currentColor;
+}
+.water-drop {
+  width: 4px;
+  height: 7px;
+  box-shadow: 0 0 5px currentColor;
+}
+.firework-spark {
+  width: 2px;
+  height: 4px;
+  box-shadow: 0 0 5px #ffc43d;
+}
+
+/* Review P1-P3: reserve the viewport for gameplay and keep native controls reachable. */
+body[data-flow-screen='play'] main {
+  padding: 8px !important;
+  height: 100dvh;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body[data-flow-screen='play'] .flow-navigation,
+body[data-flow-screen='play'] main > header,
+body[data-flow-screen='play'] .stage > .lattice-hero {
+  display: none !important;
+}
+body[data-flow-screen='play'] .layout {
+  flex: 1;
+  min-height: 0;
+  display: flex !important;
+  margin: 0 !important;
+}
+body[data-flow-screen='play'] .stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+}
+body[data-flow-screen='play'] .stage-top {
+  padding: 8px 14px;
+}
+body[data-flow-screen='play'] .stats {
+  padding: 8px !important;
+}
+body[data-flow-screen='play'] .stats strong {
+  font-size: 26px;
+}
+body[data-flow-screen='play'] .track {
+  flex: 1;
+  min-height: 110px;
+  height: auto !important;
+}
+body[data-flow-screen='play'] footer {
+  padding: 6px 12px;
+  min-height: 54px;
+}
+body[data-flow-screen='play'] #scoreFeedback {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+body:has(.chart-editor:not([hidden])) .flow-navigation {
+  position: static !important;
+}
+.chart-editor {
+  scroll-margin-top: 12px;
+}
+@media (max-width: 720px), (max-height: 500px) {
+  .camera-card.active {
+    width: min(38vw, 180px) !important;
+    max-height: 45dvh !important;
+    overflow: auto !important;
+  }
+  .camera-card .framing-guide {
+    font-size: 10px !important;
+  }
+  .camera-card video {
+    max-height: 110px !important;
+  }
+  .camera-card {
+    font-size: 10px !important;
+  }
+}
+.camera-card {
+  touch-action: pan-y !important;
+  overscroll-behavior: contain;
+}
+.camera-card .camera-viewport,
+.camera-size-controls,
+.camera-resize-handle {
+  touch-action: none;
+}
+
+/* Mobile setup: dock the camera preview in the document flow so it
+   cannot cover the mode bar, level select or start/edit controls. */
+@media (max-width: 1100px), (max-height: 600px), (pointer: coarse) {
+  body[data-flow-screen='setup'] .flow-navigation {
+    position: static !important;
+  }
+  body[data-flow-screen='setup'] .camera-card.active {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 18px 0 0;
+    cursor: auto;
+    touch-action: pan-y;
+  }
+  body[data-flow-screen='setup'] .camera-card.active .camera-size-controls,
+  body[data-flow-screen='setup'] .camera-card.active .camera-resize-handle {
+    display: none;
+  }
+}
+
+/* Visible build marker for EdgeOne deployment checks. Bump it
+   together with the release commit. */
+.app-version {
+  position: fixed;
+  left: 50%;
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 2px 8px;
+  border: 1px solid #b9a4ed40;
+  border-radius: 999px;
+  background: #0b0912cc;
+  color: #b8aacd;
+  font:
+    10px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.82;
+}
+body[data-flow-screen='play'] .app-version {
+  display: none;
+}
+@media (max-width: 720px) {
+  .app-version {
+    font-size: 9px;
+    bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+    opacity: 0.72;
+  }
+}
+
+/* Always-reachable exit while the play layout hides the header and global navigation. */
+#exitPlay {
+  display: none;
+}
+body[data-flow-screen='play'] #exitPlay {
+  display: inline-flex;
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 8px;
+  z-index: 35;
+  min-height: 40px;
+  padding: 8px 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+#jsErrors {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 60;
+  padding: 10px 12px;
+  background: #4a1520f2;
+  color: #ffd7de;
+  border: 1px solid #ff849a;
+  border-radius: 10px;
+  font:
+    12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 6px 24px #0008;
+}
+#jsErrors[hidden] {
+  display: none !important;
+}
+
+/* Step/hand play: keep only a tiny camera PIP on phones so it never
+   blocks the lane view. Desktop keeps the full preview. */
+@media (max-width: 900px), (pointer: coarse) {
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active {
+    width: min(24vw, 104px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 16/9 !important;
+    left: auto !important;
+    top: auto !important;
+    right: calc(6px + env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    overflow: hidden !important;
+    border-radius: 10px !important;
+    pointer-events: none !important;
+    cursor: default !important;
+  }
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    .framing-guide,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    .camera-size-controls,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    .camera-resize-handle,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    #cameraStatus,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    #poseDiagnostics,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    #reacquirePlayer,
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    .framing-checklist {
+    display: none !important;
+  }
+  body[data-flow-screen='play'][data-camera-minimized='1']
+    .camera-card.active
+    video {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+  }
+}

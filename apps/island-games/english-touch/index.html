@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>指尖单词探险 · 海风绘本屋</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <main>
+      <section id="home">
+        <header>
+          <small>海 风 绘 本 屋</small>
+          <h1>指尖单词探险</h1>
+          <div class="subtitle">ISLAND WORD ADVENTURE</div>
+        </header>
+        <div class="shelf">
+          <div class="settings">
+            <label>我的词书<select id="book"></select></label>
+            <label>学习范围<select id="unit"></select></label>
+            <label
+              >训练模式<select id="mode">
+                <option value="read">看英选图 / 选义</option>
+                <option value="translate">看中选英</option>
+                <option value="listen">听音辨词</option>
+                <option value="quest">综合闯关</option>
+              </select></label
+            >
+            <label
+              >作答时间<select id="pace">
+                <option value="8">学习宽松 · 8 秒</option>
+                <option value="5">标准 · 5 秒</option>
+                <option value="3">挑战 · 3 秒</option>
+              </select></label
+            >
+            <label
+              >本局题量<select id="count">
+                <option>10</option>
+                <option>15</option>
+                <option>20</option>
+              </select></label
+            >
+            <label
+              >英文朗读<select id="rate">
+                <option value="0.8">慢速 · 0.8x</option>
+                <option value="1">常速 · 1.0x</option>
+                <option value="0">静音</option>
+              </select></label
+            >
+          </div>
+          <div class="tray">
+            <div id="samples"></div>
+            <div id="overview"></div>
+          </div>
+        </div>
+        <div id="begin">
+          <button id="archive">学习档案</button
+          ><button class="primary" id="preview" disabled>正在整理书架…</button>
+        </div>
+      </section>
+      <section id="room" hidden>
+        <div id="counter"></div>
+        <nav>
+          <button id="sound">声音开</button><button id="repeat">重听</button
+          ><button id="help">玩法</button><button id="pause">暂停</button
+          ><button id="cancel">返回首页</button>
+        </nav>
+        <div id="banner"></div>
+        <div id="prompt"></div>
+        <div id="field"></div>
+        <div id="hint" role="status"></div>
+        <i id="bubble" hidden></i><i id="cursor" hidden></i>
+        <details open>
+          <summary>取景</summary>
+          <video playsinline muted autoplay></video>
+        </details>
+      </section>
+      <dialog aria-labelledby="title"></dialog>
+    </main>
+    <script src="src/storage.js"></script>
+    <script src="src/speech.js"></script>
+    <script src="src/ui.js"></script>
+    <script src="src/camera.js"></script>
+    <script src="src/game.js"></script>
+  </body>
+</html>

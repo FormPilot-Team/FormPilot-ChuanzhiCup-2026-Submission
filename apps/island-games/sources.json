@@ -1,0 +1,38 @@
+{
+  "color-match": {
+    "revision": "0d7f601da5d11fa16a07cd0a55cd2168b38c6144",
+    "folder": "h5/games/color-match"
+  },
+  "english-touch": {
+    "revision": "0d7f601da5d11fa16a07cd0a55cd2168b38c6144",
+    "folder": "h5/games/english-touch"
+  },
+  "apple": {
+    "revision": "2f6694a77b88a443c4a7481cefc2b021e5f3de96",
+    "folder": "deliverables/island-game-trio/apple-orchard/运行文件"
+  },
+  "boating": {
+    "revision": "2f6694a77b88a443c4a7481cefc2b021e5f3de96",
+    "folder": "deliverables/island-game-trio/rowing/运行文件"
+  },
+  "archery": {
+    "revision": "2f6694a77b88a443c4a7481cefc2b021e5f3de96",
+    "folder": "deliverables/island-game-trio/festival-archery/运行文件"
+  },
+  "lion": {
+    "revision": "83e7c109857b9e9e96f9ef30e41735bd47cadabd",
+    "folder": "h5/games/lion-formation"
+  },
+  "wanwu": {
+    "revision": "de7ce43ae14284e094c518823057292f82abb374",
+    "folder": "h5/games/wanwu"
+  },
+  "rhythm": {
+    "revision": "8d0bb52dc9307b97af699601db4fde316ea3ee26",
+    "folder": "h5/games/rhythm-companions"
+  },
+  "star-defense": {
+    "revision": "740f375596f34694d189a407423b203660bfbb81",
+    "folder": "h5/games/finger-star-defense"
+  }
+}
