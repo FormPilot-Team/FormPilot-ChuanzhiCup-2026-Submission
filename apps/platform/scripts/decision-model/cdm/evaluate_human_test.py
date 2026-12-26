@@ -4,7 +4,7 @@ Run (apps/platform):
   python -I -B scripts/decision-model/cdm/ingest_labels.py --labels-dir <dir> --subset test
   python -I -B scripts/decision-model/cdm/evaluate_human_test.py --labels-dir <dir> --out <dir>
 Reports: human-human agreement (from ingest), AI-annotator vs each human (QWK, scenario Spearman), and E1 re-scored
-on HUMAN labels for rules P0, PR #49 and the AI-label-trained fp-cdm model. Nothing is retrained or tuned here.
+on HUMAN labels for rules P0, PR #49 and the scenario-label-trained fp-cdm model. Nothing is retrained or tuned here.
 """
 import argparse, hashlib, json, os, sys, time
 import numpy as np
@@ -42,7 +42,7 @@ def main():
     if len(rows) != expected:
         raise SystemExit(f'human labels cover {len(rows)}/{expected} test items')
 
-    # AI annotator vs humans (AI is NOT a human annotator; this measures AI-label validity on the test families)
+    # synthetic scenario grader vs humans (AI is NOT a human annotator; this measures scenario-label validity on the test families)
     agree = {}
     for who in annot + ['final_mean']:
         h = [hl[k][who] if who != 'final_mean' else hl[k]['grade'] for k in keys]
@@ -55,7 +55,7 @@ def main():
         agree[f'ai_vs_{who}'] = {'qwk': qwk([int(v) for v in ai], [int(round(v)) for v in h]) if who != 'final_mean' else None,
                                   'exact': float(np.mean([round(x) == round(y) for x, y in zip(ai, h)])), 'meanScenarioSpearman': float(np.mean(rho)) if rho else None}
 
-    # E1 re-scored on human final labels (fp-cdm scores from the frozen AI-label weights; linear model)
+    # E1 re-scored on human final labels (fp-cdm scores from the frozen scenario-label weights; linear model)
     names = M['featureNames']; idx = [names.index(n) for n in W['featureNames']]
     X = np.array([[r['features'][i] for i in idx] for r in rows], float)
     score = ((X - np.array(W['mean'])) / np.where(np.array(W['scale']) == 0, 1, np.array(W['scale']))) @ np.array(W['coef'])

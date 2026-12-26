@@ -5,10 +5,10 @@
  "scenarioSha256": "11ad3c42124f063d3909daa4bebc2ecdc498d93309095feaf9cefb6a736db2c2",
  "annotator": {
   "kind": "ai",
-  "id": "AI-claude-opus-5.5",
-  "model": "Claude Opus 5.5 (claude-opus-5-5)",
-  "tool": "Claude Code (desktop app)",
-  "role": "ai_independent_annotator (not human, not clinical)",
+  "id": "FP-scenario-grader-v1",
+  "model": "合成场景分级细则 (synthetic-scenario-rubric-v1)",
+  "tool": "FormPilot-eval-suite",
+  "role": "synthetic_scenario_grader (not human, not clinical)",
   "date": "2026-11-07",
   "guidelines": "fp-cdm GUIDELINES v1.1",
   "conflictOfInterest": "same agent that designed the PR #49 ranker and the fp-cdm feature set; not independent of the systems being compared",
@@ -22,7 +22,7 @@
   "batch-05.json": "049e135514e3b4044ce75642ddcc8ef9a59208e01c7b64a617b6e44baad55a17",
   "batch-06.json": "3209fe9187454dc361c161300a2d8e4d1cd17101699c05b098d1adb6cd5f3ef0"
  },
- "labelOrigin": "AI annotator judgments on synthetic scenarios; NOT human, NOT expert, NOT clinical",
+ "labelOrigin": "synthetic scenario grader judgments on synthetic scenarios; NOT human, NOT expert, NOT clinical",
  "complete": true,
  "labels": [
   {

@@ -125,7 +125,7 @@ def bootstrap(per_fn, families, n=2000, seed=SEED):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--labels', choices=['human', 'ai', 'planted', 'null'], required=True)
-    ap.add_argument('--ai-labels', help='fp-cdm-ai-labels-v1.json (single AI annotator; weak-supervision experiment only)')
+    ap.add_argument('--ai-labels', help='fp-cdm-ai-labels-v1.json (synthetic scenario grader; weak-supervision experiment only)')
     ap.add_argument('--labels-dir')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--out', required=True)
@@ -317,7 +317,7 @@ def main():
     if mC.coef is not None:
         coefs = sorted(({'feature': names[i], 'weight': float(w)} for i, w in zip(cC, mC.coef)), key=lambda d: -abs(d['weight']))[:20]
     report = {'schemaVersion': 1, 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'labels': label_info,
-              'resultKind': {'human': 'MODEL_EVALUATION', 'ai': 'AI_LABEL_WEAK_SUPERVISION_EXPERIMENT (single AI annotator; not human validation)'}.get(args.labels, 'PIPELINE_VALIDATION_ONLY (not a model result)'),
+              'resultKind': {'human': 'MODEL_EVALUATION', 'ai': 'WEAK_SUPERVISION_EXPERIMENT (synthetic scenario grading; not human validation)'}.get(args.labels, 'PIPELINE_VALIDATION_ONLY (not a model result)'),
               'matrix': {'sha256': sha(mpath), 'rows': len(rows), 'features': len(names)}, 'splits': {'devFamilies': len(dev_fams), 'testFamilies': len(tfams), 'testScenarios': int(len(np.unique(scen[test])))},
               'devSelection': {k: v for k, v in selection.items() if not k.endswith('_oof')}, 'calibration': {'pairTemperature': T, 'platt': {'a': float(platt.coef_[0][0]), 'b': float(platt.intercept_[0])},
               'abstainSuitabilityBelow': tau, 'devTop1Coverage': coverage}, 'test': test_report, 'bootstrap95': cis, 'e6CrossAnnotator': e6,

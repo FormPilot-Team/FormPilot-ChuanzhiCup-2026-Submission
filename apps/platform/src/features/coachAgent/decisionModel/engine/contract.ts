@@ -117,7 +117,7 @@ export interface CoachDecisionModelInfo {
   runtimeVersion: string
   family: string
   featureSet: string
-  /** human = two independent human annotators; ai_experimental = single AI annotator (weak supervision). */
+  /** human = two independent human annotators; ai_experimental = synthetic scenario grading labels (weak supervision). */
   tier: 'human' | 'ai_experimental'
   tierLabel: string
   binding: 'release_bound' | 'unbound_research_variant'

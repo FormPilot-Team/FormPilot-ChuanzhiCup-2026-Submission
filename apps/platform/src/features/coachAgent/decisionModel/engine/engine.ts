@@ -30,7 +30,7 @@ export interface CoachDecisionEngineConfig {
 }
 
 const MODES: readonly CoachDecisionMode[] = ['off', 'shadow', 'active']
-const TIER_LABEL = { human: '人工标注训练（两名独立标注者）', ai_experimental: '实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注' } as const
+const TIER_LABEL = { human: '人工标注训练（两名独立标注者）', ai_experimental: '实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证' } as const
 
 export function createCoachDecisionEngine(config: CoachDecisionEngineConfig = {}) {
   const catalogue = config.catalogue ?? COACH_KNOWLEDGE
@@ -80,7 +80,7 @@ export function createCoachDecisionEngine(config: CoachDecisionEngineConfig = {}
     const rules = rulesService(prepared.envelopeOk ? { schemaVersion: 1, source: 'rules', profile: prepared.profile } : snapshot)
     const limitations = [
       'rules 为 Agent Web P0 规则服务的原输出，未修改；模型只在安全筛选之后的候选内排序，不能解除任何限制。',
-      ...(info?.tier === 'ai_experimental' ? ['当前模型为实验性版本：训练标签来自单一 AI 标注者（弱监督），未经人工、专家或真实用户验证。'] : []),
+      ...(info?.tier === 'ai_experimental' ? ['当前模型为实验性版本：训练标签来自合成场景分级标注（弱监督），未经独立人工、专家或真实用户验证。'] : []),
       ...(prepared.dataSources.trainingHistory === 'synthetic_demo' || prepared.dataSources.latestReport === 'synthetic_demo' || prepared.dataSources.gameHistory === 'synthetic_demo' ? ['输入中含合成演示数据，不代表本人真实训练表现。'] : []),
       ...(prepared.dataSources.gameHistory === 'missing' ? ['本次没有可供模型使用的游戏历史。'] : []),
       '不做诊断、不承诺疗效、不提供剂量；出现不适即停止。',

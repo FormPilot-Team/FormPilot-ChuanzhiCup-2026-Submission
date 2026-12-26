@@ -5,7 +5,7 @@ import { ONBOARDING_STORAGE_KEY } from '../../src/features/onboarding/onboarding
 // `competition:preview` on :4175): AI Coach is ACTIVE with the owner-approved experimental model. Profiles are typed in
 // by the test (simulated user); the engine, weights and Guard are the shipped ones.
 
-const LABEL = '实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注'
+const LABEL = '实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(({ key }) => localStorage.setItem(key, JSON.stringify({ version: 1, outcome: 'completed', at: 1 })), { key: ONBOARDING_STORAGE_KEY })

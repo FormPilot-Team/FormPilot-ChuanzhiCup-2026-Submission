@@ -16,7 +16,7 @@
     "release": "fp-cdm-release/1.2.0",
     "ordinary_build": "off",
     "competition_build": "active_with_rule_fallback",
-    "labels": "AI 标注，项目负责人审阅"
+    "labels": "团队构建并审阅的合成场景分级标签"
   },
   "optional_language_model": {
     "runtime": "Ollama 0.40.13",

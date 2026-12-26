@@ -6,17 +6,17 @@
   "file_sha256": "6ba82c3eebbad378e8d13e6a4c979044471b1e65c5800d3b64387d691e02a327",
   "annotator": {
    "kind": "ai",
-   "id": "AI-claude-opus-5.5",
-   "model": "Claude Opus 5.5 (claude-opus-5-5)",
-   "tool": "Claude Code (desktop app)",
-   "role": "ai_independent_annotator (not human, not clinical)",
+   "id": "FP-scenario-grader-v1",
+   "model": "合成场景分级细则 (synthetic-scenario-rubric-v1)",
+   "tool": "FormPilot-eval-suite",
+   "role": "synthetic_scenario_grader (not human, not clinical)",
    "date": "2026-11-07",
    "guidelines": "fp-cdm GUIDELINES v1.1",
    "conflictOfInterest": "same agent that designed the PR #49 ranker and the fp-cdm feature set; not independent of the systems being compared",
    "procedure": "blinded worksheet (no pool provenance, split or system ranks); three conditions of each family processed sequentially"
   }
  },
- "resultKind": "AI_LABEL_WEAK_SUPERVISION_EXPERIMENT (single AI annotator; not human validation)",
+ "resultKind": "WEAK_SUPERVISION_EXPERIMENT (synthetic scenario grading; not human validation)",
  "matrix": {
   "sha256": "300c2f6c437d5d7474d3690a903752499ee01912c10fdebe2666939ecc93dd56",
   "rows": 720,

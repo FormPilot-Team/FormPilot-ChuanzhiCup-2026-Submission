@@ -33,7 +33,7 @@ export interface GameResult {
   islandItems?: Record<string, number>
 }
 
-// Hit areas from neon 2026-12-15 v2 in the original 3840 × 2160 space. Labels sit above the landmarks.
+// Hit areas from island map 2026-12-15 v2 in the original 3840 × 2160 space. Labels sit above the landmarks.
 export const ISLAND_GAMES = [
   { id: 'english-touch', title: '指尖单词探险', place: '海风绘本屋', action: 'word-touch', x: 23.91, y: 18, points: '695,330 1140,330 1140,705 695,705' },
   { id: 'color-match', title: '同色出击', place: '色彩集市', action: 'color-touch', x: 56.38, y: 28, points: '1740,455 2590,455 2590,740 1740,740' },

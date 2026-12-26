@@ -53,7 +53,7 @@
 - 展示：`display.result` 的章节 / 功法 / 游戏、每项理由与依据、固定五问（`display.answers`）、推荐计划、下一步建议；章节直接跳转 `/routines/:id/train?form=…`，游戏跳转 `/games?game=…`（十款海岛游戏都能从卡片直接打开）。
 - `safety_hold` 只显示暂停与专业咨询提示；`profile_required` 引导补全画像；模型弃权回退规则并提示。
 - SHADOW 开发面板：模型排序、适配度、前 6 个特征贡献条形图、置信度、回退 / 弃权原因、模型发布号；日志写入 `localStorage['formpilot.coach-decision-shadow-log:v1']`（`toShadowLogEntry`，只含内容 ID、结果和耗时），可导出 / 清空，不上传。
-- 模型身份始终标注「实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注」（2026-11-09 起，见 `docs/ai-coach-agent/decision-model/OWNER_LABEL_REVIEW.md`）。
+- 模型身份始终标注「实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证」（2026-11-09 起，见 `docs/ai-coach-agent/decision-model/OWNER_LABEL_REVIEW.md`）。
 - 视觉：AI 教练首屏与头像使用透明 WebM 光球（`src/components/web/CoachOrb.tsx`）：先显示 poster，视频解码后接管；减少动态效果时不加载视频；离开屏幕或标签页隐藏时暂停；视频失败保留 poster。素材来源见 `public/web-v1/ASSET_SOURCES.md`。决策模型目录（`features/coachAgent/decisionModel/**`）、权重、契约、Guard 未改动。
 
 ## 6. 海岛

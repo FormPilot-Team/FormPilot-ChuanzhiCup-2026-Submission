@@ -1069,7 +1069,7 @@
     "family": "pairwise_lr",
     "featureSet": "fp-cdm-features/v1",
     "tier": "ai_experimental",
-    "tierLabel": "实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注",
+    "tierLabel": "实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证",
     "binding": "release_bound",
     "weightsFingerprint": "fnv1a32x2:501683ad09c7bd0a",
     "weightsSha256": "d8bfd9ed8ad64d7b7832a4fefd063a6216af65ee3fc156b01b6dada484ac8b5c",
@@ -1365,7 +1365,7 @@
   "error": null,
   "limitations": [
     "rules 为 Agent Web P0 规则服务的原输出，未修改；模型只在安全筛选之后的候选内排序，不能解除任何限制。",
-    "当前模型为实验性版本：训练标签来自单一 AI 标注者（弱监督），未经人工、专家或真实用户验证。",
+    "当前模型为实验性版本：训练标签来自合成场景分级标注（弱监督），未经独立人工、专家或真实用户验证。",
     "输入中含合成演示数据，不代表本人真实训练表现。",
     "不做诊断、不承诺疗效、不提供剂量；出现不适即停止。"
   ],

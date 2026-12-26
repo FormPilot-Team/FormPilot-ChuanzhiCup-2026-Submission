@@ -20,7 +20,7 @@ export const FP_CDM_RELEASE = Object.freeze({
     tier: 'ai_experimental' as const,
     weightsFile: 'apps/platform/src/features/coachAgent/decisionModel/cdm/fp-cdm-m2.weights.json',
     weightsFingerprint: 'fnv1a32x2:501683ad09c7bd0a',
-    weightsSha256: 'd8bfd9ed8ad64d7b7832a4fefd063a6216af65ee3fc156b01b6dada484ac8b5c',
+    weightsSha256: 'a8ea81764a128a306770f3865a7ea01baa692a53a955ee537ef634fabf2da57e',
   }),
   m1: Object.freeze({
     id: 'fp-cdm-m1' as const,

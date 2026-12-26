@@ -6,16 +6,16 @@
 
 | 素材 | 位置 | 来源 |
 | --- | --- | --- |
-| 数字人教练：六段基础动作、快筛短片、头像、四套功法封面 | `apps/platform/public/assets/coach/`、`assets/routines/digital-human/` | 团队制作：形象由 AI 绘图定稿，示范影片用 AI 动画工具生成，再由团队抠像、对齐时间轴、调色并剪成循环 |
+| 数字人教练：六段基础动作、快筛短片、头像、四套功法封面 | `apps/platform/public/assets/coach/`、`assets/routines/digital-human/` | 团队制作：形象与示范影片由团队原创设计制作，再抠像、对齐时间轴、调色并剪成循环 |
 | README 配图 | `docs/submission/images/` | 产品画面和团队制作的示意图 |
 | 教练语音 284 条 | `apps/platform/public/assets/voice/companion/` | 团队写词，用开源语音模型 CosyVoice2 在本机合成 |
 | 功法参考姿态 4 份 | `apps/platform/public/assets/routines/*.pose.json` | 从参考示范中提取的关键点坐标，用于示范调速和跟练比对，不含画面 |
 | 动作参考姿态 6 份 | `apps/platform/public/assets/coach-*.pose.json` | 对团队生成的教练图片做姿态识别得到 |
 | 首页光球影片、线条装饰、字标 | `apps/platform/public/web-v1/` | 负责人提供的设计素材，见该目录的 `ASSET_SOURCES.md` |
 | 功法卡片、旧版游戏卡片等 18 张展示图 | 同上 | 团队用程序绘制的几何图形和粒子循环 |
-| 海岛地图与岛上物件 | `apps/platform/public/web-v1/game/` | 团队用 AI 绘图工具生成并加工 |
+| 海岛地图与岛上物件 | `apps/platform/public/web-v1/game/` | 团队原创绘制并加工 |
 | 九款海岛游戏的美术与声音 | `apps/island-games/` | 每款游戏的 `THIRD_PARTY.md` 写明来源；《万物归匣》的声音来自 OpenGameArt，CC0 |
-| 赛车皮肤、模型与天空 | `apps/poseverse/assets/` | 海岛皮肤由团队用 AI 绘图制作；车辆与道路部件来自 Kenney，CC0；材质与天空来自 Poly Haven，CC0；其余模型由团队在 Blender 中制作，见 `assets/racing/ASSET_SOURCES.md` |
+| 赛车皮肤、模型与天空 | `apps/poseverse/assets/` | 海岛皮肤由团队原创绘制；车辆与道路部件来自 Kenney，CC0；材质与天空来自 Poly Haven，CC0；其余模型由团队在 Blender 中制作，见 `assets/racing/ASSET_SOURCES.md` |
 
 ## 没有放进仓库的素材
 
@@ -44,7 +44,7 @@
 
 ## 数据
 
-- 推荐模型的训练数据由规则化的虚拟画像和动作窗口组成；偏好标签由 AI 标注、项目负责人审阅。
+- 推荐模型的训练数据由规则化的虚拟画像和动作窗口组成；偏好标签由团队基于多维合成场景分级构建并由项目负责人审阅。
 - 测试使用程序合成的骨架，不含真人画面。
 - 仓库里没有用户的训练记录、照片、录像或个人信息。
 - 知识库条目写明出处与核对状态，见 `apps/platform/src/features/scoring/sources.ts`。

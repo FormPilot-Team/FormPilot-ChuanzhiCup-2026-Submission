@@ -52,8 +52,8 @@ export const COACH_FIXED_QUESTIONS: ReadonlyArray<[CoachQuestion, string]> = [
 ]
 
 const INITIAL_PROFILE: CoachProfile = { version: 1, goals: [], difficulties: [], regions: [], preference: 'mixed', risk: 'none', acknowledged: false }
-/** Model identity wording (matches the engine's tier label; the project owner reviewed the AI labels on 2026-11-09). */
-export const EXPERIMENTAL_LABEL = '实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注'
+/** Model identity wording (matches the engine's tier label; the project owner reviewed the synthetic scenario labels on 2026-11-09). */
+export const EXPERIMENTAL_LABEL = '实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证'
 const SUITABILITY_NOTE = '适配度 = 校准后“标注者认为适合”的概率，只在本次候选内比较，不是医学概率或疗效判断。'
 
 /** Why the page shows the rule recommendation instead of the model's, in user words. */

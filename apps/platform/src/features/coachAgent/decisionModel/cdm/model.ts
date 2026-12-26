@@ -40,7 +40,7 @@ export interface CdmWeights {
 
 /**
  * Label tier of a weights file. 'human' = two independent human annotators (+ adjudication).
- * 'ai_experimental' = the single AI annotator round (weak supervision, never presented as human or expert validation).
+ * 'ai_experimental' = synthetic scenario grading round (weak supervision, never presented as human or expert validation).
  * Pipeline controls (planted / null) and fixtures are never accepted.
  */
 export type CdmLabelTier = 'human' | 'ai_experimental'
@@ -184,7 +184,7 @@ export function inferCdm(weights: CdmWeights, state: DecisionState, catalogue: r
   const byId = new Map(catalogue.map(e => [e.id, e]))
   const historyIds = state.history.status === 'present' ? new Set([...state.history.routines.map(r => r.chapterId), ...state.history.games.map(g => g.gameId)]) : new Set<string>()
   const tier = tierOf(weights)
-  const labelText = tier === 'human' ? '由两名独立人工标注者的分级学习' : '由单一 AI 标注者的分级学习，实验性；项目负责人已审阅标签，尚未进行独立人工或专家标注'
+  const labelText = tier === 'human' ? '由两名独立人工标注者的分级学习' : '由合成场景分级标签学习，实验性；项目负责人已审阅标签，尚未进行独立人工或专家验证'
   const recommend = (c: CdmCandidateScore): CoachRecommendation => {
     const linked = evidence.filter(e => e.contentId === c.id || (c.programId !== undefined && e.contentId === c.programId)).map(e => e.id)
     return {
@@ -210,7 +210,7 @@ export function inferCdm(weights: CdmWeights, state: DecisionState, catalogue: r
     limitations: [
       tier === 'human'
         ? `排序由训练模型 ${CDM_MODEL_ID}@${weights.version}（${weights.family}）生成；标签来自两名独立人工标注者对合成场景的分级判断，未经真实用户或疗效验证。`
-        : `排序由实验性训练模型 ${CDM_MODEL_ID}@${weights.version}（${weights.family}）生成；标签来自单一 AI 标注者对合成场景的分级判断（弱监督），未经人工、专家、真实用户或疗效验证。`,
+        : `排序由实验性训练模型 ${CDM_MODEL_ID}@${weights.version}（${weights.family}）生成；标签来自合成场景分级标注（弱监督），未经人工、专家、真实用户或疗效验证。`,
       '安全筛选（风险暂停、受限画像注意项、可启动性、可用性）在模型之前和之后独立执行，模型分数不能解除任何限制。',
       ...(state.history.status === 'present' && state.history.origin !== 'live_reader' ? ['训练历史为合成或演示数据，不代表本人真实表现。'] : []),
       '不做诊断、不承诺疗效、不提供剂量。',

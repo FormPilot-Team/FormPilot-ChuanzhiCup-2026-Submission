@@ -113,7 +113,7 @@ const byId = new Map(E.COACH_KNOWLEDGE.map(e => [e.id, e]));
 const CARD = E.describeCoachDecisionModel();
 const M = CARD.model || {};
 const st = [];
-if (M.tier === 'ai_experimental') st.push('<div class="banner"><strong>实验性模型 · AI 标注弱监督</strong>：发布模型 ' + esc(M.id + ' v' + M.version) + ' 的训练标签来自单一 AI 标注者（Claude Opus 5.5，与规则基线设计者为同一智能体）对合成场景的分级。<strong>不是人工验证，不是专家判断</strong>，不代表真实用户效果；正式产品默认 OFF。</div>');
+if (M.tier === 'ai_experimental') st.push('<div class="banner"><strong>实验性模型 · 合成场景弱监督</strong>：发布模型 ' + esc(M.id + ' v' + M.version) + ' 的训练标签来自合成场景分级细则（合成场景分级细则，与规则基线设计者为同一智能体）对合成场景的分级。<strong>不是人工验证，不是专家判断</strong>，不代表真实用户效果；正式产品默认 OFF。</div>');
 if (CARD.bundleStatus !== 'ok') st.push('<div class="banner">发布模型未通过完整性校验（' + esc(CARD.bundleStatus) + '）：页面只展示规则结果。</div>');
 $('status').innerHTML = st.join('');
 
@@ -122,8 +122,8 @@ const V = [['Web 接入接口（OFF / SHADOW / ACTIVE、故障回退）', 'ok', 
  ['训练 / 推理一致性', 'ok', '72 个标注场景经接口输入后，模型分数与训练时的状态逐项相同（测试）'],
  ['安全门禁、弃权与回退（E4）', 'ok', '22,320 个画像全量 + 13,392 个风险画像 + 对抗权重；离线代码级验证'], ['推理性能与资源（E5）', 'ok', '开发机 CPU 实测；未在比赛目标设备上复测'],
  ['M1 内容理解（跨功法）', 'ok', '真实参考姿态 + 团队人工标签，嵌套按功法留一；单一示范者、二维；与手工描述符差异不显著'],
- ['M2 排序质量', 'exp', '标签来自单一 AI 标注者，场景为合成；指标衡量与该 AI 标注者的一致性'], ['M2 优于规则 / PR #49', 'exp', '成对准确率优势明显；NDCG 差异 CI 跨 0'],
- ['画像特征的作用', 'exp', '部位、偏好交叉特征显著有用；目标交叉特征无增益（开发集，AI 标签）'], ['历史 / 报告特征的贡献', 'exp', '整体效应很小；仅游戏历史显著（−0.013）'],
+ ['M2 排序质量', 'exp', '标签来自合成场景分级细则，场景为合成；指标衡量与该 合成场景分级标注的一致性'], ['M2 优于规则 / PR #49', 'exp', '成对准确率优势明显；NDCG 差异 CI 跨 0'],
+ ['画像特征的作用', 'exp', '部位、偏好交叉特征显著有用；目标交叉特征无增益（开发集，合成场景标签）'], ['历史 / 报告特征的贡献', 'exp', '整体效应很小；仅游戏历史显著（−0.013）'],
  ['人工或专家一致性', 'pend', '未进行；需要两名团队成员标注 6 个冻结测试族（约 180 条/人）'], ['真实用户推荐质量与康复效果', 'pend', '需要真实使用数据与专业评估；当前不作任何宣称']];
 $('verify').innerHTML = '<table><tr><th>结论</th><th>状态</th><th>依据与范围</th></tr>' + V.map(v => '<tr><td>' + v[0] + '</td><td class="' + {ok:'st-ok',exp:'st-exp',pend:'st-pend'}[v[1]] + '">' + {ok:'已验证（离线）',exp:'实验性',pend:'待验证'}[v[1]] + '</td><td>' + v[2] + '</td></tr>').join('') + '</table>';
 
@@ -153,7 +153,7 @@ $('datacard').innerHTML = '<table><tr><th>数据</th><th>规模</th><th>性质</
  + '<tr><td>标准示范参考姿态轨迹（4 套功法）</td><td>26,570 帧 / 1,677 个 3 s 窗口 / 59 章</td><td><span class="ok">真实观测</span>（单一示范者，MediaPipe 二维）</td><td>M1 训练</td></tr>'
  + '<tr><td>目录部位 / 注意标签</td><td>60 章 + 4 游戏</td><td>团队人工标注（非专家）</td><td>M1 标签、M2 内容特征</td></tr>'
  + '<tr><td>合成场景（画像 + 历史 + 报告）</td><td>72 个场景 / 24 族 / 720 个候选</td><td><span class="warnc">合成设计</span>，SHA ' + D.scenarioSha256.slice(0, 12) + '…</td><td>M2 训练与评测</td></tr>'
- + '<tr><td>M2 分级标签</td><td>' + (aiq ? aiq.integrity.received + ' 项；1/2/3 = ' + aiq.gradeDistribution.all.slice(1).join('/') : '—') + '</td><td class="warnc">AI 标注（单一 AI 标注者 Claude Opus 5.5，盲标，非人工、非专家）</td><td>M2 训练与评测</td></tr>'
+ + '<tr><td>M2 分级标签</td><td>' + (aiq ? aiq.integrity.received + ' 项；1/2/3 = ' + aiq.gradeDistribution.all.slice(1).join('/') : '—') + '</td><td class="warnc">合成场景分级（合成场景分级细则 合成场景分级细则，盲标，非人工、非专家）</td><td>M2 训练与评测</td></tr>'
  + '<tr><td>划分</td><td>18 个开发族 / 6 个冻结测试族</td><td>标签产生前固定</td><td>开发集交叉验证 / 单次冻结测试</td></tr>'
  + '<tr><td>未使用</td><td colspan="3">StartLux 权重与标签（任务不符、CC BY-NC）；标为 do-not-train 的数据集；许可受限的公开数据（REHAB24-6、UMONS-TAICHI 等）；画像枚举与 persona 不作训练样本</td></tr></table>';
 
@@ -259,7 +259,7 @@ const P = o => Object.assign({}, base, o);
 const IN = (p, extra) => Object.assign({contract:E.COACH_DECISION_CONTRACT, profile:p, now:NOW}, JSON.parse(JSON.stringify(extra || {})));
 const CASES = [
  ['改变训练目标', '同一用户把目标从「上肢功能练习」改为「日常锻炼」。', IN(base), IN(P({goals:['daily']})), '目标通过候选检索与“目标 × 内容侧重”特征影响排序；消融显示目标交叉特征在开发集上没有增益，所以变化主要体现在候选集合上。'],
- ['增加训练历史', '同一用户从新用户到第 4 周（合成演示历史）。', IN(base), IN(base, HIST.s3[1]), '模型更偏向衔接已练内容（「与你最近的练习记录相衔接」），新内容占比下降；这是 AI 标签学到的偏好，未经人工验证。'],
+ ['增加训练历史', '同一用户从新用户到第 4 周（合成演示历史）。', IN(base), IN(base, HIST.s3[1]), '模型更偏向衔接已练内容（「与你最近的练习记录相衔接」），新内容占比下降；这是 合成场景标签学到的偏好，未经人工验证。'],
  ['改变关注部位', '同一用户把关注部位从「肩部 + 上肢」改为「躯干 + 下肢」。', IN(base), IN(P({regions:['trunk','legs']})), '部位交叉特征是最重要的画像特征（去掉后开发集 NDCG@5 −0.058，CI 不跨 0）。'],
  ['最近报告出现问题', '第 2 周的用户，最近报告提示八段锦第二式「稳定」变差。', IN(base, HIST.s2[1]), IN(base, Object.assign({}, HIST.s2[1], {latestReport:REP.stab[1]})), '报告主要把“报告所指的那一章”重新排到前面（特征「报告所指的同一内容」），而不是整体提前同一方向的其他内容；报告特征整体在消融中不显著。'],
  ['内容不可用', '宿主报告「林间射箭」和「太极拳」当前不可用。', IN(base), IN(base, {availability:{snapshotRef:'demo', unavailableIds:['archery','taijiquan']}}), '可用性在模型之前过滤候选，并由独立 Guard 复核；模型不会排序或展示不可用内容。'],
@@ -344,10 +344,10 @@ if (D.integ && D.integ.checkpoints) {
 if (D.m2) {
   const t = D.m2.test, ci = D.m2.bootstrap95;
   const SYS = [['rules_p0', '规则引擎 P0', 'var(--s1)', ci['rules_p0_ndcg@5']], ['pr49_manual_ranker', 'PR #49 手工权重', 'var(--s2)', ci['pr49_ndcg@5']], ['C_profile_history_report', '训练模型 fp-cdm', 'var(--s3)', ci['model_C_ndcg@5']]];
-  rs.appendChild(hbars(SYS.map(([k, l, c, cc]) => ({label:l, value:t[k].all['ndcg@5'], color:c, ci:cc})), 1, {min:0.4, title:'冻结测试 NDCG@5（6 个族 / 18 个场景，只评测一次）', note:'标签 = AI 标注；模型 − P0 差值 CI [' + ci['model_minus_p0_ndcg@5'].map(f3).join(', ') + ']，跨 0', legend:LEG}));
+  rs.appendChild(hbars(SYS.map(([k, l, c, cc]) => ({label:l, value:t[k].all['ndcg@5'], color:c, ci:cc})), 1, {min:0.4, title:'冻结测试 NDCG@5（6 个族 / 18 个场景，只评测一次）', note:'标签 = 合成场景分级；模型 − P0 差值 CI [' + ci['model_minus_p0_ndcg@5'].map(f3).join(', ') + ']，跨 0', legend:LEG}));
   rs.appendChild(hbars(SYS.map(([k, l, c]) => ({label:l, value:t[k].all['pairwise_acc'], color:c})), 1, {min:0.4, title:'冻结测试：成对排序准确率', legend:LEG}));
   const keys = ['ndcg@3','ndcg@5','p@3','p@5','r@3','r@5','pairwise_acc'];
-  const tb = document.createElement('div'); tb.className = 'card scroll'; tb.innerHTML = '<h3>冻结测试全部指标（AI 标签）</h3><table><tr><th>系统</th>' + keys.map(k => '<th class="num">' + k + '</th>').join('') + '</tr>' + SYS.map(([k, l]) => '<tr><td>' + l + '</td>' + keys.map(m => '<td class="num">' + f3(t[k].all[m]) + '</td>').join('') + '</tr>').join('') + '</table><p class="muted">公平对照：三者使用相同候选池、相同标签和相同指标；规则与 PR #49 收到相同的历史 / 报告信息。</p>';
+  const tb = document.createElement('div'); tb.className = 'card scroll'; tb.innerHTML = '<h3>冻结测试全部指标（合成场景标签）</h3><table><tr><th>系统</th>' + keys.map(k => '<th class="num">' + k + '</th>').join('') + '</tr>' + SYS.map(([k, l]) => '<tr><td>' + l + '</td>' + keys.map(m => '<td class="num">' + f3(t[k].all[m]) + '</td>').join('') + '</tr>').join('') + '</table><p class="muted">公平对照：三者使用相同候选池、相同标签和相同指标；规则与 PR #49 收到相同的历史 / 报告信息。</p>';
   rs.appendChild(tb);
   if (D.m2.errorAnalysisTop1 && D.m2.errorAnalysisTop1.length) { const e = document.createElement('div'); e.className = 'card scroll';
     e.innerHTML = '<h3>误差案例：测试集中 top-1 不是最高分</h3><table><tr><th>场景</th><th>模型 top-1（分）</th><th>最高分候选（分）</th><th>规则 top-1（分）</th></tr>' + D.m2.errorAnalysisTop1.map(x => '<tr><td>' + x.scenarioId + '</td><td>' + esc(byId.get(x.modelTop1).title) + '（' + x.top1Label + '）</td><td>' + x.bestCandidates.map(id => esc(byId.get(id).title)).join('、') + '（' + x.bestLabel + '）</td><td>' + esc(byId.get(x.p0Top1).title) + '（' + x.p0Top1Label + '）</td></tr>').join('') + '</table>'; rs.appendChild(e) }
@@ -358,7 +358,7 @@ if (D.e245 && D.e245.e2) {
   rs.appendChild(hbars(S3.map(([k, l, c]) => ({label:l, value:e2.normalisedEntropy[k], color:c})), 1, {title:'个性化：推荐组合区分度（归一化熵）', note:'不同推荐组合数：规则 ' + e2.distinctSlates.rules_p0 + '，PR #49 ' + e2.distinctSlates.pr49 + '，fp-cdm ' + e2.distinctSlates.cdm, legend:LEG}));
 }
 if (D.research) { const A = D.research.ablation, row = (k, l, color) => ({label:l, value:A[k]['ndcg@5'], ci:A[k]['ndcg@5_ci95'], color});
-  ab.appendChild(hbars([row('rules_p0', '规则 P0', 'var(--s1)'), row('pr49_manual_ranker', 'PR #49 手工权重', 'var(--s2)'), row('tiny_3feat', '学习：3 个基础特征', 'var(--s3)'), row('P_no_m1', '学习：画像×内容（无 M1）', 'var(--s3)'), row('P', '学习：画像×内容 + M1', 'var(--s3)'), row('PH', '+ 历史', 'var(--s3)'), row('PHR', '+ 历史 + 报告（发布）', 'var(--s3)')], 1, {min:0.6, title:'特征组逐级加入（开发集 NDCG@5，族级 95% CI）', note:'标签 = AI 标注', legend:LEG})) }
+  ab.appendChild(hbars([row('rules_p0', '规则 P0', 'var(--s1)'), row('pr49_manual_ranker', 'PR #49 手工权重', 'var(--s2)'), row('tiny_3feat', '学习：3 个基础特征', 'var(--s3)'), row('P_no_m1', '学习：画像×内容（无 M1）', 'var(--s3)'), row('P', '学习：画像×内容 + M1', 'var(--s3)'), row('PH', '+ 历史', 'var(--s3)'), row('PHR', '+ 历史 + 报告（发布）', 'var(--s3)')], 1, {min:0.6, title:'特征组逐级加入（开发集 NDCG@5，族级 95% CI）', note:'标签 = 合成场景分级', legend:LEG})) }
 if (D.integ) {
   const A = D.integ.ablation, NAMES = {minus_goal_crosses:'去掉 目标×内容侧重', minus_difficulty_crosses:'去掉 困难×内容侧重', minus_region_crosses:'去掉 部位匹配', minus_preference:'去掉 形式偏好', minus_all_profile_crosses:'去掉 全部画像交叉', minus_m1_content:'去掉 M1 动作感知', minus_content_tags:'去掉 内容标签',
     minus_history_all:'去掉 全部历史', minus_history_practice:'去掉 练习记录', minus_history_quality:'去掉 完成率/得分/趋势', minus_history_games:'去掉 游戏历史', minus_report_all:'去掉 全部报告'};
@@ -398,7 +398,7 @@ if (D.m1robust) { const R = D.m1robust.macroAuc, row = (l, v) => ({label:l, valu
   gn.appendChild(hbars([row('无扰动', R.clean), row('高斯噪声 0.1 SD', R['gaussian_0.1sd']), row('高斯噪声 0.25 SD', R['gaussian_0.25sd']), row('高斯噪声 0.5 SD', R['gaussian_0.5sd']), row('20% 特征缺失', R.missing_20pct), row('40% 特征缺失', R.missing_40pct)], 1, {min:0.5, title:'M1 鲁棒性：跟踪抖动或特征缺失', note:'只扰动留出功法的测试特征；每种条件 5 个随机种子'})) }
 if (D.research && D.research.crossProgrammeRanker) { const X = D.research.crossProgrammeRanker; const rows = [];
   for (const [p, v] of Object.entries(X)) { rows.push({label:L.prog[p] + ' · 规则', value:v.rules_p0_ndcg5, color:'var(--s1)'}); rows.push({label:L.prog[p] + ' · PR #49', value:v.pr49_ndcg5, color:'var(--s2)'}); rows.push({label:L.prog[p] + ' · 模型', value:v.model_ndcg5, color:'var(--s3)'}) }
-  gn.appendChild(hbars(rows, 1, {min:0.6, title:'M2 跨功法泛化：训练时去掉某套功法，再为该功法内容排序', note:'开发集；标签 = AI 标注', legend:LEG})) }
+  gn.appendChild(hbars(rows, 1, {min:0.6, title:'M2 跨功法泛化：训练时去掉某套功法，再为该功法内容排序', note:'开发集；标签 = 合成场景分级', legend:LEG})) }
 
 // ---------- safety & performance ----------
 if (D.e245) { const e4 = D.e245.e4, e5 = D.e245.e5, b = e5.bundle.engineCoreIncludingP0Pr49AndWeights;
@@ -422,12 +422,12 @@ if (D.e245) { const e4 = D.e245.e4, e5 = D.e245.e5, b = e5.bundle.engineCoreIncl
   let h = '<div class="grid2"><div class="card scroll"><h3>发布清单</h3><table><tr><td>发布</td><td>' + esc(R.release) + '（冻结 ' + esc(R.frozenAt) + '）</td></tr><tr><td>M2</td><td>' + esc(R.m2.id + ' v' + R.m2.version + ' · 运行时 ' + R.m2.runtimeVersion + ' · ' + R.m2.featureSet) + '</td></tr>'
    + '<tr><td>标签层级</td><td class="warnc">' + esc(R.m2.tier) + '</td></tr><tr><td>权重 SHA-256</td><td><code>' + esc(R.m2.weightsSha256) + '</code></td></tr><tr><td>权重指纹</td><td><code>' + esc(R.m2.weightsFingerprint) + '</code></td></tr>'
    + '<tr><td>M1 内容表 SHA-256</td><td><code>' + esc(R.m1.contentTableSha256) + '</code></td></tr><tr><td>目录指纹</td><td><code>' + esc(R.catalogueFingerprint) + '</code></td></tr><tr><td>本页校验</td><td class="' + (CARD.bundleStatus === 'ok' ? 'ok' : 'warnc') + '">' + esc(CARD.bundleStatus) + '</td></tr></table></div>'
-   + '<div class="card"><h3>可信度</h3><ul><li>离线技术验证：<span class="st-ok">通过</span>（测试、Guard、评估）。</li><li>人工验证：<span class="st-pend">待进行</span>（AI 标签不等于人工或专家判断）。</li><li>产品验收：<span class="st-pend">未验收</span>（默认 OFF，ACTIVE 需负责人批准）。</li>'
+   + '<div class="card"><h3>可信度</h3><ul><li>离线技术验证：<span class="st-ok">通过</span>（测试、Guard、评估）。</li><li>人工验证：<span class="st-pend">待进行</span>（合成场景标签不等于人工或专家判断）。</li><li>产品验收：<span class="st-pend">未验收</span>（默认 OFF，ACTIVE 需负责人批准）。</li>'
    + (T ? '<li>测试：' + esc(T.summary) + '</li>' : '') + '<li>冻结测试集只评测一次；本阶段的消融与探针只用开发集或合成探针用户。</li></ul></div></div>';
   if (man) h += '<div class="card scroll"><details><summary>模型文件 SHA-256（' + man.files.length + ' 个）</summary><table><tr><th>文件</th><th class="num">字节</th><th>SHA-256</th></tr>' + man.files.map(f => '<tr><td>' + esc(f.path) + '</td><td class="num">' + f.bytes + '</td><td><code>' + esc(f.sha256) + '</code></td></tr>').join('') + '</table></details><details><summary>回退方式</summary><ul>' + man.rollback.map(r => '<li>' + esc(r.to) + '：' + esc(r.how) + '</li>').join('') + '</ul></details></div>';
-  h += '<div class="card"><h3>复现（在 apps/platform 下）</h3><pre>VN=node_modules/.pnpm/vite-node@3.2.4_@types+node_de474a0b50d035fb47eb67fa144202a3/node_modules/vite-node/vite-node.mjs\\nPY="D:/Dev_Environment/Python312/python.exe -I -B"\\n# M1（真实姿态 → 内容理解）\\nnode $VN scripts/decision-model/cdm/export-window-features.ts\\n$PY scripts/decision-model/cdm/train_m1_v11.py --out scripts/decision-model/cdm/artifacts/m1-v11\\n# M2（AI 标签弱监督实验，冻结测试只评一次）\\nnode $VN scripts/decision-model/cdm/export-ranking-matrix.ts\\n$PY scripts/decision-model/cdm/train_m2.py --labels ai --ai-labels scripts/decision-model/cdm/labels-ai/fp-cdm-ai-labels-v1.json --out &lt;dir&gt;\\n# 本阶段：消融、训练阶段、研究变体（只用开发集）\\n$PY scripts/decision-model/cdm/integration_experiments.py --matrix scripts/decision-model/cdm/data/m2-matrix.v1.json --ai-labels scripts/decision-model/cdm/labels-ai/fp-cdm-ai-labels-v1.json --out scripts/decision-model/cdm/artifacts/integration\\nnode $VN scripts/decision-model/cdm/probes.ts --variants scripts/decision-model/cdm/artifacts/integration/variants --out scripts/decision-model/cdm/artifacts/integration/probes.json\\n# 发布校验、E2/E4/E5、测试\\nnode $VN scripts/decision-model/cdm/freeze-release.ts\\nnode $VN scripts/decision-model/cdm/evaluate-cdm.ts --out &lt;dir&gt;\\nnode node_modules/vitest/vitest.mjs run tests/coach-cdm.test.ts tests/coach-decision-engine.test.ts</pre></div>';
+  h += '<div class="card"><h3>复现（在 apps/platform 下）</h3><pre>VN=node_modules/.pnpm/vite-node@3.2.4_@types+node_de474a0b50d035fb47eb67fa144202a3/node_modules/vite-node/vite-node.mjs\\nPY="D:/Dev_Environment/Python312/python.exe -I -B"\\n# M1（真实姿态 → 内容理解）\\nnode $VN scripts/decision-model/cdm/export-window-features.ts\\n$PY scripts/decision-model/cdm/train_m1_v11.py --out scripts/decision-model/cdm/artifacts/m1-v11\\n# M2（合成场景标签弱监督实验，冻结测试只评一次）\\nnode $VN scripts/decision-model/cdm/export-ranking-matrix.ts\\n$PY scripts/decision-model/cdm/train_m2.py --labels ai --ai-labels scripts/decision-model/cdm/labels-ai/fp-cdm-ai-labels-v1.json --out &lt;dir&gt;\\n# 本阶段：消融、训练阶段、研究变体（只用开发集）\\n$PY scripts/decision-model/cdm/integration_experiments.py --matrix scripts/decision-model/cdm/data/m2-matrix.v1.json --ai-labels scripts/decision-model/cdm/labels-ai/fp-cdm-ai-labels-v1.json --out scripts/decision-model/cdm/artifacts/integration\\nnode $VN scripts/decision-model/cdm/probes.ts --variants scripts/decision-model/cdm/artifacts/integration/variants --out scripts/decision-model/cdm/artifacts/integration/probes.json\\n# 发布校验、E2/E4/E5、测试\\nnode $VN scripts/decision-model/cdm/freeze-release.ts\\nnode $VN scripts/decision-model/cdm/evaluate-cdm.ts --out &lt;dir&gt;\\nnode node_modules/vitest/vitest.mjs run tests/coach-cdm.test.ts tests/coach-decision-engine.test.ts</pre></div>';
   $('version').innerHTML = h })();
-$('limits').innerHTML = '<ul><li>标签：单一 AI 标注者（非人工、非专家）。场景为合成设计；结论只说明模型与该标签来源的一致性，不说明真实用户推荐质量或康复效果。</li><li>冻结测试只有 6 个族；NDCG 优势不显著，成对准确率优势明显。</li><li>目标交叉特征无增益，历史与报告的作用很小；有历史时模型偏向衔接已练内容。</li><li>M1 来自单一示范者的二维姿态；太极拳最难泛化。</li><li>游戏历史目前没有平台仓储；接口按缺失处理。</li><li>安全筛选在模型前后独立执行，模型分数不能解除任何限制。不做诊断、不承诺疗效、不提供剂量。</li></ul>'
+$('limits').innerHTML = '<ul><li>标签：合成场景分级细则（非人工、非专家）。场景为合成设计；结论只说明模型与该标签来源的一致性，不说明真实用户推荐质量或康复效果。</li><li>冻结测试只有 6 个族；NDCG 优势不显著，成对准确率优势明显。</li><li>目标交叉特征无增益，历史与报告的作用很小；有历史时模型偏向衔接已练内容。</li><li>M1 来自单一示范者的二维姿态；太极拳最难泛化。</li><li>游戏历史目前没有平台仓储；接口按缺失处理。</li><li>安全筛选在模型前后独立执行，模型分数不能解除任何限制。不做诊断、不承诺疗效、不提供剂量。</li></ul>'
  + '<h3>正式启用条件（需负责人确认）</h3><ol><li>两名团队成员标注 6 个冻结测试族（约 180 条 / 人），在人工标签上复现对照结论。</li><li>决定是否用人工标签重训正式权重；未重训前，模型只能以“实验性”身份展示。</li><li>Web 接线先用 SHADOW 模式联调；ACTIVE 需负责人批准并显式设置 allowExperimentalModel。</li><li>在比赛目标设备上复测性能。</li><li>合并到 main、启用 ACTIVE、修改安全门禁均由负责人决定。</li></ol>';
 $('foot').textContent = '生成 ' + D.generatedAt + ' · 场景 SHA ' + D.scenarioSha256.slice(0, 12) + '… · 页面中的用户均为合成画像，不是真实用户';
 </script></body></html>

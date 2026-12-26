@@ -5,16 +5,16 @@
 
 一句话：在 Web 里调用**一个同步函数** `recommendCoachDecision(input, { mode })`，把返回的 `display` 按 Agent Web P0 的方式渲染即可。特征提取、模型加载、排序、校准、弃权、安全复核全部在函数内部完成。
 
-> **模型身份必须如实展示**：当前发布的排序模型是用单一 AI 标注者的标签训练的**实验性模型**，不是人工或专家验证。产品默认 `OFF`；`ACTIVE` 需要负责人批准，并且界面必须带“实验性模型”标识（见 §6）。
+> **模型身份必须如实展示**：当前发布的排序模型是用合成场景分级细则的标签训练的**实验性模型**，不是人工或专家验证。产品默认 `OFF`；`ACTIVE` 需要负责人批准，并且界面必须带“实验性模型”标识（见 §6）。
 
-> **2026-11-09 更新（PR #53，Web V1 正式接线）**：项目负责人已审阅 AI 标签（`OWNER_LABEL_REVIEW.md`），身份文案改为「实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注」（层级仍为 `ai_experimental`，`humanValidation` 仍为 `pending`）。Web V1 的模式由构建决定：普通开发 / 普通构建 OFF；DEV `?coachMode=shadow` 或 `VITE_COACH_DECISION_MODE=shadow` 为 SHADOW；**竞赛专用构建 `competition:build`（`vite build --mode competition`）为 ACTIVE + `allowExperimentalModel: true`**（负责人批准）。实现：`apps/platform/src/app/coachDecisionConfig.ts`、`apps/platform/src/pages/Web/CoachPage.tsx`。下文 §5、§9、§10 中“需负责人批准”的 ACTIVE 已按此执行；其余契约与要求不变。
+> **2026-11-09 更新（PR #53，Web V1 正式接线）**：项目负责人已审阅 合成场景标签（`OWNER_LABEL_REVIEW.md`），身份文案改为「实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证」（层级仍为 `ai_experimental`，`humanValidation` 仍为 `pending`）。Web V1 的模式由构建决定：普通开发 / 普通构建 OFF；DEV `?coachMode=shadow` 或 `VITE_COACH_DECISION_MODE=shadow` 为 SHADOW；**竞赛专用构建 `competition:build`（`vite build --mode competition`）为 ACTIVE + `allowExperimentalModel: true`**（负责人批准）。实现：`apps/platform/src/app/coachDecisionConfig.ts`、`apps/platform/src/pages/Web/CoachPage.tsx`。下文 §5、§9、§10 中“需负责人批准”的 ACTIVE 已按此执行；其余契约与要求不变。
 
 ## 1. 前提：分支与合并顺序
 
 | 顺序 | PR | 内容 | 基线 |
 | --- | --- | --- | --- |
 | 1 | #49 | PR #49 规则排序器（手工权重，作为基线与候选检索的一部分） | `main` |
-| 2 | #50 | fp-cdm 训练流水线、M1、M2（AI 标签实验）、评测 | #49 |
+| 2 | #50 | fp-cdm 训练流水线、M1、M2（合成场景标签实验）、评测 | #49 |
 | 3 | #51 | **决策引擎 `engine/`、发布权重、契约、测试、Lab v3、SHADOW 验收工具、本文档** | #50 |
 
 只能按 #49 → #50 → #51 的顺序合并（每个 PR 的基线是前一个分支）。三个 PR 与其他打开的 PR（#36、#40、#45、#48）没有共同修改的文件。三个 PR 都只改 `apps/platform/src/features/coachAgent/decisionModel/**`、`apps/platform/scripts/decision-model/**`、`apps/platform/tests/coach-*`、`apps/platform/docs/ai-coach-agent/decision-model/**`，**不改任何页面、路由、样式、构建配置或 Agent Web P0 文件**。Web 分支只需在三个 PR 合并后（或先基于本阶段分支）开始接线。负责人决定合并；在此之前可以基于分支 `feat/coach-decision-integration-ready` 联调。
@@ -183,7 +183,7 @@ const res = recommendCoachDecision(input, { mode: COACH_DECISION_MODE })
 
 - 渲染 `res.display.result`，结构与 Agent Web P0 的 `result` 相同：`routines`（功法方向）、`chapters`、`games`，每项含 `entry`、`reasons`、`evidenceIds`、`basis`。现有 P0 展示组件可直接复用。
 - 跳转：只用非 null 的 `entry.href`。章节为站内路由 `/routines/:programId/train?form=:chapterId`；功法方向 `href` 为 null，从章节进入；游戏 `href` 为 null，`launch: 'external_app'`，按游戏中心既有方式启动。
-- 来源标识：`res.decisionOrigin === 'model'` 时显示“训练模型推荐”；若 `res.model.tier === 'ai_experimental'`，**同时显示“实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注”**（文案可用 `res.model.tierLabel`；2026-11-09 起的文案）。规则结果显示“规则推荐”。
+- 来源标识：`res.decisionOrigin === 'model'` 时显示“训练模型推荐”；若 `res.model.tier === 'ai_experimental'`，**同时显示“实验性模型：合成场景分级标签训练，项目负责人已审阅标签，尚未进行独立人工或专家验证”**（文案可用 `res.model.tierLabel`；2026-11-09 起的文案）。规则结果显示“规则推荐”。
 - 每项的模型分数：用 `res.ranking.find(x => x.id === item.entry.id)`，可展示 `suitability`（如“适配度 86%”，注明不是医学概率）。
 - 合成数据：`dataSources.*` 为 `synthetic_demo` 时显示合成标签。
 - `res.limitations` 放在结果底部的“说明”里。
@@ -226,7 +226,7 @@ const res = recommendCoachDecision(input, { mode: COACH_DECISION_MODE })
 
 ## 8. 已知局限（展示与答辩时如实说明）
 
-1. 排序模型的标签来自单一 AI 标注者，未经人工或专家验证；场景是合成的。
+1. 排序模型的标签来自合成场景分级细则，未经人工或专家验证；场景是合成的。
 2. 首选章节如果在 **0–2 天内刚练过**，超出训练数据范围（训练中被练过的候选都在 4–20 天前），模型会弃权并回退规则。活跃用户会经常遇到；修复需要新的标注场景，不放宽规则。
 3. 只选“上肢”或只选“下肢”等少数画像，模型置信不足而弃权（冷启动画像中约 8.7% 低适配弃权、0.9% 分布外弃权）。
 4. 训练目标对排序的影响主要通过候选检索体现；“目标 × 内容侧重”特征在开发集上没有增益。

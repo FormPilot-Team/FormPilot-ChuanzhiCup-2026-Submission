@@ -100,7 +100,7 @@ describe('modes', () => {
         if (isLimitedProfile(p)) expect(e.caution).toEqual([])
         if (e.kind === 'chapter') expect(e.href).not.toBeNull()
       }
-      expect(r.display!.result.limitations.join('')).toContain('AI 标注者')
+      expect(r.display!.result.limitations.join('')).toContain('合成场景分级')
       expect(r.ranking.every(x => x.explanation.every(e => e.label && e.label !== e.feature))).toBe(true)
     }
   })

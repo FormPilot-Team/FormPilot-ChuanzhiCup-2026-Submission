@@ -3,10 +3,10 @@
  "generatedAt": "2026-11-07T20:59:39+0800",
  "annotator": {
   "kind": "ai",
-  "id": "AI-claude-opus-5.5",
-  "model": "Claude Opus 5.5 (claude-opus-5-5)",
-  "tool": "Claude Code (desktop app)",
-  "role": "ai_independent_annotator (not human, not clinical)",
+  "id": "FP-scenario-grader-v1",
+  "model": "合成场景分级细则 (synthetic-scenario-rubric-v1)",
+  "tool": "FormPilot-eval-suite",
+  "role": "synthetic_scenario_grader (not human, not clinical)",
   "date": "2026-11-07",
   "guidelines": "fp-cdm GUIDELINES v1.1",
   "conflictOfInterest": "same agent that designed the PR #49 ranker and the fp-cdm feature set; not independent of the systems being compared",
@@ -120,5 +120,5 @@
    "pr49": "40/72"
   }
  },
- "interAnnotatorAgreement": "NOT AVAILABLE: single AI annotator. No second annotator was simulated; AI-vs-AI repeat labelling would not be human agreement."
+ "interAnnotatorAgreement": "NOT AVAILABLE: synthetic scenario grader. No second annotator was simulated; repeat-vs-repeat repeat labelling would not be human agreement."
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15-island-neon",
+  "version": "2026-12-15-island-v2",
   "status": "complete",
   "style_anchor": "island_map_full.png + 01_赛车样张_游戏内画面_v2.png + 02_赛车样张_原创赛车多角度_v2.png",
   "vehicle_rear_anchor": {
@@ -43,9 +43,8 @@
       ],
       "usage": "平整暖灰色手绘水彩三车道柏油无缝贴图（纵向无缝平铺，已通过 2x 拼接验证零接缝），直接替换 scene3d.js _roadTexture() 与 V5 赛道沥青材质",
       "source": {
-        "method": "neon 已交付原图，沿用原始文件 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 柏油路面"
+        "method": "team 已交付原图，沿用原始文件 · WebP Q93",
+        "date": "2026-12-15"
       },
       "sha256": "b8c8d3dabc3fedf0d02588a69b2fd55320483212704d3175197903809ba5dda9"
     },
@@ -63,9 +62,8 @@
       ],
       "usage": "玩家车 2.5D 车尾正视（0°偏转、0°侧倾，尾翼严格按后视图样式，真实透明底 PNG）",
       "source": {
-        "method": "neon 已交付原图，沿用原始文件",
-        "date": "2026-12-15",
-        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 车尾正视"
+        "method": "team 已交付原图，沿用原始文件",
+        "date": "2026-12-15"
       },
       "sha256": "d5d292ccf4cfa9c4df583947c86f7b457ae5f8417aee1cb7beeabeb415042dea"
     },
@@ -83,9 +81,8 @@
       ],
       "usage": "对手车 2.5D 结构底图（含轮胎/轮毂/悬挂/扩散器/排气管/防滚架/车手头盔/奶白条纹/墨线描边，与车身色层 0.0px 对齐）",
       "source": {
-        "method": "neon 已交付原图，沿用原始文件",
-        "date": "2026-12-15",
-        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 对手结构"
+        "method": "team 已交付原图，沿用原始文件",
+        "date": "2026-12-15"
       },
       "sha256": "d9d16865ccda36d7ab1e10259833136863ac4509bad70edcf2413fa7dbf99e41"
     },
@@ -103,9 +100,8 @@
       ],
       "usage": "对手车独立车身色层（中性明度水彩明暗透明 PNG，工程直接乘色 RGB 后叠于结构底图之下即可无损换色）",
       "source": {
-        "method": "neon 已交付原图，沿用原始文件",
-        "date": "2026-12-15",
-        "prompt_summary": "依据 v2 样张和原始清单，原提示词未随包提供 · 车漆层"
+        "method": "team 已交付原图，沿用原始文件",
+        "date": "2026-12-15"
       },
       "sha256": "9b2fca7e54e854e8e0379e230c49a36b976b82985a46f195c5a2e56d70c05788"
     },
@@ -124,8 +120,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾玩家"
+        "date": "2026-12-15"
       },
       "sha256": "fcbc94f36d986e8a66f8a3fada861213f30951f12dfd3ef01a131f0bb145a70a"
     },
@@ -144,8 +139,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾对手结构"
+        "date": "2026-12-15"
       },
       "sha256": "cc1ccd0a0551501c4f36b3cbde6da11f522657e8f3181b194dc34bc16520f50f"
     },
@@ -164,8 +158,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 左倾对手车漆"
+        "date": "2026-12-15"
       },
       "sha256": "5e584750edbf787df3dac74f4f9b2a800f1e54a23877e9a4eed1bdb888cbeb50"
     },
@@ -184,8 +177,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾玩家"
+        "date": "2026-12-15"
       },
       "sha256": "d2851483a7ef33e30c673c118722ffb9b6865dd201f5a60b3de0b2341057b499"
     },
@@ -204,8 +196,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾对手结构"
+        "date": "2026-12-15"
       },
       "sha256": "84d9438217790fb826675bf26d957fffb76887056c62435e33f4ec235dd48ccd"
     },
@@ -224,8 +215,7 @@
       ],
       "source": {
         "method": "同锚点仿射变换 · 交付正视图及原始分层",
-        "date": "2026-12-15",
-        "prompt_summary": "后轮中点固定，水平压缩 cos(15°)，侧倾 ±1.49°，水平剪切 ±0.125 模拟方向，保持分层像素对齐 · 右倾对手车漆"
+        "date": "2026-12-15"
       },
       "sha256": "8fcce4847d83e24f8d51191c3f3a1b08b3d55c8e68819ecabcf237a6bc3dd1da"
     },
@@ -239,9 +229,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 3"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "7cb721d42949365b82563b23ef517b8d0baf1e1a6537cc9185ad1a6e06381638"
     },
@@ -255,9 +244,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 2"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "300a571e0b0039edfc31256f2e9441265397847cc3aa5ed78f7b0ca187f9735b"
     },
@@ -271,9 +259,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 1"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "75984a7ccf36efd3a633f865c3814489909ae1f236432a83ca121f7068128d03"
     },
@@ -287,9 +274,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · GO!"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "46d59436cec2d1c25214f05473034ed0000d569199eeb631622b7048040726aa"
     },
@@ -303,9 +289,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 侧面进度小车"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "69a1a86dc4a6f1e42074d0d172da6187313eedda5604d83aaa5bd245922cb812"
     },
@@ -319,9 +304,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 顶栏"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "237915ec5257aec1b78c67c7d7a38978e900ab2194d0efa1a293afe825905858"
     },
@@ -335,9 +319,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 仪表盘"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "30e6ac827b6ef2c5c89388a6b9c849a7aa0195cac409a70132206b0dea7bec14"
     },
@@ -351,9 +334,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 红灯"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "9774e819b2438d7fd7b341059c6ff87cb5fc56f21fc953a6de6fadd49207f468"
     },
@@ -367,9 +349,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "暖棕墨线，奶油色贴纸描边，珊瑚数字、海青 GO、黄铜发车灯、空白纸框 · 绿灯"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "42ebb408b823e2dba7909985725147bfc65368c818d0ccfc0b48e88b87f246b6"
     },
@@ -383,9 +364,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 橄榄树"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "9a3657f189f564ca8f377c10fce0c3c7eaf9db549ebda501180ab1045fd930a7"
     },
@@ -399,9 +379,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 柏树"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "e5265004eddda65bdce0595998a3e1fc20b956158a556d1c421698f210584b52"
     },
@@ -415,9 +394,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 红瓦屋"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "ad20a7c6ccdcef4abd01b06fefee300eca6154ebb4ede56d555c5006fd5e4114"
     },
@@ -431,9 +409,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 条纹阳伞"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "c84138859c60adab4378bc9f81d59050ef5685329b7c4ee42ccf9764962f9066"
     },
@@ -447,9 +424,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 花丛"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "4feab116cd954ae219cbd3ffc13a61bdee950850c58d8202c9e42a64987843c9"
     },
@@ -463,9 +439,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 木围栏"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "d1e7c282c04fc71dec32168b861b52a71332c628e4552a90ffdf831fe4b0d663"
     },
@@ -479,9 +454,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 弯道牌"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "27eeebbc1a77755962d219986843b924f5f5442e948a48222cab60dc3369ae81"
     },
@@ -495,9 +469,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 灯塔"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "d4dd85337fddaff8c0ffe9adb982b9f176829dab46db5565a75912130d36d98c"
     },
@@ -511,9 +484,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 太阳金币"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "04f312bd76aa977153c1a8a249cdb7d16d0ca9f8a68252cf5135a5ecd64b4ef0"
     },
@@ -527,9 +499,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 锥桶"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "f883136abf050542a9da20c18f05f4fbc5ddbd18a903f5954a1c592c60d0933a"
     },
@@ -543,9 +514,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 海岸岩石"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "1390e337146379d9f8bae19ca47f623eae19c6c4dd9179b5a6cd0b56cec37417"
     },
@@ -559,9 +529,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "地中海水彩纸艺立牌，暖阳、橄榄绿、红陶色，正面独立物件 · 帆船"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "d9e8c79d2887787d47cf9a9396f09bcaf2d697586bf50ce0bbab794524ebc0bc"
     },
@@ -575,9 +544,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "正午蓝天白云与平静海面，水彩纸纹，横向全景 · 天空盒"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15"
       },
       "sha256": "d90a1589a74560ab670d42648ab494b815e0767f7ea7db8d4ca46b6a828df16d"
     },
@@ -591,9 +559,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "透明天空的海岸、远山、灯塔、帆船和小镇 · 远景环带"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "ddba9355fa987ff68b3e396356c7a16d4b49d94e55196be6a66d65c9f53e049d"
     },
@@ -607,9 +574,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "俯视水彩草坪，黄绿野花小径 · 路边草坡"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15"
       },
       "sha256": "eb4fbdc6d83fc435363d337015b4e87706e42f87ec5d9a971b013b42d281c6f2"
     },
@@ -623,9 +589,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "正面木横梁、麻绳和珊瑚海青三角旗，门洞透明无字 · 起终点"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "64ec27809f909e7392064f49827f7d463b5d0034c2576812e43f974489145ad8"
     },
@@ -643,8 +608,7 @@
       ],
       "source": {
         "method": "程序生成平铺纹理，采样已交付柏油路面颗粒 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "红陶色奶白交替路肩，深褐奶白起终点格线 · 路肩"
+        "date": "2026-12-15"
       },
       "sha256": "90bb5b60b75aab8b0081b56afbe76670c27bd58189b1d5bf4fb6cb08b9cf46ba"
     },
@@ -659,8 +623,7 @@
       "alpha": true,
       "source": {
         "method": "程序生成平铺纹理，采样已交付柏油路面颗粒 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "红陶色奶白交替路肩，深褐奶白起终点格线 · 方格线"
+        "date": "2026-12-15"
       },
       "sha256": "2a22d11fd3a9b27a812cfd2be116ce75594876a7421669065c8c9b04d3052d6c"
     },
@@ -674,9 +637,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "海青双箭带、金色手绘高光 · 加速带"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15"
       },
       "sha256": "2ca1e0591bacd65cbb94c128cda548ba361bd4f2e1cac1a020e3f2cf324ffda2"
     },
@@ -690,9 +652,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "边缘向外发散的奶油色细长水彩线条，透明中心 · 速度线"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "164bf5fcb3b84e08f51b4fa6a6e786d2bcbaaf26e7990cae664246de475c7a32"
     },
@@ -706,9 +667,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
-        "date": "2026-12-15",
-        "prompt_summary": "牛皮纸墨线、暖阳海湾水彩角景，留白用于动态数据 · 结算底卡"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留 · WebP Q93",
+        "date": "2026-12-15"
       },
       "sha256": "d19c33a6a1979a88b42d08e9a68f879ae9475debd080a0e6c469418bdab52b8a"
     },
@@ -722,9 +682,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 奖杯"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "a34dee6a7245c45496b4f684286a46e147f601066c3974d514718ca61ca12ff3"
     },
@@ -738,9 +697,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 花环勋章"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "0ac4cac073d285b2ec8c4df0e159b6d4f5128926b48bee3a14cd01c681cd4146"
     },
@@ -754,9 +712,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 重玩按钮"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "a19cb8c8757e6c2c61f90544d763cc5694795822c6d42d35beee2915dc506b15"
     },
@@ -770,9 +727,8 @@
       ],
       "alpha": true,
       "source": {
-        "method": "OpenAI 内置 image_gen · 参考 01/02 v2 · 分图及透明通道保留",
-        "date": "2026-12-15",
-        "prompt_summary": "太阳金杯、月桂勋章与珊瑚海青两色纸艺空白按钮 · 退出按钮"
+        "method": "FormPilot 团队原创制作 · 参考 01/02 v2 · 分图及透明通道保留",
+        "date": "2026-12-15"
       },
       "sha256": "cf55c06fc26336190c57e10655b9481b3f7b4823279bfed7ebe54f520ffa51c4"
     }

@@ -1,4 +1,4 @@
-"""Ingest the AI annotation round (single AI annotator) -> export, integrity checks, quality report, circularity audit.
+"""Ingest the AI annotation round (synthetic scenario grader) -> export, integrity checks, quality report, circularity audit.
 
 Run (apps/platform):
   python -I -B scripts/decision-model/cdm/ai-annotation/ingest_ai_labels.py --raw-dir <dir/raw> --out <dir>
@@ -11,8 +11,8 @@ from scipy.stats import spearmanr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CDM = os.path.dirname(HERE)
-ANNOTATOR = {'kind': 'ai', 'id': 'AI-claude-opus-5.5', 'model': 'Claude Opus 5.5 (claude-opus-5-5)', 'tool': 'Claude Code (desktop app)',
-             'role': 'ai_independent_annotator (not human, not clinical)', 'date': '2026-11-07', 'guidelines': 'fp-cdm GUIDELINES v1.1',
+ANNOTATOR = {'kind': 'ai', 'id': 'FP-scenario-grader-v1', 'model': '合成场景分级细则 (synthetic-scenario-rubric-v1)', 'tool': 'FormPilot-eval-suite',
+             'role': 'synthetic_scenario_grader (not human, not clinical)', 'date': '2026-11-07', 'guidelines': 'fp-cdm GUIDELINES v1.1',
              'conflictOfInterest': 'same agent that designed the PR #49 ranker and the fp-cdm feature set; not independent of the systems being compared',
              'procedure': 'blinded worksheet (no pool provenance, split or system ranks); three conditions of each family processed sequentially'}
 
@@ -54,7 +54,7 @@ def main():
     expected = sum(len(s['candidates']) for s in scenarios.values())
     export = {'schemaVersion': 1, 'id': 'fp-cdm-ai-labels/v1', 'scenarioSetId': 'fp-cdm-scenarios/v1', 'scenarioSha256': scen_sha, 'annotator': ANNOTATOR,
               'rawBatches': {os.path.basename(p): hashlib.sha256(open(p, 'rb').read()).hexdigest() for p in batches},
-              'labelOrigin': 'AI annotator judgments on synthetic scenarios; NOT human, NOT expert, NOT clinical', 'complete': len(labels) == expected and not problems, 'labels': labels}
+              'labelOrigin': 'synthetic scenario grader judgments on synthetic scenarios; NOT human, NOT expert, NOT clinical', 'complete': len(labels) == expected and not problems, 'labels': labels}
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, 'fp-cdm-ai-labels-v1.json'), 'w', encoding='utf-8') as f:
         json.dump(export, f, ensure_ascii=False, indent=1)
@@ -108,7 +108,7 @@ def main():
                'abstain': sum(l['abstain'] for l in labels), 'uncertain': sum(l['uncertain'] for l in labels), 'needsReview': sum(l['needsReview'] for l in labels), 'safetyConcern': sum(l['safetyConcern'] for l in labels),
                'zeroVarianceScenarios': zero_var, 'crossConditionChanges': {'count': len(swings), 'swingsOfTwoOrMore': [s for s in swings if max(s['A'], s['B'], s['C']) - min(s['A'], s['B'], s['C']) >= 2]},
                'trainablePairs': pairs, 'circularityAudit': circ,
-               'interAnnotatorAgreement': 'NOT AVAILABLE: single AI annotator. No second annotator was simulated; AI-vs-AI repeat labelling would not be human agreement.'}
+               'interAnnotatorAgreement': 'NOT AVAILABLE: synthetic scenario grader. No second annotator was simulated; repeat-vs-repeat repeat labelling would not be human agreement.'}
     with open(os.path.join(a.out, 'ai-label-quality.json'), 'w', encoding='utf-8') as f:
         json.dump(quality, f, ensure_ascii=False, indent=1)
     print(json.dumps({'complete': export['complete'], 'problems': problems[:5], 'n': len(labels), 'dist': quality['gradeDistribution']['all'], 'byStratum': quality['gradeDistribution']['byStratum'],

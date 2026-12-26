@@ -140,7 +140,7 @@ describe('fp-cdm inference and guard with fixture weights', () => {
     const p = profile()
     const state: DecisionState = { profile: p, history: { status: 'missing' }, report: { status: 'missing' } }
     const ai = inferCdm(fixtureWeights({}, {}, 'ai_single_annotator'), state, COACH_KNOWLEDGE, null, [])
-    expect(ai.result?.limitations.join('')).toContain('AI 标注者')
+    expect(ai.result?.limitations.join('')).toContain('合成场景分级')
     expect(ai.result?.limitations.join('')).not.toContain('两名独立人工')
     for (const c of ai.candidates) for (const reason of c.reasons) expect(reason).not.toMatch(/[a-z]_[a-z]/)
     const human = inferCdm(fixtureWeights(), state, COACH_KNOWLEDGE, null, [])

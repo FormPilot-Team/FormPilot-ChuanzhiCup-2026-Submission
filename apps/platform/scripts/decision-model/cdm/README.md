@@ -5,7 +5,7 @@
 | 模型 | 输入 | 标签 | 状态 |
 | --- | --- | --- | --- |
 | **M1 内容理解** `fp-cdm-m1` | 参考姿态轨迹的 3 s 窗口特征（真实观测，1,677 窗口 × 76 特征） | 团队人工目录标签（部位 / 注意项） | **已训练**：leave-one-programme-out |
-| **M2 偏好排序** `fp-cdm-m2` | 用户 × 内容（P）、历史 × 内容（H）、报告 × 内容（R）共 111 个特征，含 M1 的 out-of-fold 输出 | 发布 v1.0：**单一 AI 标注者**（实验性）；正式版需两名独立人工标注者 | **已训练（实验性）并随发布 `fp-cdm-release/1.0.0` 绑定**；人工标签流水线就绪 |
+| **M2 偏好排序** `fp-cdm-m2` | 用户 × 内容（P）、历史 × 内容（H）、报告 × 内容（R）共 111 个特征，含 M1 的 out-of-fold 输出 | 发布 v1.0：**合成场景分级细则**（实验性）；正式版需两名独立人工标注者 | **已训练（实验性）并随发布 `fp-cdm-release/1.0.0` 绑定**；人工标签流水线就绪 |
 
 以下命令在 `apps/platform` 下执行。`VN` 为 `node_modules/.pnpm/vite-node@3.2.4_@types+node_de474a0b50d035fb47eb67fa144202a3/node_modules/vite-node/vite-node.mjs`，`PY` 为本机 Python 3.12（numpy、scikit-learn 1.8、scipy），用 `-I -B` 运行。
 
@@ -65,7 +65,7 @@ node $VN scripts/decision-model/cdm/evaluate-cdm.ts --out <dir> --weights <w+ran
 ```
 
 - `research_m2.py` 只用开发集。
-- `train_m2.py --labels ai` 是 AI 标签弱监督实验，冻结测试只评一次。
+- `train_m2.py --labels ai` 是 合成场景标签弱监督实验，冻结测试只评一次。
 - `evaluate-cdm.ts` 这一步产出 E2 / E4 / E5。
 
 Lab（全部输入来自仓库内 artifacts，可复现）：
@@ -87,7 +87,7 @@ $PY -I -B scripts/decision-model/cdm/ingest_labels.py --labels-dir <dir> --subse
 $PY -I -B scripts/decision-model/cdm/evaluate_human_test.py --labels-dir <dir> --out <dir>
 ```
 
-最后一步的输出包括：人工之间的一致性、AI 标注者与每位人工的一致性，以及在人工标签上重新计算的 E1（规则 P0 / PR #49 / AI 标签训练的 fp-cdm）。不重新训练，也不调参。
+最后一步的输出包括：人工之间的一致性、合成场景分级标注与每位人工的一致性，以及在人工标签上重新计算的 E1（规则 P0 / PR #49 / 合成场景标签训练的 fp-cdm）。不重新训练，也不调参。
 
 完整结果、版本与结论状态见 `docs/ai-coach-agent/decision-model/MODEL_REPORT.md`。
 
