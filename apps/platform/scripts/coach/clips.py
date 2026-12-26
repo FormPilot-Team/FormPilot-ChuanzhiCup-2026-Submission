@@ -4,8 +4,8 @@ Every frame is the digital human's own footage with its finished cut-out, brough
 movements are retimed to an even, unhurried pace; the way back of the arm raise is the way up played backwards.
 
   python scripts/coach/clips.py FOOTAGE CUTOUTS [clip ...]
-    FOOTAGE  folder with 八段锦（单模型）.mp4 …          (F:/FormPilot/模型演示/模型演示)
-    CUTOUTS  workspace with work/edl.json, norm, matte   (F:/FormPilot/workspaces/digital-human-20261201)
+    FOOTAGE  folder with 八段锦（单模型）.mp4 …
+    CUTOUTS  workspace with work/edl.json, norm, matte
 
 Writes public/assets/coach/clips/<clip>.webm (VP9 with alpha), <clip>.mp4 (colour over alpha, for browsers without alpha
 video), <clip>.webp (its first picture) and clips.json (size, length, the part that repeats while a position is held).

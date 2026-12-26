@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/submission/verify_baseline.py
+      - run: node scripts/ci/check-repo-hygiene.mjs
       - run: git fsck --full
   platform:
     runs-on: ubuntu-latest
@@ -39,11 +40,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
-      # These five checks require the separately licensed local video/poster overlay.
-      # The complete suite runs locally after hash-verified media restoration.
-      - run: pnpm exec vitest run --testNamePattern "^(?!.*(ships every referenced video, poster and pose track|the file matches the codecs and length the program declares)).*$"
+      - run: pnpm test
       - run: pnpm build
       - run: pnpm competition:build
+      - run: pnpm coach:build
+      - run: pnpm mcp:build
   games:
     runs-on: ubuntu-latest
     timeout-minutes: 15

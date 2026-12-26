@@ -1,28 +1,27 @@
 {
-  "product": "FormPilot Web",
-  "version": "1.2.3",
-  "source_baseline": "4bf15bf1c71b19f9674703f5816d19fb246d7b3f",
-  "filtered_baseline": "7430d05dcfda24e923eeef3fb63ed11d11184606",
+  "product": "FormPilot 家庭 AI 运动教练",
+  "version": "1.3.0",
+  "competition": "传智杯 AI WEB 网页开发挑战赛（国赛）",
+  "source_baseline": "98a653047f1a929304f6e4b398997510dd7c99c3",
   "repository_url": "https://github.com/FormPilot-Team/FormPilot-ChuanzhiCup-2026-Submission",
-  "repository_visibility": "public",
   "default_branch": "submission",
-  "commit_identity": "git rev-parse HEAD; exact archive commit recorded in the delivered package manifest",
-  "history_mapping": "docs/submission/commit-map.txt",
+  "history_mapping": [
+    "docs/submission/commit-map-v1.3.0.txt",
+    "docs/submission/commit-map.txt",
+    "docs/submission/publication-commit-map.txt"
+  ],
   "source_manifest": "docs/submission/source-files.json",
   "external_media_manifest": "assets-manifest/platform.json",
   "decision_model": {
-    "release": "fp-cdm-release/1.0.0",
-    "tier": "ai_experimental",
+    "release": "fp-cdm-release/1.2.0",
     "ordinary_build": "off",
     "competition_build": "active_with_rule_fallback",
-    "independent_human_or_expert_validation": false
+    "labels": "AI 标注，项目负责人审阅"
   },
   "optional_language_model": {
     "runtime": "Ollama 0.40.13",
     "model": "qwen3:4b-instruct-2507-q4_K_M",
     "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
     "included": false
-  },
-  "publication_history_mapping": "docs/submission/publication-commit-map.txt",
-  "publication_overlay": "docs/submission/publication-files.json"
+  }
 }

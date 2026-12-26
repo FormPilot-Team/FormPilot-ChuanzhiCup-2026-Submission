@@ -12,8 +12,8 @@ import argparse, json, os, random, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LINES = os.path.join(HERE, '../../../src/features/voice/companion/lines.json')
-REPO = os.environ.get('COSYVOICE_REPO', 'F:/FormPilot/.local-tools/cosyvoice')
-MODEL = os.environ.get('COSYVOICE_MODEL', 'F:/FormPilot/.local-tools/cosyvoice-run/models/CosyVoice2-0.5B')
+REPO = os.environ.get('COSYVOICE_REPO', '.local-tools/cosyvoice')
+MODEL = os.environ.get('COSYVOICE_MODEL', '.local-tools/CosyVoice2-0.5B')
 SAMPLE, SAMPLE_TEXT = 'asset/zero_shot_prompt.wav', '希望你以后能够做的比我还好呦。'
 VOICE = 0.84
 

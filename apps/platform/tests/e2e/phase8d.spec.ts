@@ -32,7 +32,8 @@ test('training surface uses the static Coach with primary feedback and metrics',
   await expect(page.getByTestId('ai-coach-dock').locator('img[src^="/assets/coach/moves/"]')).toHaveCount(0)
 
   await expect(page.getByTestId('primary-feedback')).toHaveAttribute('data-feedback-state', 'correcting', { timeout: 8_000 })
-  await expect(page.getByTestId('primary-feedback-message')).toContainText('右臂再抬高一些')
+  // The fixture's right arm stays lower: depending on the sampled frame either of the two hints comes first.
+  await expect(page.getByTestId('primary-feedback-message')).toContainText(/右臂再抬高一些|两侧尽量保持同一高度/)
   await expect(page.getByTestId('primary-feedback')).toHaveAttribute('data-feedback-state', 'recovery', { timeout: 6_000 })
 })
 

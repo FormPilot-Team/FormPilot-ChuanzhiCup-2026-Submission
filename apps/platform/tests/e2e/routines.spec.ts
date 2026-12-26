@@ -243,7 +243,7 @@ test('Routine I: History, Home and the report route show saved routine records',
 
 test('Routine J: the real camera pipeline follows the standard video', async ({ page }) => {
   test.setTimeout(90_000)
-  // The fake camera replays the original standard video, which is not shipped with the repository (licence pending).
+  // The fake camera replays the original standard video, a third-party film that is not shipped with the repository.
   const standard = await page.request.get('/assets/routines/baduanjin-standard.mp4')
   test.skip(!(standard.headers()['content-type'] ?? '').startsWith('video/'), 'baduanjin-standard.mp4 is not present in this checkout')
   const errors = collectPageErrors(page)

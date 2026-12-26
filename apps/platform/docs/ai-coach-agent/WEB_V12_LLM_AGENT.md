@@ -1,5 +1,7 @@
 # Web V1.2 · AI 教练本地大模型 Agent（LLM + 工具调用 + RAG）
 
+> **这是省赛版 V1.2 的方案记录。** 现行方案是自建教练流程 [COACH_FLOW.md](COACH_FLOW.md) 和 MCP 服务 [MCP.md](MCP.md)；下面的本机 Bridge 仍可作为备用方式运行。
+>
 > 本文描述已集成的本机 Agent、工具调用与检索。文中模型评测为 2026-11-13 的历史实验，原始汇总见 [HISTORICAL_MODEL_RESULTS.json](../../../../docs/submission/HISTORICAL_MODEL_RESULTS.json)；不表示当前电脑已重跑。
 
 ## 1. 做了什么
@@ -45,9 +47,9 @@
 
 全部只读。没有写工具；「把分数改成 100」类请求在调用模型前被规则拒绝。
 
-### 为什么是 Function Calling 而不是 MCP
+### 工具为什么在浏览器里执行
 
-赛题「MCP/工具集成」明确接受 MCP **或** Function Calling。本应用的工具需要读浏览器本地记录并复用页面内的授权状态，用 MCP 需要再做一个能访问浏览器存储的服务进程，会把私人记录搬出浏览器，且不增加能力。因此 V1.2 只用原生 function calling（Ollama `tools`），工具 schema 与校验集中在 `protocol.ts`。没有为了写上「MCP」而做未使用的 MCP 服务。
+训练记录只在浏览器里，工具也在浏览器里执行，记录就不用离开页面。需要给其他 AI 客户端使用的能力，由 V1.3 起的 [MCP 服务](MCP.md)提供，它看不到训练记录。
 
 ## 3. RAG
 

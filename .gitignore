@@ -29,7 +29,14 @@ members.local.json
 *.gguf
 *.safetensors
 
-# Local media overlay: distribution permission has NOT been established.
+# Built by scripts/island/build.mjs
+/apps/platform/public/island/
+
+# Media that is not part of this repository (docs/submission/ASSETS_AND_LICENSES.md)
 /apps/platform/public/assets/routines/*.mp4
 /apps/platform/public/assets/routines/*-poster.jpg
+/apps/platform/public/assets/routines/digital-human/*/*.webm
+/apps/platform/public/assets/routines/digital-human/*/*.mp4
 /apps/platform/public/assets/demos/*.mp4
+/apps/island-games/rhythm/audio/
+/apps/poseverse/assets/racing/circuit/eclipse-circuit-v5.glb

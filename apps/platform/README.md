@@ -1,13 +1,27 @@
-# FormPilot Web 平台
+# FormPilot 网页平台
 
-平台包含动作训练、四套功法跟练、动作工坊、训练报告和 AI Coach。产品版本、环境安装、比赛构建、游戏连接及可选 Qwen 环境见[根 README](../../README.md)与[运行说明](../../docs/submission/RUNNING.md)。
+React + TypeScript + Vite。安装、运行和环境变量见[根 README](../../README.md)与[运行说明](../../docs/submission/RUNNING.md)。
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm competition:build
-pnpm competition:preview
+pnpm dev                                          # 开发，http://localhost:5173/
+pnpm competition:build; pnpm competition:preview  # 参赛版，http://localhost:4175/
+pnpm coach:serve                                  # 教练服务（可选）
+pnpm mcp:build                                    # MCP 服务（可选）
 ```
 
-比赛预览地址为 `http://localhost:4175/`，独立游戏服务需在 `http://localhost:5181/` 运行。普通 `pnpm build` 关闭实验性决策模型；`competition:build` 启用带身份标识与规则回退的 M1/M2 推荐。
+检查：`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:e2e`。
 
-`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:e2e` 为检查入口。视频素材按清单恢复；自由问答需另备本机模型。技术规格与历史研究结果保存在 `docs/` 和 `scripts/decision-model/`。
+| 目录 | 内容 |
+| --- | --- |
+| `src/pages/` | 页面，全部懒加载；路由说明见 [docs/web-v1/README.md](docs/web-v1/README.md) |
+| `src/features/pose/` | 姿态识别与引擎 v2 滤波 |
+| `src/features/worldModel/` | 动作世界模型：示范调速、一秒后的你 |
+| `src/features/adaptiveTraining/` | 训练中决策引擎 |
+| `src/features/coachAgent/decisionModel/` | 推荐模型 M1 / M2 |
+| `src/features/coachLlm/` | 知识库、检索、安全规则和对话 |
+| `src/features/scoring/`、`analysis/`、`routines/analyzers/` | 动作规范、评分与报告 |
+| `src/features/island/`、`family/`、`vitality/` | 海岛、家庭与两分钟快筛 |
+| `server/coachFlow/`、`server/mcp/` | 教练服务、MCP 服务 |
+| `scripts/` | 游戏构建、模型训练与评测、打包 |
+| `docs/` | 算法规格、模型报告、评测数据 |

@@ -8,8 +8,8 @@ import type { PresenterAsset } from '../demoPresenter'
  * normalised to one stage canvas and RETIMED onto the original standard-video timeline: duration and chapter starts
  * equal `programs.ts`, so the scoring reference (`*-standard.pose.json`) and all training logic stay unchanged.
  *
- * The media files are NOT in git (licence unconfirmed, > 20 MiB): they are listed in assets-manifest/platform.json
- * and restored from the team asset pack (docs/digital-human/README.md). Only this manifest is tracked:
+ * The media files are NOT in git (465 MB, soundtrack not published): they are listed in assets-manifest/platform.json
+ * and restored from the asset pack with scripts/submission/restore_media.py. Only this manifest is tracked:
  * public/assets/routines/digital-human/digital-human-manifest.json.
  */
 

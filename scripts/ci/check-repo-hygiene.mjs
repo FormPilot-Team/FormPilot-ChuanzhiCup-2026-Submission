@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Repository hygiene gate (runs in CI on every PR, and locally before pushing):
 //   1. no tracked file above 20 MiB (GitHub warns at 50 MiB, rejects at 100 MiB; we keep big assets out of git)
-//   2. no file listed in assets-manifest/ is tracked
+//   2. no file listed in assets-manifest/ is tracked, except the ones marked in_git
 //   3. no env / key files are tracked
 //   4. no obvious credentials in tracked text files
 //
@@ -28,7 +28,7 @@ for (const name of readdirSync(manifestDir).filter((f) => f.endsWith('.json'))) 
   const manifest = JSON.parse(readFileSync(path.join(manifestDir, name), 'utf8'));
   for (const entry of manifest.files) {
     const file = `apps/${manifest.app}/${entry.path}`;
-    if (trackedSet.has(file)) problems.push(`external asset is tracked (see ${name}): ${file}`);
+    if (!entry.in_git && trackedSet.has(file)) problems.push(`external asset is tracked (see ${name}): ${file}`);
   }
 }
 

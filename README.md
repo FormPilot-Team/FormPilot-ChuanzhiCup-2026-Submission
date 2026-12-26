@@ -1,109 +1,199 @@
-# FormPilot · 智能运动训练平台
+# FormPilot 家庭 AI 运动教练
 
-FormPilot 面向居家规范运动与康复辅助场景，在浏览器中连接动作识别、实时反馈、训练报告、个性化推荐和 AI 训练问答。当前作品版本为 **Web V1.2.3**。本项目提供运动辅助，不作医疗诊断，没有临床疗效验证。
+一个浏览器，一个普通摄像头，家里就有了一位看得见你的教练：会示范，会提醒，会等你跟上，也会在你累的时候劝你歇一歇。
 
-## 功能
+传智杯 AI WEB 网页开发挑战赛 · 国赛作品 · 选题方向“AI 健康与生活服务 / 智能运动指导平台” · 作品版本 **V1.3.0**
 
-| 模块 | 功能 |
+[项目介绍](#项目介绍) · [技术架构](#技术架构) · [安装与运行](#安装与运行) · [环境变量](#环境变量) · [测试](#测试) · [目录](#目录) · [素材与许可](#素材与许可) · [团队](#团队)
+
+![数字人教练示范八段锦](docs/submission/images/coach.jpg)
+
+## 项目介绍
+
+健身应用把教练装进了视频里，但视频看不见你。FormPilot 用摄像头看懂身体的 33 个关键点，由数字人教练面对面示范，动作没到位当场提醒，练完给出有依据的报告，再由自建的教练智能体告诉你接下来怎么练。它面向的不是健身爱好者，而是一家人：想把功法练对的长辈、放学后坐不住也动不起来的孩子、久坐一天的上班族。
+
+| 板块 | 能做什么 |
 | --- | --- |
-| 动作训练 | 双臂上举、侧平举、侧步开合、徒手深蹲、交替提膝、肩部环绕；摄像头计数、实时纠错、语音提示、课程与自由训练 |
-| 功法跟练 | 八段锦、太极拳、五禽戏、易筋经；章节选择、整套或单式跟练、姿态与节奏比较、分段报告 |
-| 动作工坊 | 从摄像头或本地视频采集自己的动作，识别测试、保存、训练并查看报告 |
-| 体感游戏 | 摘苹果、林间划船、林间射箭；共享姿态输入与完整游戏流程，游戏成绩独立于训练历史 |
-| AI Coach | 画像与风险确认、M1/M2 训练推荐、推荐依据和固定五问；可选本机 Qwen 自由问答、只读工具调用和知识引用 |
-| 记录与报告 | 本机训练历史、分段表现、问题分析、近期比较与训练趋势 |
+| 首页 | 点自己的头像进门，两分钟看看今天的状态，拿到三张牌：想练、想玩、陪家人 |
+| 训练中心 | 六个基础动作：肩部环绕、双臂上举、侧平举、侧步开合、徒手深蹲、交替提膝；也能在动作工坊录下自己的动作来练 |
+| 功法跟练 | 八段锦、太极拳、五禽戏、易筋经，数字人完整示范，整套或单式跟练 |
+| 海岛 | 十款体感游戏，练过玩过，岛上的果树会开花、灯塔会长高 |
+| AI 教练 | 说出目标和不舒服的地方，拿到推荐和理由；随口提问，逐句回答，每条附出处 |
+| 我的 | 训练报告、历史变化、家庭成员、设备与设置 |
 
-摄像头画面在浏览器本地处理。训练记录保存在当前浏览器；AI Coach 读取记录需要用户单独授权。四套功法的视频和部分演示媒体需另行准备，具体见[素材与许可](docs/submission/ASSETS_AND_LICENSES.md)。
+| 十款体感游戏，每款练一种能力 | AI 教练，每条回答都有出处 |
+| --- | --- |
+| ![十款体感游戏](docs/submission/images/games.jpg) | ![AI 教练回答动作问题](docs/submission/images/chat.jpg) |
+| **练完就有报告，写明依据** | **全家一起养大的海岛** |
+| ![训练报告](docs/submission/images/report.jpg) | ![海岛地图](docs/submission/images/island.jpg) |
 
-## 架构
+**摄像头画面只在浏览器里用于识别，不录像、不上传。** 训练记录存在本机浏览器；教练要读记录，必须由用户在页面上勾选授权。
 
-```mermaid
-flowchart TD
-  Camera[摄像头 / 本地示范] --> Pose[MediaPipe 浏览器姿态识别]
-  Pose --> Training[动作状态机 / 计数 / 规则评分 / 反馈]
-  Training --> Records[本机训练记录与报告]
-  Profile[用户画像与风险确认] --> Decision[M1 内容理解 / M2 排序 / 独立安全规则]
-  Records -->|授权读取| Tools[五个只读工具]
-  Decision --> Tools
-  Knowledge[评分与功法知识块] --> RAG[中文 BM25 / 实体链接]
-  RAG --> Tools
-  Question[训练提问] --> Agent[本机 Qwen Function Calling]
-  Agent <--> Tools
-  Agent --> Guard[证据 / 引用 / 安全校验]
-  Guard --> Answer[回答 / 规则回退]
-```
+### 需求从现场来
 
-平台采用 React 19、TypeScript、Vite 和 MediaPipe；独立游戏应用使用 React、Phaser 3 和 MediaPipe。团队实现训练流程、评分与报告、动作工坊、M1/M2 训练及浏览器推理、Agent 工具协议、检索、证据校验与回退。Qwen 负责理解提问、选择工具和组织解释，不参与摄像头识别或评分计算，没有进行微调。
+- **用户调研。** 2026 年 7 月，团队在 ChinaJoy 现场收回 100 余份玩家问卷，85% 以上愿意用体感游戏锻炼；50 余份开发者问卷里，70% 以上认为反馈太慢是体感体验的痛点。十款体感游戏和全部在本机完成的识别，都从这里来。
+- **医工协作。** 团队与福建医科大学康复医学与医工交叉相关学科团队一起打磨动作评估规范和安全边界：规范写成规则和阈值，边界写成智能体的第一道安全检查。
 
-Agent 使用 `search_knowledge`、`get_catalog`、`recommend_training`、`read_last_training`、`compare_recent_training` 五个只读工具，最多三轮、五次调用。RAG 使用中文 BM25 与实体链接，包含 220 个知识块，回答附 `[K#]` 引用；44 个出处仍待核验。实现使用 Function Calling，无 MCP Server 或向量检索。
+### 国赛版本做了什么
 
-M1 从参考轨迹的 1,677 个三秒窗口、76 个特征学习内容标签；M2 用 111 个特征在安全候选池内排序。发布 `fp-cdm-release/1.0.0` 的 M2 绑定 M1 v1.0 内容表，M1 v1.1 为保留的研究版本。M2 的 720 条标签来自单一 AI 标注者、72 个合成场景，属于实验性模型，尚无独立人工或专家验证。普通构建关闭模型，比赛构建启用实验性推荐；低适配、分布外或完整性错误时回退规则，风险门禁始终独立执行。
+- **看懂动作。** 姿态引擎 v2 把识别延迟从 117 毫秒降到 56 毫秒，静止时的抖动减少三分之一。
+- **预见下一秒。** 自研动作世界模型让示范学会等人，画面上还能看见一秒之后的自己。模型 1,750 个参数，每帧 0.02 毫秒。
+- **知道怎么教。** 训练中决策引擎每秒判断学员卡在哪里：没听懂就换个说法，不会就拆开教，累了就劝歇，没把握就不打扰。
+- **说得有依据。** 教练智能体先过安全检查，再查 244 条知识，由本机大模型组织回答，逐句核对后才显示。中位用时 1.2 秒，断网也能问。
+- **让人愿意天天来。** 数字人教练、十款体感游戏、一座全家一起养大的海岛。
 
-[模型报告](apps/platform/docs/ai-coach-agent/decision-model/MODEL_REPORT.md)、[训练复现](docs/submission/TRAINING_REPRODUCTION.md)和原始实验产物保留完整方法、对照、消融与负结果。历史 M2 冻结测试 NDCG@5 为 0.868，与规则差值的 95% CI 跨零，不能据此宣称显著优于规则或具有真实用户疗效。
+## 技术架构
+
+![系统架构：交互层、感知与评估层、模型与决策层、智能体层、数据与运行层](docs/submission/images/architecture.png)
+
+一次跟练的数据这样流动：摄像头画面在浏览器里变成 33 个关键点，关键点变成动作次数、相似度和规范得分；世界模型据此调整示范的快慢，决策引擎据此决定要不要开口；练完的记录存在本机，推荐模型用它排出下一步。
+
+提问走另一条路，六步都由代码掌舵，大模型只在第四步写说明：
+
+![教练智能体的六步：安全检查、判断意图、备料、组织回答、逐条核对、逐句显示](docs/submission/images/coach-flow.png)
+
+层与层之间有一条硬边界：摄像头画面只进入感知层，用完即弃；智能体只拿到整理好的文字结果，看不到画面，也改不了分数。
+
+| 用到的技术 | 版本 | 用在哪里 |
+| --- | --- | --- |
+| React · TypeScript · Vite · Tailwind CSS | 19.2.8 · 5.8.3 · 7.3.6 · 4.3.3 | 页面与构建 |
+| MediaPipe Tasks Vision | 0.10.35 | 浏览器内姿态与手部识别 |
+| Phaser · Three.js | 3.90 · 0.160 | 体感游戏、粒子光球 |
+| Ollama + Qwen3-4B（4 位量化） | 0.40.13 · `qwen3:4b-instruct-2507-q4_K_M` | 教练智能体的语言生成，可换成任何兼容 OpenAI 接口的云端模型 |
+| Node.js | 24 | 教练服务与 MCP 服务，没有第三方运行依赖 |
+| Vitest · Playwright | 3.2.7 · 1.63.0 | 单元测试与浏览器全流程测试 |
+
+### AI 部分的代码在哪里
+
+| 能力 | 代码 | 说明文档 |
+| --- | --- | --- |
+| 姿态引擎 v2 | `apps/platform/src/features/pose/` | [ENGINE_V2_SMOOTHING](apps/platform/docs/engine/ENGINE_V2_SMOOTHING.md) |
+| 动作世界模型 | `apps/platform/src/features/worldModel/`，训练脚本 `apps/platform/scripts/engine/wm2/` | [WORLD_MODEL_V2](apps/platform/docs/engine/WORLD_MODEL_V2.md) |
+| 训练中决策引擎 | `apps/platform/src/features/adaptiveTraining/` | [DECISION_ENGINE_V2](apps/platform/docs/adaptive-training/DECISION_ENGINE_V2.md) |
+| 训练推荐模型 M1 / M2 | `apps/platform/src/features/coachAgent/decisionModel/`，训练脚本 `apps/platform/scripts/decision-model/` | [MODEL_REPORT](apps/platform/docs/ai-coach-agent/decision-model/MODEL_REPORT.md) |
+| 教练智能体（六步流程） | `apps/platform/server/coachFlow/`、`src/features/coachLlm/flow/` | [COACH_FLOW](apps/platform/docs/ai-coach-agent/COACH_FLOW.md) |
+| 知识库与检索 | `apps/platform/src/features/coachLlm/`（中文 BM25 + 实体链接） | 同上 |
+| MCP 服务 | `apps/platform/server/mcp/` | [MCP](apps/platform/docs/ai-coach-agent/MCP.md) |
+| 动作规范与评分 | `apps/platform/src/features/scoring/`、`src/features/analysis/`、`src/features/routines/analyzers/` | [SCORING_V2](apps/platform/docs/scoring/SCORING_V2.md) |
 
 ## 安装与运行
 
-源码环境：Node.js **22.18+**（CI 使用 24）、pnpm **12.5.1**、Edge 或 Chrome。Python **3.12** 仅用于素材恢复、离线封包或研究复现。摄像头需要浏览器授权与 `localhost` / `127.0.0.1` 安全上下文。
+需要 **Node.js 24**（22.18 以上也可以）、**pnpm 12**、Edge 或 Chrome、一个摄像头。以下命令都在仓库根目录执行。
 
-从仓库根目录分别安装两个应用：
+### 1. 打开网页
 
 ```powershell
 pnpm --dir apps/platform install --frozen-lockfile
-pnpm --dir apps/motion-games-lab/app install --frozen-lockfile
+pnpm --dir apps/platform competition:build
+pnpm --dir apps/platform competition:preview
 ```
 
-游戏终端：
+打开 **http://localhost:4175/**。基础训练、海岛、报告和推荐到这一步就都能用；功法跟练还要放回示范影片，见[仓库里没有的东西](#仓库里没有的东西)；AI 教练先由规则和知识库回答，回答下面会写明。
+
+开发时用 `pnpm --dir apps/platform dev`，地址是 http://localhost:5173/。
+
+### 2. 让教练用上本机大模型（可选）
+
+安装 [Ollama](https://ollama.com)，准备模型（约 2.5 GB，8 GB 显存的笔记本就能跑）：
 
 ```powershell
-cd apps/motion-games-lab/app
-pnpm build
-pnpm preview
+ollama pull qwen3:4b-instruct-2507-q4_K_M
 ```
 
-平台终端：
+另开一个终端启动教练服务：
 
 ```powershell
-cd apps/platform
-$env:VITE_MOTION_GAMES_URL = 'http://localhost:5181/'
-pnpm competition:build
-pnpm competition:preview
+pnpm --dir apps/platform coach:serve
 ```
 
-打开 **http://localhost:4175/**；游戏服务为 **http://localhost:5181/**，三款游戏共用该服务。保持两个终端运行。开发启动、端口配置、Windows 离线包、媒体恢复和重建步骤见[运行说明](docs/submission/RUNNING.md)。
+回到 AI 教练页，状态会变成“本机回答”。服务只监听 127.0.0.1，只接受本机页面的请求。想换成云端模型，见[环境变量](#环境变量)。
 
-无需大模型即可使用训练、功法跟练、动作工坊、报告、游戏、固定五问和 M1/M2 推荐。自由问答另需 **Ollama 0.40.13** 与 `qwen3:4b-instruct-2507-q4_K_M`，模型 digest 为 `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`；模型约 2.5 GB，不随源码提供。安装、Bridge 启动与授权步骤见[运行说明](docs/submission/RUNNING.md)。未连接模型时自由问答明确显示不可用。
-
-根目录 [.env.example](.env.example) 是配置参考。Vite 变量需设置在构建终端或平台 `.env.local`；Bridge 使用进程环境或 Node 显式加载的环境文件。模板不会自动启用模型。
-
-## 检查
-
-在两个应用目录分别执行：
+### 3. 让别的 AI 客户端调用（可选）
 
 ```powershell
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm test:e2e
+pnpm --dir apps/platform mcp:build
 ```
 
-浏览器测试使用系统 Edge。媒体播放检查需要恢复清单中的媒体；默认自动化使用合成姿态、夹具或假上游，真实 Qwen 评测在 `apps/platform/tests/llm-eval` 中单独运行。自动化不替代真人摄像头验收。源码来源核验：`python scripts/submission/verify_baseline.py`。
+在支持 MCP 的客户端里加上：
 
-## 目录与资料
+```json
+{ "mcpServers": { "formpilot": { "command": "node", "args": ["<仓库>/apps/platform/dist-coach-flow/mcp-server.mjs"] } } }
+```
+
+五个工具：`search_knowledge`、`get_catalog`、`explain_game`、`recommend_training`、`ask_coach`，全部只读。
+
+更多步骤（素材恢复、端口、打包成单个程序、常见问题）见[运行说明](docs/submission/RUNNING.md)，版本与依赖清单见[环境配置说明](docs/submission/ENVIRONMENT.md)。
+
+### 仓库里没有的东西
+
+| 没有放进来的 | 原因 | 缺少时会怎样 |
+| --- | --- | --- |
+| 四套功法的数字人影片（约 465 MB） | 体积大，音轨不单独公开 | 功法页提示示范暂时无法播放，其他板块不受影响；放回影片即可完整跟练 |
+| 节奏同行的 35 首乐曲 | 音乐另有授权 | 地图上点开这一款会提示缺少游戏包，其余九款照常可玩 |
+| 赛车困难模式的赛道模型（59 MB） | 体积大 | 困难模式用简化赛道 |
+| 大模型权重 | 约 2.5 GB | 教练由规则和知识库回答 |
+
+演示视频和 Windows 单文件程序使用的是包含以上素材的完整版本。
+
+## 环境变量
+
+不设任何变量就能运行。需要调整时，复制根目录的 [.env.example](.env.example) 到 `apps/platform/.env.coach.local`（教练服务）或 `apps/platform/.env.local`（网页构建），这两个文件都不进 Git。
+
+| 变量 | 默认 | 作用 |
+| --- | --- | --- |
+| `COACH_MODEL_ORDER` | `local` | 先用哪个模型：`local`、`cloud,local` 或 `cloud` |
+| `COACH_OLLAMA_PORT` | `11434` | 本机 Ollama 端口 |
+| `COACH_CLOUD_BASE_URL` / `_MODEL` / `_KEY` / `_LABEL` | 空 | 兼容 OpenAI 接口的云端模型；密钥只放在本机文件里 |
+| `COACH_PORT` | `4324` | 教练服务端口，只监听本机 |
+| `COACH_ORIGINS` | 本机常用端口 | 允许访问服务的页面地址 |
+| `COACH_PER_MINUTE` / `COACH_PER_DAY` | `20` / `500` | 提问频率上限 |
+| `VITE_COACH_FLOW_URL` | `http://127.0.0.1:4324` | 网页去哪里找教练服务 |
+
+## 测试
+
+```powershell
+pnpm --dir apps/platform typecheck
+pnpm --dir apps/platform lint
+pnpm --dir apps/platform test
+pnpm --dir apps/platform test:e2e
+```
+
+| 测试 | 结果（Windows 11、Node.js 24、Edge） |
+| --- | --- |
+| 单元与集成测试 | 2,628 项，全部通过 |
+| 浏览器全流程测试 | 278 项：274 项通过；4 项要用没有放进仓库的第三方视频和乐曲，自动跳过 |
+
+产品主线共有 2,742 项单元测试，多出的部分属于没有参赛的实验模块。浏览器测试要先放回功法影片，见[运行说明](docs/submission/RUNNING.md)第 4 节和第 6 节。
+
+真实模型的评测单独运行：先启动教练服务，再执行 `pnpm --dir apps/platform exec vitest run -c vitest.llm-eval.config.ts`。浏览器测试使用合成姿态和本机记录，不代替真人站在摄像头前试用。
+
+## 目录
 
 ```text
-apps/platform/                  平台 src、server、tests、public 和构建配置
-  src/features/coachAgent/      M1/M2 推荐引擎、冻结权重与可信证据
-  src/features/coachLlm/        Agent 客户端、检索、工具与安全校验
-  src/features/workshop/        动作工坊与识别
-  scripts/decision-model/       训练、标注、评测与研究产物
-apps/motion-games-lab/app/       三款游戏完整工程及可选 Tauri 工程
-assets-manifest/                外部媒体路径与 SHA-256 清单
-docs/submission/                运行、训练复现、素材许可与源码来源
-third-party/                    第三方许可全文与来源
+apps/platform/                 网页平台
+  src/pages/                   页面（全部懒加载）
+  src/features/                姿态引擎、世界模型、训练决策、功法、海岛、家庭、动作工坊、教练、报告
+  server/coachFlow/            教练服务：六步流程
+  server/mcp/                  MCP 服务
+  scripts/                     构建、训练、评测与打包脚本
+  tests/                       单元测试、浏览器测试、真实模型评测
+  docs/                        算法规格与模型报告
+apps/island-games/             海岛上的九款体感游戏
+apps/poseverse/                海边赛车道
+apps/motion-games-lab/app/     摘苹果、划船、射箭的 TypeScript 工程
+assets-manifest/               不进 Git 的素材清单与校验值
+docs/submission/               运行、环境、来源、素材说明
+third-party/                   第三方许可全文
 ```
 
-源码仓库：[FormPilot-Team/FormPilot-ChuanzhiCup-2026-Submission](https://github.com/FormPilot-Team/FormPilot-ChuanzhiCup-2026-Submission)，公开后评审可直接浏览、克隆并查看历史。作品相关的真实 Git 开发历史保留在仓库中；源码 ZIP 为当前文件快照，精确提交可在仓库执行 `git rev-parse HEAD` 核验。路径导出与原提交的对应关系见[来源说明](docs/submission/PROVENANCE.md)。
+## 素材与许可
 
-第三方组件和素材版权归各自权利人。MediaPipe 与 Qwen 使用 Apache-2.0，其他依赖按各包许可使用。团队原创源码未声明开放许可证；团队生成教练、原创展示素材、外部视频及参考轨迹的来源与使用说明见[素材与许可](docs/submission/ASSETS_AND_LICENSES.md)。
+第三方组件与素材的来源和许可见[素材与许可](docs/submission/ASSETS_AND_LICENSES.md)，开发历史的来源见[来源说明](docs/submission/PROVENANCE.md)。团队原创代码和美术目前没有声明开放许可证，供大赛评审查阅。
 
-公开准备保留全部四条作品分支和143条真实开发提交，个人邮箱替换为已核实账号的GitHub noreply；18份展示媒体使用2026-11-17原创替代，真人手势测试数据改为明确合成测试。产品实现、模型和研究产物保留。新旧提交及素材映射见[公开整改说明](docs/submission/PUBLICATION_REMEDIATION.md)。
+## 适用范围
+
+FormPilot 是练习中的提示与评估辅助，不做诊断，不替代治疗；身体不适时请先咨询医生。单个摄像头看到的是二维画面，转身、遮挡和光线会影响观察，看不清的部分不打分。推荐模型的偏好标签由 AI 标注、项目负责人审阅；训练中决策与示范调速的结果来自闭环评测，后续将用多人采集继续校准。演示视频中的家庭成员与历史记录为产品内置演示数据。
+
+## 团队
+
+FormPilot 团队。调研和原型从 2026 年 7 月开始；从 9 月的第一个可用版本起，每一步都留有提交记录，见[提交历史](https://github.com/FormPilot-Team/FormPilot-ChuanzhiCup-2026-Submission/commits/submission)。

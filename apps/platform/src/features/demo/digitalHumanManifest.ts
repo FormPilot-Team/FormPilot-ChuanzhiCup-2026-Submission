@@ -3,7 +3,7 @@ import type { RoutineId } from '../routines/types'
 import { detectCoachMode, type CoachMode } from './digitalHuman/coachMode'
 import type { PresenterAsset } from './demoPresenter'
 
-/** The tracked dh-1.0.0 manifest from #75; its large media stay outside Git. */
+/** The tracked manifest of the digital-human films; the films themselves are too large for Git and stay outside. */
 export const DIGITAL_HUMAN_MANIFEST_PATH = '/assets/routines/digital-human/digital-human-manifest.json'
 
 export type DigitalHumanAssetMap = Partial<Record<RoutineId, readonly PresenterAsset[]>>

@@ -1,110 +1,102 @@
-# FormPilot 运行说明
+# 运行说明
 
-环境与安装入口见[根 README](../../README.md)。以下命令从仓库根目录开始，注明应用目录的步骤在对应目录执行。
+先看[根 README](../../README.md)，版本、端口和变量见[环境配置说明](ENVIRONMENT.md)。以下命令都在仓库根目录执行。
 
-## Windows 离线包
-
-1. 取得有权使用的 `FormPilot-Web-V1.2.3.zip` 与配套 SHA-256 清单。
-2. 执行 `Get-FileHash -LiteralPath .\FormPilot-Web-V1.2.3.zip -Algorithm SHA256`，与配套清单比对。
-3. 完整解压到新的目录，双击 `start-formpilot.cmd`；不要在 ZIP 内运行。
-4. 平台打开 `http://localhost:4175/`，三游戏服务运行在 `http://localhost:5181/`。保持启动窗口开启，关闭窗口停止服务。
-5. 首次训练或游戏允许摄像头。正式体验入口不带 `source=synthetic`、`debug` 等测试参数。
-
-基本包需要 Windows 10/11、PowerShell 5.1+ 和 Edge/Chrome；不需要 Node、pnpm、Python 或大模型。AI Coach 的固定五问、M1/M2 推荐及安全规则无需 Qwen；自由提问需要下文的可选环境。
-
-端口占用时先确认并关闭属于自己的旧服务，再重试；不要批量终止他人进程。平台比赛构建固定连接游戏端口 5181，因此改启动器 `GamesPort` 会造成平台游戏中心连通状态异常。
-
-## 从源码安装
-
-要求 Node.js 22.18+、pnpm 12.5.1；源码运行不需要 Python，恢复媒体/重建 Windows 包需要 Python 3.12。两个应用的锁文件分别安装，从仓库根目录执行：
+## 1. 运行网页
 
 ```powershell
-cd apps/platform
-pnpm install --frozen-lockfile
-cd ../motion-games-lab/app
-pnpm install --frozen-lockfile
-cd ../../..
+pnpm --dir apps/platform install --frozen-lockfile
+pnpm --dir apps/platform competition:build
+pnpm --dir apps/platform competition:preview
 ```
 
-根 `.env.example` 为参考，不会自动加载。不要提交 `.env.local` 或真实凭据，不复制原工作区依赖。公开视频不在本仓库；有权使用清单内素材时先运行：
+打开 http://localhost:4175/。第一次使用摄像头时，浏览器会问是否允许，选“允许”。
+
+`competition:build` 启用训练推荐模型 M1/M2，普通 `build` 只用规则推荐。两种构建都会先整理海岛游戏，第一次大约一分钟。
+
+开发时用 `pnpm --dir apps/platform dev`，地址是 http://localhost:5173/。`dev` 和 `build` 会写同一个游戏目录，不要同时启动。
+
+## 2. 接上本机大模型
 
 ```powershell
-python scripts/submission/restore_media.py --source-package '<已授权的解压包根目录>'
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+pnpm --dir apps/platform coach:serve
+```
+
+服务启动后会先把模型载入显存，第一次最长约 50 秒。页面上“AI 教练”的状态变成“本机回答”就可以提问了。模型标签的摘要应为 `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`，可以用 `ollama list` 核对。
+
+没有启动服务、没有装模型，或者模型回答没通过核对时，页面用规则和知识库回答，并写明来源。
+
+### 换成云端模型
+
+新建 `apps/platform/.env.coach.local`：
+
+```text
+COACH_MODEL_ORDER=cloud,local
+COACH_CLOUD_BASE_URL=https://api.example.com/v1
+COACH_CLOUD_MODEL=model-name
+COACH_CLOUD_KEY=（只写在这个文件里）
+```
+
+重新运行 `coach:serve`。发往云端的只有问题、整理好的知识条目和用户授权的训练摘要，没有画面。
+
+## 3. MCP 服务
+
+```powershell
+pnpm --dir apps/platform mcp:build
+```
+
+产物是 `apps/platform/dist-coach-flow/mcp-server.mjs`，客户端配置和工具说明见 [MCP](../../apps/platform/docs/ai-coach-agent/MCP.md)。
+
+## 4. 放回完整素材（可选）
+
+四套功法的数字人影片没有放进仓库。拿到素材包后：
+
+```powershell
+python scripts/submission/restore_media.py --source '<素材包 zip 或解压后的文件夹>'
 python scripts/submission/restore_media.py --check
 ```
 
-该工具只恢复匹配清单的媒体，不下载、不赋予分发权。媒体缺失不妨碍构建和非视频功能，但不能完整复现示范视频。
+脚本按 [assets-manifest/platform.json](../../assets-manifest/platform.json) 里的 SHA-256 逐个核对后才复制，不联网。放好后重新 `competition:build`。
 
-## 构建与运行
+节奏同行的乐曲放回 `apps/island-games/rhythm/audio/`，赛道模型放回 `apps/poseverse/assets/racing/circuit/`，再构建一次即可。
 
-游戏终端，从根目录执行：
+## 5. 打包成一个 exe（可选）
 
-```powershell
-cd apps/motion-games-lab/app
-pnpm build
-pnpm preview
-```
-
-平台终端，从根目录执行：
+Windows 上可以把网页、影片和教练服务打包成一个双击就用的程序，需要 Python 3.12、FFmpeg 和第 4 步的影片：
 
 ```powershell
 cd apps/platform
-$env:VITE_MOTION_GAMES_URL = 'http://localhost:5181/'
-pnpm competition:build
-pnpm competition:preview
+python -I -B scripts/competition-package/build_package.py --out '<全新的输出目录>'
 ```
 
-访问 `http://localhost:4175/`。比赛构建启用 M1/M2 ACTIVE；普通 `pnpm build` 为 OFF。游戏中心依次打开摘苹果、林间划船、林间射箭；也可从 `http://localhost:5181/` 大厅进入。三款游戏实际运行源码共享一个游戏服务，不需要另外安装三个应用。游戏成绩与正式训练记录分开。
+程序不安装、不解压、不联网，电脑上装有本机大模型时自动接上。使用说明在 `apps/platform/scripts/competition-package/docs/`。
 
-开发时，游戏用 `pnpm dev --port 5181 --strictPort`；平台用 `pnpm dev --host 127.0.0.1 --port 4173 --strictPort --mode competition`。平台开发页为 `http://127.0.0.1:4173/`。
-
-## 可选 Qwen 自由问答
-
-先由本机环境管理者准备 Ollama 0.40.13 和 `qwen3:4b-instruct-2507-q4_K_M`。模型不在仓库/包内；标签 digest 必须为 `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`。自行决定下载时可使用 `ollama pull qwen3:4b-instruct-2507-q4_K_M`，安装后核对 digest。源码运行和测试不自动下载模型。
-
-已有环境时，独立终端启动 Ollama：
+## 6. 测试
 
 ```powershell
-$env:OLLAMA_HOST = '127.0.0.1:11441'
-ollama serve
+pnpm --dir apps/platform typecheck
+pnpm --dir apps/platform lint
+pnpm --dir apps/platform test
+pnpm --dir apps/platform test:e2e
 ```
 
-平台目录另开终端启动 Bridge：
+浏览器测试使用系统的 Edge，完整运行前要准备：
+
+- 第 4 步的功法影片，跟练的用例靠它走时间；
+- 环境变量 `FORMPILOT_TEST_FFMPEG`，指向带 libx264 的 FFmpeg，数字人合成的 12 项用它现场做测试片段；
+- 两段早期动作演示（侧平举、交替提膝），动作工坊的个别用例拿它们当模拟摄像头画面，文件名和校验值在素材清单里。
+
+用到第三方标准视频和节奏同行乐曲的 4 项，缺少文件时自动跳过。真实模型评测：先启动教练服务，再运行
 
 ```powershell
-$env:FP_AGENT_ENABLED = 'true'
-$env:FP_AGENT_PORT = '4321'
-$env:FP_AGENT_OLLAMA_PORT = '11441'
-$env:FP_AGENT_MODEL = 'qwen3:4b-instruct-2507-q4_K_M'
-$env:FP_AGENT_ORIGINS = 'http://127.0.0.1:4173,http://localhost:4175'
-$env:FP_AGENT_PRELOAD = 'false'
-pnpm agent:bridge
+pnpm --dir apps/platform exec vitest run -c vitest.llm-eval.config.ts coach-flow
 ```
 
-`pnpm agent:bridge` 不自动加载 `.env`。如使用平台目录的 `.env.agent.local` 配置文件，应显式运行 `node --env-file=.env.agent.local server/coachAgent/agent/index.ts`。根模板默认关闭 Bridge，仅复制模板不会启用；前端 Vite 与 Bridge 分别加载自己的配置。Ollama 版本、模型 digest 或工具能力不匹配时会拒绝模型，不应以同名模型标签代替校验。浏览器默认客户端未配置 Bearer Token；若继承了非空 `FP_AGENT_ACCESS_TOKEN`，健康检查可就绪但聊天会被 401 拒绝，应检查本机进程环境，按默认无令牌的本地运行方案配置。
+## 常见问题
 
-使用解压包时，可运行 `ai-coach-local\start-ai-coach-local.ps1 -OllamaPort 11441`。Bridge 固定本机回环监听，拒绝不匹配的 Origin；若通过 `127.0.0.1:4175` 而非 `localhost:4175` 打开平台，应在明确允许的 Origin 列表中加入该精确值。
-
-进入 AI Coach → 训练问答，待模型就绪后自由提问。使用训练记录时在界面单独授权。首次冷启动耗时受设备影响。没有 Ollama、模型错误/未就绪或 Bridge 缺失时，自由提问不可用，固定五问和其他主功能继续运行；模型回答校验失败会回退规则并标明原因。
-
-## 测试与重建
-
-两个应用目录分别运行 `pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:e2e`。系统 Edge 是现有浏览器测试配置的依赖；默认测试含假上游与合成姿态，不能替代真人摄像头检查或真实 Qwen 推理。
-
-解压包启动后，平台目录执行 `pnpm exec playwright test -c playwright.package-smoke.config.ts`；游戏目录执行 `pnpm exec playwright test -c playwright.submission.config.ts`。完整素材是四套示范视频播放检查的前提。
-
-从平台目录重新制作 ZIP：
-
-```powershell
-python -I -B scripts/competition-package/build_package.py --out '<全新的输出目录>' --version 1.2.3
-```
-
-然后回到仓库根目录执行必需的封包步骤：
-
-```powershell
-python scripts/submission/finalize_v122_package.py --version 1.2.3 --source-root . --package '<全新的输出目录>/FormPilot-Web-V1.2.3'
-```
-
-该步骤补齐 V1.2.3 版本文案、依赖 LICENSE/NOTICE、`FILE_MANIFEST.json`、`SHA256SUMS.txt`，重新生成最终 ZIP 与 `.zip.sha256`。它需要两端已按锁文件安装依赖；不下载模型、不改源码、不赋予媒体分发许可。不要分发未封包的初始 ZIP。
-
-重建后重新解压，使用包内启动器核对平台、三款游戏、媒体播放与模型回退，再生成新校验值。
+- **摄像头打不开。** 确认浏览器允许了摄像头，没有别的程序占用。页面要用 `localhost` 或 `127.0.0.1` 打开。
+- **识别不到人。** 站远一些，让头到脚都进入画面，光线从前面来。页面会提示缺了哪一部分。
+- **端口被占用。** 关掉占用 4175 的程序再启动；换端口后，教练服务要在 `COACH_ORIGINS` 里加上新地址。
+- **功法页提示示范暂时无法播放。** 影片没有放回来，见第 4 步。
+- **节奏同行提示缺少游戏包。** 乐曲没有放回来，其余九款不受影响。

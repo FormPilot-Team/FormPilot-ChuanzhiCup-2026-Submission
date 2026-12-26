@@ -1,7 +1,7 @@
 # WEB_INTEGRATION_READY：FormPilot 决策模型 Web 接线说明
 
 适用版本：发布 `fp-cdm-release/1.2.0`，契约 `fp-coach-decision/v1`（冻结），模型 `fp-cdm-m2 v1.0.0`，运行时 `1.2.0`。更新：2026-12-24（目录扩到十款海岛游戏，权重不变）。
-负责人：KiyOm1Lykke。Web 接收人：wang-linn-dw。也可以直接交给 Codex 按本文接线（最小指令见 `CODEX_WIRING_BRIEF.md`）。
+负责人：KiyOm1Lykke。Web 接收人：wang-linn-dw。
 
 一句话：在 Web 里调用**一个同步函数** `recommendCoachDecision(input, { mode })`，把返回的 `display` 按 Agent Web P0 的方式渲染即可。特征提取、模型加载、排序、校准、弃权、安全复核全部在函数内部完成。
 
@@ -13,9 +13,9 @@
 
 | 顺序 | PR | 内容 | 基线 |
 | --- | --- | --- | --- |
-| 1 | [#49](https://github.com/FormPilot-Team/FormPilot/pull/49) | PR #49 规则排序器（手工权重，作为基线与候选检索的一部分） | `main` |
-| 2 | [#50](https://github.com/FormPilot-Team/FormPilot/pull/50) | fp-cdm 训练流水线、M1、M2（AI 标签实验）、评测 | #49 |
-| 3 | [#51](https://github.com/FormPilot-Team/FormPilot/pull/51) | **决策引擎 `engine/`、发布权重、契约、测试、Lab v3、SHADOW 验收工具、本文档** | #50 |
+| 1 | #49 | PR #49 规则排序器（手工权重，作为基线与候选检索的一部分） | `main` |
+| 2 | #50 | fp-cdm 训练流水线、M1、M2（AI 标签实验）、评测 | #49 |
+| 3 | #51 | **决策引擎 `engine/`、发布权重、契约、测试、Lab v3、SHADOW 验收工具、本文档** | #50 |
 
 只能按 #49 → #50 → #51 的顺序合并（每个 PR 的基线是前一个分支）。三个 PR 与其他打开的 PR（#36、#40、#45、#48）没有共同修改的文件。三个 PR 都只改 `apps/platform/src/features/coachAgent/decisionModel/**`、`apps/platform/scripts/decision-model/**`、`apps/platform/tests/coach-*`、`apps/platform/docs/ai-coach-agent/decision-model/**`，**不改任何页面、路由、样式、构建配置或 Agent Web P0 文件**。Web 分支只需在三个 PR 合并后（或先基于本阶段分支）开始接线。负责人决定合并；在此之前可以基于分支 `feat/coach-decision-integration-ready` 联调。
 

@@ -1,20 +1,11 @@
-# FormPilot Web V1 — 使用与技术集成说明
+# 页面与路由说明
 
-正式比赛入口：`apps/platform`（Vite + React），根路由 `/`。设计来源：`docs/design/chuanzhi-web/formpilot-web/`（PR #52，已获负责人审阅）。
+六大板块的页面、路由和数据来源。安装与运行见[根 README](../../../../README.md)。
 
-## 1. 启动
+## 1. 构建方式
 
-```powershell
-# 平台（正式构建 + 生产预览，http://127.0.0.1:4175）
-pnpm --dir apps/platform install
-pnpm --dir apps/platform competition:build
-pnpm --dir apps/platform competition:preview
-```
-
-- `competition:build` 是竞赛专用构建（`vite build --mode competition`）：AI Coach 决策模型 ACTIVE（负责人已批准实验性模型）。普通 `build` 为 OFF。
-- 给别人用的单个 exe（Windows，不用装 Node）：见 `docs/WEB_FINAL_DIGITAL_HUMAN.md` 的“打包成一个 exe”。
-- 功法的数字人影片不进 Git，按 `docs/digital-human/README.md` 恢复；缺失时详情页显示“数字人示范暂时无法播放”。
-- 开发服务器：`pnpm --dir apps/platform dev`。
+- `pnpm competition:build` 是参赛构建：推荐模型 M1/M2 启用，规则随时可以接管。普通 `pnpm build` 只用规则推荐。
+- 功法的数字人影片不进 Git，缺少时详情页提示示范暂时无法播放；放回方法见 [RUNNING.md](../../../../docs/submission/RUNNING.md)。
 
 ## 2. 六大板块与路由
 
@@ -42,17 +33,14 @@ pnpm --dir apps/platform competition:preview
 
 快筛里的教练是自己的数字人，用全身短片（`features/coach/clips.ts`）。台词全部是本机录好的人声（`features/voice/companion/lines.json`），不联网。
 
-## 3. 设计还原方式
+## 3. 样式
 
-- `scripts/build-web-v1-styles.mjs` 把 #52 的 `styles.css` **逐条复制**为 `src/styles/web-v1.css`：选择器加 `.fpw` 作用域、关键帧加 `fpw-` 前缀、素材路径改为 `/web-v1/…`，放在 Tailwind 的 `components` 层。不手改生成文件；设计源更新后重新运行脚本。
-- 素材复制到 `public/web-v1/`（海报、AI Coach 球体、游戏卡图、首页背景）。
-- 游戏中心原型是 iframe 内的独立页面，类名与主原型冲突，因此在 `src/styles/web-v1-platform.css` 中以 `gc-` 前缀移植，视觉不变；正式产品不使用 iframe。
-- 既有功能页（训练、功法详情 / 跟练、报告、历史、动作工坊）沿用原有页面，顶部导航 `AppHeader` 换成设计稿顶栏与六板块；训练进行页不显示手机底部导航，避免遮挡控制按钮。
-- 唯一文案修改：「动作工作坊」→「动作工坊」。
+- `src/styles/web-v1.css` 由 `scripts/build-web-v1-styles.mjs` 从设计稿生成，选择器带 `.fpw` 作用域，不手改；平台自己的样式在 `src/styles/web-v1-platform.css`。
+- 训练进行页不显示手机底部导航，避免遮住控制按钮。
 
 ## 4. 演示数据与真实数据
 
-- 原型中的睡眠、心率、步数、卡路里、“200+ 训练者”、“林同学”等演示数字全部移除。首页浮动卡片改为本机真实训练事实（今日 / 本周 / 连续 / 累计次数、最近训练、我的动作数）或目录事实（4 套功法、6 个动作、3 款游戏）；没有记录时显示 0 与首次使用文案。
+- 原型中的睡眠、心率、步数、卡路里、“200+ 训练者”、“林同学”等演示数字全部移除。首页浮动卡片改为本机真实训练事实（今日 / 本周 / 连续 / 累计次数、最近训练、我的动作数）或目录事实（4 套功法、6 个动作、10 款游戏）；没有记录时显示 0 与首次使用文案。
 - 趋势图只用“可靠的热身完整训练”综合评分（与历史页相同规则），不少于 2 次才显示；功法、我的动作和游戏不并入。
 - 游戏成绩不写入训练记录，“我的 → 游戏”筛选明确说明。
 
@@ -66,25 +54,21 @@ pnpm --dir apps/platform competition:preview
 - `safety_hold` 只显示暂停与专业咨询提示；`profile_required` 引导补全画像；模型弃权回退规则并提示。
 - SHADOW 开发面板：模型排序、适配度、前 6 个特征贡献条形图、置信度、回退 / 弃权原因、模型发布号；日志写入 `localStorage['formpilot.coach-decision-shadow-log:v1']`（`toShadowLogEntry`，只含内容 ID、结果和耗时），可导出 / 清空，不上传。
 - 模型身份始终标注「实验性模型：AI 标注训练，项目负责人已审阅标签，尚未进行独立人工或专家标注」（2026-11-09 起，见 `docs/ai-coach-agent/decision-model/OWNER_LABEL_REVIEW.md`）。
-- 视觉：AI Coach 首屏与头像使用 PR #54 的透明 WebM 光球（`src/components/web/CoachOrb.tsx`）：先显示 poster，视频解码后接管；减少动态效果时不加载视频；离开屏幕或标签页隐藏时暂停；视频失败保留 poster。素材来源见 `public/web-v1/ASSET_SOURCES.md`。决策模型目录（`features/coachAgent/decisionModel/**`）、权重、契约、Guard 未改动。
+- 视觉：AI 教练首屏与头像使用透明 WebM 光球（`src/components/web/CoachOrb.tsx`）：先显示 poster，视频解码后接管；减少动态效果时不加载视频；离开屏幕或标签页隐藏时暂停；视频失败保留 poster。素材来源见 `public/web-v1/ASSET_SOURCES.md`。决策模型目录（`features/coachAgent/decisionModel/**`）、权重、契约、Guard 未改动。
 
-## 6. 游戏中心
+## 6. 海岛
 
-- 三张卡片（摘苹果、林间划船、林间射箭）沿用设计稿文案与图片。
-- 打开页面时用 `no-cors` 请求检测 Motion Games Lab 是否在运行：在运行 → “开始游戏”在新窗口打开 `…/?game=<id>`，关闭该窗口后弹窗自动回到游戏中心；未运行 → “尚未接入”，只提供“重新检查 / 返回游戏中心”。
-- 平台不模拟游戏、不记录游戏成绩；摄像头与识别全部在游戏应用内完成。
+- `/games` 是一张海岛地图，十款游戏在页面里直接打开，不需要另外启动服务；构建方式见 [scripts/island/README.md](../../scripts/island/README.md)。
+- 游戏的开始、结算和返回通过 `/island-bridge.js` 与平台通信，战绩只在游戏自己发出结算时保存；没测到的数据留空，不补数字。
+- 岛上的变化由全家的训练和游戏记录算出，见 `features/island/growth.ts`。
 
 ## 7. 测试
 
 ```powershell
-pnpm --dir apps/platform typecheck
-pnpm --dir apps/platform lint
-pnpm --dir apps/platform test                        # 含 tests/web-v1.test.ts
-pnpm --dir apps/platform build
-pnpm --dir apps/platform competition:build
-pnpm --dir apps/platform exec playwright test tests/e2e/web-v1.spec.ts   # 游戏启动用例需先运行游戏预览，否则自动 skip
-# 视觉证据（生产预览 :4175，四个视口）
-$env:WEB_V1_SHOTS="<输出目录>"; pnpm --dir apps/platform exec playwright test -c playwright.web-v1-visual.config.ts
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm test:e2e
 ```
 
-E2E 中的摄像头、DEV 合成姿态（`fixture=synthetic`）和本机记录都是模拟输入，不等于真实摄像头或真人验收。
+浏览器测试里的摄像头、合成姿态和本机记录都是模拟输入，不等于真人站在摄像头前试用。

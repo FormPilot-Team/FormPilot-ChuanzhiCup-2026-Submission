@@ -1,18 +1,50 @@
 # 素材、数据与许可
 
-团队原创源码尚未声明开放源码许可证；仓库公开可见不等于授予任意再分发许可。第三方组件和素材遵循各自权利与条款。
+团队原创的代码、美术、影片和文档目前没有声明开放许可证。仓库公开供大赛评审查阅，不等于授予任意使用或再分发的权利。第三方组件和素材遵循各自的许可。
 
-| 资源 | 公开源码处理 | 来源与决定 |
+## 仓库里的素材
+
+| 素材 | 位置 | 来源 |
 | --- | --- | --- |
-| 四标准MP4、四海报、六热身MP4 | 14份精确原媒体不在当前树或任何四分支历史 | 清单见assets-manifest/platform.json；自行恢复须有权使用，克隆不会下载原视频 |
-| 四套标准参考pose及既有衍生研究工件 | 保留原始字节，不改评分、M1/M2和冻结实验 | 源自历史参考示范。负责人2026-11-17明确决定现阶段继续使用并随参赛源码保留，后续换为数字人；该决定不冒称已取得第三方视频许可证或授权公开原MP4 |
-| 蓝色运动服Family A教练、动作示范与五个历史头像/欢迎版本，及六姿态锚点 | 保留 | 开发记录已有内置生成和位图来源；负责人在查看完整图组后确认整组为团队AI生成、允许公开。锚点为这些生成图片的真实MediaPipe检测，不是患者记录；纠正此前笼统“真人画面衍生”描述 |
-| public/web-v1全部18份展示媒体 | 全历史替换 | 2026-11-17新编原创几何绘图/数学粒子循环，无原像素或参考pose输入；原图和旧光球不再存在于公开可达对象。精确映射见original-media-manifest.json |
-| 真人比赛片段派生手势测试夹具 | 全历史抽离 | 原始真实Lite/Full及两帧录像姿态证据只在Private备份保留；公开测试明确使用程序合成骨架，不冒充真实模型对比 |
-| MediaPipe模型与WASM | 保留 | Apache-2.0，全文与来源见third-party/mediapipe，保留上游版权与通知 |
-| Qwen/Ollama | 不分发权重与运行时 | Qwen Apache-2.0；版本/digest与本地配置见RUNNING.md |
-| React/Vite/Phaser等依赖 | 锁定安装 | 遵循各依赖LICENSE/NOTICE；react-remove-scroll-bar@2.3.8补附MIT许可和精确上游出处 |
+| 数字人教练：六段基础动作、快筛短片、头像、四套功法封面 | `apps/platform/public/assets/coach/`、`assets/routines/digital-human/` | 团队制作：形象由 AI 绘图定稿，示范影片用 AI 动画工具生成，再由团队抠像、对齐时间轴、调色并剪成循环 |
+| README 配图 | `docs/submission/images/` | 产品画面和团队制作的示意图 |
+| 教练语音 284 条 | `apps/platform/public/assets/voice/companion/` | 团队写词，用开源语音模型 CosyVoice2 在本机合成 |
+| 功法参考姿态 4 份 | `apps/platform/public/assets/routines/*.pose.json` | 从参考示范中提取的关键点坐标，用于示范调速和跟练比对，不含画面 |
+| 动作参考姿态 6 份 | `apps/platform/public/assets/coach-*.pose.json` | 对团队生成的教练图片做姿态识别得到 |
+| 首页光球影片、线条装饰、字标 | `apps/platform/public/web-v1/` | 负责人提供的设计素材，见该目录的 `ASSET_SOURCES.md` |
+| 功法卡片、旧版游戏卡片等 18 张展示图 | 同上 | 团队用程序绘制的几何图形和粒子循环 |
+| 海岛地图与岛上物件 | `apps/platform/public/web-v1/game/` | 团队用 AI 绘图工具生成并加工 |
+| 九款海岛游戏的美术与声音 | `apps/island-games/` | 每款游戏的 `THIRD_PARTY.md` 写明来源；《万物归匣》的声音来自 OpenGameArt，CC0 |
+| 赛车皮肤、模型与天空 | `apps/poseverse/assets/` | 海岛皮肤由团队用 AI 绘图制作；车辆与道路部件来自 Kenney，CC0；材质与天空来自 Poly Haven，CC0；其余模型由团队在 Blender 中制作，见 `assets/racing/ASSET_SOURCES.md` |
 
-取得有权使用且匹配清单的本地媒体后，可从仓库根执行 `python scripts/submission/restore_media.py --source-package '<本地解压包根目录>'` 和 `--check`。工具仅按哈希复制，不联网、不赋予许可；缺视频不影响构建或非视频功能。
+## 没有放进仓库的素材
 
-详细整改日期、新旧Git/blob映射和方法见[PUBLICATION_REMEDIATION.md](PUBLICATION_REMEDIATION.md)。本轮未改既有Windows测试包、视频或PDF，也不据仓库公开宣称这些交付物获得新的素材许可。
+| 素材 | 原因 |
+| --- | --- |
+| 四套功法的数字人影片，约 465 MB | 体积大；音轨来自功法教学配乐，不单独公开 |
+| 四段功法参考视频及封面 | 第三方视频，版权归原作者；产品已改用团队的数字人示范 |
+| 节奏同行的 35 首乐曲 | 音乐另有授权 |
+| 赛车困难模式的赛道模型，59 MB | 体积大 |
+| 早期的六段动作演示 | 已由数字人循环替换，只在部分测试里当作模拟摄像头画面 |
+
+文件名、大小和 SHA-256 在 [assets-manifest/platform.json](../../assets-manifest/platform.json)。取得素材包后用 `scripts/submission/restore_media.py` 核对并放回。
+
+## 第三方组件与模型
+
+| 名称 | 许可 | 说明 |
+| --- | --- | --- |
+| MediaPipe Tasks Vision 与姿态、手部模型 | Apache-2.0 | 全文见 `third-party/mediapipe/` |
+| React、Vite、Tailwind CSS、Phaser、Three.js 等 | MIT 等 | 按锁文件安装，完整清单见 [ENVIRONMENT.md](ENVIRONMENT.md) |
+| Lucide 图标 | ISC | |
+| GSAP（节奏同行） | GSAP 标准许可 | <https://gsap.com/standard-license> |
+| ECDICT 词库、WordNet 例句（指尖单词探险） | MIT、WordNet License | 见该游戏的 `THIRD_PARTY.md` |
+| react-remove-scroll-bar 2.3.8 | MIT | 安装包内缺少许可文件，已补在 `third-party/` |
+| Qwen3-4B 指令版 | Apache-2.0 | 不随仓库分发，由使用者自行下载 |
+| Ollama | MIT | 同上 |
+
+## 数据
+
+- 推荐模型的训练数据由规则化的虚拟画像和动作窗口组成；偏好标签由 AI 标注、项目负责人审阅。
+- 测试使用程序合成的骨架，不含真人画面。
+- 仓库里没有用户的训练记录、照片、录像或个人信息。
+- 知识库条目写明出处与核对状态，见 `apps/platform/src/features/scoring/sources.ts`。

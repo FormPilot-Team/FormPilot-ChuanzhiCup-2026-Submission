@@ -1,7 +1,7 @@
 # FormPilot Coach Decision Model（fp-cdm）技术报告
 
 更新：2026-11-08（Asia/Shanghai），阶段：最终交付收尾（模型侧冻结，等待 Web 正式接线）。分支 `feat/coach-decision-integration-ready`，PR #51（叠加在 PR #50 → PR #49 → main 之上）。负责执行：Claude Code；负责人：KiyOm1Lykke。
-Web 接线说明：`WEB_INTEGRATION_READY.md`；Codex 最小指令：`CODEX_WIRING_BRIEF.md`；JSON 示例：`examples/`；人工标注包：`scripts/decision-model/cdm/annotation-kit/packages/HANDOFF_PACKAGES.md`。
+Web 接线说明：`WEB_INTEGRATION_READY.md`；JSON 示例：`examples/`；人工标注包：`scripts/decision-model/cdm/annotation-kit/packages/HANDOFF_PACKAGES.md`。
 
 ## 0A. 2026-11-09 更新：Web V1 正式接线与竞赛构建（模型未改动）
 
@@ -220,8 +220,6 @@ fp-cdm 在 2,133 个画像（9.6%）上弃权并回退规则：低适配 1,936 �
 | 全量 vitest | 121 个文件中 119 个通过；1,954 项中 1,949 项通过。5 项失败与上一轮相同，均为工作树中缺少被 git 忽略的标准功法 MP4（`public/assets/routines/*-standard.mp4`，`ENOENT`），与本改动无关 |
 | 平台生产构建 `vite build` | 通过 |
 | GitHub CI（#49、#50、#51） | `check` 与 `hygiene` 均通过（收尾推送后重新运行，结果见 PR） |
-
-日志：`F:\ProjectEvidence\FormPilot\20261108-cdm-final\checks\`。
 
 #### 5.2.2 发布 1.1.0：目录从 4 款扩到 9 款游戏（2026-12-23）
 
